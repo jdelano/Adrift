@@ -1,0 +1,27 @@
+package dev.adrift;
+
+import com.mojang.logging.LogUtils;
+import dev.adrift.raft.RaftCommands;
+import dev.adrift.registry.ModRegistry;
+import net.minecraft.resources.Identifier;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
+
+/** The companion mod for the Adrift modpack (see DESIGN.md at the repository's root). */
+@Mod(Adrift.MODID)
+public final class Adrift {
+    public static final String MODID = "adrift";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public Adrift(IEventBus modBus, ModContainer container) {
+        ModRegistry.register(modBus);
+        NeoForge.EVENT_BUS.addListener(RaftCommands::register);
+    }
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MODID, path);
+    }
+}

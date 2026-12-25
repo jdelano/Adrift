@@ -1,0 +1,6 @@
+{"variants": {
+  "facing=north": {"model": "adrift:block/helm"},
+  "facing=east": {"model": "adrift:block/helm", "y": 90},
+  "facing=south": {"model": "adrift:block/helm", "y": 180},
+  "facing=west": {"model": "adrift:block/helm", "y": 270}
+}}

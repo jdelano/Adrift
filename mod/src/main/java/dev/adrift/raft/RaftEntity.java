@@ -1,0 +1,478 @@
+package dev.adrift.raft;
+
+import dev.adrift.mixin.ServerGamePacketListenerImplAccessor;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * A raft under sail. Setting sail at the helm lifts the raft's blocks out of the world into this one entity, which draws
+ * them, carries everything standing on it, and moves across the water; dropping anchor puts the blocks back where it
+ * stopped, turned to the nearest quarter (see {@link RaftAssembly}).
+ *
+ * <p>Its position is the helm's block, at the middle of its bottom face, and it turns about that point. Players walk on
+ * it through its {@link RaftPart}s, one collision box per block (stacked blocks share one), which the game's own
+ * collision treats as solid. A player at the helm rides the raft as a passenger and steers it: forward and back to
+ * speed up and slow down, left and right to turn.
+ */
+public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
+    /** The most blocks a raft can have. */
+    public static final int MAX_BLOCKS = 256;
+    /** The most collision boxes a raft can have (stairs and slabs take more than one); each raft keeps this many IDs. */
+    public static final int MAX_PARTS = 384;
+    /** Top speed, in blocks a tick (5 blocks a second), and in reverse. */
+    public static final double MAX_SPEED = 0.25;
+    public static final double MAX_REVERSE = 0.08;
+    /** How much forward or back changes the speed each tick. */
+    public static final double ACCEL = 0.004;
+    /** How fast the raft turns, in degrees a tick, at full speed and when still. */
+    public static final float TURN_FAST = 1.5F;
+    public static final float TURN_SLOW = 0.5F;
+
+    /** Rafts that moved this tick on the client, for the client to carry its own player along (see RaftClient). */
+    public static final List<Motion> CLIENT_MOTIONS = new ArrayList<>();
+
+    /** A raft's move over one tick: where its helm was and is, and which way it faced and faces. */
+    public record Motion(RaftEntity raft, Vec3 oldPivot, float oldYaw, Vec3 newPivot, float newYaw) {}
+
+    /** A collision box, relative to the helm: its middle across, its half widths, its bottom and top, and its blocks. */
+    private record Box(double cx, double cz, double hx, double hz, double minY, double maxY, List<BlockPos> blocks) {}
+
+    private RaftPart[] parts = new RaftPart[0];
+    /** One step, so the client's raft trails the server's as little as it can. */
+    private final InterpolationHandler interpolation = new InterpolationHandler(this, 1);
+    private List<RaftBlock> blocks = List.of();
+    private final Map<BlockPos, BlockState> grid = new HashMap<>();
+    /** For each column (x, z) the raft fills, its lowest and highest block. */
+    private final Map<Long, int[]> columns = new HashMap<>();
+    private final List<Box> boxes = new ArrayList<>();
+    private Direction forward = Direction.NORTH;
+    private int floor;
+    private double radius;
+    private double speed;
+    /** Set by /adrift raft go: sail at this speed and turn, without anyone at the helm. */
+    private boolean commanded;
+    private double commandSpeed;
+    private float commandTurn;
+    /** How far it turned in its last tick, to turn its passenger with it. */
+    private float lastTurn;
+
+    public RaftEntity(EntityType<? extends RaftEntity> type, Level level) {
+        super(type, level);
+        // The parts' IDs follow the raft's, as the ender dragon's do, so the client and server agree on them.
+        this.setId(ENTITY_COUNTER.getAndAdd(MAX_PARTS + 1) + 1);
+        this.noPhysics = true;
+    }
+
+    // ---------------------------------------------------------------- blocks
+
+    /** Sets the raft's blocks and the way it sails (the helm's facing). */
+    public void setBlocks(List<RaftBlock> blocks, Direction forward) {
+        this.blocks = List.copyOf(blocks);
+        this.forward = forward;
+        rebuild();
+    }
+
+    public List<RaftBlock> blocks() {
+        return blocks;
+    }
+
+    public Map<BlockPos, BlockState> grid() {
+        return grid;
+    }
+
+    /** How many collision boxes the raft needs; more than {@link #MAX_PARTS} and it can't sail. */
+    public int boxCount() {
+        return boxes.size();
+    }
+
+    private void rebuild() {
+        grid.clear();
+        columns.clear();
+        List<Box> raw = new ArrayList<>();
+        floor = Integer.MAX_VALUE;
+        radius = 1;
+        for (RaftBlock block : blocks) {
+            BlockPos at = block.local();
+            grid.put(at, block.state());
+            floor = Math.min(floor, at.getY());
+            columns.merge(column(at.getX(), at.getZ()), new int[] {at.getY(), at.getY()},
+                    (a, b) -> new int[] {Math.min(a[0], b[0]), Math.max(a[1], b[1])});
+            radius = Math.max(radius, Math.sqrt((Math.abs(at.getX()) + 1) * (Math.abs(at.getX()) + 1.0)
+                    + (Math.abs(at.getZ()) + 1) * (Math.abs(at.getZ()) + 1.0)));
+            for (AABB box : block.state().getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).toAabbs()) {
+                raw.add(new Box(at.getX() - 0.5 + (box.minX + box.maxX) / 2, at.getZ() - 0.5 + (box.minZ + box.maxZ) / 2,
+                        (box.maxX - box.minX) / 2, (box.maxZ - box.minZ) / 2, at.getY() + box.minY, at.getY() + box.maxY, List.of(at)));
+            }
+        }
+        if (blocks.isEmpty()) floor = 0;
+        // Boxes stacked one on another with the same footprint (a wall, a post) become one.
+        raw.sort(Comparator.comparingDouble(Box::cx).thenComparingDouble(Box::cz).thenComparingDouble(Box::hx)
+                .thenComparingDouble(Box::hz).thenComparingDouble(Box::minY));
+        boxes.clear();
+        for (Box box : raw) {
+            Box last = boxes.isEmpty() ? null : boxes.getLast();
+            if (last != null && last.cx == box.cx && last.cz == box.cz && last.hx == box.hx && last.hz == box.hz
+                    && box.minY <= last.maxY + 1.0E-6) {
+                List<BlockPos> both = new ArrayList<>(last.blocks);
+                for (BlockPos at : box.blocks) if (!both.contains(at)) both.add(at);
+                boxes.set(boxes.size() - 1, new Box(last.cx, last.cz, last.hx, last.hz, last.minY, Math.max(last.maxY, box.maxY), List.copyOf(both)));
+            } else {
+                boxes.add(box);
+            }
+        }
+        resizeParts();
+        updateParts();
+    }
+
+    /**
+     * Makes exactly as many parts as the raft has boxes (up to {@link #MAX_PARTS}). The game finds a level's parts in a
+     * list it scans on every collision check, so a raft registers only the parts it uses. On the server the blocks are
+     * set before the raft joins the level, which registers its parts then; on the client they arrive just after it has
+     * joined, so the raft swaps its parts into the level's list itself.
+     */
+    @SuppressWarnings("unchecked")
+    private void resizeParts() {
+        int count = Math.min(boxes.size(), MAX_PARTS);
+        if (parts.length == count) return;
+        RaftPart[] old = parts;
+        RaftPart[] made = new RaftPart[count];
+        for (int i = 0; i < count; i++) {
+            made[i] = i < old.length ? old[i] : new RaftPart(this, i);
+            made[i].setId(getId() + 1 + i);
+        }
+        parts = made;
+        if (level().isClientSide() && level().getEntity(getId()) == this) {
+            java.util.Collection<net.neoforged.neoforge.entity.PartEntity<?>> registered =
+                    (java.util.Collection<net.neoforged.neoforge.entity.PartEntity<?>>) (java.util.Collection<?>) level().dragonParts();
+            registered.removeAll(java.util.Arrays.asList(old));
+            registered.addAll(java.util.Arrays.asList(made));
+        }
+    }
+
+    private static long column(int x, int z) {
+        return ((long) x << 32) ^ (z & 0xFFFFFFFFL);
+    }
+
+    // ---------------------------------------------------------------- turning between the raft's frame and the world's
+
+    /** A vector in the raft's frame, turned to the world's for a raft facing {@code yaw}. */
+    public static Vec3 toWorld(double x, double y, double z, float yaw) {
+        double a = Math.toRadians(-yaw);
+        double cos = Math.cos(a), sin = Math.sin(a);
+        return new Vec3(x * cos + z * sin, y, -x * sin + z * cos);
+    }
+
+    /** A vector in the world's frame, turned to the raft's for a raft facing {@code yaw}. */
+    public static Vec3 toRaft(double x, double y, double z, float yaw) {
+        return toWorld(x, y, z, -yaw);
+    }
+
+    /** Whether something at {@code at} stands on (or in) the raft, were the raft's helm at {@code pivot} facing {@code yaw}. */
+    public boolean isAboard(Vec3 at, Vec3 pivot, float yaw) {
+        Vec3 local = toRaft(at.x - pivot.x, at.y - pivot.y, at.z - pivot.z, yaw);
+        int[] range = columns.get(column(Mth.floor(local.x + 0.5), Mth.floor(local.z + 0.5)));
+        return range != null && local.y >= range[0] - 0.25 && local.y <= range[1] + 2.5;
+    }
+
+    /** Where something at {@code at} ends up when the raft moves from one pivot and facing to another. */
+    public static Vec3 carry(Vec3 at, Vec3 oldPivot, float oldYaw, Vec3 newPivot, float newYaw) {
+        Vec3 local = toRaft(at.x - oldPivot.x, at.y - oldPivot.y, at.z - oldPivot.z, oldYaw);
+        return newPivot.add(toWorld(local.x, local.y, local.z, newYaw));
+    }
+
+    // ---------------------------------------------------------------- ticking
+
+    @Override
+    public void tick() {
+        Vec3 oldPivot = new Vec3(xo, yo, zo);
+        float oldYaw = yRotO;
+        super.tick();
+        if (level().isClientSide()) {
+            interpolation.interpolate();
+        } else {
+            sail();
+        }
+        lastTurn = getYRot() - oldYaw;
+        updateParts();
+        if (level().isClientSide()) {
+            if (!position().equals(oldPivot) || getYRot() != oldYaw) CLIENT_MOTIONS.add(new Motion(this, oldPivot, oldYaw, position(), getYRot()));
+        } else {
+            carryAboard(oldPivot, oldYaw);
+        }
+    }
+
+    /** Steers and moves the raft (on the server). */
+    private void sail() {
+        float turn;
+        if (commanded) {
+            speed = commandSpeed;
+            turn = commandTurn;
+        } else {
+            Input input = getFirstPassenger() instanceof ServerPlayer player ? player.getLastClientInput() : Input.EMPTY;
+            if (input.forward()) speed = Math.min(MAX_SPEED, speed + ACCEL);
+            else if (input.backward()) speed = Math.max(-MAX_REVERSE, speed - ACCEL);
+            else speed *= 0.995;
+            if (Math.abs(speed) < 1.0E-4) speed = 0;
+            float rate = Mth.lerp((float) Math.min(1, Math.abs(speed) / MAX_SPEED), TURN_SLOW, TURN_FAST);
+            turn = input.left() == input.right() ? 0 : input.left() ? -rate : rate;
+        }
+        if (speed == 0 && turn == 0) return;
+        float newYaw = getYRot() + turn;
+        Vec3 ahead = toWorld(forward.getStepX(), 0, forward.getStepZ(), newYaw);
+        Vec3 newPos = position().add(ahead.scale(speed));
+        if (fits(newPos, newYaw)) {
+            setPos(newPos);
+            setYRot(newYaw);
+        } else {
+            speed = 0;
+            if (commanded) commandSpeed = 0;
+        }
+    }
+
+    /** Whether every block of the raft would be clear of the world, and its floor still on water, at this pivot and facing. */
+    private boolean fits(Vec3 pivot, float yaw) {
+        Level level = level();
+        for (RaftBlock block : blocks) {
+            BlockPos at = block.local();
+            Vec3 offset = toWorld(at.getX(), 0, at.getZ(), yaw);
+            BlockPos cell = BlockPos.containing(pivot.x + offset.x, pivot.y + at.getY() + 0.5, pivot.z + offset.z);
+            if (!level.isLoaded(cell)) return false;
+            BlockState there = level.getBlockState(cell);
+            if (!there.isAir() && !there.canBeReplaced() && there.getFluidState().isEmpty()) return false;
+            if (at.getY() == floor && level.getFluidState(cell.below()).isEmpty()) return false;
+        }
+        return true;
+    }
+
+    /** On the server, carries what stands on the raft (dropped items, mobs) and keeps players on it from counting as flying. */
+    private void carryAboard(Vec3 oldPivot, float oldYaw) {
+        AABB area = cullingBox().inflate(1);
+        boolean moved = !position().equals(oldPivot) || getYRot() != oldYaw;
+        for (Entity entity : level().getEntities(this, area, e -> !(e instanceof RaftPart) && !e.isPassenger())) {
+            if (entity instanceof ServerPlayer player) {
+                // Players move themselves (their client carries them); over open water, the server would otherwise think
+                // a player standing on the deck was flying, and kick them.
+                if (isAboard(player.position(), position(), getYRot())) {
+                    ((ServerGamePacketListenerImplAccessor) player.connection).adrift$setAboveGroundTickCount(0);
+                }
+            } else if (moved && isAboard(entity.position(), oldPivot, oldYaw)) {
+                entity.setPos(carry(entity.position(), oldPivot, oldYaw, position(), getYRot()));
+                entity.setYRot(entity.getYRot() + getYRot() - oldYaw);
+            }
+        }
+    }
+
+    /** Puts each collision part where its box is now. */
+    private void updateParts() {
+        float yaw = getYRot();
+        double a = Math.toRadians(-yaw);
+        double cos = Math.abs(Math.cos(a)), sin = Math.abs(Math.sin(a));
+        for (int i = 0; i < parts.length; i++) {
+            RaftPart part = parts[i];
+            if (i < boxes.size()) {
+                Box box = boxes.get(i);
+                Vec3 middle = position().add(toWorld(box.cx, 0, box.cz, yaw));
+                double hx = cos * box.hx + sin * box.hz, hz = sin * box.hx + cos * box.hz;
+                part.place(new AABB(middle.x - hx, getY() + box.minY, middle.z - hz, middle.x + hx, getY() + box.maxY, middle.z + hz), box.blocks);
+            } else {
+                part.retire(position());
+            }
+        }
+    }
+
+    /** A box around the whole raft, wherever it's turned. */
+    public AABB cullingBox() {
+        int top = columns.values().stream().mapToInt(range -> range[1]).max().orElse(0);
+        return new AABB(getX() - radius, getY() + floor, getZ() - radius, getX() + radius, getY() + top + 1, getZ() + radius);
+    }
+
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        return distance < 256 * 256;
+    }
+
+    // ---------------------------------------------------------------- the helm
+
+    /** Whether any of these raft blocks is the helm. */
+    public boolean isHelm(List<BlockPos> blocks) {
+        for (BlockPos at : blocks) {
+            BlockState state = grid.get(at);
+            if (state != null && state.getBlock() instanceof HelmBlock) return true;
+        }
+        return false;
+    }
+
+    /** A player right-clicked one of the raft's collision parts. At the helm: take the wheel, or, sneaking, drop anchor. */
+    InteractionResult interactAt(List<BlockPos> blocks, Player player, InteractionHand hand) {
+        if (!isHelm(blocks)) return InteractionResult.PASS;
+        if (level() instanceof ServerLevel serverLevel) {
+            if (player.isShiftKeyDown()) {
+                Component problem = RaftAssembly.dropAnchor(serverLevel, this);
+                player.sendOverlayMessage(problem != null ? problem : Component.translatable("message.adrift.drop_anchor"));
+            } else if (!isVehicle()) {
+                player.startRiding(this);
+                player.sendOverlayMessage(Component.translatable("message.adrift.steer"));
+            }
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /** For /adrift raft go: sail at a fixed speed and turn without anyone steering. A speed of 0 and turn of 0 ends it. */
+    public void command(double speed, float turn) {
+        this.commanded = speed != 0 || turn != 0;
+        this.commandSpeed = speed;
+        this.commandTurn = turn;
+        if (!commanded) this.speed = 0;
+    }
+
+    public double speed() {
+        return speed;
+    }
+
+    /** Where the helmsman stands: on the deck, a block behind the helm. */
+    public Vec3 seat() {
+        return position().add(toWorld(-forward.getStepX(), 0, -forward.getStepZ(), getYRot()));
+    }
+
+    @Override
+    protected void positionRider(Entity passenger, Entity.MoveFunction moveFunction) {
+        if (!hasPassenger(passenger)) return;
+        Vec3 seat = seat();
+        moveFunction.accept(passenger, seat.x, seat.y, seat.z);
+        passenger.setYRot(passenger.getYRot() + lastTurn);
+        passenger.setYHeadRot(passenger.getYHeadRot() + lastTurn);
+    }
+
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        return seat();
+    }
+
+    /** The helmsman stands at the wheel. */
+    @Override
+    public boolean shouldRiderSit() {
+        return false;
+    }
+
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        return getPassengers().isEmpty() && passenger instanceof Player;
+    }
+
+    // ---------------------------------------------------------------- entity plumbing
+
+    @Override
+    public void setId(int id) {
+        super.setId(id);
+        if (parts != null) {
+            for (int i = 0; i < parts.length; i++) parts[i].setId(id + i + 1);
+        }
+    }
+
+    @Override
+    public boolean isMultipartEntity() {
+        return true;
+    }
+
+    @Override
+    public RaftPart[] getParts() {
+        return parts;
+    }
+
+    @Override
+    public @Nullable InterpolationHandler getInterpolation() {
+        return interpolation;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {}
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        return false;
+    }
+
+    @Override
+    public boolean isPickable() {
+        return false;
+    }
+
+    @Override
+    public boolean canBeCollidedWith(@Nullable Entity other) {
+        return false;
+    }
+
+    @Override
+    public boolean isPushable() {
+        return false;
+    }
+
+    @Override
+    public boolean isNoGravity() {
+        return true;
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.store("blocks", RaftBlock.CODEC.listOf(), blocks);
+        output.store("forward", Direction.CODEC, forward);
+        output.putFloat("speed", (float) speed);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        setBlocks(input.read("blocks", RaftBlock.CODEC.listOf()).orElse(List.of()),
+                input.read("forward", Direction.CODEC).orElse(Direction.NORTH));
+        speed = input.getFloatOr("speed", 0);
+    }
+
+    @Override
+    public void writeSpawnData(RegistryFriendlyByteBuf buffer) {
+        buffer.writeVarInt(forward.get3DDataValue());
+        buffer.writeVarInt(blocks.size());
+        for (RaftBlock block : blocks) {
+            buffer.writeBlockPos(block.local());
+            buffer.writeVarInt(Block.getId(block.state()));
+        }
+    }
+
+    @Override
+    public void readSpawnData(RegistryFriendlyByteBuf buffer) {
+        Direction facing = Direction.from3DDataValue(buffer.readVarInt());
+        int count = buffer.readVarInt();
+        List<RaftBlock> read = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) read.add(new RaftBlock(buffer.readBlockPos(), Block.stateById(buffer.readVarInt()), Optional.empty()));
+        setBlocks(read, facing);
+    }
+}

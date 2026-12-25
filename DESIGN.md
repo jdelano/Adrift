@@ -17,26 +17,29 @@ places, items and art are all ours. Nothing is copied from any existing game.
 
 ## Decide first
 
-Four decisions shape everything else. The rest of this document assumes the recommendation, and says where an answer
-changes things.
+Four decisions shape everything else. The first is made; the rest of this document assumes the recommendations for
+the others.
 
-### 1. Does the raft really sail? (and so, which Minecraft version)
+### 1. How the raft sails
 
-Minecraft blocks don't move. A raft that sails needs a mod that turns a built structure into a moving vessel, and none
-of those has an official release for Minecraft 26.1 yet (the version The Eternal Blade uses).
+**Decided (John's call): our own sailing raft, on Minecraft 26.1.2.** Minecraft blocks don't move, and the mods that
+turn a build into a moving ship (Valkyrien Skies, Create: Aeronautics) have no official 26.1 release. They also do far
+more than a raft needs: any shape, tipping and rolling in every direction, physics, crashes. Adrift's companion mod
+moves its own raft instead, which is a much smaller job, and keeps the pack on 26.1.2 with John's Storms mod.
 
-| Option | How sailing works | For | Against |
-|---|---|---|---|
-| **A. Minecraft 1.21.1, with Create: Aeronautics and Sable** | The raft is a real physics vessel: assemble it at a helm, raise a sail or start a propeller, and it moves, with everyone and everything on board. A buoyancy add-on (Aero Ship Buoyancy or Sable: Floaters) makes a hull float on water. | Real sailing, the heart of the game. Official, maintained mods. 1.21.1 has the most mods of any recent version. | Older than 26.1, so John's Storms mod (26.1.2) can't come along. Create is a big, complicated mod to build around. Buoyancy comes from add-ons, not Sable itself, so it needs testing. |
-| **B. Minecraft 26.1.2, with voyages** | The raft stays put while you live on it. To travel, you plot a course at the chart table and set sail: a voyage takes a few minutes, with storms, attacks and flotsam on the way, and the companion mod moves the whole raft, everyone aboard, to where it arrives. | Same version and tools as The Eternal Blade. Storms brings squalls, hurricanes and tsunamis at sea. Everything is under our control. | The raft never moves under you while you steer, which is what most people picture. Moving a big raft in one go has to be built carefully. |
-| **C. Wait** | As A, but on 26.1, once Valkyrien Skies or Create: Aeronautics has a 26.1 release. Unofficial 26.1 ports of both are in progress. | Real sailing and Storms. | Nobody knows when, or whether, they'll be released. |
+How it works (built: see "The sailing raft" under How it's built):
 
-**Recommendation:** test before choosing. The first build step is a throwaway 1.21.1 world with Create: Aeronautics,
-Sable and a buoyancy add-on: build a plank raft, assemble it, and see whether it floats and sails well enough for kids
-to enjoy. If it does, Adrift is 1.21.1 (option A). If it's fiddly or breaks, Adrift is 26.1.2 with voyages (option B),
-and we keep an eye out for option C.
+- **Anchored,** the raft is ordinary blocks: build on it, and chests, the grill and the still work as anywhere.
+- **Setting sail** at the helm lifts everything joined to it above the water into one moving object, which draws the
+  blocks, carries everyone and everything standing on it, and glides across the water.
+- **At the helm,** a player steers: forward and back for speed, left and right to turn. Others walk about the deck,
+  fish off the side, or go below.
+- **Dropping anchor** puts the blocks back into the world where the raft stopped, turned to the nearest quarter, with
+  everything still in the chests.
 
-**Decide:** whether real sailing is worth leaving Storms and 26.1 behind, if the test goes well.
+Turned down, for the record: Minecraft 1.21.1 with Create: Aeronautics and Sable (real physics, but no Storms and an
+older Minecraft), voyages (the raft jumps to where it's going after a few minutes at sea, but never moves under you),
+and waiting for a 26.1 release of Valkyrien Skies or Create: Aeronautics.
 
 ### 2. The story
 
@@ -82,7 +85,7 @@ backs off after a hit, dying puts you back on the raft with your things), with a
   mangrove, and volcanic further out. Islands are where clay, sand, stone, a little ore and fresh fruit come from.
 - **Reefs and wrecks:** places to dive. Wrecks hold loot and salvaged plans; reefs hold sea life, coral and pearls.
 - **Weather:** calm days, rain (good for catching water), and storms that throw the raft about and bring the predator
-  closer. With option B, Storms supplies squalls, hurricanes and tsunamis.
+  closer. Storms supplies squalls, hurricanes and tsunamis.
 - **Currents:** the sea has a drift direction that slowly changes. Flotsam comes with the current, so you always know
   where to throw.
 
@@ -114,8 +117,7 @@ backs off after a hit, dying puts you back on the raft with your things), with a
 - **Edge planks** are the predator's target. Reinforced planks (with scrap metal) resist it.
 - **Raft gear:** rain catcher, still, grill, nets, planters for crops, a hammock, storage, a chart table, an anchor, a
   sail, later an engine.
-- **Size:** the raft can grow as large as players like, but the bigger it is, the more there is to guard (and with
-  option B, the longer a voyage takes to move it).
+- **Size:** up to 256 blocks can set sail at once for now. The bigger the raft, the more there is to guard.
 
 ## Exploring
 
@@ -158,21 +160,51 @@ generators that write the quests and recipes.
 
 **The companion mod** (`mod/`): the ocean world preset, flotsam and currents, the hook, raft planks and the mallet, raft
 gear (still, rain catcher, nets), thirst, the predator, islands, reefs and wrecks (structures), salvaged plans, the sea
-chart, story items, and (with option B) voyages.
+chart, story items, and the sailing raft.
 
-**Other mods**, to confirm once the version is chosen: JEI and Jade; FTB Quests, Teams and Library; a cooking mod
-(Farmer's Delight or similar); a fishing mod; storage (Sophisticated Backpacks); Create: Aeronautics, Sable and a
-buoyancy add-on (option A) or Storms (option B).
+**Other mods**, to confirm for 26.1.2: JEI and Jade; FTB Quests, Teams and Library; a cooking mod (Farmer's Delight
+or similar); a fishing mod; storage (Sophisticated Backpacks); Storms.
+
+### The sailing raft
+
+Built in `mod/src/main/java/dev/adrift/raft/` (the prototype, milestone 1):
+
+- **The Helm** (`HelmBlock`) faces the way the raft sails. Right-clicking it sets sail (`RaftAssembly.setSail`): it
+  finds the water below, then everything joined to the helm face to face above the water's surface, up to 256 blocks.
+  It refuses a raft that's aground, too big, or still joined to the land. The blocks, with their block entities' data,
+  go into a `RaftEntity`, and come out of the world without dropping anything.
+- **The raft entity** (`RaftEntity`) turns about the helm. On the server it steers by its helmsman's keys (or
+  `/adrift raft go`), and stops if any block would hit something or its floor would leave the water.
+- **Standing on it:** each block (a stack of blocks with the same footprint shares one) is a collision box, a
+  `RaftPart`, so the game's own collision lets players walk, bump into walls and stand on the deck. Turned, each box is
+  the square around the turned block, close enough for full blocks, fences and walls. Each client carries its own
+  player along after everything has ticked, so the player glides with the raft. The server carries dropped items and
+  mobs. It lets players pass through the parts and stops counting them as flying (a mixin), since each player's own
+  client moves them on the deck.
+- **The helmsman** rides the raft, standing a block behind the helm; sneaking lets go.
+- **Drawing it** (`client/RaftRenderer`): each block is drawn as a falling block is, turned with the raft, with the
+  faces between raft blocks left out.
+- **Dropping anchor** (sneak and right-click the helm, or `/adrift raft anchor`) puts the blocks back turned to the
+  nearest quarter, restores the chests, and moves everyone aboard with them.
+
+**Known gaps:** chests and other blocks drawn as block entities don't show while sailing (they're back when anchored);
+machines don't run while sailing; the raft doesn't bob or rock; nothing yet stops a raft sailing into another one. How
+smooth it feels at a real frame rate, especially in multiplayer, needs the family to play it.
+
+**Testing:** `/adrift raft build` makes a small raft where you stand, `sail`, `go <speed> <turn>`, `anchor` and `info`
+try it out. `tools/raft_test.sh` runs the whole thing in game: a dedicated server with a flat ocean, and a client whose
+test driver (`client/RaftTestDriver`, only with ADRIFT_TEST set) builds a raft, walks the player around its deck while
+it sails and turns, steers from the helm, drops anchor, and logs and screenshots each step.
 
 ## Milestones
 
-1. **The sailing test** (decision 1), then the version.
-2. **Skeleton:** the packwiz pack and an empty companion mod that builds.
+1. **The sailing raft prototype.** Built: a raft that sets sail, carries everyone on it, steers and drops anchor.
+2. **Skeleton:** the packwiz pack around the companion mod.
 3. **Day one:** the ocean world, the starting raft, the hook and flotsam, raft planks.
 4. **Staying alive:** water, the still, food, thirst.
 5. **The predator.**
 6. **Islands, reefs and wrecks.**
-7. **Sailing** (option A) or voyages (option B).
+7. **Sailing for real:** sails and engines that set the top speed, the anchor as an item, rafts that rock in a storm.
 8. **The story:** notes, logbooks, quests, the ending.
 9. **Polish:** art, sounds, music, a title screen.
 
@@ -180,9 +212,9 @@ Each milestone is playable on its own, so the family can try it and steer the ne
 
 ## Everything to decide
 
-1. Real sailing on 1.21.1, or voyages on 26.1.2 with Storms (after the sailing test).
-2. The story's premise and its ending.
-3. The predator, and its name.
-4. How hard: dying, and whether thirst is in.
-5. Whether crewmates can revive each other.
-6. Names for anything else the boys want to name: the islands, the raft gear, the first note's author.
+1. The story's premise and its ending.
+2. The predator, and its name.
+3. How hard: dying, and whether thirst is in.
+4. Whether crewmates can revive each other.
+5. Names for anything else the boys want to name: the islands, the raft gear, the first note's author.
+6. How the sailing raft feels, once the family has tried it.
