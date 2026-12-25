@@ -1,0 +1,85 @@
+hash-format = "sha256"
+
+[[files]]
+file = "config/fancymenu/customizablemenus.txt"
+hash = "8acd25d14f84e85bdf8f56f877a684d680ace1eae712d4400b14214fc2039e2e"
+
+[[files]]
+file = "config/fancymenu/customization/adrift_create_world_screen.txt"
+hash = "605b176efe6e5e46c8a8d612f431c0e4ee08ad9fd58c7ca5208a08f6de071301"
+
+[[files]]
+file = "config/fancymenu/customization/adrift_direct_join_server_screen.txt"
+hash = "5f31a53704cb2dc41e2219a4306df039cccc425198cb4334e65d5d1e282047eb"
+
+[[files]]
+file = "config/fancymenu/customization/adrift_edit_server_screen.txt"
+hash = "ab780a8db467765dd9d949392a4d0d5a29a742bcae51c35e7c962662d4a20327"
+
+[[files]]
+file = "config/fancymenu/customization/adrift_edit_world_screen.txt"
+hash = "1c246da21bbe80126613335a0513ac0c874981f99f0113364e4dac83f745d356"
+
+[[files]]
+file = "config/fancymenu/customization/adrift_join_multiplayer_screen.txt"
+hash = "be8264242cac5833b1e55bf7640021c950db625018375dd62b0db4fc759b5535"
+
+[[files]]
+file = "config/fancymenu/customization/adrift_level_loading_screen.txt"
+hash = "74ff73bfb727740954a43105a56483246981ca941723384359d7950a74933c70"
+
+[[files]]
+file = "config/fancymenu/customization/adrift_message_screen.txt"
+hash = "65d72e22857fd4912997e86869a304448b72f1e80b1329d5896c5f32ca552fb3"
+
+[[files]]
+file = "config/fancymenu/customization/adrift_progress_screen.txt"
+hash = "ca82635eac93535adaed0cd741bc029ce277450491a06ffba9ee7b30e27eb2a0"
+
+[[files]]
+file = "config/fancymenu/customization/adrift_safety_screen.txt"
+hash = "03884221279cca533bd73a9d379f1555757554a643d2b95c7259419ad21e219e"
+
+[[files]]
+file = "config/fancymenu/customization/adrift_select_world_screen.txt"
+hash = "4983a1d0be2d86896f416ff7ce3d303e884ca2f0cf1fd818536c622943537ac4"
+
+[[files]]
+file = "config/fancymenu/customization/adrift_title_screen.txt"
+hash = "23427bdfa844273b7a0f57ddd2ffc6e47b49b369bca4895cb946f6b7e5a39b60"
+
+[[files]]
+file = "config/fancymenu/options.txt"
+hash = "01384dc21b2674b9da92596efdefb1da87e0edf160ce97e8e815f0e065f93acf"
+
+[[files]]
+file = "config/fml/adrift-loading.png"
+hash = "f2f0ac006dcd208ad8f4a2364b2db12948871eca55be3f92fa28953b96740aa0"
+
+[[files]]
+file = "config/fml/theme-darkmode.json"
+hash = "638c07e9f6925f07dfde2ae8ccb036a5d4da5b5d59af3e409060128add9ca15f"
+
+[[files]]
+file = "config/fml/theme-default.json"
+hash = "48dfed8453b5b3336a3ebe5cbae476c5774eac3507f6743621f5ff26af0519dc"
+
+[[files]]
+file = "mods/drippy-loading-screen.pw.toml"
+hash = "f9af6e148c25fa487bb740ac939b47bc9106acf233bd030121bae3896830794c"
+metafile = true
+
+[[files]]
+file = "mods/fancymenu.pw.toml"
+hash = "d1697050e32997664a19bba5a416e2dd1b0275af0bc2cf3ee786ea74dfa4dcd6"
+metafile = true
+
+[[files]]
+file = "mods/konkrete.pw.toml"
+hash = "01b7b91829fdaa0283035295e022d76a23e5315cdf74c0926f1670c0135c55f1"
+metafile = true
+
+[[files]]
+file = "mods/melody.pw.toml"
+hash = "95aed3a748b3bb244b11b6a9328d1bf09440a2ed61ff12a3f644a9761610773f"
+metafile = true

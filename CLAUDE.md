@@ -13,3 +13,8 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   place, the furnace screen stays open while sailing and the furnace smelts, the helm steers, the chest's drop lands on
   the deck, the core won't break, and the server logs no "moved wrongly" or kicks.
 - When the raft's behaviour changes, update "The sailing raft" in DESIGN.md.
+- The pack: after changing anything under `config/`, `mods/` or the other pack files, refresh `index.toml` and
+  `pack.toml` (`packwiz refresh`; in the cloud sessions, which have no packwiz, `python3 tools/refresh_index.py`, which
+  writes the same). Keep MODS.md up to date with the pack's mods and config settings.
+- The key art (`config/fml/adrift-loading.png`) is used by NeoForge's loading screen theme, every FancyMenu layout, and
+  the companion mod's scaled copy: when it changes, run `python3 tools/menu_art.py`.

@@ -9,7 +9,9 @@
     "ServerLevelAccessor",
     "ServerLevelMixin"
   ],
-  "client": [],
+  "client": [
+    "client.ScreenPanoramaMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

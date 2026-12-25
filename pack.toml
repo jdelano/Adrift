@@ -1,0 +1,13 @@
+name = "Adrift"
+author = "jdelano"
+version = "0.1.0"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "44c60e3aa784fb31dde9769dbe693f6d014683680508aa345b19dd32de94c153"
+
+[versions]
+minecraft = "26.1.2"
+neoforge = "26.1.2.130"

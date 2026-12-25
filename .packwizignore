@@ -1,0 +1,14 @@
+# Repo files that are not part of the pack
+README.md
+DESIGN.md
+MODS.md
+CLAUDE.md
+LICENSE
+.github/
+.gitignore
+.gitattributes
+.packwizignore
+*.zip
+tools/
+# The companion mod's source: it reaches the pack as a jar, not as files
+mod/

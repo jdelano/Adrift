@@ -172,6 +172,9 @@ generators that write the quests and recipes.
 gear (still, rain catcher, nets), thirst, the predator, islands, reefs and wrecks (structures), salvaged plans, the sea
 chart, story items, and the sailing raft.
 
+**Started:** the pack's files at the repository's root, with its menus dressed in the key art (the early loading
+screen, FancyMenu's title screen and menus, and the companion mod behind every other menu; see MODS.md).
+
 **Other mods**, to confirm for 26.1.2: JEI and Jade; FTB Quests, Teams and Library; a cooking mod (Farmer's Delight
 or similar); a fishing mod; storage (Sophisticated Backpacks); Storms.
 
@@ -224,7 +227,7 @@ tries to break the core, and logs and screenshots each step.
 
 1. **The sailing raft prototype.** Built: a raft that's always a ship, its blocks in the hold where machines work, which
    carries everyone on it and steers, with the 3×3 core everyone starts on.
-2. **Skeleton:** the packwiz pack around the companion mod.
+2. **Skeleton:** the packwiz pack around the companion mod. Started: the pack's files and its dressed menus.
 3. **Day one:** the ocean world, the starting raft, the hook and flotsam, raft planks.
 4. **Staying alive:** water, the still, food, thirst.
 5. **The predator.**
