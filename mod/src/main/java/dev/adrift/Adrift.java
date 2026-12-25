@@ -1,7 +1,10 @@
 package dev.adrift;
 
 import com.mojang.logging.LogUtils;
+import dev.adrift.hold.RaftWorld;
 import dev.adrift.raft.RaftCommands;
+import dev.adrift.raft.RaftEvents;
+import dev.adrift.raft.RaftNet;
 import dev.adrift.registry.ModRegistry;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
@@ -18,6 +21,9 @@ public final class Adrift {
 
     public Adrift(IEventBus modBus, ModContainer container) {
         ModRegistry.register(modBus);
+        RaftWorld.register(modBus, NeoForge.EVENT_BUS);
+        RaftNet.register(modBus);
+        RaftEvents.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(RaftCommands::register);
     }
 

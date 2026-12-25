@@ -1,7 +1,7 @@
 #!/bin/bash
-# The sailing raft's in-game test: a fresh flat-ocean world on a dedicated server, and a client whose test driver
-# (mod/src/main/java/dev/adrift/client/RaftTestDriver.java) builds a raft, sails it with the player walking about on
-# deck, steers from the helm and drops anchor. Needs JAVA_HOME set to a JDK 25 and xvfb-run.
+# The raft's in-game test: a fresh flat-ocean world on a dedicated server, and a client whose test driver
+# (mod/src/main/java/dev/adrift/client/RaftTestDriver.java) joins onto the raft's core, builds on it, sails with a
+# furnace smelting, steers from the helm, and breaks blocks. Needs JAVA_HOME set to a JDK 25 and xvfb-run.
 #
 # Logs go to mod/build/raft-test/ (grep the client's for "[adrift-test]"), screenshots to mod/run/screenshots/adrift_*.
 # Errors from OpenAL/ALSA and the X11 cursor are expected in a headless run.
@@ -47,5 +47,5 @@ echo "client exited with $?"
 stop_server
 
 grep "\[adrift-test\]" "$LOGS/client.log" | sed 's/.*\[adrift-test\] //'
-grep "\[CHAT\].*block data" "$LOGS/client.log" | sed 's/.*\[CHAT\] /chest after anchoring: /'
+grep "\[CHAT\].*block data" "$LOGS/client.log" | sed 's/.*\[CHAT\] /the furnace in the hold after the voyage: /'
 echo "server warnings (moved wrongly, kicked): $(grep -ci 'moved wrongly\|kicked' "$LOGS/server.log")"

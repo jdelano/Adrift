@@ -4,8 +4,6 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -17,8 +15,8 @@ import net.neoforged.neoforge.entity.PartEntity;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One collision box of a raft under sail: what players stand on and bump into, and what they right-click. The raft
- * places each part every tick.
+ * One collision box of a raft's ship: what players and mobs stand on and bump into. The ship places each part every
+ * tick.
  *
  * <p>On the server, players pass through the parts: each player's own client moves them on the deck and the server
  * takes its word, as it would for a player on a boat. Mobs and dropped items collide on both sides.
@@ -69,14 +67,10 @@ public class RaftPart extends PartEntity<RaftEntity> {
         return level().isClientSide() || !(other instanceof Player);
     }
 
+    /** Not picked by the crosshair: the client aims at the raft's blocks themselves (client/RaftInput). */
     @Override
     public boolean isPickable() {
-        return active;
-    }
-
-    @Override
-    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
-        return active ? getParent().interactAt(blocks, player, hand) : InteractionResult.PASS;
+        return false;
     }
 
     @Override

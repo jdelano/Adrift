@@ -9,6 +9,7 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   cloud sessions).
 - In-game check: `tools/raft_test.sh` (needs `xvfb-run`). It prints the test driver's `[adrift-test]` lines; logs are in
   `mod/build/raft-test/`, screenshots in `mod/run/screenshots/adrift_*.png`. A change to the raft should keep every
-  step passing: the player stays aboard and stops at the rails, steering moves and turns the raft, the chest keeps its
-  contents through a voyage, and the server logs no "moved wrongly" or kicks.
+  step passing: the player joins onto the core and stays aboard throughout, planks lash on, the furnace, chest and helm
+  place, the furnace screen stays open while sailing and the furnace smelts, the helm steers, the chest's drop lands on
+  the deck, the core won't break, and the server logs no "moved wrongly" or kicks.
 - When the raft's behaviour changes, update "The sailing raft" in DESIGN.md.

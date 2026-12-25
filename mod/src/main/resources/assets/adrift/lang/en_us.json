@@ -3,13 +3,7 @@
   "block.adrift.raft_plank": "Raft Plank",
   "block.adrift.helm": "Helm",
   "entity.adrift.raft": "Raft",
-  "message.adrift.set_sail": "Under sail! Right-click the helm to steer; sneak and right-click it to drop anchor.",
   "message.adrift.steer": "Forward and back for speed, left and right to turn. Sneak to let go of the wheel.",
-  "message.adrift.drop_anchor": "Anchor dropped.",
-  "message.adrift.no_helm": "That isn't a helm.",
-  "message.adrift.not_on_water": "The raft has to be on water to sail.",
-  "message.adrift.too_big": "Too big to sail, or still tied to the land: a raft can have up to %s blocks.",
-  "message.adrift.too_complex": "Too many odd shapes on board to sail.",
-  "message.adrift.aground": "The raft is aground.",
-  "message.adrift.no_room": "Something's in the way: no room to drop anchor here."
+  "block.adrift.raft_core": "Raft Core",
+  "message.adrift.no_raft": "This helm isn't on a raft."
 }

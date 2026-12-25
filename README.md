@@ -8,16 +8,16 @@ questions still to decide.
 - `tools/` holds scripts (the raft's in-game test).
 - The packwiz pack around the mod comes next.
 
-## The sailing raft
+## The raft
 
-Build a raft of Raft Planks (they go straight onto the water), put a Helm on it facing the way to go, and right-click
-the Helm to set sail. Right-click it again to steer (forward and back for speed, left and right to turn, sneak to let
-go); sneak and right-click it to drop anchor. Everything joined to the Helm above the water sails with it, and everyone
-standing on it is carried along.
+Everyone starts on the raft's 3×3 core, which nothing can break. Put Raft Planks on the water beside it to grow it,
+build anything on it, and put down a Helm facing the way to go: right-click the Helm to steer (forward and back for
+speed, left and right to turn, sneak to let go). The raft's real blocks are kept in a dimension of their own, the hold,
+where they never move, so furnaces, pipes and machines keep working while it sails.
 
 ## Building and testing
 
 - Build: `cd mod && ./gradlew build`, with `JAVA_HOME` set to a JDK 25.
-- Try it: `./gradlew runClient`, make a world, and use `/adrift raft build`, `sail`, `go <speed> <turn>`, `anchor`
-  and `info`.
+- Try it: `./gradlew runClient` and make a world: you start on the raft. `/adrift raft go <speed> <turn>` and `info`
+  help testing.
 - The in-game test: `tools/raft_test.sh`.

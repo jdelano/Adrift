@@ -1,6 +1,7 @@
 package dev.adrift.raft;
 
 import com.mojang.serialization.MapCodec;
+import dev.adrift.hold.RaftWorld;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -15,8 +16,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * The raft's helm. Right-click it to set sail: everything joined to it above the water becomes one ship (see
- * {@link RaftAssembly}). It faces the way the raft sails, the way the player faced when placing it.
+ * The raft's helm: right-click it to take the wheel and steer the raft. It faces the way the raft sails, the way the
+ * player faced when placing it. Like every block of a raft, it's really in the hold, so it finds its raft's ship there.
  */
 public class HelmBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<HelmBlock> CODEC = simpleCodec(HelmBlock::new);
@@ -44,8 +45,13 @@ public class HelmBlock extends HorizontalDirectionalBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level instanceof ServerLevel serverLevel) {
-            Component problem = RaftAssembly.setSail(serverLevel, pos);
-            player.sendOverlayMessage(problem != null ? problem : Component.translatable("message.adrift.set_sail"));
+            RaftEntity ship = RaftWorld.get(serverLevel.getServer()).shipFor(pos);
+            if (ship == null) {
+                player.sendOverlayMessage(Component.translatable("message.adrift.no_raft"));
+            } else {
+                ship.takeHelm(player, pos.subtract(ship.origin()), state.getValue(FACING));
+                player.sendOverlayMessage(Component.translatable("message.adrift.steer"));
+            }
         }
         return InteractionResult.SUCCESS;
     }

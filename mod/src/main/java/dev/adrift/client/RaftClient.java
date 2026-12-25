@@ -2,8 +2,10 @@ package dev.adrift.client;
 
 import dev.adrift.Adrift;
 import dev.adrift.raft.RaftEntity;
+import dev.adrift.raft.RaftNet;
 import dev.adrift.registry.ModRegistry;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -11,6 +13,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 
 /**
  * The raft on the client: its renderer, and carrying this client's own player along when the raft moves under them.
@@ -26,6 +29,15 @@ public final class RaftClient {
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModRegistry.RAFT.get(), RaftRenderer::new);
+    }
+
+    /** Changes to a raft's blocks, from the server. */
+    @SubscribeEvent
+    public static void onRegisterPayloads(RegisterClientPayloadHandlersEvent event) {
+        event.register(RaftNet.Blocks.TYPE, (blocks, context) -> {
+            ClientLevel level = Minecraft.getInstance().level;
+            if (level != null && level.getEntity(blocks.ship()) instanceof RaftEntity ship) ship.applyChanges(blocks.full(), blocks.changes());
+        });
     }
 
     /** The raft this client's player was steering last tick, if any. */

@@ -4,7 +4,10 @@
   "package": "dev.adrift.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "ServerGamePacketListenerImplAccessor"
+    "PlayerMixin",
+    "ServerGamePacketListenerImplAccessor",
+    "ServerLevelAccessor",
+    "ServerLevelMixin"
   ],
   "client": [],
   "injectors": {

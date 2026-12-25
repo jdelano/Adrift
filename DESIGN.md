@@ -5,12 +5,14 @@ marked **Decide:**, and they're all collected at the end.
 
 ## The pitch
 
-You wake on four planks lashed together, in the middle of an ocean with no land in sight. Things float past: driftwood,
+You wake on a 3×3 raft in the middle of an ocean with no land in sight. Things float past: driftwood,
 seaweed, scraps of metal, now and then a barrel. Throw a hook, reel them in, and start building. The raft grows into a
 home, the home learns to sail, and the sea turns out to hold islands, reefs, wrecks and a mystery about how you got
 here and how to get home.
 
-It plays in co-op from the first minute: one raft, a few castaways, everyone pulling their weight.
+It plays in co-op from the first minute: one raft, a few castaways, everyone pulling their weight. Think of an ocean
+tech pack, a raft that grows from a few planks into a floating base full of machines (John's comparison is Seaopolis),
+except this raft is always under way: it sails and turns, and the story takes it somewhere.
 
 **Adrift is its own game.** It's an ocean-survival pack in the same genre as other raft games, but its story, creatures,
 places, items and art are all ours. Nothing is copied from any existing game.
@@ -22,24 +24,30 @@ the others.
 
 ### 1. How the raft sails
 
-**Decided (John's call): our own sailing raft, on Minecraft 26.1.2.** Minecraft blocks don't move, and the mods that
-turn a build into a moving ship (Valkyrien Skies, Create: Aeronautics) have no official 26.1 release. They also do far
-more than a raft needs: any shape, tipping and rolling in every direction, physics, crashes. Adrift's companion mod
-moves its own raft instead, which is a much smaller job, and keeps the pack on 26.1.2 with John's Storms mod.
+**Decided (John's calls): our own sailing raft, on Minecraft 26.1.2, with its blocks kept in a hold where machines
+work.** Minecraft blocks don't move, and the mods that turn a build into a moving ship (Valkyrien Skies, Create:
+Aeronautics) have no official 26.1 release; they also do far more than a raft needs. Adrift's companion mod sails its
+own raft instead, and keeps the pack on 26.1.2 with John's Storms mod.
 
-How it works (built: see "The sailing raft" under How it's built):
+The raft is always a ship; it never turns back into ordinary blocks in the world:
 
-- **Anchored,** the raft is ordinary blocks: build on it, and chests, the grill and the still work as anywhere.
-- **Setting sail** at the helm lifts everything joined to it above the water into one moving object, which draws the
-  blocks, carries everyone and everything standing on it, and glides across the water.
+- **The hold:** the raft's real blocks live in a dimension of their own, each raft in its own region, where they never
+  move. Machines, pipes, cables and multiblocks work there as anywhere, in one fixed set of coordinates, whether
+  anyone is near or not (John's idea: the raft as the one world where machines work).
+- **The ship** sails the ocean, drawing the hold's blocks where it is (chests and machines included), carrying
+  everyone and everything standing on it.
+- **Everything players do to it happens in the hold:** right-clicking a block (opening a furnace, placing a block
+  against one), lashing a raft plank onto the water beside the raft, breaking a block. Screens stay open while it
+  sails, sounds play where the raft is, and drops land on its deck.
 - **At the helm,** a player steers: forward and back for speed, left and right to turn. Others walk about the deck,
-  fish off the side, or go below.
-- **Dropping anchor** puts the blocks back into the world where the raft stopped, turned to the nearest quarter, with
-  everything still in the chests.
+  work the machines, fish off the side.
+- **The core:** every raft starts as a 3×3 of planks that nothing can break, the predator included (John's call), and
+  everyone spawns, and respawns, on it.
 
 Turned down, for the record: Minecraft 1.21.1 with Create: Aeronautics and Sable (real physics, but no Storms and an
 older Minecraft), voyages (the raft jumps to where it's going after a few minutes at sea, but never moves under you),
-and waiting for a 26.1 release of Valkyrien Skies or Create: Aeronautics.
+waiting for a 26.1 release of Valkyrien Skies or Create: Aeronautics, and the first prototype's anchoring (the raft
+became ordinary blocks when it stopped, so machines only worked at anchor).
 
 ### 2. The story
 
@@ -91,7 +99,7 @@ backs off after a hit, dying puts you back on the raft with your things), with a
 
 ## The first hour
 
-1. **Spawn** on a 2×2 raft with a **hook**, a cup and a note in your pocket (the story's first page).
+1. **Spawn** on the raft's 3×3 core with a **hook**, a cup and a note in your pocket (the story's first page).
 2. **Hook flotsam:** throw the hook, reel in driftwood, seaweed, scrap and the odd barrel (random supplies: rope, cloth,
    food, a tool, sometimes a salvaged plan).
 3. **Grow the raft:** a mallet lashes new raft planks on the water, only next to planks you already have.
@@ -112,12 +120,14 @@ backs off after a hit, dying puts you back on the raft with your things), with a
 
 ## The raft
 
+- **The core** is the 3×3 every raft starts as; nothing can break it.
 - **Raft planks** float on water and are lashed on with the mallet, next to existing planks. Ordinary Minecraft blocks
-  (walls, roofs, stairs, chests, beds) can be built on top.
+  (walls, roofs, stairs, chests, beds, machines) can be built on top, and below the waterline.
 - **Edge planks** are the predator's target. Reinforced planks (with scrap metal) resist it.
 - **Raft gear:** rain catcher, still, grill, nets, planters for crops, a hammock, storage, a chart table, an anchor, a
   sail, later an engine.
-- **Size:** up to 256 blocks can set sail at once for now. The bigger the raft, the more there is to guard.
+- **Size:** up to 48 blocks out from the core each way, 16 below the waterline and 48 above, for now. The bigger the raft,
+  the more there is to guard.
 
 ## Exploring
 
@@ -167,44 +177,60 @@ or similar); a fishing mod; storage (Sophisticated Backpacks); Storms.
 
 ### The sailing raft
 
-Built in `mod/src/main/java/dev/adrift/raft/` (the prototype, milestone 1):
+Built in `mod/src/main/java/dev/adrift/` (the prototype, milestone 1):
 
-- **The Helm** (`HelmBlock`) faces the way the raft sails. Right-clicking it sets sail (`RaftAssembly.setSail`): it
-  finds the water below, then everything joined to the helm face to face above the water's surface, up to 256 blocks.
-  It refuses a raft that's aground, too big, or still joined to the land. The blocks, with their block entities' data,
-  go into a `RaftEntity`, and come out of the world without dropping anything.
-- **The raft entity** (`RaftEntity`) turns about the helm. On the server it steers by its helmsman's keys (or
+- **The hold** (`hold/Hold`, `data/adrift/dimension/hold.json`): an empty dimension with the overworld's day, night and
+  weather and an ocean biome. Raft *n*'s region is centred 24,000,000 + 4096*n* blocks east and 24,000,000 south, at
+  height 100, where nothing else ever is, so a position in the hold says which raft it belongs to. Every raft's region
+  stays loaded (a chunk ticket), so its machines run wherever its players are.
+- **The rafts** (`hold/RaftWorld`, saved with the world): a new world launches raft 0, its core in the hold and its
+  ship at the world's spawn. Players are put on its deck when they first join and when they respawn, and held there
+  for a few seconds, until the deck has reached their screen.
+- **The ship** (`raft/RaftEntity`) turns about the middle of the core. It reads the raft's blocks from the hold as it
+  loads, and hears of every change there through the hold's block updates (a mixin on `sendBlockUpdated`), which it
+  passes to its players with the block entities' data. On the server it steers by its helmsman's keys (or
   `/adrift raft go`), and stops if any block would hit something or its floor would leave the water.
-- **Standing on it:** each block (a stack of blocks with the same footprint shares one) is a collision box, a
-  `RaftPart`, so the game's own collision lets players walk, bump into walls and stand on the deck. Turned, each box is
-  the square around the turned block, close enough for full blocks, fences and walls. Each client carries its own
-  player along after everything has ticked, so the player glides with the raft. The server carries dropped items and
-  mobs. It lets players pass through the parts and stops counting them as flying (a mixin), since each player's own
-  client moves them on the deck.
-- **The helmsman** rides the raft, standing a block behind the helm; sneaking lets go.
-- **Drawing it** (`client/RaftRenderer`): each block is drawn as a falling block is, turned with the raft, with the
-  faces between raft blocks left out.
-- **Dropping anchor** (sneak and right-click the helm, or `/adrift raft anchor`) puts the blocks back turned to the
-  nearest quarter, restores the chests, and moves everyone aboard with them.
+- **Standing on it:** each block (a stack with the same footprint shares one) is a collision box, a `RaftPart`, so the
+  game's own collision lets players walk, bump into walls and stand on the deck. Turned, each box is the square around
+  the turned block, close enough for full blocks, fences and walls. Each client carries its own player along after
+  everything has ticked; the server carries dropped items and mobs, lets players pass through the parts, and stops
+  counting them as flying (a mixin), since each player's own client moves them on the deck.
+- **Aiming at it** (`client/RaftInput`): the crosshair can't find blocks that are really in the hold, so the client
+  traces the player's line of sight through the ship in its own frame. A click on a raft block (or on the water beside
+  it, with a raft plank) goes to the server, which does it in the hold (`raft/RaftInteraction`): the player is moved
+  into the hold for that moment and turned into the raft's frame, so the game's own code places, uses and breaks
+  blocks there. Breaking takes as long as anywhere. Reach to hold blocks is measured to where they are on the ocean (a
+  mixin), so menus stay open while the raft sails.
+- **What happens in the hold, at sea** (`raft/RaftEvents`, the `ServerLevel` mixin): sounds and level events (a block
+  breaking) play where the raft is, and anything that appears in the hold (a broken block's drop) washes up on the deck.
+- **The helmsman** rides the ship, standing a block behind the helm; sneaking lets go.
+- **Drawing it** (`client/RaftRenderer`): each block is drawn as a falling block is, and each block entity through its
+  own renderer, turned with the ship, lit from where it is on the ocean.
 
-**Known gaps:** chests and other blocks drawn as block entities don't show while sailing (they're back when anchored);
-machines don't run while sailing; the raft doesn't bob or rock; nothing yet stops a raft sailing into another one. How
-smooth it feels at a real frame rate, especially in multiplayer, needs the family to play it.
+**Known gaps:** blocks' own client-side effects (a furnace's crackle and smoke, a torch's flame) don't show on the
+ship; no outline or crack on the raft block being aimed at or broken; buckets and other items that work on the world
+around you act on the ocean, not the raft; machines that need the world around them (pumps, fishing nets, rain
+collectors) see the hold's empty air; the ship doesn't bob or rock; only raft 0 exists; nothing stops two ships
+sailing into each other. How it feels at a real frame rate, especially in multiplayer, needs the family to play it.
+How well other mods' machines (Mekanism and the rest) take to the hold needs testing with each.
 
-**Testing:** `/adrift raft build` makes a small raft where you stand, `sail`, `go <speed> <turn>`, `anchor` and `info`
-try it out. `tools/raft_test.sh` runs the whole thing in game: a dedicated server with a flat ocean, and a client whose
-test driver (`client/RaftTestDriver`, only with ADRIFT_TEST set) builds a raft, walks the player around its deck while
-it sails and turns, steers from the helm, drops anchor, and logs and screenshots each step.
+**Testing:** `/adrift raft go <speed> <turn>` and `info` try it out. `tools/raft_test.sh` runs it in game: a dedicated
+server with a flat ocean, and a client whose test driver (`client/RaftTestDriver`, only with ADRIFT_TEST set) joins
+onto the core, lashes planks on, places a furnace, a chest and a helm, loads the furnace, opens it and sails with it
+open, steers from the helm, checks the furnace smelted on the way, breaks the chest and finds its drop on the deck,
+tries to break the core, and logs and screenshots each step.
 
 ## Milestones
 
-1. **The sailing raft prototype.** Built: a raft that sets sail, carries everyone on it, steers and drops anchor.
+1. **The sailing raft prototype.** Built: a raft that's always a ship, its blocks in the hold where machines work, which
+   carries everyone on it and steers, with the 3×3 core everyone starts on.
 2. **Skeleton:** the packwiz pack around the companion mod.
 3. **Day one:** the ocean world, the starting raft, the hook and flotsam, raft planks.
 4. **Staying alive:** water, the still, food, thirst.
 5. **The predator.**
 6. **Islands, reefs and wrecks.**
-7. **Sailing for real:** sails and engines that set the top speed, the anchor as an item, rafts that rock in a storm.
+7. **Sailing for real:** sails and engines that set the top speed, an anchor to hold the raft still, rafts that rock in
+   a storm, and the hold copying the ocean around the raft (water under the floor) for pumps and nets.
 8. **The story:** notes, logbooks, quests, the ending.
 9. **Polish:** art, sounds, music, a title screen.
 

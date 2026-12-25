@@ -1,0 +1,106 @@
+package dev.adrift.raft;
+
+import dev.adrift.hold.Hold;
+import dev.adrift.registry.ModRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * What players do to a raft's blocks, done to the real blocks in the hold: using them (opening a furnace, placing a
+ * block against one), lashing new planks on at the waterline, and breaking them. Each checks the player can reach the
+ * block where it is on the ocean.
+ *
+ * <p>The game's own code does the work, pointed at the hold: the player is in the hold for the moment (so a block
+ * placed goes there, and a block broken there drops its items there, which then wash up on the raft, see RaftEvents),
+ * and turned into the raft's frame, so a block placed faces the way the player faces on the deck.
+ */
+public final class RaftInteraction {
+    /** How far beyond their normal reach players can still get at a raft's block (the ship moves between ticks). */
+    private static final double SLACK = 1.5;
+
+    private RaftInteraction() {}
+
+    private static ServerLevel hold(ServerPlayer player) {
+        return player.level().getServer().getLevel(Hold.HOLD);
+    }
+
+    private static boolean reaches(ServerPlayer player, RaftEntity ship, BlockPos local) {
+        if (ship.level() != player.level()) return false;
+        Vec3 at = ship.localToWorld(new Vec3(local.getX(), local.getY() + 0.5, local.getZ()));
+        double range = player.blockInteractionRange() + SLACK;
+        return at.distanceToSqr(player.getEyePosition()) < range * range;
+    }
+
+    /**
+     * Runs {@code action} with the player in the hold for the moment (the game builds what an item does from the
+     * player's own level) and turned into the raft's frame, then puts them back.
+     */
+    private static <T> T inHold(ServerPlayer player, RaftEntity ship, java.util.function.Supplier<T> action) {
+        ServerLevel was = player.level();
+        float yaw = player.getYRot();
+        player.setServerLevel(hold(player));
+        player.setYRot(yaw - ship.getYRot());
+        try {
+            return action.get();
+        } finally {
+            player.setYRot(yaw);
+            player.setServerLevel(was);
+        }
+    }
+
+    /** Right-clicking a face of one of the raft's blocks. If the block (and the item on it) does nothing, the item is used as usual. */
+    public static void use(ServerPlayer player, RaftEntity ship, BlockPos local, Direction face, Vec3 hit, InteractionHand hand) {
+        if (!reaches(player, ship, local) || ship.blockAt(local).isAir()) return;
+        ServerLevel hold = hold(player);
+        BlockPos origin = ship.origin();
+        BlockHitResult target = new BlockHitResult(new Vec3(origin.getX() + hit.x, origin.getY() + hit.y, origin.getZ() + hit.z), face, origin.offset(local), false);
+        ItemStack stack = player.getItemInHand(hand);
+        InteractionResult result = inHold(player, ship, () -> player.gameMode.useItemOn(player, hold, stack, hand, target));
+        dev.adrift.Adrift.LOGGER.debug("{} used {} on raft block {}: {}", player.getPlainTextName(), stack, local, result);
+        if (result instanceof InteractionResult.Success success && success.swingSource() == InteractionResult.SwingSource.SERVER) {
+            player.swing(hand, true);
+        } else if (!result.consumesAction()) {
+            player.gameMode.useItem(player, player.level(), stack, hand);
+        }
+    }
+
+    /** Lashing a raft plank onto the water beside the raft: it joins the raft at its waterline, next to a block already there. */
+    public static void lash(ServerPlayer player, RaftEntity ship, BlockPos local, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!stack.is(ModRegistry.RAFT_PLANK_ITEM.get()) || local.getY() != 0 || !ship.blockAt(local).isAir()) return;
+        if (!reaches(player, ship, local)) return;
+        boolean beside = false;
+        for (Direction side : Direction.Plane.HORIZONTAL) beside |= !ship.blockAt(local.relative(side)).isAir();
+        if (!beside) return;
+        ServerLevel hold = hold(player);
+        BlockPos at = ship.origin().offset(local);
+        if (!Hold.inRegion(ship.origin(), at) || !hold.getBlockState(at).canBeReplaced()) return;
+        BlockState plank = ModRegistry.RAFT_PLANK.get().defaultBlockState();
+        hold.setBlock(at, plank, Block.UPDATE_ALL);
+        hold.playSound(null, at, plank.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
+        if (!player.hasInfiniteMaterials()) stack.shrink(1);
+        player.swing(hand, true);
+    }
+
+    /** Breaking one of the raft's blocks (the client times it, as for any block). The core can't be broken. */
+    public static void breakBlock(ServerPlayer player, RaftEntity ship, BlockPos local) {
+        if (!reaches(player, ship, local)) return;
+        ServerLevel hold = hold(player);
+        BlockPos at = ship.origin().offset(local);
+        BlockState state = hold.getBlockState(at);
+        if (state.isAir() || state.getDestroySpeed(hold, at) < 0) return;
+        inHold(player, ship, () -> player.gameMode.destroyBlock(at));
+        if (!hold.getBlockState(at).isAir()) hold.playSound(null, at, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.5F, 1.0F);
+    }
+}

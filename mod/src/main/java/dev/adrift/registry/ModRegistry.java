@@ -31,15 +31,19 @@ public final class ModRegistry {
     /** The raft's floor: placed straight onto the water, like a lily pad. */
     public static final DeferredBlock<Block> RAFT_PLANK = BLOCKS.registerSimpleBlock("raft_plank", () -> BlockBehaviour.Properties.of()
             .mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(1.5F, 3.0F).sound(SoundType.WOOD).ignitedByLava());
-    /** Sets sail: the raft it stands on becomes a ship, and drops anchor again. */
+    /** The raft's 3x3 heart, which every raft starts as: nothing can break it, the predator included. */
+    public static final DeferredBlock<Block> RAFT_CORE = BLOCKS.registerSimpleBlock("raft_core", () -> BlockBehaviour.Properties.of()
+            .mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noLootTable());
+    /** Where a player takes the wheel and steers the raft. */
     public static final DeferredBlock<HelmBlock> HELM = BLOCKS.registerBlock("helm", HelmBlock::new, () -> BlockBehaviour.Properties.of()
             .mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava());
 
     public static final DeferredItem<BlockItem> RAFT_PLANK_ITEM = ITEMS.registerItem("raft_plank",
             properties -> new PlaceOnWaterBlockItem(RAFT_PLANK.get(), properties.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> HELM_ITEM = ITEMS.registerSimpleBlockItem(HELM);
+    public static final DeferredItem<BlockItem> RAFT_CORE_ITEM = ITEMS.registerSimpleBlockItem(RAFT_CORE);
 
-    /** A raft under sail. While anchored, a raft is ordinary blocks; see {@link RaftEntity}. */
+    /** A raft's ship: the raft as it sails the ocean, drawn from its blocks in the hold. See {@link RaftEntity}. */
     public static final DeferredHolder<EntityType<?>, EntityType<RaftEntity>> RAFT = ENTITIES.registerEntityType("raft",
             RaftEntity::new, MobCategory.MISC, builder -> builder.sized(1.0F, 1.0F).noSummon().noLootTable().fireImmune()
                     .clientTrackingRange(16).updateInterval(1));
