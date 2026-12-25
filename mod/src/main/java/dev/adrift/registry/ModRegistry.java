@@ -1,7 +1,31 @@
 package dev.adrift.registry;
 
 import dev.adrift.Adrift;
+import com.mojang.serialization.Codec;
+import dev.adrift.raft.AnchorBlock;
 import dev.adrift.raft.HelmBlock;
+import com.mojang.serialization.MapCodec;
+import dev.adrift.survival.KelpBandageItem;
+import dev.adrift.survival.SaltSea;
+import net.neoforged.neoforge.common.world.BiomeModifier;
+import dev.adrift.survival.Survival;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.SoundActions;
+import net.neoforged.neoforge.fluids.BaseFlowingFluid;
+import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import dev.adrift.raft.RaftEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -27,6 +51,11 @@ public final class ModRegistry {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Adrift.MODID);
     public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(Adrift.MODID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Adrift.MODID);
+    public static final DeferredRegister<FluidType> FLUID_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, Adrift.MODID);
+    public static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, Adrift.MODID);
+    public static final DeferredRegister<MapCodec<? extends BiomeModifier>> BIOME_MODIFIERS = DeferredRegister.create(NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, Adrift.MODID);
+    public static final DeferredHolder<MapCodec<? extends BiomeModifier>, MapCodec<SaltSea>> SALT_SEA = BIOME_MODIFIERS.register("salt_sea", () -> SaltSea.CODEC);
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Adrift.MODID);
 
     /** The raft's floor: placed straight onto the water, like a lily pad. */
     public static final DeferredBlock<Block> RAFT_PLANK = BLOCKS.registerSimpleBlock("raft_plank", () -> BlockBehaviour.Properties.of()
@@ -38,10 +67,51 @@ public final class ModRegistry {
     public static final DeferredBlock<HelmBlock> HELM = BLOCKS.registerBlock("helm", HelmBlock::new, () -> BlockBehaviour.Properties.of()
             .mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava());
 
+    /** Dropped, it holds the raft where it is (see {@link AnchorBlock}). */
+    public static final DeferredBlock<AnchorBlock> ANCHOR = BLOCKS.registerBlock("anchor", AnchorBlock::new, () -> BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.HEAVY_CORE).noOcclusion().requiresCorrectToolForDrops());
+
+    // Fresh water: what quenches thirst. The ocean is Minecraft's own water, renamed Salt Water (see DESIGN.md).
+    public static final DeferredHolder<FluidType, FluidType> FRESH_WATER_TYPE = FLUID_TYPES.register("fresh_water", () -> new FluidType(
+            FluidType.Properties.create()
+                    .descriptionId("block.adrift.fresh_water")
+                    .fallDistanceModifier(0F)
+                    .canExtinguish(true)
+                    .canConvertToSource(true)
+                    .supportsBoating(true)
+                    .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                    .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
+                    .sound(SoundActions.FLUID_VAPORIZE, SoundEvents.FIRE_EXTINGUISH)
+                    .canHydrate(true)
+                    .isWaterLike(true)));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> FRESH_WATER = FLUIDS.register("fresh_water",
+            () -> new BaseFlowingFluid.Source(freshWater()));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_FRESH_WATER = FLUIDS.register("flowing_fresh_water",
+            () -> new BaseFlowingFluid.Flowing(freshWater()));
+    public static final DeferredBlock<LiquidBlock> FRESH_WATER_BLOCK = BLOCKS.registerBlock("fresh_water",
+            properties -> new LiquidBlock(FRESH_WATER.get(), properties), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER));
+
     public static final DeferredItem<BlockItem> RAFT_PLANK_ITEM = ITEMS.registerItem("raft_plank",
             properties -> new PlaceOnWaterBlockItem(RAFT_PLANK.get(), properties.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> HELM_ITEM = ITEMS.registerSimpleBlockItem(HELM);
     public static final DeferredItem<BlockItem> RAFT_CORE_ITEM = ITEMS.registerSimpleBlockItem(RAFT_CORE);
+    public static final DeferredItem<BlockItem> ANCHOR_ITEM = ITEMS.registerSimpleBlockItem(ANCHOR);
+    public static final DeferredItem<BucketItem> FRESH_WATER_BUCKET = ITEMS.registerItem("fresh_water_bucket",
+            properties -> new BucketItem(FRESH_WATER.get(), properties.craftRemainder(Items.BUCKET).stacksTo(1)));
+    /** Seawater in a bottle: drinking it makes thirst worse. Boil it (a furnace, smoker or campfire) for fresh water. */
+    public static final DeferredItem<Item> SALT_WATER_BOTTLE = ITEMS.registerItem("salt_water_bottle", properties -> new Item(properties
+            .stacksTo(16).component(DataComponents.CONSUMABLE, Consumables.defaultDrink().build()).usingConvertsTo(Items.GLASS_BOTTLE)));
+    public static final DeferredItem<KelpBandageItem> KELP_BANDAGE = ITEMS.registerItem("kelp_bandage", KelpBandageItem::new,
+            () -> new Item.Properties().stacksTo(16));
+
+    /** A player's thirst, 0 to {@link Survival#MAX_THIRST}, sent to their client for the thirst bar. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> THIRST = ATTACHMENTS.register("thirst", () -> AttachmentType
+            .builder(() -> (float) Survival.MAX_THIRST).serialize(Codec.FLOAT.fieldOf("thirst")).sync(ByteBufCodecs.FLOAT).build());
+    /** How far toward losing its next point a player's thirst is, 0 to 1. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> THIRST_DRAIN = ATTACHMENTS.register("thirst_drain", () -> AttachmentType
+            .builder(() -> 0.0F).serialize(Codec.FLOAT.fieldOf("drain")).build());
+    /** Dying of thirst. */
+    public static final ResourceKey<DamageType> DEHYDRATION = ResourceKey.create(Registries.DAMAGE_TYPE, Adrift.id("dehydration"));
 
     /** A raft's ship: the raft as it sails the ocean, drawn from its blocks in the hold. See {@link RaftEntity}. */
     public static final DeferredHolder<EntityType<?>, EntityType<RaftEntity>> RAFT = ENTITIES.registerEntityType("raft",
@@ -56,10 +126,18 @@ public final class ModRegistry {
 
     private ModRegistry() {}
 
+    private static BaseFlowingFluid.Properties freshWater() {
+        return new BaseFlowingFluid.Properties(FRESH_WATER_TYPE, FRESH_WATER, FLOWING_FRESH_WATER).block(FRESH_WATER_BLOCK).bucket(FRESH_WATER_BUCKET);
+    }
+
     public static void register(IEventBus modBus) {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
         TABS.register(modBus);
+        FLUID_TYPES.register(modBus);
+        FLUIDS.register(modBus);
+        ATTACHMENTS.register(modBus);
+        BIOME_MODIFIERS.register(modBus);
     }
 }

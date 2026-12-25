@@ -2,6 +2,7 @@ package dev.adrift.client;
 
 import dev.adrift.Adrift;
 import dev.adrift.raft.RaftEntity;
+import dev.adrift.survival.Survival;
 import java.util.Comparator;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
@@ -30,6 +31,8 @@ public final class RaftTestDriver {
     private static final boolean ENABLED = System.getenv("ADRIFT_TEST") != null;
     private static int tick = -1;
     private static int inWorld;
+    private static Vec3 mark = Vec3.ZERO;
+    private static float health;
 
     private RaftTestDriver() {}
 
@@ -164,13 +167,106 @@ public final class RaftTestDriver {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             }
             case 580 -> shot("5_end");
-            case 600 -> {
+            // The current: with nobody steering, the raft drifts.
+            case 590 -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                command("item replace entity @s hotbar.6 with adrift:anchor");
+                command("item replace entity @s hotbar.7 with adrift:kelp_bandage 4");
+                command("adrift raft go 0 0");
+                stand(player, ship, 0, 1);
+            }
+            case 600 -> mark = ship.position();
+            case 640 -> log(String.format("drifted %.2f blocks in 40 ticks with the anchor up (current %.2f a tick)", ship.position().distanceTo(mark), 0.03));
+            // Drop an anchor on the core: the raft stops, and won't sail.
+            case 645 -> {
+                select(player, 6);
+                useAt(mc, player, ship, new Vec3(-1, 1, 0));
+            }
+            case 652 -> {
+                select(player, 4);
+                useAt(mc, player, ship, new Vec3(-1, 1.3, 0));
+            }
+            case 660 -> {
+                log("anchor placed: " + ship.blockAt(new BlockPos(-1, 1, 0)) + ", raft anchored: " + ship.anchored());
+                mark = ship.position();
+                command("adrift raft go 0.2 1");
+            }
+            case 700 -> log(String.format("anchored, told to sail at 0.2: moved %.3f blocks in 40 ticks", ship.position().distanceTo(mark)));
+            case 702 -> {
+                command("adrift raft go 0 0");
+                player.setXRot(20);
+                mc.options.hideGui = true;
+            }
+            case 704 -> shot("6_anchor_down");
+            // A patch of fresh water in the sea, to see the two blues side by side.
+            case 705 -> {
+                command("fill ~3 ~-2 ~-2 ~7 ~-2 ~2 adrift:fresh_water replace minecraft:water");
+                player.setYRot(-90);
+                player.setXRot(35);
+            }
+            case 712 -> shot("7_salt_and_fresh_water");
+            case 714 -> {
+                mc.options.hideGui = false;
+                useAt(mc, player, ship, new Vec3(-1, 1.3, 0));
+            }
+            case 720 -> {
+                log("anchor raised, raft anchored: " + ship.anchored());
+                mark = ship.position();
+            }
+            case 760 -> log(String.format("anchor up again: drifted %.2f blocks in 40 ticks", ship.position().distanceTo(mark)));
+            // Thirst: salt water makes it worse, fresh water quenches it.
+            case 762 -> {
+                command("difficulty easy");
+                command("adrift thirst 10");
+                command("item replace entity @s hotbar.8 with adrift:salt_water_bottle");
+                command("gamerule natural_health_regeneration");
+            }
+            case 770 -> {
+                log("thirst before drinking: " + Survival.thirst(player));
+                select(player, 8);
+                player.setXRot(-60);
+                hold(mc.options.keyUse, true);
+            }
+            case 815 -> {
+                hold(mc.options.keyUse, false);
+                log("after a bottle of salt water: thirst " + Survival.thirst(player) + ", holding " + player.getMainHandItem());
+                command("item replace entity @s hotbar.8 with minecraft:potion[potion_contents={potion:\"minecraft:water\"}]");
+            }
+            case 820 -> hold(mc.options.keyUse, true);
+            case 865 -> {
+                hold(mc.options.keyUse, false);
+                log("after a bottle of fresh water: thirst " + Survival.thirst(player) + ", holding " + player.getMainHandItem());
+            }
+            // Dip the empty bottle in the sea past the planks: salt water.
+            case 870 -> aimAt(player, ship, new Vec3(0, 0.4, 3.2));
+            case 872 -> KeyMapping.click(mc.options.keyUse.getKey());
+            case 880 -> log("bottle dipped in the sea holds: " + player.getMainHandItem());
+            // Healing: a full stomach doesn't heal, a bandage does.
+            case 885 -> {
+                command("damage @s 8 minecraft:generic");
+                player.setXRot(-60);
+            }
+            case 890 -> health = player.getHealth();
+            case 950 -> log(String.format("hurt to %.1f with full hunger (%d, saturation %.1f): %.1f after 60 ticks", health,
+                    player.getFoodData().getFoodLevel(), player.getFoodData().getSaturationLevel(), player.getHealth()));
+            case 952 -> {
+                select(player, 7);
+                health = player.getHealth();
+                hold(mc.options.keyUse, true);
+            }
+            case 1000 -> {
+                hold(mc.options.keyUse, false);
+                log(String.format("kelp bandage: health %.1f -> %.1f, bandages left %d", health, player.getHealth(), player.getMainHandItem().getCount()));
+                command("adrift thirst");
+            }
+            case 1005 -> shot("8_thirst_bar");
+            case 1020 -> {
                 report(mc, player, "done");
                 mc.stop();
             }
             default -> {}
         }
-        if (tick > 0 && tick % 20 == 0 && tick < 600 && ship != null) {
+        if (tick > 0 && tick % 20 == 0 && tick < 1020 && ship != null) {
             Vec3 local = ship.worldToLocal(player.position());
             log(String.format("t=%d raft %.1f %.1f %.1f yaw %.1f, %d blocks | player on it at %.2f %.2f %.2f, aboard %s, onGround %s, inWater %s",
                     tick, ship.getX(), ship.getY(), ship.getZ(), ship.getYRot(), ship.grid().size(), local.x, local.y, local.z,

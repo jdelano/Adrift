@@ -43,11 +43,13 @@ The raft is always a ship; it never turns back into ordinary blocks in the world
   work the machines, fish off the side.
 - **The core:** every raft starts as a 3×3 of planks that nothing can break, the predator included (John's call), and
   everyone spawns, and respawns, on it.
+- **Drift and the anchor:** left alone, the raft drifts with the current. Drop an anchor on it and it stays put, so the
+  crew can go ashore and find it waiting (John's call). It's still a ship at anchor, and its machines keep running.
 
 Turned down, for the record: Minecraft 1.21.1 with Create: Aeronautics and Sable (real physics, but no Storms and an
 older Minecraft), voyages (the raft jumps to where it's going after a few minutes at sea, but never moves under you),
-waiting for a 26.1 release of Valkyrien Skies or Create: Aeronautics, and the first prototype's anchoring (the raft
-became ordinary blocks when it stopped, so machines only worked at anchor).
+waiting for a 26.1 release of Valkyrien Skies or Create: Aeronautics, and the first prototype's way of stopping (the
+raft became ordinary blocks when it stopped, so machines only worked while it was stopped).
 
 ### 2. The story
 
@@ -83,7 +85,10 @@ have a name the boys pick.
 Adrift is for the family first. **Recommendation:** gentle by default (thirst and hunger drain slowly, the predator
 backs off after a hit, dying puts you back on the raft with your things), with a harder setting for later runs.
 
-**Decide:** how punishing dying is, and whether thirst is in at all.
+**Decided (John's calls):** thirst is in; hunger runs down faster than Minecraft's, but not so fast that eating becomes
+a chore; and health comes back slowly, from bandages and from sleep, not from a full stomach. See Surviving.
+
+**Decide:** how punishing dying is.
 
 ## The world
 
@@ -94,8 +99,14 @@ backs off after a hit, dying puts you back on the raft with your things), with a
 - **Reefs and wrecks:** places to dive. Wrecks hold loot and salvaged plans; reefs hold sea life, coral and pearls.
 - **Weather:** calm days, rain (good for catching water), and storms that throw the raft about and bring the predator
   closer. Storms supplies squalls, hurricanes and tsunamis.
-- **Currents:** the sea has a drift direction that slowly changes. Flotsam comes with the current, so you always know
-  where to throw.
+- **Currents:** the sea has a drift direction that slowly changes, and it carries any raft that isn't anchored. Flotsam
+  comes with the current, so you always know where to throw.
+- **Salt water and fresh water:** the sea is salt water (John's call). It's Minecraft's own water, renamed Salt Water
+  and drawn a paler blue, rather than a new fluid: shader packs give water its waves and reflections only for the
+  blocks they list as water, and they all list Minecraft's, so the sea keeps its shader effects. Fresh water is a fluid
+  of Adrift's own (`adrift:fresh_water`), drawn in Minecraft's everyday water blue: island springs, buckets of it, a
+  cauldron's water. With shaders on, fresh water looks like plain tinted glass unless the shader pack lists it as water
+  (Iris packs do that in their `block.properties`); it's small and rare, so that's the trade (John's call).
 
 ## The first hour
 
@@ -103,7 +114,8 @@ backs off after a hit, dying puts you back on the raft with your things), with a
 2. **Hook flotsam:** throw the hook, reel in driftwood, seaweed, scrap and the odd barrel (random supplies: rope, cloth,
    food, a tool, sometimes a salvaged plan).
 3. **Grow the raft:** a mallet lashes new raft planks on the water, only next to planks you already have.
-4. **Water:** a rain catcher on deck fills in the rain; a **still** turns seawater into fresh water over a fire.
+4. **Water:** a rain catcher on deck fills in the rain; a **still** turns seawater into fresh water over a fire. Until
+   then, a bottle of seawater boiled on a campfire or in a furnace comes out fresh.
 5. **Food:** a fishing line, then a grill. Seaweed and floating coconuts are the first snacks.
 6. **The first bite:** the predator shows up and chews an edge plank. A spear made from driftwood and scrap drives it
    off; reinforced planks keep it from biting through.
@@ -112,9 +124,20 @@ backs off after a hit, dying puts you back on the raft with your things), with a
 
 ## Surviving
 
-- **Hunger:** vanilla.
-- **Thirst** (if in): drinking seawater makes it worse; fresh water comes from rain, the still, coconuts and island
-  springs. Its bar sits beside the hunger bar.
+- **Thirst** (built): a bar of ten droplets above the hunger bar. It runs down a point every 45 seconds (a full bar
+  lasts 15 minutes, three quarters of a day; faster when sprinting or swimming) and, at empty, hurts as starving does.
+  A bottle filled from the sea holds salt water, and drinking it costs 3 points. Fresh water quenches 6: Minecraft's
+  water bottle is Adrift's bottle of fresh water, and comes from boiling a salt water bottle (a campfire, smoker or
+  furnace), from a cauldron (rain fills one; salt water won't go in one), or from fresh water. Later: the still, the
+  rain catcher, coconuts and island springs.
+- **Hunger** (built): runs down faster than Minecraft's, about a point a minute on top of what running and fighting
+  cost, so a full bar lasts around twenty minutes. More than Minecraft asks, less than other raft games (John's call:
+  eating constantly was the annoying part of those).
+- **Healing** (built; John's call, after checking how other raft games do it): food doesn't heal. Minecraft's natural
+  health regeneration is turned off, and instead health comes back slowly on its own, half a heart every 30 seconds,
+  while hunger and thirst are both above a third. A **kelp bandage** (two dried kelp and a string) heals three hearts
+  in two seconds. Sleeping through the night heals fully. (Raft, for comparison, regenerates health slowly at all
+  times and heals with salves; it has no bandages, and sleep doesn't heal.)
 - **Sun and cold:** not in the first version. Maybe later: shade on deck, a fire at night.
 - **Dying:** you wake on the raft, in your hammock if you've built one.
 
@@ -124,7 +147,9 @@ backs off after a hit, dying puts you back on the raft with your things), with a
 - **Raft planks** float on water and are lashed on with the mallet, next to existing planks. Ordinary Minecraft blocks
   (walls, roofs, stairs, chests, beds, machines) can be built on top, and below the waterline.
 - **Edge planks** are the predator's target. Reinforced planks (with scrap metal) resist it.
-- **Raft gear:** rain catcher, still, grill, nets, planters for crops, a hammock, storage, a chart table, an anchor, a
+- **The anchor** (built): right-click to drop it or raise it. While one is down, the raft doesn't drift or sail; the
+  helmsman is told to raise it first.
+- **Raft gear:** rain catcher, still, grill, nets, planters for crops, a hammock, storage, a chart table, a
   sail, later an engine.
 - **Size:** up to 48 blocks out from the core each way, 16 below the waterline and 48 above, for now. The bigger the raft,
   the more there is to guard.
@@ -175,6 +200,13 @@ chart, story items, and the sailing raft.
 **Started:** the pack's files at the repository's root, with its menus dressed in the key art (the early loading
 screen, FancyMenu's title screen and menus, and the companion mod behind every other menu; see MODS.md).
 
+**Surviving** (`survival/`): `Survival` runs thirst, hunger and healing on the server, keeps thirst on the player (an
+attachment, sent to their client), and adds `/adrift thirst [value]`; `SaltSea` (a biome modifier, applied to every
+biome) pales the water colour; `KelpBandageItem` heals; `client/SurvivalClient` draws the thirst bar and fresh water.
+Fresh water is a NeoForge fluid with a bucket, tagged as `minecraft:water` so bottles, cauldrons, lava and the rest
+treat it as water. Its textures, the anchor's and the thirst bar's are drawn by `tools/textures.py`. New worlds turn
+`natural_health_regeneration` off (`hold/RaftWorld`).
+
 **Other mods**, to confirm for 26.1.2: JEI and Jade; FTB Quests, Teams and Library; a cooking mod (Farmer's Delight
 or similar); a fishing mod; storage (Sophisticated Backpacks); Storms.
 
@@ -192,7 +224,9 @@ Built in `mod/src/main/java/dev/adrift/` (the prototype, milestone 1):
 - **The ship** (`raft/RaftEntity`) turns about the middle of the core. It reads the raft's blocks from the hold as it
   loads, and hears of every change there through the hold's block updates (a mixin on `sendBlockUpdated`), which it
   passes to its players with the block entities' data. On the server it steers by its helmsman's keys (or
-  `/adrift raft go`), and stops if any block would hit something or its floor would leave the water.
+  `/adrift raft go`), drifts with the current (0.6 blocks a second, its direction set by the world's seed and swinging
+  slowly either side of it over a few days; `RaftWorld.current`), and stops if any block would hit something or its
+  floor would leave the water. An anchor that's down (`raft/AnchorBlock`, its `dropped` state) holds it still.
 - **Standing on it:** each block (a stack with the same footprint shares one) is a collision box, a `RaftPart`, so the
   game's own collision lets players walk, bump into walls and stand on the deck. Turned, each box is the square around
   the turned block, close enough for full blocks, fences and walls. Each client carries its own player along after
@@ -210,7 +244,8 @@ Built in `mod/src/main/java/dev/adrift/` (the prototype, milestone 1):
 - **Drawing it** (`client/RaftRenderer`): each block is drawn as a falling block is, and each block entity through its
   own renderer, turned with the ship, lit from where it is on the ocean.
 
-**Known gaps:** blocks' own client-side effects (a furnace's crackle and smoke, a torch's flame) don't show on the
+**Known gaps:** beds on the raft are refused for now (sleeping in one would put the sleeper at its place in the hold,
+far out to sea), so sleeping heals only ashore until the hammock; blocks' own client-side effects (a furnace's crackle and smoke, a torch's flame) don't show on the
 ship; no outline or crack on the raft block being aimed at or broken; buckets and other items that work on the world
 around you act on the ocean, not the raft; machines that need the world around them (pumps, fishing nets, rain
 collectors) see the hold's empty air; the ship doesn't bob or rock; only raft 0 exists; nothing stops two ships
@@ -221,7 +256,9 @@ How well other mods' machines (Mekanism and the rest) take to the hold needs tes
 server with a flat ocean, and a client whose test driver (`client/RaftTestDriver`, only with ADRIFT_TEST set) joins
 onto the core, lashes planks on, places a furnace, a chest and a helm, loads the furnace, opens it and sails with it
 open, steers from the helm, checks the furnace smelted on the way, breaks the chest and finds its drop on the deck,
-tries to break the core, and logs and screenshots each step.
+tries to break the core, measures the drift, drops an anchor and checks the raft holds still (even told to sail), raises
+it and checks it drifts again, drinks salt water and fresh water and checks thirst, fills a bottle from the sea, checks
+a full stomach doesn't heal and a bandage does, and logs and screenshots each step.
 
 ## Milestones
 
@@ -229,11 +266,12 @@ tries to break the core, and logs and screenshots each step.
    carries everyone on it and steers, with the 3×3 core everyone starts on.
 2. **Skeleton:** the packwiz pack around the companion mod. Started: the pack's files and its dressed menus.
 3. **Day one:** the ocean world, the starting raft, the hook and flotsam, raft planks.
-4. **Staying alive:** water, the still, food, thirst.
+4. **Staying alive:** water, the still, food, thirst. Started: thirst, salt and fresh water, faster hunger, healing
+   from rest, bandages and sleep.
 5. **The predator.**
 6. **Islands, reefs and wrecks.**
-7. **Sailing for real:** sails and engines that set the top speed, an anchor to hold the raft still, rafts that rock in
-   a storm, and the hold copying the ocean around the raft (water under the floor) for pumps and nets.
+7. **Sailing for real:** sails and engines that set the top speed (the anchor and the current are built), rafts that
+   rock in a storm, and the hold copying the ocean around the raft (water under the floor) for pumps and nets.
 8. **The story:** notes, logbooks, quests, the ending.
 9. **Polish:** art, sounds, music, a title screen.
 
@@ -243,7 +281,7 @@ Each milestone is playable on its own, so the family can try it and steer the ne
 
 1. The story's premise and its ending.
 2. The predator, and its name.
-3. How hard: dying, and whether thirst is in.
+3. How hard: how punishing dying is.
 4. Whether crewmates can revive each other.
 5. Names for anything else the boys want to name: the islands, the raft gear, the first note's author.
 6. How the sailing raft feels, once the family has tried it.

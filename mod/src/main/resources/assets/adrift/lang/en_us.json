@@ -5,5 +5,21 @@
   "entity.adrift.raft": "Raft",
   "message.adrift.steer": "Forward and back for speed, left and right to turn. Sneak to let go of the wheel.",
   "block.adrift.raft_core": "Raft Core",
-  "message.adrift.no_raft": "This helm isn't on a raft."
+  "message.adrift.no_raft": "This helm isn't on a raft.",
+  "block.adrift.anchor": "Anchor",
+  "message.adrift.anchor_dropped": "Anchor dropped: the raft will stay here.",
+  "message.adrift.anchor_raised": "Anchor raised: the raft drifts with the current.",
+  "message.adrift.anchored": "The anchor is down. Raise it to sail.",
+  "block.adrift.fresh_water": "Fresh Water",
+  "fluid_type.adrift.fresh_water": "Fresh Water",
+  "item.adrift.fresh_water_bucket": "Fresh Water Bucket",
+  "item.adrift.salt_water_bottle": "Bottle of Salt Water",
+  "item.adrift.kelp_bandage": "Kelp Bandage",
+  "message.adrift.salt_cauldron": "Salt water won't keep in a cauldron. Boil it into fresh water first.",
+  "death.attack.adrift.dehydration": "%1$s died of thirst",
+  "death.attack.adrift.dehydration.player": "%1$s died of thirst whilst fighting %2$s",
+  "block.minecraft.water": "Salt Water",
+  "item.minecraft.water_bucket": "Salt Water Bucket",
+  "item.minecraft.potion.effect.water": "Bottle of Fresh Water",
+  "message.adrift.no_bed_aboard": "You can't sleep in a bed on the raft yet. Sleep ashore."
 }

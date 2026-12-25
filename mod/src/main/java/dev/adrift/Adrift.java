@@ -6,6 +6,7 @@ import dev.adrift.raft.RaftCommands;
 import dev.adrift.raft.RaftEvents;
 import dev.adrift.raft.RaftNet;
 import dev.adrift.registry.ModRegistry;
+import dev.adrift.survival.Survival;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -24,6 +25,7 @@ public final class Adrift {
         RaftWorld.register(modBus, NeoForge.EVENT_BUS);
         RaftNet.register(modBus);
         RaftEvents.register(NeoForge.EVENT_BUS);
+        Survival.register(modBus, NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(RaftCommands::register);
     }
 

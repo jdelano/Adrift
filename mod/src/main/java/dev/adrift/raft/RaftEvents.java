@@ -11,6 +11,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.block.BedBlock;
 
 /**
  * What happens in the hold, carried out at sea. Nobody is ever in the hold, so a sound played there (a block placed, a
@@ -23,6 +27,18 @@ public final class RaftEvents {
     public static void register(IEventBus gameBus) {
         gameBus.addListener(RaftEvents::onSound);
         gameBus.addListener(RaftEvents::onJoin);
+        gameBus.addListener(RaftEvents::onUseBlock);
+    }
+
+    /**
+     * Beds don't work on the raft yet: sleeping in one would put the sleeper at the bed's place in the hold, which in
+     * the ocean's world is far out to sea. (A hammock that sleeps you on deck is planned; see DESIGN.md.)
+     */
+    private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getLevel().dimension() != Hold.HOLD || !(event.getLevel().getBlockState(event.getPos()).getBlock() instanceof BedBlock)) return;
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.FAIL);
+        event.getEntity().sendOverlayMessage(Component.translatable("message.adrift.no_bed_aboard"));
     }
 
     private static void onSound(PlayLevelSoundEvent.AtPosition event) {

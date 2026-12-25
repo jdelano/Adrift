@@ -74,6 +74,22 @@ public final class RaftWorld extends SavedData {
         gameBus.addListener(RaftWorld::onServerTick);
     }
 
+    // ---------------------------------------------------------------- the current
+
+    /** How fast the current carries an unanchored raft, in blocks a tick (0.6 blocks a second). */
+    public static final double CURRENT_SPEED = 0.03;
+
+    /**
+     * Where the ocean's current carries an unanchored raft this tick. It flows one way in each world (from the seed),
+     * and slowly swings a little either side of it over a few in-game days.
+     */
+    public static Vec3 current(net.minecraft.world.level.Level level) {
+        if (!(level instanceof ServerLevel server)) return Vec3.ZERO;
+        double base = (server.getSeed() & 0xFFFF) / 65536.0 * Math.PI * 2;
+        double angle = base + 0.6 * Math.sin(server.getGameTime() / 72000.0 * Math.PI * 2);
+        return new Vec3(Math.cos(angle) * CURRENT_SPEED, 0, Math.sin(angle) * CURRENT_SPEED);
+    }
+
     // ---------------------------------------------------------------- the ships
 
     /** A ship says it's sailing (each tick), so its hold can find it. */
@@ -124,6 +140,8 @@ public final class RaftWorld extends SavedData {
             for (int dz = -1; dz <= 1; dz++) hold.setBlock(origin.offset(dx, 0, dz), ModRegistry.RAFT_CORE.get().defaultBlockState(), Block.UPDATE_ALL);
         }
         ServerLevel ocean = server.overworld();
+        // Health comes back slowly on its own in Adrift, not from a full stomach (see survival/Survival).
+        ocean.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.NATURAL_HEALTH_REGENERATION, false, server);
         BlockPos spawn = ocean.getRespawnData().pos();
         int surface = ocean.getMinY();
         for (int y = ocean.getMaxY(); y > ocean.getMinY(); y--) {

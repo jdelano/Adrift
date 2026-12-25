@@ -104,6 +104,8 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
     private final List<Box> boxes = new ArrayList<>();
     private int floor;
     private int top;
+    /** Whether an anchor on the raft is down: then it doesn't move at all. */
+    private boolean anchored;
     private double radius = 1;
 
     /** On the server: the hold positions that changed since the last tick, and whether to read the whole raft again. */
@@ -162,6 +164,10 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
 
     public double speed() {
         return speed;
+    }
+
+    public boolean anchored() {
+        return anchored;
     }
 
     public BlockState blockAt(BlockPos local) {
@@ -292,6 +298,7 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
             }
         }
         if (grid.isEmpty()) floor = top = 0;
+        anchored = grid.values().stream().anyMatch(AnchorBlock::holds);
         // Boxes stacked one on another with the same footprint (a wall, a post) become one.
         raw.sort(Comparator.comparingDouble(Box::cx).thenComparingDouble(Box::cz).thenComparingDouble(Box::hx)
                 .thenComparingDouble(Box::hz).thenComparingDouble(Box::minY));
@@ -420,6 +427,17 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
     /** Steers and moves the ship (on the server). */
     private void sail() {
         float turn;
+        if (anchored) {
+            // Nothing moves an anchored raft; a helmsman trying to is told why.
+            speed = 0;
+            if (getFirstPassenger() instanceof ServerPlayer player && tickCount % 40 == 0) {
+                Input input = player.getLastClientInput();
+                if (input.forward() || input.backward() || input.left() || input.right()) {
+                    player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.adrift.anchored"));
+                }
+            }
+            return;
+        }
         if (commanded) {
             speed = commandSpeed;
             turn = commandTurn;
@@ -432,10 +450,12 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
             float rate = Mth.lerp((float) Math.min(1, Math.abs(speed) / MAX_SPEED), TURN_SLOW, TURN_FAST);
             turn = input.left() == input.right() ? 0 : input.left() ? -rate : rate;
         }
-        if (speed == 0 && turn == 0) return;
+        // The current carries every raft that isn't anchored, whether anyone steers or not.
+        Vec3 drift = RaftWorld.current(level());
         float newYaw = getYRot() + turn;
         Vec3 ahead = toWorld(forward().getStepX(), 0, forward().getStepZ(), newYaw);
-        Vec3 newPos = position().add(ahead.scale(speed));
+        Vec3 newPos = position().add(ahead.scale(speed)).add(drift);
+        if (newPos.equals(position()) && turn == 0) return;
         if (fits(newPos, newYaw)) {
             setPos(newPos);
             setYRot(newYaw);

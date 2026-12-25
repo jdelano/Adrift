@@ -48,4 +48,5 @@ stop_server
 
 grep "\[adrift-test\]" "$LOGS/client.log" | sed 's/.*\[adrift-test\] //'
 grep "\[CHAT\].*block data" "$LOGS/client.log" | sed 's/.*\[CHAT\] /the furnace in the hold after the voyage: /'
+grep "\[CHAT\].*\(health \|natural_health\)" "$LOGS/client.log" | sed "s/.*\[CHAT\] /chat: /"
 echo "server warnings (moved wrongly, kicked): $(grep -ci 'moved wrongly\|kicked' "$LOGS/server.log")"
