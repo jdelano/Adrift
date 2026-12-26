@@ -73,12 +73,15 @@ public class CupItem extends Item {
             level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
             return InteractionResult.SUCCESS.heldItemTransformedTo(ItemUtils.createFilledResult(stack, player, filled(fresh ? Water.FRESH : Water.SALT)));
         }
-        if (player.isSecondaryUseActive()) {
-            // Tipped out: a splash in front of the player.
+        // Seawater is poured out where it's aimed, onto the ground or back into the sea (John's call: it kept being drunk);
+        // it's drunk only aimed at nothing in reach. Fresh water is drunk, and tipped out only sneaking.
+        BlockHitResult aimed = water == Water.SALT ? getPlayerPOVHitResult(level, player, ClipContext.Fluid.ANY) : null;
+        if (player.isSecondaryUseActive() || aimed != null && aimed.getType() == HitResult.Type.BLOCK) {
             if (level instanceof ServerLevel server) {
-                Vec3 at = player.getEyePosition().add(player.getViewVector(1).scale(0.8)).add(0, -0.4, 0);
-                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_EMPTY, SoundSource.NEUTRAL, 1.0F, 0.9F);
-                server.sendParticles(ParticleTypes.SPLASH, at.x, at.y, at.z, 12, 0.15, 0.1, 0.15, 0.1);
+                Vec3 at = aimed != null && aimed.getType() == HitResult.Type.BLOCK ? aimed.getLocation()
+                        : player.getEyePosition().add(player.getViewVector(1).scale(0.8)).add(0, -0.4, 0);
+                level.playSound(null, at.x, at.y, at.z, SoundEvents.BOTTLE_EMPTY, SoundSource.NEUTRAL, 1.0F, 0.9F);
+                server.sendParticles(ParticleTypes.SPLASH, at.x, at.y + 0.1, at.z, 12, 0.15, 0.1, 0.15, 0.1);
             }
             return InteractionResult.SUCCESS.heldItemTransformedTo(filled(Water.NONE));
         }
@@ -97,6 +100,10 @@ public class CupItem extends Item {
                                 TooltipFlag flag) {
         if (water == Water.NONE) {
             builder.accept(Component.translatable("item.adrift.cup.how").withStyle(net.minecraft.ChatFormatting.GRAY));
+        } else if (water == Water.SALT) {
+            builder.accept(Component.translatable("item.adrift.seawater_cup.pour").withStyle(net.minecraft.ChatFormatting.GRAY));
+            builder.accept(Component.translatable("item.adrift.full_cup.pour").withStyle(net.minecraft.ChatFormatting.GRAY));
+            builder.accept(Component.translatable("item.adrift.seawater_cup.drink").withStyle(net.minecraft.ChatFormatting.GRAY));
         } else {
             builder.accept(Component.translatable("item.adrift.full_cup.drink").withStyle(net.minecraft.ChatFormatting.GRAY));
             builder.accept(Component.translatable("item.adrift.full_cup.pour").withStyle(net.minecraft.ChatFormatting.GRAY));

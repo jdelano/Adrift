@@ -190,9 +190,11 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
 - **The cup** (John's call: a cup to scoop water from the sea, which pours out as well as being drunk from): three
   driftwood, carved. Dipped in the sea it holds seawater (dipped in fresh water, fresh), and it's drunk as a bottle is.
   It pours into a still (a level a cupful, and dips back out of one) or, fresh, into a cauldron; sneaking, right-click
-  tips it out. Drunk from or tipped out it's empty, in creative too (where Minecraft would leave what's drunk as it was:
-  John found a cup that stayed full), and its tooltip says all this. A cup of seawater costs and a cup of fresh water
-  quenches what a bottle does.
+  tips it out. A cup of seawater is poured out where it's aimed, onto the ground or back into the sea (John's call: he
+  kept drinking it), and is drunk only aimed at nothing in reach; a cup of fresh water is drunk on a right-click
+  wherever it's aimed, so it isn't poured away by mistake. Drunk from or tipped out it's empty, in creative too (where
+  Minecraft would leave what's drunk as it was: John found a cup that stayed full), and its tooltip says all this. A cup
+  of seawater costs and a cup of fresh water quenches what a bottle does.
 - **Hunger** (built): runs down faster than Minecraft's, about a point a minute on top of what running and fighting
   cost, so a full bar lasts around twenty minutes. More than Minecraft asks, less than other raft games (John's call:
   eating constantly was the annoying part of those).

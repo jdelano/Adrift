@@ -91,7 +91,8 @@ Peaceful.
   driftwood through its side, and in thirty seconds the batch is fresh; take it out with bottles, cups or a bucket. Look
   at it to see how long it has left. A cauldron holds fresh water (rain fills it), and Fresh Water is a fluid of its
   own, with its own bucket. A Cup (three driftwood) scoops seawater (or fresh water) and is drunk from like a bottle; it
-  pours into a still or a cauldron, and sneak-right-click tips it out.
+  pours into a still or a cauldron. Right-click the sea or the ground with a cup of seawater to pour it out; sneak-
+  right-click tips out any cup.
 - **Hunger** runs down faster than in Minecraft.
 - **Healing:** eating doesn't heal. Health comes back slowly while you're fed and watered, a Kelp Bandage (two dried
   kelp and a string) heals three hearts, and a night's sleep heals fully. Beds don't work on the raft: sleep in a

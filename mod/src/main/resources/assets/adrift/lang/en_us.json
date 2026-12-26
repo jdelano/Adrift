@@ -121,5 +121,7 @@
   "gui.adrift.still.boiling": "Still: boiling, %s%% (%s s left; fire for %s s)",
   "item.adrift.water_tank": "Water Tank",
   "item.adrift.still.fuel": "Feed its fire driftwood through its side: one boils a batch fresh in 30 seconds",
-  "message.adrift.still_full_of_fuel": "The still's firebox is full."
+  "message.adrift.still_full_of_fuel": "The still's firebox is full.",
+  "item.adrift.seawater_cup.pour": "Right-click the sea or the ground to pour it out",
+  "item.adrift.seawater_cup.drink": "Right-click at the sky to drink it (it makes you thirstier)"
 }

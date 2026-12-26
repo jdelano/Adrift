@@ -735,7 +735,7 @@ public final class RaftTestDriver {
             // In the sea on purpose: swimming, respawning after being eaten, or just out by the server's teleport.
             boolean swimming = predPhase == 1 || predPhase == 3 || predPhase == 5 || predPhase == 4 && tick - phaseStart < 80
                     || predPhase > 0 && tick - phaseStart < 6 || predPhase == 12 && tick - phaseStart < 152
-                    || predPhase == 13 && tick - phaseStart > 376 && tick - phaseStart < 600;
+                    || predPhase == 13 && tick - phaseStart > 396 && tick - phaseStart < 620;
             log(String.format("t=%d raft %.1f %.1f %.1f yaw %.1f, %d blocks | player on it at %.2f %.2f %.2f, aboard %s, onGround %s, inWater %s",
                     tick, ship.getX(), ship.getY(), ship.getZ(), ship.getYRot(), ship.grid().size(), local.x, local.y, local.z,
                     aboard || !swimming ? String.valueOf(aboard) : "no (swimming on purpose)", player.onGround(), player.isInWater()));
@@ -1404,11 +1404,20 @@ public final class RaftTestDriver {
             hold(mc.options.keyUse, false);
             log(String.format(java.util.Locale.ROOT, "a cup of seawater drunk: holding %s, thirst %.0f -> %.0f", player.getMainHandItem(), thirstBefore,
                     dev.adrift.survival.Survival.thirst(player)));
+            stand(player, ship, -1, 1);
+        }
+        // Dipped again, and poured back into the sea by right-clicking it, not sneaking (John's call: it kept being drunk).
+        if (since == 364 || since == 370) aimAt(player, ship, sea);
+        if (since == 366 || since == 372) KeyMapping.click(mc.options.keyUse.getKey());
+        if (since == 369) log("dipped again: holding " + player.getMainHandItem());
+        if (since == 378) {
+            log("a cup of seawater poured back into the sea, not sneaking: holding " + player.getMainHandItem());
+            stand(player, ship, 0, 0);
         }
         // Mining under water: iron ore set five blocks down, behind the drifting raft, mined with a stone pickaxe by a swimmer
         // floating over it (as quickly as on land: Diving).
         if (since == 2) diveFrom = ship.position();
-        if (since == 374) {
+        if (since == 394) {
             Vec3 drift = ship.position().subtract(diveFrom);
             Vec3 back = drift.lengthSqr() > 0.01 ? drift.normalize().scale(-9) : new Vec3(-9, 0, 0);
             int x = Mth.floor(ship.getX() + back.x), z = Mth.floor(ship.getZ() + back.z);
@@ -1418,8 +1427,8 @@ public final class RaftTestDriver {
             command("item replace entity @s hotbar.8 with minecraft:stone_pickaxe");
             select(player, 8);
         }
-        if (since == 378 && dive != null) tp(new Vec3(dive.getX() + 0.5, dive.getY() + 2.4, dive.getZ() + 0.5));
-        if (since == 382 && dive != null) {
+        if (since == 398 && dive != null) tp(new Vec3(dive.getX() + 0.5, dive.getY() + 2.4, dive.getZ() + 0.5));
+        if (since == 402 && dive != null) {
             player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(dive));
             var ore = net.minecraft.world.level.block.Blocks.IRON_ORE.defaultBlockState();
             log(String.format(java.util.Locale.ROOT, "floating over iron ore %d blocks down (in water %s, on ground %s): mining speed %.2f with a stone pickaxe "
@@ -1428,15 +1437,15 @@ public final class RaftTestDriver {
             hold(mc.options.keyAttack, true);
             KeyMapping.click(mc.options.keyAttack.getKey());
         }
-        if (since > 382 && since < 590 && dive != null && diveBroke < 0 && mc.level.getBlockState(dive).isAir()) diveBroke = since - 382;
-        if (since == 590) {
+        if (since > 402 && since < 610 && dive != null && diveBroke < 0 && mc.level.getBlockState(dive).isAir()) diveBroke = since - 402;
+        if (since == 610) {
             hold(mc.options.keyAttack, false);
             log("the iron ore under water: " + (diveBroke < 0 ? "not broken in 208 ticks" : "broken in " + diveBroke + " ticks") + ", raw iron carried "
                     + player.getInventory().countItem(net.minecraft.world.item.Items.RAW_IRON));
             tp(ship.localToWorld(new Vec3(0, 1, 0)));
         }
         // A message in a bottle, opened: the letter, with where the next dark light is on its back.
-        if (since == 596) {
+        if (since == 616) {
             stand(player, ship, 0, 0);
             booksBefore = books(player);
             // A free slot for the letter (by now the inventory's full, and a full one drops it at the player's feet).
@@ -1445,8 +1454,8 @@ public final class RaftTestDriver {
             select(player, 8);
             player.setXRot(-60);
         }
-        if (since == 602) KeyMapping.click(mc.options.keyUse.getKey());
-        if (since == 610) {
+        if (since == 622) KeyMapping.click(mc.options.keyUse.getKey());
+        if (since == 630) {
             for (var stack : player.getInventory().getNonEquipmentItems()) {
                 var content = stack.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
                 if (content != null && !booksBefore.contains(content.title().raw())) {
@@ -1459,7 +1468,7 @@ public final class RaftTestDriver {
         }
         // Mending a bitten plank with the hammer: refused with no driftwood, done with a driftwood for each bite.
         BlockPos bitten = new BlockPos(-1, 1, 1);
-        if (since == 612) {
+        if (since == 632) {
             BlockPos at = ship.origin().offset(bitten);
             command("execute in adrift:hold run setblock " + at.getX() + " " + at.getY() + " " + at.getZ() + " adrift:raft_plank[damage=2]");
             command("clear @s adrift:driftwood");
@@ -1467,28 +1476,28 @@ public final class RaftTestDriver {
             select(player, 8);
             stand(player, ship, 0, 1);
         }
-        if (since == 618 || since == 630) useAt(mc, player, ship, new Vec3(-1, 1.5, 1));
-        if (since == 626) {
+        if (since == 638 || since == 650) useAt(mc, player, ship, new Vec3(-1, 1.5, 1));
+        if (since == 646) {
             log("a plank bitten twice, the hammer with no driftwood: " + ship.blockAt(bitten) + ", overlay: " + overlay(mc));
             command("give @s adrift:driftwood 2");
         }
-        if (since == 638) {
+        if (since == 658) {
             log("the hammer with two driftwood: " + ship.blockAt(bitten) + ", driftwood left "
                     + player.getInventory().countItem(dev.adrift.registry.ModRegistry.DRIFTWOOD.get()) + ", hammer damage " + player.getMainHandItem().getDamageValue());
         }
         // The still broken (by hand, off its campfire): its drop on the deck, drawn as a small block, and picked up when walked onto.
-        if (since == 640) {
+        if (since == 660) {
             stand(player, ship, 1, 1);
             command("item replace entity @s hotbar.8 with minecraft:air");
             select(player, 8);
         }
-        if (since == 644) {
+        if (since == 664) {
             aimAt(player, ship, new Vec3(2, 2.5, 0));
             hold(mc.options.keyAttack, true);
             KeyMapping.click(mc.options.keyAttack.getKey());
         }
-        if (since > 644 && since < 760 && stillBroke < 0 && ship.blockAt(new BlockPos(2, 2, 0)).isAir()) stillBroke = since - 644;
-        if (since == 760) {
+        if (since > 664 && since < 780 && stillBroke < 0 && ship.blockAt(new BlockPos(2, 2, 0)).isAir()) stillBroke = since - 644;
+        if (since == 780) {
             hold(mc.options.keyAttack, false);
             StringBuilder drops = new StringBuilder();
             for (ItemEntity item : mc.level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(8))) {
@@ -1503,7 +1512,7 @@ public final class RaftTestDriver {
             command("execute in adrift:hold as @e[type=item] run tellraw @p " + where);
             if (stillDrop != null) tp(stillDrop.position());
         }
-        if (since == 790) {
+        if (since == 810) {
             log("walked onto the still's drop: stills carried " + player.getInventory().countItem(dev.adrift.registry.ModRegistry.STILL_ITEM.get())
                     + ", the drop still there " + (stillDrop != null && !stillDrop.isRemoved()));
             // Put back: not on the bare deck (John's call: only on a fire), but on its campfire.
@@ -1511,15 +1520,15 @@ public final class RaftTestDriver {
             command("item replace entity @s hotbar.8 with adrift:still");
             select(player, 8);
         }
-        if (since == 794) useAt(mc, player, ship, new Vec3(0, 1, 1));
-        if (since == 802) {
+        if (since == 814) useAt(mc, player, ship, new Vec3(0, 1, 1));
+        if (since == 822) {
             log("a still placed on the bare deck (it has its own fire): " + ship.blockAt(new BlockPos(0, 1, 1)));
             BlockPos placed = ship.origin().offset(0, 1, 1);
             command("execute in adrift:hold run setblock " + placed.getX() + " " + placed.getY() + " " + placed.getZ() + " air");
             command("give @s adrift:still");
             useAt(mc, player, ship, new Vec3(2, 1.42, 0));
         }
-        if (since == 810) {
+        if (since == 830) {
             log("a still placed back on the campfire there: " + ship.blockAt(new BlockPos(2, 2, 0)) + " on " + ship.blockAt(new BlockPos(2, 1, 0)));
             // Sneaking to the deck's edge (its north side, with nothing beyond), then looking back down at its side, while the
             // raft drifts.
@@ -1530,18 +1539,18 @@ public final class RaftTestDriver {
             hold(mc.options.keyShift, true);
             hold(mc.options.keyUp, true);
         }
-        if (since == 812) {
+        if (since == 832) {
             hold(mc.options.keyUp, false);
             log("sneaked to the edge: at local " + ship.worldToLocal(player.position()) + ", on ground " + player.onGround());
         }
-        if (since == 814) aimAt(player, ship, new Vec3(1, 0.5, -1.5));
-        if (since > 816 && since <= 876) {
+        if (since == 834) aimAt(player, ship, new Vec3(1, 0.5, -1.5));
+        if (since > 836 && since <= 896) {
             Vec3 local = ship.worldToLocal(player.position());
             if (edgeLast != null) edgeJump = Math.max(edgeJump, local.distanceTo(edgeLast));
             edgeLast = local;
             if (!ship.isAboard(player.position(), ship.position(), ship.getYRot())) edgeOff++;
         }
-        if (since == 876) {
+        if (since == 896) {
             log(String.format(java.util.Locale.ROOT, "sneaking at the edge, leaning past it for 60 ticks: off the raft %d ticks, moved on the deck at most %.3f blocks a tick, at local %s",
                     edgeOff, edgeJump, ship.worldToLocal(player.position())));
             hold(mc.options.keyShift, false);
@@ -1549,8 +1558,8 @@ public final class RaftTestDriver {
             holdItem(player, dev.adrift.registry.ModRegistry.FLOTSAM_NET_ITEM.get());
         }
         // A flotsam net lashed onto the water beside the raft, as a plank is (from a free cell, at the water past its edge).
-        if (since == 880) useAt(mc, player, ship, new Vec3(1, 1, -2));
-        if (since == 888) {
+        if (since == 900) useAt(mc, player, ship, new Vec3(1, 1, -2));
+        if (since == 908) {
             log("a flotsam net lashed onto the water beside the raft: " + ship.blockAt(new BlockPos(1, 0, -2)));
             BlockPos at = ship.origin().offset(1, 0, -2);
             command("execute in adrift:hold run setblock " + at.getX() + " " + at.getY() + " " + at.getZ() + " air");

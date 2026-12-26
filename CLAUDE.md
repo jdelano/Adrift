@@ -29,19 +29,20 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   with the lens, its braziers lit out of order go out and lit in order open the keeper's vault (the next lens and the
   chart), a raft plank on the deck won't break by hand but does with the hammer and oak planks do by hand, the recipes
   learned hold no boat and no oak button but oak stairs, a cup dipped in the sea holds seawater, tips out when sneaking,
-  pours into the still and dips back out of it, and drunk from is empty and makes thirst worse, the lighthouse's
-  advancements (its island reached, its puzzle, its light) are awarded, a message in a bottle opens into a letter saying
-  where the next dark light is, a swimmer floating over iron ore mines it (in about 23 ticks with a stone pickaxe, as on
-  land), the test island has its iron ore under five or more blocks of water, no hostile or water mob but the eel is
-  near late in the run, the still broken on the raft drops onto the deck and is picked up when walked onto, and placed
-  again goes on the bare deck (it has its own fire), a player sneaking at the deck's edge, leaning past it, stays aboard
-  and steady, a flotsam net lashes onto the water beside the raft, none of Adrift's models fails to bake, and the server
-  logs no "moved wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest flotsam off`) so no stray
-  piece takes its clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default world type, which is
-  Adrift's ocean world (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its plants and the grave test
-  runs): run it after changing the world, how the raft launches, or how players board. It also drifts the raft into an
-  island (`/adrifttest island`, sped up by `/adrifttest current`) and checks it flows round without stopping (a barrel
-  set afloat before it goes round or washes away, and it has its crate and food), and screenshots a real island.
+  pours into the still and dips back out of it, and drunk from is empty and makes thirst worse, and a cup of seawater
+  right-clicked at the sea (not sneaking) is poured back, the lighthouse's advancements (its island reached, its puzzle,
+  its light) are awarded, a message in a bottle opens into a letter saying where the next dark light is, a swimmer
+  floating over iron ore mines it (in about 23 ticks with a stone pickaxe, as on land), the test island has its iron ore
+  under five or more blocks of water, no hostile or water mob but the eel is near late in the run, the still broken on
+  the raft drops onto the deck and is picked up when walked onto, and placed again goes on the bare deck (it has its own
+  fire), a player sneaking at the deck's edge, leaning past it, stays aboard and steady, a flotsam net lashes onto the
+  water beside the raft, none of Adrift's models fails to bake, and the server logs no "moved wrongly" or kicks. The
+  test turns flotsam off at its start (`/adrifttest flotsam off`) so no stray piece takes its clicks.
+  `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default world type, which is Adrift's ocean world
+  (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its plants and the grave test runs): run it after
+  changing the world, how the raft launches, or how players board. It also drifts the raft into an island (`/adrifttest
+  island`, sped up by `/adrifttest current`) and checks it flows round without stopping (a barrel set afloat before it
+  goes round or washes away, and it has its crate and food), and screenshots a real island.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.
