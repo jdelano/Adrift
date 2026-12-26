@@ -459,9 +459,47 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
         if (fits(newPos, newYaw)) {
             setPos(newPos);
             setYRot(newYaw);
-        } else {
-            speed = 0;
-            if (commanded) commandSpeed = 0;
+            return;
+        }
+        // Run into something: the helmsman's push stops, but the current still carries the raft, sliding it along
+        // what it hit and turning it if it has to, so it flows on around an island (whose every level is convex) and
+        // only an anchor holds it still (John's call).
+        speed = 0;
+        if (commanded) commandSpeed = 0;
+        slide(drift);
+    }
+
+    /** Which way the raft last slid along something, so it keeps on round it rather than dithering: 1 or -1. */
+    private int slideSide = 1;
+
+    /**
+     * Moves the raft by the current's push turned as little as will fit, at full or half length: every turn to the side
+     * it slid last time first, so it keeps on round an island rather than going back and forth at the point the
+     * current pushes straight at, then the other side. Past a right angle the raft backs off a little, which frees it
+     * from the staircase of a shore's blocks; failing all that, it turns a little.
+     */
+    private void slide(Vec3 drift) {
+        float yaw = getYRot();
+        for (int side : new int[] {slideSide, -slideSide}) {
+            for (int step = 1; step <= 11; step++) {
+                for (double length : new double[] {1, 0.5}) {
+                    double angle = Math.toRadians(15 * step * side);
+                    Vec3 turned = new Vec3(drift.x * Math.cos(angle) - drift.z * Math.sin(angle), 0,
+                            drift.x * Math.sin(angle) + drift.z * Math.cos(angle)).scale(length);
+                    Vec3 to = position().add(turned);
+                    if (fits(to, yaw)) {
+                        setPos(to);
+                        slideSide = side;
+                        return;
+                    }
+                }
+            }
+        }
+        for (float twist : new float[] {2 * slideSide, -2 * slideSide, 5 * slideSide, -5 * slideSide, 10 * slideSide, -10 * slideSide}) {
+            if (fits(position(), yaw + twist)) {
+                setYRot(yaw + twist);
+                return;
+            }
         }
     }
 

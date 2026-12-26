@@ -16,11 +16,22 @@ MOD=$(pwd)
 LOGS=$MOD/build/raft-test
 mkdir -p "$LOGS" run run-server
 
-stop_server() {
-    for p in $(pgrep -f DevLaunch); do
-        [ "$(readlink /proc/$p/cwd)" = "$MOD/run-server" ] && kill "$p"
+# The dev server is the Java process running in run-server (its command line needn't name its main class).
+servers() {
+    for p in $(pgrep java); do
+        [ "$(readlink /proc/$p/cwd 2>/dev/null)" = "$MOD/run-server" ] && echo "$p"
     done
-    sleep 2
+}
+
+stop_server() {
+    for p in $(servers); do kill "$p"; done
+    # Wait until it has saved and gone (up to a minute), so the next run can delete its world.
+    for _ in $(seq 1 60); do
+        alive=0
+        [ -n "$(servers)" ] && alive=1
+        [ "$alive" = 0 ] && break
+        sleep 1
+    done
 }
 
 # A flat ocean, 20 deep, on a server that doesn't allow flying; the dev client's player ("Dev") is an operator.

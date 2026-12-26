@@ -128,9 +128,9 @@ public final class RaftInput {
             if (hit.getType() == HitResult.Type.BLOCK) {
                 double distance = hit.getLocation().distanceTo(from);
                 if (best == null || distance < best.distance()) best = new Target(ship, hit.getBlockPos(), hit.getDirection(), hit.getLocation(), false, distance);
-            } else if (water && from.y > 0 && to.y < 0) {
-                // The water's surface is the raft's waterline, local height 0.
-                Vec3 at = from.add(to.subtract(from).scale(from.y / (from.y - to.y)));
+            } else if (water && from.y > 1 && to.y < 1) {
+                // The raft's floor sits in the water's top layer, so the surface is at the floor's top, local height 1.
+                Vec3 at = from.add(to.subtract(from).scale((from.y - 1) / (from.y - to.y)));
                 BlockPos cell = new BlockPos(Mth.floor(at.x), 0, Mth.floor(at.z));
                 boolean beside = false;
                 for (Direction side : Direction.Plane.HORIZONTAL) beside |= !ship.blockAt(cell.relative(side)).isAir();

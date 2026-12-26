@@ -72,7 +72,9 @@ and room for the other two as side stories (a drowned tower here, a bottled lett
 ### 3. The predator
 
 Something in the water that wants your raft. It circles, it bites the raft's edge planks until they break, and it goes
-for anyone who swims. A spear drives it off for a while, and later gear keeps it away.
+for anyone who swims. A spear drives it off for a while, and later gear keeps it away. **Swimming (John's call):** a
+swimmer is always hunted, and eaten in the end, after a random while, but never right away; so a short swim is safe, a
+long one isn't, and before the raft can be steered nobody reaches an island alive by swimming.
 
 Ideas, all ours: a **long, scarred eel** that coils around the raft; a **barnacle-crusted giant crab** that climbs the
 edge at night; a **school of biters** that swarm in a storm. It should be scary but beatable for kids, and it might
@@ -92,15 +94,26 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
 
 ## The world
 
-- **Ocean, almost everywhere.** A world preset where the sea runs on without end: shallows, deep water, kelp forests,
-  reef flats and, rarely, deep trenches. Land is rare and small.
-- **Islands:** a few dozen blocks across, spread far apart, in a few kinds: sandy with palms, rocky with seabirds,
-  mangrove, and volcanic further out. Islands are where clay, sand, stone, a little ore and fresh fruit come from.
+- **Ocean, all the way down (built; John's call).** Adrift's world type, the default for new worlds (it replaces
+  Minecraft's "Default", and is called Ocean on the world type button): water from the surface down to a seafloor
+  whose depth varies, from a few deep trenches near the bedrock to banks 40 blocks under, of sand, gravel and clay. Its
+  oceans are warm, lukewarm, temperate and cold, with their kelp, seagrass and reefs; no frozen ones, whose icebergs
+  would trap a raft. (`tools/ocean_world.py` writes it.)
+- **Islands (built; John's call):** very small (6 to 14 blocks across the long way), far apart (about one in every 320
+  by 320 blocks), and convex at every height: shaped on an ellipse, a grassy dome with a sand beach level with the
+  water, a shallow shelf of sand and clay, and a steep slope to the seafloor, so there's no bay or hook for a raft to
+  stick in. They have trees, grass, flowers and sugar cane, and stone with ore under them. None is placed in the
+  current's drift lane: a strip about 900 blocks wide along the current from the world's start, where a raft left to
+  drift (even all night) never meets one. To reach an island you steer out of the lane, so only a raft that can be
+  steered gets there without swimming. Later: more kinds (palms, rocky with seabirds, mangrove, volcanic further out),
+  story islands placed outside the lane, fresh fruit. (`world/IslandStructure`, `world/IslandPiece`.)
 - **Reefs and wrecks:** places to dive. Wrecks hold loot and salvaged plans; reefs hold sea life, coral and pearls.
 - **Weather:** calm days, rain (good for catching water), and storms that throw the raft about and bring the predator
   closer. Storms supplies squalls, hurricanes and tsunamis.
-- **Currents:** the sea has a drift direction that slowly changes, and it carries any raft that isn't anchored. Flotsam
-  comes with the current, so you always know where to throw.
+- **Currents:** the sea has a drift direction (set by the world's seed) that slowly swings, and it carries any raft
+  that isn't anchored. When it pushes a raft against an island, the raft slides along the shore, turning if it has
+  to, and flows on round it: only an anchor holds a raft still (John's call). Flotsam comes with the current, so you
+  always know where to throw. (`world/Current`.)
 - **Salt water and fresh water:** the sea is salt water (John's call). It's Minecraft's own water, renamed Salt Water
   and drawn a paler blue, rather than a new fluid: shader packs give water its waves and reflections only for the
   blocks they list as water, and they all list Minecraft's, so the sea keeps its shader effects. Fresh water is a fluid
@@ -110,17 +123,22 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
 
 ## The first hour
 
-1. **Spawn** on the raft's 3×3 core with a **hook**, a cup and a note in your pocket (the story's first page).
-2. **Hook flotsam:** throw the hook, reel in driftwood, seaweed, scrap and the odd barrel (random supplies: rope, cloth,
-   food, a tool, sometimes a salvaged plan).
-3. **Grow the raft:** a mallet lashes new raft planks on the water, only next to planks you already have.
-4. **Water:** a rain catcher on deck fills in the rain; a **still** turns seawater into fresh water over a fire. Until
+1. **Spawn** on the raft's 3×3 core with nothing but a book: the story of why you're on the raft (John's call; the
+   story's to come).
+2. **Flotsam** drifts past on the current: driftwood, plastic, scrap, seaweed and now and then a potato or other food,
+   and the odd barrel (random supplies). The first pieces float close enough to grab by hand. Flotsam isn't
+   Minecraft's dropped items, picked up by walking into them: it's floating things of its own, carried by the current,
+   that you pick up on purpose, by looking at one in reach and pressing use, or with the hook (John's call).
+3. **The hook,** crafted from that first flotsam (John's call), throws out and reels in what drifts by further off. A
+   crafting screen lets players pick what they want to make, until they've learned the recipes (John's call).
+4. **Grow the raft:** a mallet lashes new raft planks on the water, only next to planks you already have.
+5. **Water:** a rain catcher on deck fills in the rain; a **still** turns seawater into fresh water over a fire. Until
    then, a bottle of seawater boiled on a campfire or in a furnace comes out fresh.
-5. **Food:** a fishing line, then a grill. Seaweed and floating coconuts are the first snacks.
-6. **The first bite:** the predator shows up and chews an edge plank. A spear made from driftwood and scrap drives it
+6. **Food:** a fishing line, then a grill. Seaweed and floating coconuts are the first snacks.
+7. **The first bite:** the predator shows up and chews an edge plank. A spear made from driftwood and scrap drives it
    off; reinforced planks keep it from biting through.
-7. **Nets:** a net on the raft's edge catches flotsam while you're busy.
-8. **The first island** comes into view: land, for the first time.
+8. **Nets:** a net on the raft's edge catches flotsam while you're busy.
+9. **The first island** comes into view once the raft can be steered out of the drift lane: land, for the first time.
 
 ## Surviving
 
@@ -147,6 +165,9 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
 ## The raft
 
 - **The core** is the 3×3 every raft starts as; nothing can break it.
+- **At the waterline (built; John's call):** the deck sits in the water's top layer, its top just above the surface,
+  so someone who falls in can climb straight back on. (Slab decks were turned down: anything placed on a slab would
+  look like it floats half a block above it.)
 - **Raft planks** float on water and are lashed on with the mallet, next to existing planks. Ordinary Minecraft blocks
   (walls, roofs, stairs, chests, beds, machines) can be built on top, and below the waterline.
 - **Edge planks** are the predator's target. Reinforced planks (with scrap metal) resist it.
@@ -245,10 +266,14 @@ Built in `mod/src/main/java/dev/adrift/` (the prototype, milestone 1):
   drifts meanwhile.
 - **The ship** (`raft/RaftEntity`) turns about the middle of the core. It reads the raft's blocks from the hold as it
   loads, and hears of every change there through the hold's block updates (a mixin on `sendBlockUpdated`), which it
-  passes to its players with the block entities' data. On the server it steers by its helmsman's keys (or
-  `/adrift raft go`), drifts with the current (0.6 blocks a second, its direction set by the world's seed and swinging
-  slowly either side of it over a few days; `RaftWorld.current`), and stops if any block would hit something or its
-  floor would leave the water. An anchor that's down (`raft/AnchorBlock`, its `dropped` state) holds it still.
+  passes to its players with the block entities' data. On the server it steers by its helmsman's keys (or `/adrift raft
+  go`), drifts with the current (0.6 blocks a second, its direction set by the world's seed and swinging slowly either
+  side of it over a few days; `RaftWorld.current`), and stops if any block would hit something or its floor would leave
+  the water: the helmsman's push stops there, but the current's goes on, turned as little as fits (every turn to the
+  side that worked last before any to the other, so it keeps on round rather than going back and forth; past a right
+  angle backing off a little; at full or half length), or the raft turns a few degrees; so it slides along a shore and
+  flows on round an island. Its floor sits in the water's top layer. An anchor that's down (`raft/AnchorBlock`, its
+  `dropped` state) holds it still.
 - **Standing on it:** each block (a stack with the same footprint shares one) is a collision box, a `RaftPart`, so the
   game's own collision lets players walk, bump into walls and stand on the deck. Turned, each box is the square around
   the turned block, close enough for full blocks, fences and walls. Each client carries its own player along after
@@ -295,7 +320,8 @@ With `--pack`, every mod in the pack loads too (`tools/pack_mods.py`).
 1. **The sailing raft prototype.** Built: a raft that's always a ship, its blocks in the hold where machines work, which
    carries everyone on it and steers, with the 3×3 core everyone starts on.
 2. **Skeleton:** the packwiz pack around the companion mod. Started: the pack's files and its dressed menus.
-3. **Day one:** the ocean world, the starting raft, the hook and flotsam, raft planks.
+3. **Day one:** the ocean world, the starting raft, the hook and flotsam, raft planks. Built: the ocean world and its
+   islands. Next: flotsam, the hook, the crafting picker, the story book.
 4. **Staying alive:** water, the still, food, thirst. Started: thirst, salt and fresh water, faster hunger, healing
    from rest, bandages and sleep.
 5. **The predator.**

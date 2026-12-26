@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#adrift:ocean_world",
+  "features": [
+    "adrift:island_trees",
+    "adrift:island_grass",
+    "adrift:island_flowers",
+    "adrift:island_sugar_cane"
+  ],
+  "step": "vegetal_decoration"
+}

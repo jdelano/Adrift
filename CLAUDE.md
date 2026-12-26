@@ -15,15 +15,20 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   drifts with the anchor up and holds still with it down, salt water makes thirst worse and fresh water quenches it, a
   bottle dipped in the sea holds salt water, a full stomach doesn't heal and a kelp bandage does, a player who dies
   finds their grave on the raft and gets their things back from it (with `--pack`, which loads Corail Tombstone), and
-  the server logs no "moved wrongly" or kicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in Minecraft's
-  default world (`ADRIFT_TEST_SEED` picks the seed), where the raft has to find the sea: run it after changing how the
-  raft launches or players board.
+  the server logs no "moved wrongly" or kicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default
+  world type, which is Adrift's ocean world (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its
+  plants and the grave test runs): run it after changing the world, how the raft launches, or how players board. It also
+  drifts the raft into an island (`/adrifttest island`, sped up by `/adrifttest current`) and checks it flows round
+  without stopping, and screenshots a real island.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.
 - When the raft's behaviour changes, update "The sailing raft" in DESIGN.md; when thirst, hunger or healing changes,
   "Surviving".
 - The mod's own textures are drawn by `tools/textures.py`: change the script, not the PNGs, then run it.
+- The ocean world's data (terrain, oceans, the island structure's spread, what grows on islands) is written by
+  `tools/ocean_world.py`: change it, not the JSON. Islands must stay convex at every height (`world/IslandPiece`), and
+  out of the drift lane (`world/Current`), so a raft never sticks and an idle one never meets an island.
 - Corail Tombstone is cut down to its graves by `tools/tombstone.py` (configs, and data in the companion mod): run it
   again after changing Tombstone's version.
 - The pack: after changing anything under `config/`, `mods/` or the other pack files, refresh `index.toml` and

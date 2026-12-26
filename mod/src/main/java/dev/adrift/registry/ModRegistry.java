@@ -6,6 +6,10 @@ import dev.adrift.raft.AnchorBlock;
 import dev.adrift.raft.HelmBlock;
 import com.mojang.serialization.MapCodec;
 import dev.adrift.compat.RemoveModItems;
+import dev.adrift.world.IslandPiece;
+import dev.adrift.world.IslandStructure;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import dev.adrift.survival.KelpBandageItem;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import dev.adrift.survival.SaltSea;
@@ -58,6 +62,12 @@ public final class ModRegistry {
     public static final DeferredHolder<MapCodec<? extends BiomeModifier>, MapCodec<SaltSea>> SALT_SEA = BIOME_MODIFIERS.register("salt_sea", () -> SaltSea.CODEC);
     public static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> LOOT_MODIFIERS = DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, Adrift.MODID);
     public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<RemoveModItems>> REMOVE_MOD_ITEMS = LOOT_MODIFIERS.register("remove_mod_items", () -> RemoveModItems.CODEC);
+    public static final DeferredRegister<StructureType<?>> STRUCTURE_TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, Adrift.MODID);
+    public static final DeferredRegister<StructurePieceType> STRUCTURE_PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, Adrift.MODID);
+    /** The ocean world's islands (world/IslandStructure). */
+    public static final DeferredHolder<StructureType<?>, StructureType<IslandStructure>> ISLAND = STRUCTURE_TYPES.register("island", () -> () -> IslandStructure.CODEC);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> ISLAND_PIECE = STRUCTURE_PIECES.register("island",
+            () -> (StructurePieceType.ContextlessType) IslandPiece::new);
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Adrift.MODID);
 
     /** The raft's floor: placed straight onto the water, like a lily pad. */
@@ -147,5 +157,7 @@ public final class ModRegistry {
         ATTACHMENTS.register(modBus);
         BIOME_MODIFIERS.register(modBus);
         LOOT_MODIFIERS.register(modBus);
+        STRUCTURE_TYPES.register(modBus);
+        STRUCTURE_PIECES.register(modBus);
     }
 }

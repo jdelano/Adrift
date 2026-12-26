@@ -89,18 +89,13 @@ public final class RaftWorld extends SavedData {
 
     // ---------------------------------------------------------------- the current
 
-    /** How fast the current carries an unanchored raft, in blocks a tick (0.6 blocks a second). */
-    public static final double CURRENT_SPEED = 0.03;
-
     /**
-     * Where the ocean's current carries an unanchored raft this tick. It flows one way in each world (from the seed),
-     * and slowly swings a little either side of it over a few in-game days.
+     * Where the ocean's current carries an unanchored raft this tick: world/Current, from the seed, as the islands'
+     * drift lane is.
      */
     public static Vec3 current(net.minecraft.world.level.Level level) {
         if (!(level instanceof ServerLevel server)) return Vec3.ZERO;
-        double base = (server.getSeed() & 0xFFFF) / 65536.0 * Math.PI * 2;
-        double angle = base + 0.6 * Math.sin(server.getGameTime() / 72000.0 * Math.PI * 2);
-        return new Vec3(Math.cos(angle) * CURRENT_SPEED, 0, Math.sin(angle) * CURRENT_SPEED);
+        return dev.adrift.world.Current.at(server.getSeed(), server.getGameTime());
     }
 
     // ---------------------------------------------------------------- the ships
@@ -165,7 +160,9 @@ public final class RaftWorld extends SavedData {
         BlockPos water = openSea(ocean, spawn);
         BlockPos at;
         if (water != null) {
-            at = water.above();
+            // The deck sits in the water's top layer, its top just above the surface, so someone in the sea can climb
+            // straight back on.
+            at = water;
         } else {
             // No open sea near: the raft sits on the land at spawn, where at least nobody is put inside the ground.
             ocean.getChunk(spawn);

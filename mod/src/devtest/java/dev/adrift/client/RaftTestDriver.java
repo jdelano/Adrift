@@ -2,6 +2,7 @@ package dev.adrift.client;
 
 import dev.adrift.Adrift;
 import dev.adrift.raft.RaftEntity;
+import dev.adrift.raft.RaftGraves;
 import dev.adrift.survival.Survival;
 import java.util.Comparator;
 import net.minecraft.client.CameraType;
@@ -12,6 +13,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractFurnaceScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -34,6 +36,18 @@ public final class RaftTestDriver {
     private static Vec3 mark = Vec3.ZERO;
     private static float health;
     private static BlockPos grave;
+    private static BlockPos island;
+    private static Vec3 heading = Vec3.ZERO;
+    private static double slowest;
+    private static int[] located;
+
+    /** Catches /locate's answer: "The nearest adrift:island is at [x, ~, z] ...". */
+    @SubscribeEvent
+    public static void onSystemChat(net.neoforged.neoforge.client.event.ClientChatReceivedEvent.System event) {
+        if (!ENABLED) return;
+        var match = java.util.regex.Pattern.compile("adrift:island is at \\[(-?\\d+), ~, (-?\\d+)\\]").matcher(event.getMessage().getString());
+        if (match.find()) located = new int[] {Integer.parseInt(match.group(1)), Integer.parseInt(match.group(2))};
+    }
 
     private RaftTestDriver() {}
 
@@ -303,15 +317,68 @@ public final class RaftTestDriver {
                     useAt(mc, player, ship, new Vec3(grave.getX(), grave.getY() + 0.4, grave.getZ()));
                 }
             }
+            case 1086, 1091 -> {
+                var hit = mc.hitResult;
+                log("at the grave click: Minecraft's crosshair " + (hit == null ? "null" : hit.getType() + " at " + hit.getLocation()
+                        + (hit instanceof net.minecraft.world.phys.EntityHitResult e ? " on " + e.getEntity() : "")
+                        + (hit instanceof net.minecraft.world.phys.BlockHitResult b ? " block " + mc.level.getBlockState(b.getBlockPos()) : ""))
+                        + "; raft aim " + RaftInput.aim(mc, player, false) + "; screen " + mc.screen + ", hands busy " + player.isHandsBusy()
+                        + ", using " + player.isUsingItem() + ", holding " + player.getMainHandItem());
+            }
+            case 1090 -> {
+                if (grave != null && RaftGraves.isGrave(ship.blockAt(grave))) useAt(mc, player, ship, new Vec3(grave.getX(), grave.getY() + 0.4, grave.getZ()));
+            }
             case 1100 -> log("after opening the grave: diamonds " + player.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND)
                     + ", grave still there " + (grave != null && dev.adrift.raft.RaftGraves.isGrave(ship.blockAt(grave))));
-            case 1110 -> {
+            // An island dead ahead of the drifting raft, with the current sped up: the raft flows on round it, never
+            // stopping, and the player stays aboard.
+            case 1110 -> command("adrifttest current 10");
+            case 1112 -> mark = ship.position();
+            case 1132 -> {
+                heading = ship.position().subtract(mark).normalize();
+                Vec3 center = ship.position().add(heading.scale(26));
+                island = new BlockPos(Mth.floor(center.x), 0, Mth.floor(center.z));
+                command("adrifttest island " + island.getX() + " " + island.getZ() + " 8");
+                mark = ship.position();
+                slowest = Double.MAX_VALUE;
+            }
+            case 1290 -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                player.setXRot(40);
+            }
+            case 1292 -> shot("10_sliding_round_an_island");
+            case 1294 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
+            case 1452 -> {
+                Vec3 from = ship.position().subtract(island.getX() + 0.5, 0, island.getZ() + 0.5);
+                double along = from.x * heading.x + from.z * heading.z;
+                double across = -from.x * heading.z + from.z * heading.x;
+                log(String.format("round the island: the raft is now %.1f blocks past its middle and %.1f to the side; slowest second %.2f blocks; aboard %s",
+                        along, across, slowest, ship.isAboard(player.position(), ship.position(), ship.getYRot())));
+                command("adrifttest current 1");
+            }
+            // A real island of the world, if it has any (the flat test world has none).
+            case 1460 -> command("locate structure adrift:island");
+            case 1480 -> {
+                log("nearest island: " + (located == null ? "none" : located[0] + ", " + located[1]));
+                if (located != null) {
+                    command("gamemode spectator");
+                    command("tp @s " + (located[0] - 24) + " 82 " + (located[1] - 24) + " -45 35");
+                }
+            }
+            case 1540 -> {
+                if (located != null) shot("11_an_island");
+            }
+            case 1550 -> {
                 report(mc, player, "done");
                 mc.stop();
             }
             default -> {}
         }
-        if (tick > 0 && tick % 20 == 0 && tick < 1110 && ship != null) {
+        if (tick > 1132 && tick <= 1452 && tick % 20 == 12 && ship != null) {
+            slowest = Math.min(slowest, ship.position().distanceTo(mark));
+            mark = ship.position();
+        }
+        if (tick > 0 && tick % 20 == 0 && tick < 1460 && ship != null) {
             Vec3 local = ship.worldToLocal(player.position());
             log(String.format("t=%d raft %.1f %.1f %.1f yaw %.1f, %d blocks | player on it at %.2f %.2f %.2f, aboard %s, onGround %s, inWater %s",
                     tick, ship.getX(), ship.getY(), ship.getZ(), ship.getYRot(), ship.grid().size(), local.x, local.y, local.z,

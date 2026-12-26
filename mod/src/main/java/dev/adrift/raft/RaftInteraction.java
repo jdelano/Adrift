@@ -69,7 +69,7 @@ public final class RaftInteraction {
         BlockHitResult target = new BlockHitResult(new Vec3(origin.getX() + hit.x, origin.getY() + hit.y, origin.getZ() + hit.z), face, origin.offset(local), false);
         ItemStack stack = player.getItemInHand(hand);
         InteractionResult result = inHold(player, ship, () -> player.gameMode.useItemOn(player, hold, stack, hand, target));
-        dev.adrift.Adrift.LOGGER.debug("{} used {} on raft block {}: {}", player.getPlainTextName(), stack, local, result);
+        dev.adrift.Adrift.LOGGER.debug("{} used {} on raft block {} ({}): {}", player.getPlainTextName(), stack, local, ship.blockAt(local), result);
         if (result instanceof InteractionResult.Success success && success.swingSource() == InteractionResult.SwingSource.SERVER) {
             player.swing(hand, true);
         } else if (!result.consumesAction() && !(stack.getItem() instanceof BlockItem) && !(stack.getItem() instanceof BucketItem)) {

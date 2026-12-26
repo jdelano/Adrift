@@ -15,6 +15,12 @@ questions still to decide.
   PNGs, and run it).
 - `update-profile.sh` brings an imported CurseForge profile up to date (see "Keeping a profile up to date").
 
+## The world
+
+New worlds are Adrift's ocean world (the world type button calls it Ocean): water everywhere, down to a seafloor of
+varying depth, with small islands far apart. No island sits in the path a raft drifts along from the start, so you
+reach one by steering. Islands are convex all round, so a raft the current pushes against one slides on round it.
+
 ## The raft
 
 Everyone starts on the raft's 3×3 core, which nothing can break. Put Raft Planks on the water beside it to grow it,
