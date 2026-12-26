@@ -32,11 +32,13 @@ the keeper's hut with their logbook and a locked vault, and a puzzle the logbook
 right order, signal bells to ring in the right tune, or levers to set the right way. Solving it opens the vault, which
 holds the lamp lens for the next light and the keeper's chart of where it stands. A lens relights a lamp (the first
 island's lens is in its hut), and the keepers left plans for things nothing else teaches you to make (a Rain Catcher's
-in the first hut, a Square Sail's in its vault): right-click a plan to study it. and a relit lamp sends a beam of light
-into the sky that's seen from far off. The advancements screen has a tab for the voyage, The Dark Lighthouses. Now and
-then a Message in a Bottle floats by: open it for a letter, and on its back, where the next dark light stands. Relight
-all nine and the road home shines (the ending is a placeholder for now). `/adrift lights` (operators) lists where all
-nine stand and which are lit.
+in the first hut, a Square Sail's in its vault, a Chart Table's in the second vault): right-click a plan to study it. A
+Chart Table says where the next dark light is from wherever the raft is. One island in three has a wreck on the rocks
+beside it, a dozen blocks down: dive for her cargo, and the captain's chest with her log and a plan (most often for an
+Iron Hook, whose line reaches much further). and a relit lamp sends a beam of light into the sky that's seen from far
+off. The advancements screen has a tab for the voyage, The Dark Lighthouses. Now and then a Message in a Bottle floats
+by: open it for a letter, and on its back, where the next dark light stands. Relight all nine and the road home shines
+(the ending is a placeholder for now). `/adrift lights` (operators) lists where all nine stand and which are lit.
 
 ## The raft
 

@@ -55,6 +55,45 @@ public final class TestCommands {
                                     context.getSource().sendSuccess(() -> Component.literal("island at " + x + ", " + z + ", water " + water + ", floor " + floor), false);
                                     return 1;
                                 })))))
+                .then(Commands.literal("wreck").then(Commands.argument("x", IntegerArgumentType.integer())
+                        .then(Commands.argument("z", IntegerArgumentType.integer()).executes(context -> {
+                            // An island with a wreck beside it, as one in three of the world's islands has.
+                            ServerLevel level = context.getSource().getLevel();
+                            int x = IntegerArgumentType.getInteger(context, "x");
+                            int z = IntegerArgumentType.getInteger(context, "z");
+                            // Loaded first: an unloaded chunk's height maps read as the world's bottom.
+                            level.getChunk(x >> 4, z >> 4);
+                            int water = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+                            int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+                            IslandPiece island = new IslandPiece(x, z, water, floor, 7, 6, 0.4F, 3, x * 31L + z);
+                            dev.adrift.world.WreckPiece wreck = dev.adrift.world.WreckPiece.beside(island, net.minecraft.util.RandomSource.create(x * 7L + z));
+                            for (var piece : java.util.List.<net.minecraft.world.level.levelgen.structure.StructurePiece>of(island)) {
+                                piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                                        piece.getBoundingBox(), new net.minecraft.world.level.ChunkPos(x >> 4, z >> 4), new BlockPos(x, water, z));
+                            }
+                            if (wreck == null) {
+                                context.getSource().sendFailure(Component.literal("no wreck beside the island at " + x + ", " + z + " (water " + water + ", floor " + floor + ")"));
+                                return 0;
+                            }
+                            wreck.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                                    wreck.getBoundingBox(), new net.minecraft.world.level.ChunkPos(x >> 4, z >> 4), new BlockPos(x, water, z));
+                            BlockPos captain = wreck.captainsChest(), cargo = wreck.cargoChest();
+                            StringBuilder held = new StringBuilder();
+                            if (level.getBlockEntity(captain) instanceof net.minecraft.world.Container chest) {
+                                for (int i = 0; i < chest.getContainerSize(); i++) {
+                                    var stack = chest.getItem(i);
+                                    if (stack.isEmpty()) continue;
+                                    var book = stack.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                                    held.append(' ').append(stack.getCount()).append(' ').append(stack.getItem()).append(book == null ? "" : " \"" + book.title().raw() + "\"");
+                                }
+                            }
+                            String loot = level.getBlockEntity(cargo) instanceof net.minecraft.world.RandomizableContainer container && container.getLootTable() != null
+                                    ? container.getLootTable().identifier().toString() : "none";
+                            int top = wreck.getBoundingBox().maxY();
+                            context.getSource().sendSuccess(() -> Component.literal("wreck at " + captain.getX() + ", " + captain.getY() + ", " + captain.getZ()
+                                    + " (water " + water + ", her highest block " + top + "); the captain's chest holds" + held + "; the cargo chest's loot " + loot), false);
+                            return 1;
+                        }))))
                 .then(Commands.literal("current").then(Commands.argument("factor", DoubleArgumentType.doubleArg(0, 100)).executes(context -> {
                     Current.testFactor = DoubleArgumentType.getDouble(context, "factor");
                     context.getSource().sendSuccess(() -> Component.literal("current x" + Current.testFactor), false);

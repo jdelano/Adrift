@@ -166,6 +166,8 @@ public final class Lights {
         }
         // Each vault's plan: what helps reach the next light (the first, a square sail, for the long sail to the second).
         if (n == 0) items.add(new ItemStack(ModRegistry.PLAN_SQUARE_SAIL.get()));
+        // The second, a chart table: the way to the next dark light from wherever the raft is.
+        if (n == 1) items.add(new ItemStack(ModRegistry.PLAN_CHART_TABLE.get()));
         items.add(new ItemStack(Items.BREAD, 3));
         items.add(new ItemStack(Items.IRON_INGOT, 2 + n % 3));
         return items;

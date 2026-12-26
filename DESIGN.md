@@ -229,9 +229,21 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
 
 - **Diving:** holding your breath, then a snorkel, then air bottles, then a diving helmet with an air hose from the raft.
 - **Islands:** land, gather what the sea doesn't have, and find each island's landmark (a lighthouse, a ruin, a camp).
-- **Wrecks:** loot, story notes, salvaged plans. The deeper the wreck, the better.
-- **Finding your way:** a compass and a sea chart. The chart fills in as you explore, and story places appear on it
-  once a logbook or letter mentions them.
+- **Wrecks** (`world/WreckPiece`, built): loot, story notes, salvaged plans. One island in three has a boat the fog put
+  on its rocks: the seafloor is far too deep to dive to (around y -20), so she lies on a shelf of rock jutting from the
+  island's underwater cliff, her keel 12 blocks down (nothing of her within 8 of the surface, so a raft passes over),
+  along the cliff, her back broken and her sides holed. Her hold has a chest of cargo (scrap, plastic, rope, sailcloth,
+  iron, food; now and then an iron hook's plan); under her after deck the captain's chest holds the ship's log
+  (`data/adrift/story/wrecks.txt`, drafts for John: the Gull of Pell's letter, a supply boat the eel followed, a fishing
+  boat that heard the bells under the sea, the mail packet whose letters went into bottles, islanders fleeing the rising
+  sea, a ship that watched the Fifth Light go out) and a plan (an iron hook's, a rain catcher's or a square sail's). A
+  wreck only ever replaces water, so where she meets the island she's wedged against the rock. Next: deeper wrecks, for
+  when there's diving gear.
+- **Finding your way:** a compass and a sea chart. The chart fills in as you explore, and story places appear on it once
+  a logbook or letter mentions them. Built so far: the **chart table** (`story/ChartTableBlock`, from its plan in the
+  Second Light's vault: three paper, three planks and two sticks), which, right-clicked, says how many of the nine
+  lights burn and where the next dark one stands from where the table is (from the raft's place on the ocean, on a
+  raft).
 
 ## Getting better gear
 
@@ -249,10 +261,12 @@ Gear comes in tiers, each opening up more of the sea:
 | The end | Whatever the story needs at its end |
 
 **Salvaged plans** (`story/PlanItem`; built: John's call, recipes learned with the story): some recipes are taught only
-by a plan found on the voyage, studied (right-clicked) to learn it and used up; its tooltip says what it teaches. So far:
-the **Rain Catcher**'s plan, in the First Light keeper's chest and now and then in an island's crate (two in five), and
-the **Square Sail**'s, in the First Light's vault (for the long sail to the Second). Next: a plan in each vault for what
-helps reach the next light, and in wrecks. Two players who each find half a plan can put it together (not built).
+by a plan found on the voyage, studied (right-clicked) to learn it and used up; its tooltip says what it teaches. So
+far: the **Rain Catcher**'s plan, in the First Light keeper's chest and now and then in an island's crate (two in five),
+and the **Square Sail**'s, in the First Light's vault (for the long sail to the Second); the **Chart Table**'s, in the
+Second Light's vault; and the **Iron Hook**'s, most often, in wrecks' captain's chests (and now and then in their
+cargo). Next: a plan in each later vault for what helps reach the next light. Two players who each find half a plan can
+put it together (not built).
 
 - **The rain catcher** (`survival/RainCatcherBlock`): a water tank, two driftwood and three plastic make a wooden tub
   under a canvas funnel. In the rain, with open sky over it (on a raft, nothing of the raft over it, and rain where the
@@ -260,6 +274,9 @@ helps reach the next light, and in wrecks. Two players who each find half a plan
   full. No fire, no fuel, but only in the rain.
 - **The square sail:** three sailcloth, two sticks and two iron ingots: a wide square-rigged sail that counts as two
   sails (`RaftEntity.sailPower`) toward the raft's top speed.
+- **The iron hook** (`IRON_HOOK`, a `flotsam/HookItem` of its own reach): an iron ingot, a stick and two kelp rope. Its
+  line reaches 40 blocks (the driftwood hook's 24), it's thrown further, reeled in twice as fast, and catches what comes
+  within two blocks of it (the driftwood hook's one and a quarter); 512 uses.
 
 **Quests:** FTB Quests guides each tier, as in The Eternal Blade, with a chapter per stretch of the story.
 

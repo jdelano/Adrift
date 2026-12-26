@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "tools", "pattern": ["RI", "SR"], "key": {"R": "adrift:kelp_rope", "I": "minecraft:iron_ingot", "S": "minecraft:stick"}, "result": {"id": "adrift:iron_hook"}}

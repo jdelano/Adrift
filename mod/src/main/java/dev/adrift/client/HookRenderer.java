@@ -62,7 +62,7 @@ public class HookRenderer extends EntityRenderer<HookEntity, HookRenderer.State>
     @Override
     public void extractRenderState(HookEntity hook, State state, float partialTicks) {
         super.extractRenderState(hook, state, partialTicks);
-        items.updateForNonLiving(state.item, new ItemStack(ModRegistry.HOOK_ITEM.get()), ItemDisplayContext.NONE, hook);
+        items.updateForNonLiving(state.item, hook.kind(), ItemDisplayContext.NONE, hook);
         Player owner = hook.owner();
         state.hasOwner = owner != null;
         Vec3 at = hook.getPosition(partialTicks);

@@ -132,5 +132,12 @@
   "message.adrift.plan_learned": "You studied the plan: now you can make a %s.",
   "message.adrift.plan_known": "You already know this plan.",
   "item.adrift.raw_eel": "Raw Eel",
-  "item.adrift.cooked_eel": "Cooked Eel"
+  "item.adrift.cooked_eel": "Cooked Eel",
+  "item.adrift.iron_hook": "Iron Hook",
+  "block.adrift.chart_table": "Chart Table",
+  "item.adrift.plan_iron_hook": "Plan: Iron Hook",
+  "item.adrift.plan_chart_table": "Plan: Chart Table",
+  "message.adrift.chart_next": "%s of the nine lights burn. %s is dark: it stands %s.",
+  "message.adrift.chart_all_lit": "All nine lights burn. The road home is lit.",
+  "message.adrift.chart_lost": "The chart's no use without knowing where the raft is."
 }

@@ -32,12 +32,13 @@ import net.minecraft.world.phys.Vec3;
  */
 public class HookEntity extends Entity {
     private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(HookEntity.class, EntityDataSerializers.INT);
+    /** Which hook it is (drawn as that hook). */
+    private static final EntityDataAccessor<net.minecraft.world.item.ItemStack> KIND = SynchedEntityData.defineId(HookEntity.class,
+            EntityDataSerializers.ITEM_STACK);
     /** How near flotsam must come to be caught, in blocks. */
     public static final double CATCH = 1.25;
     /** How far the line reaches: past this, it's reeled in by itself. */
     public static final double LINE = 24;
-    /** How fast it's reeled in, in blocks a tick. */
-    private static final double REEL = 0.4;
     /** Each player's hook out, on the server. */
     private static final Map<UUID, HookEntity> OUT = new HashMap<>();
     /** Each player's hook out, on the client, by the player's entity id (to draw the held hook as a coil of line). */
@@ -47,6 +48,8 @@ public class HookEntity extends Entity {
 
     private State state = State.FLYING;
     private Player owner;
+    /** Its line, reel and reach: those of the hook that threw it. */
+    private double line = LINE, reel = 0.4, reach = CATCH;
     private final List<FlotsamEntity> caught = new ArrayList<>();
 
     public HookEntity(EntityType<? extends HookEntity> type, Level level) {
@@ -54,13 +57,17 @@ public class HookEntity extends Entity {
     }
 
     /** A hook thrown by {@code owner} from where they look, the way they look. */
-    public static HookEntity thrown(EntityType<? extends HookEntity> type, Player owner) {
+    public static HookEntity thrown(EntityType<? extends HookEntity> type, Player owner, HookItem kind) {
         HookEntity hook = new HookEntity(type, owner.level());
         hook.owner = owner;
         hook.entityData.set(OWNER, owner.getId());
+        hook.entityData.set(KIND, new net.minecraft.world.item.ItemStack(kind));
+        hook.line = kind.line;
+        hook.reel = kind.reel;
+        hook.reach = kind.reach;
         Vec3 eye = owner.getEyePosition();
         hook.setPos(eye.x, eye.y - 0.1, eye.z);
-        hook.setDeltaMovement(owner.getViewVector(1).scale(0.9).add(owner.getDeltaMovement().multiply(1, 0, 1)));
+        hook.setDeltaMovement(owner.getViewVector(1).scale(kind.throwSpeed).add(owner.getDeltaMovement().multiply(1, 0, 1)));
         OUT.put(owner.getUUID(), hook);
         return hook;
     }
@@ -91,9 +98,20 @@ public class HookEntity extends Entity {
         return state == State.REELING;
     }
 
+    /** Which hook it is, to draw it as. */
+    public net.minecraft.world.item.ItemStack kind() {
+        return entityData.get(KIND);
+    }
+
+    /** How far its line reaches (for the in-game test). */
+    public double line() {
+        return line;
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(OWNER, -1);
+        builder.define(KIND, new net.minecraft.world.item.ItemStack(dev.adrift.registry.ModRegistry.HOOK_ITEM.get()));
     }
 
     @Override
@@ -140,7 +158,7 @@ public class HookEntity extends Entity {
                 Vec3 drift = RaftWorld.current(level()).scale(FlotsamEntity.DRIFT);
                 motion = FlotsamEntity.inWater(level(), position()) ? drift : Vec3.ZERO;
                 setPos(position().add(motion));
-                if (distanceTo(player) > LINE) state = State.REELING;
+                if (distanceTo(player) > line) state = State.REELING;
             }
             case REELING -> {
                 Vec3 to = player.position().add(0, 0.5, 0).subtract(position());
@@ -153,7 +171,7 @@ public class HookEntity extends Entity {
                     discard();
                     return;
                 }
-                motion = to.scale(Math.min(REEL, distance) / distance);
+                motion = to.scale(Math.min(reel, distance) / distance);
                 setPos(position().add(motion));
             }
         }
@@ -169,7 +187,7 @@ public class HookEntity extends Entity {
     }
 
     private void catchFlotsam() {
-        for (FlotsamEntity piece : level().getEntitiesOfClass(FlotsamEntity.class, getBoundingBox().inflate(CATCH))) {
+        for (FlotsamEntity piece : level().getEntitiesOfClass(FlotsamEntity.class, getBoundingBox().inflate(reach))) {
             if (piece.hookedBy == null && piece.isAlive()) {
                 piece.hookedBy = this;
                 caught.add(piece);

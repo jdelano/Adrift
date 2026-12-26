@@ -87,12 +87,16 @@ public final class RaftTestDriver {
                 clicks.add(new int[] {Integer.parseInt(xz[0]), Integer.parseInt(xz[1])});
             }
         }
+        var wreckAt = java.util.regex.Pattern.compile("^wreck at (-?\\d+), (-?\\d+), (-?\\d+)").matcher(event.getMessage().getString());
+        if (wreckAt.find()) wreck = new BlockPos(Integer.parseInt(wreckAt.group(1)), Integer.parseInt(wreckAt.group(2)), Integer.parseInt(wreckAt.group(3)));
         var located = java.util.regex.Pattern.compile("adrift:lighthouse is at \\[(-?\\d+), ~, (-?\\d+)\\]").matcher(event.getMessage().getString());
         if (located.find()) lighthouseFound = new int[] {Integer.parseInt(located.group(1)), Integer.parseInt(located.group(2))};
         if (event.getMessage().getString().contains("burns again") || event.getMessage().getString().contains("lock clicks open")
                 || event.getMessage().getString().startsWith("item at ")
                 || event.getMessage().getString().contains("story: ")
-                || event.getMessage().getString().startsWith("1. the First Light")) {
+                || event.getMessage().getString().startsWith("1. the First Light")
+                || event.getMessage().getString().contains("lights burn") || event.getMessage().getString().startsWith("wreck at ")
+                || event.getMessage().getString().startsWith("no wreck")) {
             log("chat: " + event.getMessage().getString());
         }
         if (event.getMessage().getString().contains("was eaten by")) {
@@ -1706,6 +1710,64 @@ public final class RaftTestDriver {
                 command("execute in adrift:hold run setblock " + at.getX() + " " + at.getY() + " " + at.getZ() + " air");
             }
             command("clear @s");
+            drift = ship.position();
+        }
+        // A chart table on the deck says where the next dark light is; an iron hook goes out further; and a wreck, on the
+        // rocks beside an island built behind the drifting raft, holds the ship's log and a plan in her captain's chest.
+        if (since == 1050) {
+            command("item replace entity @s hotbar.0 with adrift:chart_table");
+            command("item replace entity @s hotbar.1 with adrift:iron_hook");
+            select(player, 0);
+            Vec3 away = drift.subtract(ship.position()).multiply(1, 0, 1);
+            away = away.lengthSqr() > 1.0E-4 ? away.normalize() : new Vec3(1, 0, 0);
+            BlockPos at = BlockPos.containing(ship.position().add(away.scale(50)));
+            wreckIsland = at;
+            command("adrifttest wreck " + at.getX() + " " + at.getZ());
+        }
+        if (since == 1054 && free.size() == 2) stand(player, ship, standAt.getX(), standAt.getZ());
+        if (since == 1056 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)));
+        if (since == 1060 && free.size() == 2) {
+            log("a chart table placed on the deck: " + ship.blockAt(free.get(0)));
+            useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)).add(0, 0.85, 0));
+        }
+        if (since == 1066) {
+            select(player, 1);
+            stand(player, ship, 0, 0);
+            // Out over the water, level: away from the raft's middle, past its far side.
+            player.setYRot(ship.getYRot());
+            player.setXRot(-12);
+        }
+        if (since == 1068) KeyMapping.click(mc.options.keyUse.getKey());
+        if (since == 1098) {
+            var hook = dev.adrift.flotsam.HookEntity.clientOut(player);
+            log("an iron hook thrown: " + (hook == null ? "none out" : "out as " + hook.kind() + ", " + String.format(java.util.Locale.ROOT, "%.1f", hook.distanceTo(player))
+                    + " blocks off"));
+            KeyMapping.click(mc.options.keyUse.getKey());
+        }
+        if (since == 1140) {
+            log("the iron hook reeled in: one still out " + (dev.adrift.flotsam.HookEntity.clientOut(player) != null) + ", holding " + player.getMainHandItem());
+            if (wreck != null) {
+                // Out from the island, a little above her, looking back at her.
+                command("effect give @s minecraft:night_vision 30 0 true");
+                Vec3 out = Vec3.atCenterOf(wreck).subtract(Vec3.atCenterOf(wreckIsland)).multiply(1, 0, 1).normalize();
+                Vec3 eye = Vec3.atCenterOf(wreck).add(out.scale(9)).add(0, 3, 0);
+                command(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f facing %d %d %d", eye.x, eye.y, eye.z, wreck.getX(), wreck.getY(), wreck.getZ()));
+            }
+        }
+        if (since == 1150 && wreck != null) mc.options.hideGui = true;
+        if (since == 1152 && wreck != null) shot("25_a_wreck");
+        if (since == 1153) mc.options.hideGui = false;
+        if (since == 1156) {
+            tp(ship.localToWorld(new Vec3(0, 1, 0)));
+            command("effect clear @s minecraft:night_vision");
+        }
+        if (since == 1162) {
+            stand(player, ship, 0, 0);
+            for (BlockPos cell : free) {
+                BlockPos at = ship.origin().offset(cell);
+                command("execute in adrift:hold run setblock " + at.getX() + " " + at.getY() + " " + at.getZ() + " air");
+            }
+            command("clear @s");
             predPhase = 0;
         }
     }
@@ -1726,6 +1788,8 @@ public final class RaftTestDriver {
     private static int planks, meatBefore, sailsBefore;
     private static final java.util.List<BlockPos> free = new java.util.ArrayList<>();
     private static BlockPos standAt = BlockPos.ZERO;
+    private static BlockPos wreck, wreckIsland = BlockPos.ZERO;
+    private static Vec3 drift = Vec3.ZERO;
     private static Vec3 sleepLast;
     private static double sleepJump;
     private static Vec3 edgeLast;

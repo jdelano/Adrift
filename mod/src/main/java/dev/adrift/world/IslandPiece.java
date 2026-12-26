@@ -97,6 +97,27 @@ public class IslandPiece extends StructurePiece {
         tag.putLong("Seed", seed);
     }
 
+    public int x() {
+        return x;
+    }
+
+    public int z() {
+        return z;
+    }
+
+    public int water() {
+        return water;
+    }
+
+    public int floor() {
+        return floor;
+    }
+
+    /** The island's top block in a column, or below its floor off it (for a wreck: {@link WreckPiece}). */
+    public int heightAt(int bx, int bz) {
+        return height(distance(bx, bz));
+    }
+
     /** How far out x, z is on the island's ellipse: 0 at its centre, 1 at the shoreline. */
     private float distance(int bx, int bz) {
         float dx = bx - x, dz = bz - z;
@@ -155,7 +176,7 @@ public class IslandPiece extends StructurePiece {
     }
 
     /** The point at an angle (from the island's own seeded angles) and distance out on its ellipse. */
-    private BlockPos at(double angle, float d) {
+    BlockPos at(double angle, float d) {
         float u = (float) Math.cos(angle) * a * d, v = (float) Math.sin(angle) * b * d;
         float cos = Mth.cos(rotation), sin = Mth.sin(rotation);
         return new BlockPos(x + Math.round(u * cos - v * sin), 0, z + Math.round(u * sin + v * cos));

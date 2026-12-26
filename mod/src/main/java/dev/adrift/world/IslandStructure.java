@@ -16,6 +16,8 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
  */
 public class IslandStructure extends Structure {
     public static final MapCodec<IslandStructure> CODEC = simpleCodec(IslandStructure::new);
+    /** How many islands have a wreck beside them. */
+    public static final float WRECKS = 1 / 3F;
 
     public IslandStructure(StructureSettings settings) {
         super(settings);
@@ -40,7 +42,12 @@ public class IslandStructure extends Structure {
         float rotation = random.nextFloat() * (float) Math.PI;
         int peak = 2 + random.nextInt(6);
         IslandPiece piece = new IslandPiece(x, z, water, floor, a, b, rotation, peak, random.nextLong());
-        return Optional.of(new GenerationStub(new BlockPos(x, water, z), builder -> builder.addPiece(piece)));
+        // One island in three has a wreck on the rocks beside it (WreckPiece).
+        WreckPiece wreck = random.nextFloat() < WRECKS ? WreckPiece.beside(piece, random) : null;
+        return Optional.of(new GenerationStub(new BlockPos(x, water, z), builder -> {
+            builder.addPiece(piece);
+            if (wreck != null) builder.addPiece(wreck);
+        }));
     }
 
     @Override

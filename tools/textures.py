@@ -437,6 +437,48 @@ EEL_STEAK = [
 save(from_rows(EEL_STEAK, {"k": 0x6a3a3a, "F": 0xd98c8c, "f": 0xc27272, "S": 0xbfb5a8, "W": 0xf0ece4}), "item/raw_eel.png")
 save(from_rows(EEL_STEAK, {"k": 0x3d2414, "F": 0xa86a3c, "f": 0x8a5230, "S": 0xd8c8a8, "W": 0xf0e6d0}), "item/cooked_eel.png")
 
+# ---------------------------------------------------------------- the iron hook: iron prongs bound with rope to a stick
+
+save(from_rows([
+    "................",
+    "...........mm...",
+    "..........mMMm.m",
+    "...........mMmmM",
+    "......mm...mMMMm",
+    ".....mMMm.mMMMm.",
+    "......mMMmMMMm..",
+    ".......mmGgMm...",
+    "........gGgm....",
+    ".......kLgGk....",
+    "......kLlDk.....",
+    ".....kLlDk......",
+    "....kLlDk.......",
+    "...kLlDk........",
+    "..kLlDk.........",
+    "...kk...........",
+], {**WOOD, "m": 0x45484c, "M": 0xdcdfe2, "G": 0xc8ad7a, "g": 0x8e7448}), "item/iron_hook.png")
+
+# ---------------------------------------------------------------- the chart table's top: a sea chart pinned to the planks
+
+save(from_rows([
+    "wwwwwwwwwwwwwwww",
+    "wPPPPPPPPPPPPPPw",
+    "wPPPPPccPPPPPPPw",
+    "wPPPPcGGcPPPbPPw",
+    "wPPPPcGGGcPPPPPw",
+    "wPPPPPcGcPPPPPPw",
+    "wPPbPPPcPPPPPPPw",
+    "wPPPPPPPPPPrPPPw",
+    "wPPPPPPPPPrRrPPw",
+    "wPPPPbPPPPPrPPPw",
+    "wPPPPPPPPPPPPPPw",
+    "wPPccPPPPPPbPPPw",
+    "wPcGGcPPPPPPPPPw",
+    "wPPccPPPPPPPPPPw",
+    "wPPPPPPPPPPPPPPw",
+    "wwwwwwwwwwwwwwww",
+], {"w": 0x6b4f2e, "P": 0xe6dcc0, "c": 0x8a7a55, "G": 0x7a9a4a, "b": 0x3d5a8a, "r": 0xa03a2a, "R": 0xd8a03a}), "block/chart_table_top.png")
+
 # ---------------------------------------------------------------- a message in a bottle: a corked bottle, a rolled letter inside
 
 save(from_rows([

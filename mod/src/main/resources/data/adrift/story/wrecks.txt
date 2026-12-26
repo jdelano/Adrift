@@ -1,0 +1,51 @@
+# The logs of the ships the fog put on the rocks, one in each wreck's captain's chest (story/Wrecks reads them): drafts
+# for John to rewrite, as the logbooks and letters are. "== " begins a log with its title; then "author:"; "---" starts a
+# page (about 220 characters). Which wreck has which log comes from the wreck's place in the world.
+== Log of the Gull
+author: Hesper Quill, master of the Gull
+---
+Fog since the ninth. We should have raised the Second Light by the second bell, and there was nothing: no beam, no bell, only the grey.
+---
+Pell says the current's wrong, that it's carrying us sideways. I told him a cook should keep to his pots. I wish now I'd listened.
+---
+Rocks off the bow, and an island where the chart says open water. If anyone reads this: the islands are moving, or the sea is rising round them.
+== Log of the Tern
+author: Jory Bask, the Tern
+---
+Oil and flour for the Third Light, as every month. Oren didn't come down to the jetty. The jetty wasn't there.
+---
+That long thing has followed us four days now, just under the surface. It took the dinghy yesterday. Today it was the rudder.
+---
+We're drifting onto the rocks and there's nothing to steer with. I've put the oil casks over the side, so at least it won't burn.
+== Log of the Patient Ann
+author: Moll Treherne, the Patient Ann
+---
+Nets came up empty again. The fish have gone deep, or gone. Something has frightened them away from the banks.
+---
+At slack water we heard bells under us. The boy says it's a drowned church. There are no churches out here and never were.
+---
+Struck at dusk. If you find my boat, the nets are good still. Mend her if you can. She was always patient with me.
+== Log of the Lark
+author: Ansel Brightwater, mail packet Lark
+---
+Letters for all nine lights in the bag, and not one keeper to take them. I've rowed in to four. Empty huts, and the lamps cold.
+---
+I've started putting the letters in bottles. The current runs the same way always. Maybe it'll carry them where I can't.
+---
+The Lark's taking water faster than I can bail. I'll keep the last of the bag dry as long as I can.
+== Log of the Second Chance
+author: Ruth Abernathy, the Second Chance
+---
+We left the far isles when the water reached the doorsteps. Twelve of us, and the goats. The keepers' road was meant to take us home.
+---
+No beams to follow. My compass spins like a top in this fog. We steer by the current and pray.
+---
+Aground. The others have gone ashore on the island. I'll stay with her tonight and see to the goats. Tomorrow we build rafts.
+== Log of the Saltwife
+author: Corwin Dale, the Saltwife
+---
+Took the long way round to miss the Fifth Light's shoals, and found the shoals had come to meet us.
+---
+The lamp at the Fifth went out as we watched. Slowly, like a candle in a cellar. Kasimir must have let the oil run dry.
+---
+The hull's open below the waterline. I've written the Fifth Light's bearing on the chart in the cabin, in case anyone comes after.

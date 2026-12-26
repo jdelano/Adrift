@@ -78,6 +78,8 @@ public final class ModRegistry {
             () -> (StructurePieceType.ContextlessType) IslandPiece::new);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> LIGHTHOUSE_PIECE = STRUCTURE_PIECES.register("lighthouse",
             () -> (StructurePieceType.ContextlessType) dev.adrift.world.LighthousePiece::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> WRECK_PIECE = STRUCTURE_PIECES.register("wreck",
+            () -> (StructurePieceType.ContextlessType) dev.adrift.world.WreckPiece::new);
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Adrift.MODID);
     public static final DeferredRegister<net.minecraft.world.level.block.entity.BlockEntityType<?>> BLOCK_ENTITY_TYPES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Adrift.MODID);
@@ -233,6 +235,17 @@ public final class ModRegistry {
     public static final DeferredItem<dev.adrift.raft.HammerItem> HAMMER = ITEMS.registerItem("hammer", dev.adrift.raft.HammerItem::new,
             () -> new Item.Properties().tool(HAMMER_MATERIAL, MINEABLE_WITH_HAMMER, 3.0F, -3.0F, 0));
     public static final DeferredItem<HookItem> HOOK_ITEM = ITEMS.registerItem("hook", HookItem::new, () -> new Item.Properties().durability(128));
+    /** The iron hook, learned from its plan (found in wrecks): a longer line, reeled in twice as fast, catching wider. */
+    public static final DeferredItem<HookItem> IRON_HOOK = ITEMS.registerItem("iron_hook", properties -> new HookItem(properties, 40, 0.8, 2.0, 1.2),
+            () -> new Item.Properties().durability(512));
+    public static final DeferredItem<dev.adrift.story.PlanItem> PLAN_IRON_HOOK = ITEMS.registerItem("plan_iron_hook",
+            properties -> new dev.adrift.story.PlanItem(properties.stacksTo(1), "item.adrift.iron_hook", "adrift:iron_hook"));
+    /** The chart table: where the next dark light is from the raft (see {@link dev.adrift.story.ChartTableBlock}). */
+    public static final DeferredBlock<dev.adrift.story.ChartTableBlock> CHART_TABLE = BLOCKS.registerBlock("chart_table",
+            dev.adrift.story.ChartTableBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD));
+    public static final DeferredItem<BlockItem> CHART_TABLE_ITEM = ITEMS.registerSimpleBlockItem(CHART_TABLE);
+    public static final DeferredItem<dev.adrift.story.PlanItem> PLAN_CHART_TABLE = ITEMS.registerItem("plan_chart_table",
+            properties -> new dev.adrift.story.PlanItem(properties.stacksTo(1), "block.adrift.chart_table", "adrift:chart_table"));
 
     /** A player's thirst, 0 to {@link Survival#MAX_THIRST}, sent to their client for the thirst bar. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> THIRST = ATTACHMENTS.register("thirst", () -> AttachmentType

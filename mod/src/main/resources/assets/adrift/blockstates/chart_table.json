@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "adrift:block/chart_table", "y": 0}, "facing=east": {"model": "adrift:block/chart_table", "y": 90}, "facing=south": {"model": "adrift:block/chart_table", "y": 180}, "facing=west": {"model": "adrift:block/chart_table", "y": 270}}}
