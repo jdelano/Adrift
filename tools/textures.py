@@ -21,6 +21,7 @@ def save(image, path):
 
 def from_rows(rows, palette):
     """An image from rows of characters, each a key into palette ('.' is clear)."""
+    assert all(len(row) == len(rows[0]) for row in rows), rows
     image = Image.new("RGBA", (len(rows[0]), len(rows)), (0, 0, 0, 0))
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
@@ -96,6 +97,90 @@ save(from_rows([
     "................",
     "................",
 ], {"k": 0x1f2a14, "G": 0x56703a, "g": 0x3f552a, "d": 0x2e3f1e, "l": 0x7d9a55, "s": 0xd8c9a0}), "item/kelp_bandage.png")
+
+# ---------------------------------------------------------------- flotsam: driftwood, plastic and scrap, and the hook
+
+WOOD = {"k": 0x4a4339, "L": 0xc9bfa8, "l": 0xa39a86, "D": 0x7a705f}
+
+# A bleached, weathered branch with a broken-off twig.
+save(from_rows([
+    "................",
+    "................",
+    ".............kk.",
+    "............kLlk",
+    "...........kLlDk",
+    "..........kLlDk.",
+    "......kk.kLlDk..",
+    ".....kLlkLlDk...",
+    "......kDLlDk....",
+    ".......kLlDk....",
+    "......kLlDk.....",
+    ".....kLlDk......",
+    "....kLlDk.......",
+    "...kLlDk........",
+    "..kLDDk.........",
+    "...kk...........",
+], WOOD), "item/driftwood.png")
+
+# A crumpled pale-blue bottle with a red cap.
+save(from_rows([
+    "................",
+    "................",
+    "...........cc...",
+    "..........cCCc..",
+    "..........kCck..",
+    ".........kHbk...",
+    "........kHbbk...",
+    ".......kHbbsk...",
+    "......kHbbsk....",
+    ".....kbHbssk....",
+    "....kbbbbsk.....",
+    "...kHbbbssk.....",
+    "...kbbbssk......",
+    "....kbssk.......",
+    ".....kkk........",
+    "................",
+], {"k": 0x3c6e8c, "b": 0xa8d8ee, "H": 0xe6f6fc, "s": 0x78b4d2, "c": 0x8c2a1e, "C": 0xd94f3a}), "item/plastic.png")
+
+# A bent sheet of grey metal, rivets and rust on it.
+save(from_rows([
+    "................",
+    "................",
+    "................",
+    "...kkkkkk.......",
+    "..kMMMMMMkk.....",
+    "..kMhMMrMMMkk...",
+    "..kMMMRMMoMMMk..",
+    "..kMrMMMMMMhMk..",
+    "...kMMMoMMRMMk..",
+    "...kMMMMMMMMk...",
+    "....kMRMhMMk....",
+    "....kMMMMrk.....",
+    ".....kkMMMk.....",
+    ".......kkk......",
+    "................",
+    "................",
+], {"k": 0x33363a, "M": 0x8a8f94, "h": 0xc4c9cc, "r": 0x9a5a32, "R": 0x6e3b20, "o": 0x5a5f63}), "item/scrap.png")
+
+# The hook: three scrap prongs lashed with kelp to a driftwood shaft.
+save(from_rows([
+    "................",
+    "...........mm...",
+    "..........mMMm.m",
+    "...........mMmmM",
+    "......mm...mMMMm",
+    ".....mMMm.mMMMm.",
+    "......mMMmMMMm..",
+    ".......mmGgMm...",
+    "........gGgm....",
+    ".......kLgGk....",
+    "......kLlDk.....",
+    ".....kLlDk......",
+    "....kLlDk.......",
+    "...kLlDk........",
+    "..kLlDk.........",
+    "...kk...........",
+], {**WOOD, "m": 0x3a3d40, "M": 0x9aa0a5, "G": 0x56703a, "g": 0x3f552a}), "item/hook.png")
 
 # ---------------------------------------------------------------- the anchor: a winch drum on an iron-bound block
 

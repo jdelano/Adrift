@@ -170,6 +170,11 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
         return anchored;
     }
 
+    /** How far the raft reaches from its middle, in blocks. */
+    public double radius() {
+        return radius;
+    }
+
     public BlockState blockAt(BlockPos local) {
         return grid.getOrDefault(local, Blocks.AIR.defaultBlockState());
     }
@@ -414,6 +419,7 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
                 flushChanges(hold);
             }
             sail();
+            dev.adrift.flotsam.FlotsamSpawner.tick(this);
         }
         lastTurn = getYRot() - oldYaw;
         updateParts();
@@ -521,7 +527,9 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
     private void carryAboard(Vec3 oldPivot, float oldYaw) {
         AABB area = cullingBox().inflate(1);
         boolean moved = !position().equals(oldPivot) || getYRot() != oldYaw;
-        for (Entity entity : level().getEntities(this, area, e -> !(e instanceof RaftPart) && !e.isPassenger())) {
+        // Flotsam and a thrown hook float in the sea beside the ship, not on it: they find their own way past.
+        for (Entity entity : level().getEntities(this, area, e -> !(e instanceof RaftPart) && !e.isPassenger()
+                && !(e instanceof dev.adrift.flotsam.FlotsamEntity) && !(e instanceof dev.adrift.flotsam.HookEntity))) {
             if (entity instanceof ServerPlayer player) {
                 // Players move themselves (their client carries them); over open water the server would otherwise think
                 // a player standing on the deck was flying, and kick them.

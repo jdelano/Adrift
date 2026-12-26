@@ -6,6 +6,9 @@ import dev.adrift.raft.AnchorBlock;
 import dev.adrift.raft.HelmBlock;
 import com.mojang.serialization.MapCodec;
 import dev.adrift.compat.RemoveModItems;
+import dev.adrift.flotsam.FlotsamEntity;
+import dev.adrift.flotsam.HookEntity;
+import dev.adrift.flotsam.HookItem;
 import dev.adrift.world.IslandPiece;
 import dev.adrift.world.IslandStructure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -121,6 +124,12 @@ public final class ModRegistry {
     public static final DeferredItem<KelpBandageItem> KELP_BANDAGE = ITEMS.registerItem("kelp_bandage", KelpBandageItem::new,
             () -> new Item.Properties().stacksTo(16));
 
+    // Flotsam (flotsam/): what drifts past the raft, and the hook to catch it with.
+    public static final DeferredItem<Item> DRIFTWOOD = ITEMS.registerSimpleItem("driftwood");
+    public static final DeferredItem<Item> PLASTIC = ITEMS.registerSimpleItem("plastic");
+    public static final DeferredItem<Item> SCRAP = ITEMS.registerSimpleItem("scrap");
+    public static final DeferredItem<HookItem> HOOK_ITEM = ITEMS.registerItem("hook", HookItem::new, () -> new Item.Properties().durability(128));
+
     /** A player's thirst, 0 to {@link Survival#MAX_THIRST}, sent to their client for the thirst bar. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> THIRST = ATTACHMENTS.register("thirst", () -> AttachmentType
             .builder(() -> (float) Survival.MAX_THIRST).serialize(Codec.FLOAT.fieldOf("thirst")).sync(ByteBufCodecs.FLOAT).build());
@@ -134,6 +143,15 @@ public final class ModRegistry {
     public static final DeferredHolder<EntityType<?>, EntityType<RaftEntity>> RAFT = ENTITIES.registerEntityType("raft",
             RaftEntity::new, MobCategory.MISC, builder -> builder.sized(1.0F, 1.0F).noSummon().noLootTable().fireImmune()
                     .clientTrackingRange(16).updateInterval(1));
+
+    /** A piece of flotsam (see {@link FlotsamEntity}). */
+    public static final DeferredHolder<EntityType<?>, EntityType<FlotsamEntity>> FLOTSAM = ENTITIES.registerEntityType("flotsam",
+            FlotsamEntity::new, MobCategory.MISC, builder -> builder.sized(0.7F, 0.4F).noLootTable().fireImmune()
+                    .clientTrackingRange(8).updateInterval(4));
+    /** The thrown hook (see {@link HookEntity}). */
+    public static final DeferredHolder<EntityType<?>, EntityType<HookEntity>> HOOK = ENTITIES.registerEntityType("hook",
+            HookEntity::new, MobCategory.MISC, builder -> builder.sized(0.25F, 0.25F).noSummon().noLootTable().fireImmune()
+                    .clientTrackingRange(8).updateInterval(1));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.adrift"))

@@ -31,6 +31,15 @@ where they never move, so furnaces, pipes and machines keep working while it sai
 Left alone, the raft drifts with the current. Right-click an Anchor on it to drop it, and the raft stays where it is
 until you raise it again: go ashore and it'll be waiting.
 
+## Flotsam
+
+Things float past on the current: driftwood, plastic, scrap metal, kelp, now and then a potato or other food, and the
+odd barrel full of supplies. A drifting raft overtakes them, and anything in its way slides along its edge: step to the
+edge, look at a piece and right-click to pick it up (walking into it does nothing). The Driftwood Hook reaches further:
+craft it in the inventory's grid from scrap (top right), driftwood (bottom left) and kelp (the other two), right-click
+to throw it, and it catches whatever floats into it; right-click again to reel it in. Two driftwood make an oak plank,
+two and a plastic a raft plank, and scrap smelts into iron nuggets.
+
 ## Staying alive
 
 - **Thirst:** the droplets above the hunger bar. The sea is salt water: a bottle of it makes you thirstier. Boil it on a

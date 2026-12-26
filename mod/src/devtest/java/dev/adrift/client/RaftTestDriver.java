@@ -1,6 +1,8 @@
 package dev.adrift.client;
 
 import dev.adrift.Adrift;
+import dev.adrift.flotsam.FlotsamEntity;
+import dev.adrift.flotsam.HookEntity;
 import dev.adrift.raft.RaftEntity;
 import dev.adrift.raft.RaftGraves;
 import dev.adrift.survival.Survival;
@@ -40,6 +42,13 @@ public final class RaftTestDriver {
     private static Vec3 heading = Vec3.ZERO;
     private static double slowest;
     private static int[] located;
+    private static FlotsamEntity passing;
+    private static int insideTicks;
+    private static double closest;
+    private static int plastic;
+    private static int carried;
+    private static int scrap;
+    private static HookEntity hook;
 
     /** Catches /locate's answer: "The nearest adrift:island is at [x, ~, z] ...". */
     @SubscribeEvent
@@ -72,6 +81,7 @@ public final class RaftTestDriver {
             case 0 -> {
                 report(mc, player, "joined");
                 command("time set noon");
+                command("adrifttest flotsam off");
                 command("item replace entity @s hotbar.0 with adrift:raft_plank 16");
                 command("item replace entity @s hotbar.1 with minecraft:furnace");
                 command("item replace entity @s hotbar.2 with minecraft:chest");
@@ -330,25 +340,129 @@ public final class RaftTestDriver {
             }
             case 1100 -> log("after opening the grave: diamonds " + player.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND)
                     + ", grave still there " + (grave != null && dev.adrift.raft.RaftGraves.isGrave(ship.blockAt(grave))));
+            // Flotsam. A piece in the drifting raft's way: the raft overtakes it, and it slides past along the edge.
+            case 1110 -> {
+                command("adrifttest current 5");
+                mark = ship.position();
+            }
+            case 1130 -> {
+                heading = ship.position().subtract(mark).normalize();
+                summon("adrift:driftwood", ship.position().add(heading.scale(7)).add(0, FlotsamEntity.AFLOAT, 0));
+            }
+            case 1135 -> {
+                Vec3 at = ship.position().add(heading.scale(7));
+                passing = mc.level.getEntitiesOfClass(FlotsamEntity.class, player.getBoundingBox().inflate(32)).stream()
+                        .min(Comparator.comparingDouble(f -> f.position().distanceToSqr(at.x, f.getY(), at.z))).orElse(null);
+                insideTicks = 0;
+                closest = Double.MAX_VALUE;
+            }
+            case 1200 -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                player.setXRot(35);
+            }
+            case 1202 -> shot("12_flotsam_sliding_past");
+            case 1204 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
+            case 1340 -> {
+                if (passing == null) {
+                    log("the passing piece: never seen");
+                } else {
+                    Vec3 from = passing.position().subtract(ship.position());
+                    log(String.format("the passing piece: %d ticks inside the raft, closest to the player %.2f blocks; now %.1f along and %.1f across from the raft's middle; afloat %s",
+                            insideTicks, closest, from.x * heading.x + from.z * heading.z, -from.x * heading.z + from.z * heading.x, !passing.isRemoved()));
+                }
+                command("adrifttest current 1");
+            }
+            // Picked up by hand: look at it, right-click. A barrel gives its supplies.
+            case 1345 -> {
+                // Clear of the plank built on the core at (1, 1, 0), which would take the click (as a block in the way should).
+                summon("adrift:plastic", ship.localToWorld(new Vec3(2.4, FlotsamEntity.AFLOAT, -1.6)));
+                summon("minecraft:barrel", ship.localToWorld(new Vec3(-2.4, FlotsamEntity.AFLOAT, 0.5)));
+            }
+            case 1347 -> stand(player, ship, 1, -1);
+            case 1351 -> lookAtFlotsam(mc, player, "adrift:plastic");
+            case 1352 -> {
+                plastic = player.getInventory().countItem(dev.adrift.registry.ModRegistry.PLASTIC.get());
+                clickCrosshair(mc);
+            }
+            case 1356 -> stand(player, ship, 0, 0);
+            case 1360 -> {
+                log("after picking up the plastic: plastic " + plastic + " -> " + player.getInventory().countItem(dev.adrift.registry.ModRegistry.PLASTIC.get())
+                        + ", plastic still afloat " + afloat(mc, player, "adrift:plastic"));
+                lookAtFlotsam(mc, player, "minecraft:barrel");
+            }
+            case 1361 -> {
+                carried = carried(player);
+                clickCrosshair(mc);
+            }
+            case 1368 -> log("after opening the barrel: items carried " + carried + " -> " + carried(player) + ", barrels carried "
+                    + player.getInventory().countItem(net.minecraft.world.item.Items.BARREL) + ", barrel still afloat " + afloat(mc, player, "minecraft:barrel"));
+            // The hook: thrown, it floats; a piece drifting into it is caught; reeled in, the piece comes too.
+            case 1372 -> command("item replace entity @s hotbar.5 with adrift:hook");
+            case 1376 -> select(player, 5);
+            case 1378 -> aimAt(player, ship, new Vec3(8, 3, 0.5));
+            case 1380 -> {
+                log("throwing the hook");
+                KeyMapping.click(mc.options.keyUse.getKey());
+            }
+            case 1420 -> {
+                hook = mc.level.getEntitiesOfClass(HookEntity.class, player.getBoundingBox().inflate(32)).stream().findFirst().orElse(null);
+                log("the hook: " + (hook == null ? "not out" : String.format("out %.1f blocks away, %.2f above the raft's water", hook.distanceTo(player), hook.getY() - ship.getY())));
+                scrap = player.getInventory().countItem(dev.adrift.registry.ModRegistry.SCRAP.get());
+                if (hook != null) summon("adrift:scrap", hook.position().add(0.4, 0, 0.3));
+            }
+            case 1424 -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                player.setXRot(25);
+            }
+            case 1426 -> shot("13_the_hook_out");
+            case 1428 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
+            case 1432 -> {
+                log("reeling in");
+                KeyMapping.click(mc.options.keyUse.getKey());
+            }
+            case 1480 -> log("after reeling in: scrap " + scrap + " -> " + player.getInventory().countItem(dev.adrift.registry.ModRegistry.SCRAP.get())
+                    + ", hook still out " + !mc.level.getEntitiesOfClass(HookEntity.class, player.getBoundingBox().inflate(32)).isEmpty()
+                    + ", hook damage " + player.getMainHandItem().getDamageValue());
+            // Flotsam set afloat round the raft by itself.
+            case 1490 -> {
+                select(player, 4);
+                command("adrifttest flotsam on");
+                summon("adrift:driftwood", ship.localToWorld(new Vec3(3.2, FlotsamEntity.AFLOAT, -1.5)));
+                summon("minecraft:kelp", ship.localToWorld(new Vec3(4.5, FlotsamEntity.AFLOAT, 1.5)));
+                summon("minecraft:potato", ship.localToWorld(new Vec3(-3.4, FlotsamEntity.AFLOAT, -2)));
+                summon("minecraft:barrel", ship.localToWorld(new Vec3(-4.5, FlotsamEntity.AFLOAT, 2.5)));
+                summon("adrift:scrap", ship.localToWorld(new Vec3(1.5, FlotsamEntity.AFLOAT, 4.5)));
+            }
+            case 1500 -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                player.setXRot(40);
+            }
+            case 1502 -> shot("14_flotsam_round_the_raft");
+            case 1504 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
+            case 1600 -> log("flotsam afloat near the raft after 110 ticks of spawning (5 placed): "
+                    + mc.level.getEntitiesOfClass(FlotsamEntity.class, player.getBoundingBox().inflate(64)).size());
             // An island dead ahead of the drifting raft, with the current sped up: the raft flows on round it, never
             // stopping, and the player stays aboard.
-            case 1110 -> command("adrifttest current 10");
-            case 1112 -> mark = ship.position();
-            case 1132 -> {
+            case 1610 -> command("adrifttest current 10");
+            case 1612 -> mark = ship.position();
+            case 1632 -> {
                 heading = ship.position().subtract(mark).normalize();
-                Vec3 center = ship.position().add(heading.scale(26));
+                // Far enough ahead that the raft reaches it after the stall its building can cause (a couple of
+                // seconds, with the whole pack), so a stall isn't taken for the raft stopping.
+                Vec3 center = ship.position().add(heading.scale(40));
                 island = new BlockPos(Mth.floor(center.x), 0, Mth.floor(center.z));
                 command("adrifttest island " + island.getX() + " " + island.getZ() + " 8");
                 mark = ship.position();
                 slowest = Double.MAX_VALUE;
             }
-            case 1290 -> {
+            case 1672 -> mark = ship.position();
+            case 1790 -> {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                 player.setXRot(40);
             }
-            case 1292 -> shot("10_sliding_round_an_island");
-            case 1294 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
-            case 1452 -> {
+            case 1792 -> shot("10_sliding_round_an_island");
+            case 1794 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
+            case 1952 -> {
                 Vec3 from = ship.position().subtract(island.getX() + 0.5, 0, island.getZ() + 0.5);
                 double along = from.x * heading.x + from.z * heading.z;
                 double across = -from.x * heading.z + from.z * heading.x;
@@ -357,28 +471,32 @@ public final class RaftTestDriver {
                 command("adrifttest current 1");
             }
             // A real island of the world, if it has any (the flat test world has none).
-            case 1460 -> command("locate structure adrift:island");
-            case 1480 -> {
+            case 1960 -> command("locate structure adrift:island");
+            case 1980 -> {
                 log("nearest island: " + (located == null ? "none" : located[0] + ", " + located[1]));
                 if (located != null) {
                     command("gamemode spectator");
                     command("tp @s " + (located[0] - 24) + " 82 " + (located[1] - 24) + " -45 35");
                 }
             }
-            case 1540 -> {
+            case 2040 -> {
                 if (located != null) shot("11_an_island");
             }
-            case 1550 -> {
+            case 2050 -> {
                 report(mc, player, "done");
                 mc.stop();
             }
             default -> {}
         }
-        if (tick > 1132 && tick <= 1452 && tick % 20 == 12 && ship != null) {
+        if (tick > 1672 && tick <= 1952 && tick % 20 == 12 && ship != null) {
             slowest = Math.min(slowest, ship.position().distanceTo(mark));
             mark = ship.position();
         }
-        if (tick > 0 && tick % 20 == 0 && tick < 1460 && ship != null) {
+        if (passing != null && tick > 1135 && tick < 1340 && ship != null) {
+            if (ship.isAboard(new Vec3(passing.getX(), ship.getY() + 0.5, passing.getZ()), ship.position(), ship.getYRot())) insideTicks++;
+            closest = Math.min(closest, Math.hypot(passing.getX() - player.getX(), passing.getZ() - player.getZ()));
+        }
+        if (tick > 0 && tick % 20 == 0 && tick < 1960 && ship != null) {
             Vec3 local = ship.worldToLocal(player.position());
             log(String.format("t=%d raft %.1f %.1f %.1f yaw %.1f, %d blocks | player on it at %.2f %.2f %.2f, aboard %s, onGround %s, inWater %s",
                     tick, ship.getX(), ship.getY(), ship.getZ(), ship.getYRot(), ship.grid().size(), local.x, local.y, local.z,
@@ -436,6 +554,47 @@ public final class RaftTestDriver {
         log("right-click at local " + local + ": aiming at " + (target == null ? "nothing on the raft"
                 : (target.water() ? "water beside " : "block ") + target.local().toShortString() + " face " + target.face()));
         KeyMapping.click(mc.options.keyUse.getKey());
+    }
+
+    /** Sets a piece of flotsam afloat at a point in the world. */
+    private static void summon(String item, Vec3 at) {
+        command(String.format(java.util.Locale.ROOT, "summon adrift:flotsam %.2f %.2f %.2f {Item:{id:\"%s\",count:1}}", at.x, at.y, at.z, item));
+    }
+
+    private static FlotsamEntity nearestFlotsam(Minecraft mc, LocalPlayer player, String item) {
+        return mc.level.getEntitiesOfClass(FlotsamEntity.class, player.getBoundingBox().inflate(16)).stream()
+                .filter(f -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(f.getItem().getItem()).toString().equals(item))
+                .min(Comparator.comparingDouble(f -> f.distanceToSqr(player))).orElse(null);
+    }
+
+    private static boolean afloat(Minecraft mc, LocalPlayer player, String item) {
+        return nearestFlotsam(mc, player, item) != null;
+    }
+
+    /** Looks at the nearest piece of flotsam of an item. */
+    private static void lookAtFlotsam(Minecraft mc, LocalPlayer player, String item) {
+        FlotsamEntity piece = nearestFlotsam(mc, player, item);
+        if (piece == null) {
+            log("no " + item + " afloat to look at");
+            return;
+        }
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, piece.position().add(0, 0.2, 0));
+        log(String.format("looking at the %s %.2f blocks away", item, piece.distanceTo(player)));
+    }
+
+    /** Right-clicks whatever's under the crosshair (Minecraft finds it at the start of each tick), as a player would. */
+    private static void clickCrosshair(Minecraft mc) {
+        log("right-click with the crosshair on " + (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
+                ? hit.getEntity().getType().toShortString() + (hit.getEntity() instanceof FlotsamEntity piece ? " (" + piece.getItem() + ")" : "")
+                : mc.hitResult == null ? "nothing" : mc.hitResult.getType()) + "; the raft's aim " + RaftInput.aim(mc, mc.player, false));
+        KeyMapping.click(mc.options.keyUse.getKey());
+    }
+
+    /** How many items the player carries, all told. */
+    private static int carried(LocalPlayer player) {
+        int count = 0;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) count += player.getInventory().getItem(i).getCount();
+        return count;
     }
 
     private static void command(String command) {

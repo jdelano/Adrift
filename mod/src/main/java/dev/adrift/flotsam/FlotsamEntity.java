@@ -1,0 +1,192 @@
+package dev.adrift.flotsam;
+
+import dev.adrift.Adrift;
+import dev.adrift.hold.RaftWorld;
+import dev.adrift.raft.RaftEntity;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Something floating on the sea: driftwood, plastic, scrap, seaweed, now and then food, or a barrel of supplies (DESIGN,
+ * "The first hour"). It isn't Minecraft's dropped item, which anyone walking into picks up: it's picked up on purpose,
+ * by right-clicking it in reach, or with the hook ({@link HookEntity}) (John's call).
+ *
+ * <p>It floats at the surface and drifts with the current, at {@link #DRIFT} of its speed: a raft drifts at all of it,
+ * so a drifting raft overtakes flotsam, and an anchored one has it drift up to it. Where its way runs into a raft, it
+ * slides round the raft's edge, in reach of anyone standing there. {@link FlotsamSpawner} sets it afloat around rafts;
+ * it sinks away once nobody's near or it's been afloat {@link #LIFETIME} ticks.
+ */
+public class FlotsamEntity extends Entity {
+    private static final EntityDataAccessor<ItemStack> ITEM = SynchedEntityData.defineId(FlotsamEntity.class, EntityDataSerializers.ITEM_STACK);
+    /** How much of the current's speed flotsam drifts at. */
+    public static final double DRIFT = 0.3;
+    /** How high above its block of water a piece floats (the water's surface is 0.89 up). */
+    public static final double AFLOAT = 0.8;
+    /** How long a piece stays afloat, in ticks: ten minutes. */
+    public static final int LIFETIME = 12000;
+    /** What a barrel holds. */
+    public static final ResourceKey<LootTable> BARREL_LOOT = ResourceKey.create(Registries.LOOT_TABLE, Adrift.id("gameplay/flotsam_barrel"));
+
+    private int age;
+    /** The hook it's caught on, if any: then the hook moves it. */
+    HookEntity hookedBy;
+    /** Where in its bob it starts, so pieces don't bob together (drawing only). */
+    public final float bobOffset;
+
+    public FlotsamEntity(EntityType<? extends FlotsamEntity> type, Level level) {
+        super(type, level);
+        noPhysics = true;
+        bobOffset = random.nextFloat() * (float) Math.PI * 2;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(ITEM, ItemStack.EMPTY);
+    }
+
+    public ItemStack getItem() {
+        return entityData.get(ITEM);
+    }
+
+    public void setItem(ItemStack stack) {
+        entityData.set(ITEM, stack);
+    }
+
+    /** Whether this is a barrel, whose supplies are given in its place. */
+    public boolean isBarrel() {
+        return getItem().is(Items.BARREL);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide()) {
+            // The server moves it; between its updates, keep it going the way it was.
+            setPos(position().add(getDeltaMovement()));
+            return;
+        }
+        age++;
+        if (age > LIFETIME || age % 100 == 0 && level().getNearestPlayer(this, 160) == null) {
+            discard();
+            return;
+        }
+        if (hookedBy != null) {
+            if (!hookedBy.isAlive()) hookedBy = null;
+            return;
+        }
+        Vec3 next = position().add(RaftWorld.current(level()).scale(DRIFT));
+        for (RaftEntity raft : level().getEntitiesOfClass(RaftEntity.class, getBoundingBox().inflate(24))) {
+            next = slidePast(raft, next);
+        }
+        // Run aground: it stays there until it sinks away.
+        if (!inWater(level(), next)) {
+            setDeltaMovement(Vec3.ZERO);
+            return;
+        }
+        setDeltaMovement(next.subtract(position()));
+        setPos(next);
+    }
+
+    /**
+     * Where this goes instead of {@code next} so as to pass {@code raft} rather than run into it: seen from the raft,
+     * it slides sideways, to the side of the raft's middle it's on, once its way ahead runs into the raft, and so goes
+     * along the edge, in reach of anyone standing there. Pushed straight out instead, a raft overtaking it would push
+     * it ahead for ever.
+     */
+    private Vec3 slidePast(RaftEntity raft, Vec3 next) {
+        Vec3 raftMoved = raft.position().subtract(raft.xo, raft.yo, raft.zo);
+        Vec3 relative = next.subtract(position()).subtract(raftMoved).multiply(1, 0, 1);
+        double speed = relative.length();
+        Vec3 way = speed > 1.0E-6 ? relative.scale(1 / speed) : new Vec3(1, 0, 0);
+        Vec3 side = new Vec3(-way.z, 0, way.x);
+        double sign = Math.signum(new Vec3(getX() - raft.getX(), 0, getZ() - raft.getZ()).dot(side));
+        if (sign == 0) sign = (getId() & 1) == 0 ? 1 : -1;
+        side = side.scale(sign);
+        // Its way ahead runs into the raft: start sliding.
+        Vec3 ahead = next.add(way.scale(2 + speed * 10));
+        if (aboard(raft, ahead) || aboard(raft, next.add(way))) next = next.add(side.scale(0.05 + speed));
+        // Inside all the same (the raft turned, or it was set afloat there): out sideways.
+        for (int tries = 0; tries < 80 && aboard(raft, next); tries++) next = next.add(side.scale(0.25));
+        return next;
+    }
+
+    /** Whether something floating at {@code at} is over water (its block of water is just under it). */
+    static boolean inWater(Level level, Vec3 at) {
+        return level.getFluidState(net.minecraft.core.BlockPos.containing(at.x, at.y - AFLOAT + 0.5, at.z)).is(FluidTags.WATER);
+    }
+
+    static boolean aboard(RaftEntity raft, Vec3 at) {
+        return raft.isAboard(new Vec3(at.x, raft.getY() + 0.5, at.z), raft.position(), raft.getYRot());
+    }
+
+    /** Gives what this is to a player (a barrel's supplies, for a barrel), dropping at their feet what won't fit. */
+    public void give(Player player) {
+        if (!(level() instanceof ServerLevel level)) return;
+        if (isBarrel()) {
+            LootTable table = level.getServer().reloadableRegistries().getLootTable(BARREL_LOOT);
+            LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, position())
+                    .withParameter(LootContextParams.THIS_ENTITY, player).withLuck(player.getLuck()).create(LootContextParamSets.CHEST);
+            for (ItemStack stack : table.getRandomItems(params)) handTo(player, stack);
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BARREL_OPEN, SoundSource.PLAYERS, 0.8F, 1.0F);
+        } else {
+            handTo(player, getItem().copy());
+        }
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.3F, 1.2F);
+        discard();
+    }
+
+    private static void handTo(Player player, ItemStack stack) {
+        if (!player.getInventory().add(stack) && !stack.isEmpty()) player.drop(stack, false);
+    }
+
+    @Override
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+        if (!level().isClientSide() && isAlive()) give(player);
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public boolean isPickable() {
+        return isAlive();
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        return false;
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        setItem(input.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY));
+        age = input.getIntOr("Age", 0);
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        if (!getItem().isEmpty()) output.store("Item", ItemStack.CODEC, getItem());
+        output.putInt("Age", age);
+    }
+}

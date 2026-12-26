@@ -30,6 +30,8 @@ public final class RaftClient {
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModRegistry.RAFT.get(), RaftRenderer::new);
+        event.registerEntityRenderer(ModRegistry.FLOTSAM.get(), FlotsamRenderer::new);
+        event.registerEntityRenderer(ModRegistry.HOOK.get(), HookRenderer::new);
     }
 
     /** Changes to a raft's blocks, from the server. */

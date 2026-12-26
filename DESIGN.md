@@ -125,12 +125,14 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
 
 1. **Spawn** on the raft's 3×3 core with nothing but a book: the story of why you're on the raft (John's call; the
    story's to come).
-2. **Flotsam** drifts past on the current: driftwood, plastic, scrap, seaweed and now and then a potato or other food,
-   and the odd barrel (random supplies). The first pieces float close enough to grab by hand. Flotsam isn't
+2. **Flotsam** drifts past on the current: driftwood, plastic, scrap, seaweed and now and then a potato or other
+   food, and the odd barrel (random supplies). The first pieces float close enough to grab by hand. Flotsam isn't
    Minecraft's dropped items, picked up by walking into them: it's floating things of its own, carried by the current,
-   that you pick up on purpose, by looking at one in reach and pressing use, or with the hook (John's call).
+   that you pick up on purpose, by looking at one in reach and pressing use, or with the hook (John's call). Built: see
+   "Flotsam and the hook" below.
 3. **The hook,** crafted from that first flotsam (John's call), throws out and reels in what drifts by further off. A
-   crafting screen lets players pick what they want to make, until they've learned the recipes (John's call).
+   crafting screen lets players pick what they want to make, until they've learned the recipes (John's call). Built: the
+   hook; the crafting picker is next.
 4. **Grow the raft:** a mallet lashes new raft planks on the water, only next to planks you already have.
 5. **Water:** a rain catcher on deck fills in the rain; a **still** turns seawater into fresh water over a fire. Until
    then, a bottle of seawater boiled on a campfire or in a furnace comes out fresh.
@@ -312,8 +314,42 @@ checks the furnace smelted on the way, breaks the chest and finds its drop on th
 a raft plank onto the deck and checks none ends up in the sea, measures the drift, drops an anchor and checks the raft
 holds still (even told to sail), raises it and checks it drifts again, drinks salt water and fresh water and checks
 thirst, fills a bottle from the sea, checks a full stomach doesn't heal and a bandage does, dies and checks the grave is
-on the raft and gives the things back (with `--pack`, which loads Corail Tombstone), and logs and screenshots each step.
-With `--pack`, every mod in the pack loads too (`tools/pack_mods.py`).
+on the raft and gives the things back (with `--pack`, which loads Corail Tombstone), sets a piece of flotsam in the
+drifting raft's way and checks it slides past the edge without ever going in, picks one up by hand and opens a barrel,
+throws the hook, puts a piece by it and reels it in with its catch, checks flotsam is set afloat round the raft, drifts
+the raft into an island and checks it flows round, and logs and screenshots each step. Flotsam is off until its steps
+(`/adrifttest flotsam off`), so no stray piece takes the test's clicks. With `--pack`, every mod in the pack loads too
+(`tools/pack_mods.py`).
+
+### Flotsam and the hook
+
+Built in `mod/src/main/java/dev/adrift/flotsam/` (milestone 3):
+
+- **Flotsam** (`FlotsamEntity`) is an entity of its own holding one item (Driftwood, Plastic, Scrap Metal, kelp, a
+  potato, carrot, beetroot or melon slice) or a barrel. It floats at the surface and drifts with the current at 0.3 of
+  its speed, so a drifting raft overtakes it and an anchored one has it drift up. Seen from a raft, a piece whose way
+  ahead runs into the raft slides sideways, to the side of the raft's middle it's on, and goes along the edge (the raft
+  doesn't carry it). A piece that runs aground stays there. Right-clicking it gives its item, or a barrel's supplies
+  (`data/adrift/loot_table/gameplay/flotsam_barrel.json`); walking into it does nothing. Minecraft's reach for entities
+  is 3 blocks, so a player steps to the edge for it.
+- **Setting it afloat** (`FlotsamSpawner`): every 2.5 seconds, near each raft with a player within 128 blocks and fewer
+  than 24 pieces within 64, one piece is set afloat 32 blocks off, upstream of the raft as the raft sees it (ahead of a
+  drifting raft, upwind of an anchored one): half aimed at the raft, which it slides along in reach, half up to 15
+  blocks to the side, for the hook. A third is driftwood, a fifth plastic, and the rest scrap, kelp, food (one in ten)
+  and barrels (one in sixteen). A piece sinks after ten minutes, or once nobody's within 160 blocks.
+- **The hook** (`HookItem`, `HookEntity`, drawn by `client/HookRenderer` with a line like a fishing line's): the
+  Driftwood Hook, crafted in the inventory's grid from driftwood, scrap and two kelp, so it's the first thing made
+  (John's call). Right-click throws it; where it lands in the sea it floats and drifts, and catches any flotsam that
+  comes within 1.25 blocks. Right-click again reels it in with its catch, which goes to the thrower; past 24 blocks it
+  reels in by itself, landed on a raft it comes straight back, and it lets go if its thrower puts it away. It lasts 128
+  throws, and isn't saved.
+- **Recipes:** two driftwood make an oak plank, two and a plastic a raft plank, and scrap smelts into two iron nuggets.
+  Until the crafting picker, the recipe book shows each Adrift recipe once one of its ingredients has been picked up
+  (`data/adrift/advancement/recipes/`).
+
+**Known gaps:** the crafting picker and the story book are still to come; flotsam that runs aground on an island stays
+there rather than going round; a hook being reeled in passes through blocks; flotsam isn't drawn under the surface when
+seen from below.
 
 ## Milestones
 
@@ -321,7 +357,7 @@ With `--pack`, every mod in the pack loads too (`tools/pack_mods.py`).
    carries everyone on it and steers, with the 3×3 core everyone starts on.
 2. **Skeleton:** the packwiz pack around the companion mod. Started: the pack's files and its dressed menus.
 3. **Day one:** the ocean world, the starting raft, the hook and flotsam, raft planks. Built: the ocean world and its
-   islands. Next: flotsam, the hook, the crafting picker, the story book.
+   islands, flotsam and the hook. Next: the crafting picker, the story book.
 4. **Staying alive:** water, the still, food, thirst. Started: thirst, salt and fresh water, faster hunger, healing
    from rest, bandages and sleep.
 5. **The predator.**

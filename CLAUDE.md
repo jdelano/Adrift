@@ -14,12 +14,15 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   the deck, the core won't break, a raft plank clicked on the deck is built there and none ends up in the sea, the raft
   drifts with the anchor up and holds still with it down, salt water makes thirst worse and fresh water quenches it, a
   bottle dipped in the sea holds salt water, a full stomach doesn't heal and a kelp bandage does, a player who dies
-  finds their grave on the raft and gets their things back from it (with `--pack`, which loads Corail Tombstone), and
-  the server logs no "moved wrongly" or kicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default
-  world type, which is Adrift's ocean world (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its
-  plants and the grave test runs): run it after changing the world, how the raft launches, or how players board. It also
-  drifts the raft into an island (`/adrifttest island`, sped up by `/adrifttest current`) and checks it flows round
-  without stopping, and screenshots a real island.
+  finds their grave on the raft and gets their things back from it (with `--pack`, which loads Corail Tombstone), a
+  piece of flotsam in the drifting raft's way slides past its edge without going in ("0 ticks inside the raft"), a piece
+  right-clicked in reach is picked up and a barrel gives its supplies, the hook catches a piece and brings it back when
+  reeled in, flotsam is set afloat round the raft, and the server logs no "moved wrongly" or kicks. The test turns
+  flotsam off at its start (`/adrifttest flotsam off`) so no stray piece takes its clicks. `ADRIFT_TEST_WORLD=normal
+  tools/raft_test.sh` runs it in the default world type, which is Adrift's ocean world (`ADRIFT_TEST_SEED` picks the
+  seed; with `--pack`, the world grows its plants and the grave test runs): run it after changing the world, how the
+  raft launches, or how players board. It also drifts the raft into an island (`/adrifttest island`, sped up by
+  `/adrifttest current`) and checks it flows round without stopping, and screenshots a real island.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.

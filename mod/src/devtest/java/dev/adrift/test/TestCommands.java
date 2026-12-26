@@ -3,6 +3,8 @@ package dev.adrift.test;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import dev.adrift.Adrift;
+import dev.adrift.flotsam.FlotsamSpawner;
+import dev.adrift.registry.ModRegistry;
 import dev.adrift.world.Current;
 import dev.adrift.world.IslandPiece;
 import net.minecraft.commands.Commands;
@@ -20,6 +22,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *   /adrifttest island <x> <z> <radius>   builds an island there, round, rising 4 above the water, wherever it is
  *                                         (the world's own islands keep out of the current's drift lane)
  *   /adrifttest current <factor>          speeds the current up (1 is as in play)
+ *   /adrifttest flotsam on|off            sets flotsam afloat round rafts, or not (off also clears what's afloat)
  */
 @EventBusSubscriber(modid = Adrift.MODID)
 public final class TestCommands {
@@ -47,6 +50,25 @@ public final class TestCommands {
                     Current.testFactor = DoubleArgumentType.getDouble(context, "factor");
                     context.getSource().sendSuccess(() -> Component.literal("current x" + Current.testFactor), false);
                     return 1;
-                }))));
+                })))
+                .then(Commands.literal("flotsam")
+                        .then(Commands.literal("on").executes(context -> {
+                            FlotsamSpawner.enabled = true;
+                            context.getSource().sendSuccess(() -> Component.literal("flotsam on"), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("off").executes(context -> {
+                            FlotsamSpawner.enabled = false;
+                            int cleared = 0;
+                            for (ServerLevel level : context.getSource().getServer().getAllLevels()) {
+                                for (var piece : level.getEntities(ModRegistry.FLOTSAM.get(), piece -> true)) {
+                                    piece.discard();
+                                    cleared++;
+                                }
+                            }
+                            int count = cleared;
+                            context.getSource().sendSuccess(() -> Component.literal("flotsam off, " + count + " cleared"), false);
+                            return 1;
+                        }))));
     }
 }
