@@ -28,6 +28,7 @@ same version.
 
 | Version | Minecraft | NeoForge | What's new | Pack | Companion mod |
 |---|---|---|---|---|---|
+| 0.2.0 | 26.1.2 | 26.1.2.130 | The ocean world: water to the seafloor and small convex islands, none in the drift lane; rafts slide round islands; the raft sits at the waterline so swimmers can climb on. Start a new world | [Adrift-0.2.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.2.0.zip) | [adrift-0.2.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.2.0.jar) |
 | 0.1.3 | 26.1.2 | 26.1.2.130 | The raft launches on the open sea nearest the world's spawn, and nobody spawns inside bedrock any more | [Adrift-0.1.3.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.1.3.zip) | [adrift-0.1.3.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.1.3.jar) |
 | 0.1.2 | 26.1.2 | 26.1.2.130 | The zip no longer carries the companion jar, which Windows Defender flagged with it: download both | [Adrift-0.1.2.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.1.2.zip) | [adrift-0.1.2.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.1.2.jar) |
 | 0.1.1 | 26.1.2 | 26.1.2.130 | The in-game test's helpers are no longer in the mod's jar (Windows flagged 0.1.0's zip) | withdrawn: Windows Defender flags it | [adrift-0.1.1.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.1.1.jar) |
