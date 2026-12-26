@@ -10,26 +10,26 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
 - In-game check: `tools/raft_test.sh` (needs `xvfb-run`). It prints the test driver's `[adrift-test]` lines; logs are in
   `mod/build/raft-test/`, screenshots in `mod/run/screenshots/adrift_*.png`. A change to the raft should keep every step
   passing: the player joins onto the core carrying only the story book and stays aboard throughout, planks lash on, the
-  furnace, chest and helm place, the furnace screen stays open while sailing and the furnace smelts, the helm steers,
-  the chest's drop lands on the deck, the core won't break, a raft plank clicked on the deck is built there and none
-  ends up in the sea, the raft drifts with the anchor up and holds still with it down, salt water makes thirst worse and
-  fresh water quenches it, a bottle dipped in the sea holds salt water, a full stomach doesn't heal and a kelp bandage
-  does, a player who dies finds their grave on the raft and gets their things back from it (with `--pack`, which loads
-  Corail Tombstone), a piece of flotsam in the drifting raft's way slides past its edge without going in ("0 ticks
-  inside the raft"), a piece right-clicked in reach is picked up and a barrel gives its supplies, the hook catches a
-  piece and brings it back when reeled in, flotsam is set afloat round the raft, the crafting picker crafts what fits
-  2×2 from the inventory and refuses a chest until a crafting table is near (then makes it), the predator comes for a
-  swimmer only after a while, stops when they climb out, eats one who stays in and is driven off by a spear stab, and
-  chews through an edge plank but never the core, a plank bolted over with scrap isn't bitten, a flotsam net catches a
-  piece floated beside it, a block aimed where the player stands is refused, a still over a campfire boils seawater
-  fresh, a hammock at night puts the player to sleep and the night passes with them waking healed on the raft, none of
-  Adrift's models fails to bake, and the server logs no "moved wrongly" or kicks. The test turns flotsam off at its
-  start (`/adrifttest flotsam off`) so no stray piece takes its clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh`
-  runs it in the default world type, which is Adrift's ocean world (`ADRIFT_TEST_SEED` picks the seed; with `--pack`,
-  the world grows its plants and the grave test runs): run it after changing the world, how the raft launches, or how
-  players board. It also drifts the raft into an island (`/adrifttest island`, sped up by `/adrifttest current`) and
-  checks it flows round without stopping (a barrel set afloat before it goes round or washes away, and it has its crate
-  and food), and screenshots a real island.
+  furnace, chest and helm place, the furnace screen stays open while sailing and the furnace smelts, the helm steers
+  (only once a sail is up: without one the raft only drifts), the chest's drop lands on the deck, the core won't break,
+  a raft plank clicked on the deck is built there and none ends up in the sea, the raft drifts with the anchor up and
+  holds still with it down, salt water makes thirst worse and fresh water quenches it, a bottle dipped in the sea holds
+  salt water, a full stomach doesn't heal and a kelp bandage does, a player who dies finds their grave on the raft and
+  gets their things back from it (with `--pack`, which loads Corail Tombstone), a piece of flotsam in the drifting
+  raft's way slides past its edge without going in ("0 ticks inside the raft"), a piece right-clicked in reach is picked
+  up and a barrel gives its supplies, the hook catches a piece and brings it back when reeled in, flotsam is set afloat
+  round the raft, the crafting picker crafts what fits 2×2 from the inventory and refuses a chest until a crafting table
+  is near (then makes it), the predator comes for a swimmer only after a while, stops when they climb out, eats one who
+  stays in and is driven off by a spear stab, and chews through an edge plank but never the core, a plank bolted over
+  with scrap isn't bitten, a flotsam net catches a piece floated beside it, a block aimed where the player stands is
+  refused, a still over a campfire boils seawater fresh, a hammock at night puts the player to sleep and the night
+  passes with them waking healed on the raft, none of Adrift's models fails to bake, and the server logs no "moved
+  wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest flotsam off`) so no stray piece takes its
+  clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default world type, which is Adrift's ocean world
+  (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its plants and the grave test runs): run it after
+  changing the world, how the raft launches, or how players board. It also drifts the raft into an island (`/adrifttest
+  island`, sped up by `/adrifttest current`) and checks it flows round without stopping (a barrel set afloat before it
+  goes round or washes away, and it has its crate and food), and screenshots a real island.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.

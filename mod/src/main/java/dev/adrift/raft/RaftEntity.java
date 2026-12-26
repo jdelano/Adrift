@@ -69,6 +69,8 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
     public static final int MAX_PARTS = 1024;
     /** Top speed, in blocks a tick (5 blocks a second), and in reverse. */
     public static final double MAX_SPEED = 0.25;
+    /** The top speed with one sail, two, three, and four or more (a raft with none only drifts). */
+    public static final double[] SAIL_SPEEDS = {0, 0.12, 0.18, 0.22, MAX_SPEED};
     public static final double MAX_REVERSE = 0.08;
     /** How much forward or back changes the speed each tick. */
     public static final double ACCEL = 0.004;
@@ -449,7 +451,17 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
             turn = commandTurn;
         } else {
             Input input = getFirstPassenger() instanceof ServerPlayer player ? player.getLastClientInput() : Input.EMPTY;
-            if (input.forward()) speed = Math.min(MAX_SPEED, speed + ACCEL);
+            double top = topSpeed();
+            if (top == 0) {
+                // No sail: the helm does nothing, and the raft drifts (John's call: steering needs sails).
+                if ((input.forward() || input.backward() || input.left() || input.right()) && tickCount % 40 == 0
+                        && getFirstPassenger() instanceof ServerPlayer player) {
+                    player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.adrift.no_sail"));
+                }
+                input = Input.EMPTY;
+            }
+            if (input.forward()) speed = Math.min(top, speed + ACCEL);
+            else if (speed > top) speed = Math.max(top, speed - ACCEL);
             else if (input.backward()) speed = Math.max(-MAX_REVERSE, speed - ACCEL);
             else speed *= 0.995;
             if (Math.abs(speed) < 1.0E-4) speed = 0;
@@ -473,6 +485,20 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
         speed = 0;
         if (commanded) commandSpeed = 0;
         slide(drift);
+    }
+
+    /** How many sails the raft carries. */
+    public int sails() {
+        int count = 0;
+        for (BlockState state : grid.values()) {
+            if (state.is(dev.adrift.registry.ModRegistry.SAIL.get())) count++;
+        }
+        return count;
+    }
+
+    /** The fastest the helm can sail the raft, from how many sails it has ({@link #SAIL_SPEEDS}). */
+    public double topSpeed() {
+        return SAIL_SPEEDS[Math.min(sails(), SAIL_SPEEDS.length - 1)];
     }
 
     /** Which way the raft last slid along something, so it keeps on round it rather than dithering: 1 or -1. */

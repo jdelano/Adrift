@@ -200,7 +200,16 @@ public final class RaftTestDriver {
             case 190 -> {
                 log("riding the raft after clicking the helm: " + (player.getVehicle() instanceof RaftEntity));
                 hold(mc.options.keyUp, true);
+                mark = ship.position();
             }
+            // With no sail, the helm does nothing: the raft only drifts (John's call). Then a sail, and it sails.
+            case 220 -> {
+                log(String.format("helm held forward 30 ticks with no sail: moved %.2f blocks (the current alone moves 0.90)", ship.position().distanceTo(mark)));
+                BlockPos sail = ship.origin().offset(1, 1, -1);
+                command("execute in adrift:hold run setblock " + sail.getX() + " " + sail.getY() + " " + sail.getZ() + " adrift:sail[facing=north]");
+            }
+            case 230 -> mark = ship.position();
+            case 266 -> log(String.format("with a sail (%d on the raft), held forward 36 ticks: moved %.2f blocks", ship.sails(), ship.position().distanceTo(mark)));
             case 270 -> hold(mc.options.keyRight, true);
             case 310 -> {
                 hold(mc.options.keyRight, false);
@@ -217,6 +226,9 @@ public final class RaftTestDriver {
             case 360 -> command("adrift raft go 0 0");
             case 380 -> {
                 report(mc, player, "after steering");
+                // The sail down again, so the steps after see the deck they always have.
+                BlockPos sail = ship.origin().offset(1, 1, -1);
+                command("execute in adrift:hold run setblock " + sail.getX() + " " + sail.getY() + " " + sail.getZ() + " air");
                 command("execute in adrift:hold run data get block " + at(ship.origin().offset(1, 1, 2)) + " Items");
             }
             // Break the chest by hand (it takes a few seconds), and look for it on the deck.

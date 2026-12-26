@@ -1,0 +1,1 @@
+{"parent": "minecraft:recipes/root", "criteria": {"has_kelp_rope": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "adrift:kelp_rope"}]}}, "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": "adrift:sailcloth"}}}, "requirements": [["has_kelp_rope", "has_the_recipe"]], "rewards": {"recipes": ["adrift:sailcloth"]}}

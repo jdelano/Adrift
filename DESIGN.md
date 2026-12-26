@@ -315,6 +315,11 @@ Built in `mod/src/main/java/dev/adrift/` (the prototype, milestone 1):
   yes (NeoForge's CanContinueSleepingEvent), where they lie follows the drifting raft, and on waking they're put back on
   the hammock. The night passes once everyone sleeps, and sleep heals fully, as in a bed. It doesn't set a respawn
   point.
+- **Sails** (`raft/SailBlock`; John's call: steering needs sails, and they're gated): a raft with no sail only drifts,
+  whatever the helm says (the helmsman is told why). Each sail on it raises the helm's top speed: 0.12 blocks a tick
+  with one, 0.18 with two, 0.22 with three, 0.25 with four or more (`RaftEntity.SAIL_SPEEDS`). The gate is time at sea:
+  a sail is four sailcloth on a three-stick mast with two scrap for rigging; sailcloth is four plastic and two kelp
+  rope; kelp rope is three dried kelp. Some 16 plastic and 24 kelp for the first sail, half an hour or more of hooking.
 - **The helmsman** rides the ship, standing a block behind the helm; sneaking lets go.
 - **Drawing it** (`client/RaftRenderer`): each block is drawn as a falling block is, and each block entity through its
   own renderer, turned with the ship, lit from where it is on the ocean.
@@ -336,26 +341,26 @@ the world where the block appears to be, not into the hold.
 **Testing:** `/adrift raft go <speed> <turn>` and `info` try it out. `tools/raft_test.sh` runs it in game: a dedicated
 server with a flat ocean, and a client whose test driver (`client/RaftTestDriver` in `mod/src/devtest`, a source set the
 dev runs load but the mod's jar leaves out; it does nothing without ADRIFT_TEST set) joins onto the core, lashes planks
-on, places a furnace, a chest and a helm, loads the furnace, opens it and sails with it open, steers from the helm,
-checks the furnace smelted on the way, breaks the chest and finds its drop on the deck, tries to break the core, clicks
-a raft plank onto the deck and checks none ends up in the sea, measures the drift, drops an anchor and checks the raft
-holds still (even told to sail), raises it and checks it drifts again, drinks salt water and fresh water and checks
-thirst, fills a bottle from the sea, checks a full stomach doesn't heal and a bandage does, dies and checks the grave is
-on the raft and gives the things back (with `--pack`, which loads Corail Tombstone), sets a piece of flotsam in the
-drifting raft's way and checks it slides past the edge without ever going in, picks one up by hand and opens a barrel,
-throws the hook, puts a piece by it and reels it in with its catch, checks flotsam is set afloat round the raft, crafts
-in the crafting picker (the hook and a crafting table from the inventory; a chest refused with no table near, then made
-once the crafted table is placed on the raft; sticks shift-clicked, as many as can be), swims (the predator isn't there
-in the first seconds, then comes and bites; climbing back on the raft ends the hunt; staying in, the swimmer is eaten
-and respawns on the raft; a spear stab drives it off), sends the predator to the raft and checks it chews through an
-edge plank but not the core, lashes a plank where that one was and bolts it over with scrap and checks the next visit
-leaves it be, sets a flotsam net on it and checks it catches a piece floated beside it, checks a campfire aimed where
-the player stands is refused, fills a still over a campfire with a bucket of seawater, lets it boil and draws off a
-bottle of fresh water, sleeps in a hammock at night, hurt, and checks the night passes and the player wakes healed on
-the raft, drifts the raft into an island and checks it flows round (and a barrel set afloat before the island goes round
-or washes away, not sticking, and the island has its crate and food), and logs and screenshots each step. Flotsam is off
-until its steps (`/adrifttest flotsam off`), so no stray piece takes the test's clicks. With `--pack`, every mod in the
-pack loads too (`tools/pack_mods.py`).
+on, places a furnace, a chest and a helm, loads the furnace, opens it and sails with it open, steers from the helm (with
+no sail, it only drifts; a sail put up, it sails), checks the furnace smelted on the way, breaks the chest and finds its
+drop on the deck, tries to break the core, clicks a raft plank onto the deck and checks none ends up in the sea,
+measures the drift, drops an anchor and checks the raft holds still (even told to sail), raises it and checks it drifts
+again, drinks salt water and fresh water and checks thirst, fills a bottle from the sea, checks a full stomach doesn't
+heal and a bandage does, dies and checks the grave is on the raft and gives the things back (with `--pack`, which loads
+Corail Tombstone), sets a piece of flotsam in the drifting raft's way and checks it slides past the edge without ever
+going in, picks one up by hand and opens a barrel, throws the hook, puts a piece by it and reels it in with its catch,
+checks flotsam is set afloat round the raft, crafts in the crafting picker (the hook and a crafting table from the
+inventory; a chest refused with no table near, then made once the crafted table is placed on the raft; sticks
+shift-clicked, as many as can be), swims (the predator isn't there in the first seconds, then comes and bites; climbing
+back on the raft ends the hunt; staying in, the swimmer is eaten and respawns on the raft; a spear stab drives it off),
+sends the predator to the raft and checks it chews through an edge plank but not the core, lashes a plank where that one
+was and bolts it over with scrap and checks the next visit leaves it be, sets a flotsam net on it and checks it catches
+a piece floated beside it, checks a campfire aimed where the player stands is refused, fills a still over a campfire
+with a bucket of seawater, lets it boil and draws off a bottle of fresh water, sleeps in a hammock at night, hurt, and
+checks the night passes and the player wakes healed on the raft, drifts the raft into an island and checks it flows
+round (and a barrel set afloat before the island goes round or washes away, not sticking, and the island has its crate
+and food), and logs and screenshots each step. Flotsam is off until its steps (`/adrifttest flotsam off`), so no stray
+piece takes the test's clicks. With `--pack`, every mod in the pack loads too (`tools/pack_mods.py`).
 
 ### Flotsam and the hook
 
@@ -384,6 +389,9 @@ Built in `mod/src/main/java/dev/adrift/flotsam/` (milestone 3):
   five kelp) set on the raft catches any piece that drifts within a block of it, sideways: set at the edge, it catches
   what slides along that edge, while the crew's busy. What doesn't fit stays afloat; barrels are too big for it (hook
   those). On a raft it sits in the hold like any block; right-click to empty it.
+- **Made at sea** (where there are no logs, coal or stone): a campfire from three sticks and three driftwood, a furnace
+  (a scrap-metal stove) from eight scrap, and three glass bottles from three plastic, so the first water can be boiled
+  before any island.
 - **Recipes:** two driftwood make an oak plank, two and a plastic a raft plank, and scrap smelts into two iron nuggets.
   Until the crafting picker, the recipe book shows each Adrift recipe once one of its ingredients has been picked up
   (`data/adrift/advancement/recipes/`).
@@ -457,8 +465,9 @@ visit.
 5. **The predator.** Built: the Scarback hunts swimmers and chews edge planks; a hit drives it off. Reinforced planks
    it can't bite. Next: its own sounds.
 6. **Islands, reefs and wrecks.**
-7. **Sailing for real:** sails and engines that set the top speed (the anchor and the current are built), rafts that
-   rock in a storm, and the hold copying the ocean around the raft (water under the floor) for pumps and nets.
+7. **Sailing for real:** sails and engines that set the top speed (the anchor, the current and sails are built),
+   rafts that rock in a storm, and the hold copying the ocean around the raft (water under the floor) for pumps and
+   nets.
 8. **The story:** notes, logbooks, quests, the ending.
 9. **Polish:** art, sounds, music, a title screen.
 

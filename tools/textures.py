@@ -307,6 +307,46 @@ def still_water(base, light, fleck):
 save(still_water(0xa9c9dc, 0xc4dceb, 0xf4f8fa), "block/still_water_salt.png")
 save(still_water(0x3a6fd8, 0x5a8ae4, None), "block/still_water_fresh.png")
 
+# ---------------------------------------------------------------- the sail's makings: kelp rope, sailcloth
+
+save(from_rows([
+    "................",
+    "................",
+    ".....kkkk.......",
+    "....kGgGgk......",
+    "...kgk..kGk.....",
+    "...kGk...kgk....",
+    "....kGk..kGk....",
+    ".....kgGgGk.....",
+    "......kGgGk.....",
+    ".....kgk.kGk....",
+    "....kGk...kgk...",
+    "....kgk...kGk...",
+    ".....kGgGgGk....",
+    "......kkkkk.....",
+    "................",
+    "................",
+], {"k": 0x2a3318, "G": 0x5e6e34, "g": 0x47552a}), "item/kelp_rope.png")
+
+save(from_rows([
+    "................",
+    "................",
+    "..kkkkkkkkkkkk..",
+    "..kWWWWWWWWWWk..",
+    "..kWwWWWWWWwWk..",
+    "..kbbbbbbbbbbk..",
+    "..kWWWWWWWWWWk..",
+    "..kWWWwWWwWWWk..",
+    "..kWWWWWWWWWWk..",
+    "..kbbbbbbbbbbk..",
+    "..kWWWWWWWWWWk..",
+    "..kwWWWWWWWWwk..",
+    "..kWWWWWWWWWWk..",
+    "..kkkkkkkkkkkk..",
+    "................",
+    "................",
+], {"k": 0x6b6a60, "W": 0xe9e6d8, "w": 0xd2cfbf, "b": 0x5e6e34}), "item/sailcloth.png")
+
 # ---------------------------------------------------------------- the anchor: a winch drum on an iron-bound block
 
 WOOD = (0x5a3d22, 0x4a3019)

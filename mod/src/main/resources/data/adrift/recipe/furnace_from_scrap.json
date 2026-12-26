@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["XXX", "X X", "XXX"], "key": {"X": "adrift:scrap"}, "result": {"id": "minecraft:furnace"}}

@@ -54,5 +54,9 @@
   "block.adrift.flotsam_net": "Flotsam Net",
   "container.adrift.flotsam_net": "Flotsam Net",
   "block.adrift.still": "Still",
-  "block.adrift.hammock": "Hammock"
+  "block.adrift.hammock": "Hammock",
+  "block.adrift.sail": "Sail",
+  "item.adrift.kelp_rope": "Kelp Rope",
+  "item.adrift.sailcloth": "Sailcloth",
+  "message.adrift.no_sail": "The raft has no sail, so it can only drift. Put up a sail to steer."
 }

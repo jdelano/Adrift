@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["K", "K", "K"], "key": {"K": "minecraft:dried_kelp"}, "result": {"id": "adrift:kelp_rope"}}

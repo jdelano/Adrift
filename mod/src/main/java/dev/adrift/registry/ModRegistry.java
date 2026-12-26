@@ -92,6 +92,9 @@ public final class ModRegistry {
             .mapColor(MapColor.COLOR_GREEN).strength(0.8F).sound(SoundType.WOOL).noOcclusion().ignitedByLava());
     public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<FlotsamNetBlockEntity>> FLOTSAM_NET_ENTITY =
             BLOCK_ENTITY_TYPES.register("flotsam_net", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(FlotsamNetBlockEntity::new, FLOTSAM_NET.get()));
+    /** What lets the helm steer, and sets how fast (see {@link dev.adrift.raft.SailBlock}). */
+    public static final DeferredBlock<dev.adrift.raft.SailBlock> SAIL = BLOCKS.registerBlock("sail", dev.adrift.raft.SailBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F).sound(SoundType.WOOL).noOcclusion().ignitedByLava());
     /** Somewhere to sleep at sea (see {@link dev.adrift.survival.HammockBlock}). */
     public static final DeferredBlock<dev.adrift.survival.HammockBlock> HAMMOCK = BLOCKS.registerBlock("hammock", dev.adrift.survival.HammockBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.8F).sound(SoundType.WOOL).noOcclusion().ignitedByLava());
@@ -153,6 +156,11 @@ public final class ModRegistry {
     public static final DeferredItem<BlockItem> FLOTSAM_NET_ITEM = ITEMS.registerSimpleBlockItem(FLOTSAM_NET);
     public static final DeferredItem<BlockItem> STILL_ITEM = ITEMS.registerSimpleBlockItem(STILL);
     public static final DeferredItem<BlockItem> HAMMOCK_ITEM = ITEMS.registerSimpleBlockItem(HAMMOCK);
+    public static final DeferredItem<BlockItem> SAIL_ITEM = ITEMS.registerSimpleBlockItem(SAIL);
+    /** Three dried kelp, twisted: for sailcloth. */
+    public static final DeferredItem<Item> KELP_ROPE = ITEMS.registerSimpleItem("kelp_rope");
+    /** Plastic sewn with kelp rope: for a sail. */
+    public static final DeferredItem<Item> SAILCLOTH = ITEMS.registerSimpleItem("sailcloth");
     /** Raft blocks that take a drink (a bottle) when clicked with one, as a cauldron does, rather than it being drunk. */
     public static final net.minecraft.tags.TagKey<Block> TAKES_BOTTLES = net.minecraft.tags.TagKey.create(Registries.BLOCK, Adrift.id("takes_bottles"));
     public static final DeferredItem<HookItem> HOOK_ITEM = ITEMS.registerItem("hook", HookItem::new, () -> new Item.Properties().durability(128));

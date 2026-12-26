@@ -1,0 +1,1 @@
+{"parent": "minecraft:recipes/root", "criteria": {"has_sailcloth": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "adrift:sailcloth"}]}}, "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": "adrift:sail"}}}, "requirements": [["has_sailcloth", "has_the_recipe"]], "rewards": {"recipes": ["adrift:sail"]}}

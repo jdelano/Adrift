@@ -27,8 +27,10 @@ has a washed-up crate where the land ends (iron, a chain for an anchor, seeds, t
 You start on the raft with nothing but a book: read it to find out how you got there. Everyone starts on the raft's 3×3
 core, which nothing can break. Put Raft Planks on the water beside it to grow it, build anything on it, and put down a
 Helm facing the way to go: right-click the Helm to steer (forward and back for speed, left and right to turn, sneak to
-let go). The raft's real blocks are kept in a dimension of their own, the hold, where they never move, so furnaces,
-pipes and machines keep working while it sails.
+let go). The helm needs a Sail on the raft (four sailcloth on a three-stick mast, with two scrap for the rigging;
+sailcloth is four plastic and two kelp rope; kelp rope is three dried kelp): with none the raft only drifts, and each
+sail makes it faster, up to four. The raft's real blocks are kept in a dimension of their own, the hold, where they
+never move, so furnaces, pipes and machines keep working while it sails.
 
 Left alone, the raft drifts with the current. Right-click an Anchor on it to drop it, and the raft stays where it is
 until you raise it again: go ashore and it'll be waiting.
@@ -40,8 +42,9 @@ odd barrel full of supplies. A drifting raft overtakes them, and anything in its
 edge, look at a piece and right-click to pick it up (walking into it does nothing). The Driftwood Hook reaches further:
 craft it in the inventory's grid from scrap (top right), driftwood (bottom left) and kelp (the other two), right-click
 to throw it, and it catches whatever floats into it; right-click again to reel it in. Two driftwood make an oak plank,
-two and a plastic a raft plank, and scrap smelts into iron nuggets. A Flotsam Net (four driftwood and five kelp) set on
-the raft's edge catches what drifts along it: right-click it to empty it.
+two and a plastic a raft plank, and scrap smelts into iron nuggets. With no logs, coal or stone at sea, a campfire is
+three sticks and three driftwood, a furnace eight scrap, and three plastic make three glass bottles. A Flotsam Net (four
+driftwood and five kelp) set on the raft's edge catches what drifts along it: right-click it to empty it.
 
 ## Crafting
 

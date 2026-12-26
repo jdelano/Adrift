@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["CSC", "CSC", "XSX"], "key": {"C": "adrift:sailcloth", "S": "minecraft:stick", "X": "adrift:scrap"}, "result": {"id": "adrift:sail"}}
