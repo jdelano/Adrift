@@ -24,4 +24,5 @@ the game won't start. Everyone who plays together, the host included, needs the 
 
 | Version | Minecraft | NeoForge | What's new | Pack | Companion mod |
 |---|---|---|---|---|---|
+| 0.1.1 | 26.1.2 | 26.1.2.130 | The in-game test's helpers are no longer in the mod's jar (Windows flagged 0.1.0's zip) | [Adrift-0.1.1.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.1.1.zip) | [adrift-0.1.1.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.1.1.jar) |
 | 0.1.0 | 26.1.2 | 26.1.2.130 | The first version: the sailing raft with its hold, the anchor and the current, thirst with salt and fresh water, faster hunger, healing from rest, bandages and sleep, graves on the raft, and the vanilla+ mod list | [Adrift-0.1.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.1.0.zip) | [adrift-0.1.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.1.0.jar) |
