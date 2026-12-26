@@ -162,6 +162,8 @@ public final class RaftWorld extends SavedData {
         ServerLevel ocean = server.overworld();
         // Health comes back slowly on its own in Adrift, not from a full stomach (see survival/Survival).
         ocean.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.NATURAL_HEALTH_REGENERATION, false, server);
+        // Nobody can sleep on the raft yet (beds there are refused until the hammock), so no phantoms for want of sleep.
+        ocean.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.SPAWN_PHANTOMS, false, server);
         BlockPos spawn = ocean.getRespawnData().pos();
         BlockPos water = openSea(ocean, spawn);
         BlockPos at;

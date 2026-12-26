@@ -107,11 +107,14 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
 - **Islands (built; John's call):** very small (6 to 14 blocks across the long way), far apart (about one in every 320
   by 320 blocks), and convex at every height: shaped on an ellipse, a grassy dome with a sand beach level with the
   water, a shallow shelf of sand and clay, and a steep slope to the seafloor, so there's no bay or hook for a raft to
-  stick in. They have trees, grass, flowers and sugar cane, and stone with ore under them. None is placed in the
-  current's drift lane: a strip about 900 blocks wide along the current from the world's start, where a raft left to
-  drift (even all night) never meets one. To reach an island you steer out of the lane, so only a raft that can be
-  steered gets there without swimming. Later: more kinds (palms, rocky with seabirds, mangrove, volcanic further out),
-  story islands placed outside the lane, fresh fruit. (`world/IslandStructure`, `world/IslandPiece`.)
+  stick in. They have trees, grass, flowers and sugar cane, and stone with ore under them, and something to find: a
+  washed-up crate where the land ends (iron, a chain for an anchor, copper, seeds, string, and now and then a fishing
+  rod, bucket, compass, shears, spyglass or iron pickaxe: `data/adrift/loot_table/chests/island_crate.json`) and a
+  little food on the grass (a melon or two, sweet berry bushes). None is placed in the current's drift lane: a strip
+  about 900 blocks wide along the current from the world's start, where a raft left to drift (even all night) never
+  meets one. To reach an island you steer out of the lane, so only a raft that can be steered gets there without
+  swimming. Later: more kinds (palms, rocky with seabirds, mangrove, volcanic further out), story islands placed outside
+  the lane, fresh fruit. (`world/IslandStructure`, `world/IslandPiece`.)
 - **Reefs and wrecks:** places to dive. Wrecks hold loot and salvaged plans; reefs hold sea life, coral and pearls.
 - **Weather:** calm days, rain (good for catching water), and storms that throw the raft about and bring the predator
   closer. Storms supplies squalls, hurricanes and tsunamis.
@@ -310,17 +313,19 @@ Built in `mod/src/main/java/dev/adrift/` (the prototype, milestone 1):
   own renderer, turned with the ship, lit from where it is on the ocean.
 
 **Known gaps:** beds on the raft are refused for now (sleeping in one would put the sleeper at its place in the hold,
-far out to sea), so sleeping heals only ashore until the hammock; blocks' own client-side effects (a furnace's crackle
-and smoke, a torch's flame) don't show on the ship; no outline or crack on the raft block being aimed at or broken;
-buckets do nothing when aimed at the raft (they can't yet fill or empty on it; aimed past its edge, they work on the sea
-as anywhere), and block items and buckets clicked at the deck are kept from acting on the sea under it, where a block,
-or stone from poured lava, would stop the raft for good; machines that need the world around them (pumps, fishing nets,
-rain collectors) see the hold's empty air; the ship doesn't bob or rock; only raft 0 exists; nothing stops two ships
-sailing into each other; now and then (one test run in four, with or without the pack) a block broken at the deck's edge
-leaves no drop the test can find, not yet explained. How it feels at a real frame rate, especially in multiplayer, needs
-the family to play it. How well the pack's own mods take to the hold needs trying with each: Iron Vault's network,
-Cooking for Blockheads' kitchen and Croptopia's crops have only been loaded, not built on the raft. Jade shows nothing
-for a raft block, since it looks at the world where the block appears to be, not into the hold.
+far out to sea), so sleeping heals only ashore until the hammock (and a new world turns phantoms off, since they come
+for players who haven't slept, and at sea nobody can: `/gamerule spawn_phantoms true` brings them back); blocks' own
+client-side effects (a furnace's crackle and smoke, a torch's flame) don't show on the ship; no outline or crack on the
+raft block being aimed at or broken; buckets do nothing when aimed at the raft (they can't yet fill or empty on it;
+aimed past its edge, they work on the sea as anywhere), and block items and buckets clicked at the deck are kept from
+acting on the sea under it, where a block, or stone from poured lava, would stop the raft for good; machines that need
+the world around them (pumps, fishing nets, rain collectors) see the hold's empty air; the ship doesn't bob or rock;
+only raft 0 exists; nothing stops two ships sailing into each other; now and then (one test run in four, with or without
+the pack) a block broken at the deck's edge leaves no drop the test can find, not yet explained. How it feels at a real
+frame rate, especially in multiplayer, needs the family to play it. How well the pack's own mods take to the hold needs
+trying with each: Iron Vault's network, Cooking for Blockheads' kitchen and Croptopia's crops have only been loaded, not
+built on the raft. Jade shows nothing for a raft block, since it looks at the world where the block appears to be, not
+into the hold.
 
 **Testing:** `/adrift raft go <speed> <turn>` and `info` try it out. `tools/raft_test.sh` runs it in game: a dedicated
 server with a flat ocean, and a client whose test driver (`client/RaftTestDriver` in `mod/src/devtest`, a source set the
@@ -340,9 +345,10 @@ and respawns on the raft; a spear stab drives it off), sends the predator to the
 edge plank but not the core, lashes a plank where that one was and bolts it over with scrap and checks the next visit
 leaves it be, sets a flotsam net on it and checks it catches a piece floated beside it, checks a campfire aimed where
 the player stands is refused, fills a still over a campfire with a bucket of seawater, lets it boil and draws off a
-bottle of fresh water, drifts the raft into an island and checks it flows round, and logs and screenshots each step.
-Flotsam is off until its steps (`/adrifttest flotsam off`), so no stray piece takes the test's clicks. With `--pack`,
-every mod in the pack loads too (`tools/pack_mods.py`).
+bottle of fresh water, drifts the raft into an island and checks it flows round (and a barrel set afloat before the
+island goes round or washes away, not sticking, and the island has its crate and food), and logs and screenshots each
+step. Flotsam is off until its steps (`/adrifttest flotsam off`), so no stray piece takes the test's clicks. With
+`--pack`, every mod in the pack loads too (`tools/pack_mods.py`).
 
 ### Flotsam and the hook
 
@@ -352,9 +358,10 @@ Built in `mod/src/main/java/dev/adrift/flotsam/` (milestone 3):
   potato, carrot, beetroot or melon slice) or a barrel. It floats at the surface and drifts with the current at 0.3 of
   its speed, so a drifting raft overtakes it and an anchored one has it drift up. Seen from a raft, a piece whose way
   ahead runs into the raft slides sideways, to the side of the raft's middle it's on, and goes along the edge (the raft
-  doesn't carry it). A piece that runs aground stays there. Right-clicking it gives its item, or a barrel's supplies
-  (`data/adrift/loot_table/gameplay/flotsam_barrel.json`); walking into it does nothing. Minecraft's reach for entities
-  is 3 blocks, so a player steps to the edge for it.
+  doesn't carry it). A piece that runs aground goes along the shore instead, feeling which way the land lies near and
+  further out, and one caught in a notch of an island's staircase outline for five seconds washes away. Right-clicking
+  it gives its item, or a barrel's supplies (`data/adrift/loot_table/gameplay/flotsam_barrel.json`); walking into it
+  does nothing. Minecraft's reach for entities is 3 blocks, so a player steps to the edge for it.
 - **Setting it afloat** (`FlotsamSpawner`): every 2.5 seconds, near each raft with a player within 128 blocks and fewer
   than 24 pieces within 64, one piece is set afloat 32 blocks off, upstream of the raft as the raft sees it (ahead of a
   drifting raft, upwind of an anchored one): half aimed at the raft, which it slides along in reach, half up to 15
@@ -374,9 +381,8 @@ Built in `mod/src/main/java/dev/adrift/flotsam/` (milestone 3):
   Until the crafting picker, the recipe book shows each Adrift recipe once one of its ingredients has been picked up
   (`data/adrift/advancement/recipes/`).
 
-**Known gaps:** the crafting picker and the story book are still to come; flotsam that runs aground on an island stays
-there rather than going round; a hook being reeled in passes through blocks; flotsam isn't drawn under the surface when
-seen from below.
+**Known gaps:** a hook being reeled in passes through blocks; flotsam isn't drawn under the surface when seen from
+below.
 
 ### The crafting picker
 

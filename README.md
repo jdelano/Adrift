@@ -18,8 +18,9 @@ questions still to decide.
 ## The world
 
 New worlds are Adrift's ocean world (the world type button calls it Ocean): water everywhere, down to a seafloor of
-varying depth, with small islands far apart. No island sits in the path a raft drifts along from the start, so you
-reach one by steering. Islands are convex all round, so a raft the current pushes against one slides on round it.
+varying depth, with small islands far apart. No island sits in the path a raft drifts along from the start, so you reach
+one by steering. Islands are convex all round, so a raft the current pushes against one slides on round it. Every island
+has a washed-up crate where the land ends (iron, a chain for an anchor, seeds, tools) and a little food on the grass.
 
 ## The raft
 
@@ -66,7 +67,8 @@ Peaceful.
   own, with its own bucket.
 - **Hunger** runs down faster than in Minecraft.
 - **Healing:** eating doesn't heal. Health comes back slowly while you're fed and watered, a Kelp Bandage (two dried
-  kelp and a string) heals three hearts, and a night's sleep heals fully. Beds don't work on the raft yet.
+  kelp and a string) heals three hearts, and a night's sleep heals fully. Beds don't work on the raft yet, so new worlds
+  have no phantoms (`/gamerule spawn_phantoms false` turns them off in an older world).
 - **Dying:** you respawn on the raft, and your things wait in a grave on its deck, beside the core: right-click it.
 
 ## Installing

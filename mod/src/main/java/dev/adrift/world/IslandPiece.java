@@ -27,8 +27,16 @@ import net.minecraft.util.RandomSource;
  *
  * <p>Trees, grass, flowers and sugar cane grow on it from the ocean biomes' own features
  * ({@code data/adrift/neoforge/biome_modifier/island_plants.json}, with placed features of their own), and ores from Minecraft's, after it's built.
+ *
+ * <p>Something to find on every island: a washed-up crate on the beach (a barrel, its loot
+ * {@code data/adrift/loot_table/chests/island_crate.json}: iron, a chain for an anchor, seeds, tools), and a little food
+ * on the grass (a melon or two, sweet berry bushes). Placed by angle and distance from the island's seed, so a find that
+ * straddles chunks is the same whichever builds it.
  */
 public class IslandPiece extends StructurePiece {
+    /** What a washed-up crate holds. */
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> CRATE =
+            net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, dev.adrift.Adrift.id("chests/island_crate"));
     /** How far out the shallow shelf reaches, and the slope to the seafloor, on the ellipse's scale. */
     public static final float SHELF = 1.15F;
     public static final float SKIRT = 1.6F;
@@ -140,6 +148,45 @@ public class IslandPiece extends StructurePiece {
                     level.setBlock(pos, state, 2);
                 }
             }
+        }
+        placeFinds(level, chunk);
+    }
+
+    /** The point at an angle (from the island's own seeded angles) and distance out on its ellipse. */
+    private BlockPos at(double angle, float d) {
+        float u = (float) Math.cos(angle) * a * d, v = (float) Math.sin(angle) * b * d;
+        float cos = Mth.cos(rotation), sin = Mth.sin(rotation);
+        return new BlockPos(x + Math.round(u * cos - v * sin), 0, z + Math.round(u * sin + v * cos));
+    }
+
+    private void placeFinds(WorldGenLevel level, BoundingBox chunk) {
+        RandomSource finds = RandomSource.create(seed * 31 + 7);
+        // The crate, washed up: on the outermost land block along one of the island's angles (on a small, steep island the
+        // sand at the water's level can be a ring thinner than a block, so it's wherever the land ends).
+        double angle = finds.nextDouble() * Math.PI * 2;
+        BlockPos shore = null;
+        for (float d = 0.5F; d <= 1.2F; d += 0.02F) {
+            BlockPos spot = at(angle, d);
+            if (height(distance(spot.getX(), spot.getZ())) >= water) shore = spot;
+            else if (shore != null) break;
+        }
+        if (shore != null) {
+            BlockPos crate = shore.atY(height(distance(shore.getX(), shore.getZ())) + 1);
+            if (chunk.isInside(crate) && level.getBlockState(crate).isAir()) {
+                level.setBlock(crate, Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING,
+                        net.minecraft.core.Direction.UP), 2);
+                net.minecraft.world.RandomizableContainer.setBlockEntityLootTable(level, finds, crate, CRATE);
+            }
+        }
+        // Food on the grass: a melon or two and a few sweet berry bushes.
+        int melons = 1 + finds.nextInt(2), berries = 2 + finds.nextInt(3);
+        for (int i = 0; i < melons + berries; i++) {
+            BlockPos spot = at(finds.nextDouble() * Math.PI * 2, 0.15F + finds.nextFloat() * 0.5F);
+            int top = height(distance(spot.getX(), spot.getZ()));
+            BlockPos on = spot.atY(top + 1);
+            if (top <= water || !chunk.isInside(on) || !level.getBlockState(on.below()).is(Blocks.GRASS_BLOCK) || !level.getBlockState(on).isAir()) continue;
+            level.setBlock(on, i < melons ? Blocks.MELON.defaultBlockState()
+                    : Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(net.minecraft.world.level.block.SweetBerryBushBlock.AGE, 3), 2);
         }
     }
 }

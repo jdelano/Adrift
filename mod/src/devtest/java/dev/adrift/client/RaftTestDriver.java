@@ -57,6 +57,7 @@ public final class RaftTestDriver {
     private static float lastHealth, healthMark, lowest;
     private static double seenFrom, hitFrom;
     private static float stabbedHealth;
+    private static FlotsamEntity aroundIsland;
     private static boolean shotTaken;
 
     /** Catches /locate's answer: "The nearest adrift:island is at [x, ~, z] ...". */
@@ -579,8 +580,29 @@ public final class RaftTestDriver {
                 command("adrifttest island " + island.getX() + " " + island.getZ() + " 8");
                 mark = ship.position();
                 slowest = Double.MAX_VALUE;
+                // A barrel afloat just upstream of the island, on its line (a barrel: the raft's net would catch anything
+                // else as the raft passes it): it should flow on round the island, not stick.
+                Vec3 upstream = center.subtract(heading.scale(13));
+                summon("minecraft:barrel", new Vec3(upstream.x, ship.getY() + FlotsamEntity.AFLOAT, upstream.z));
+            }
+            case 5237 -> {
+                Vec3 upstream = new Vec3(island.getX() + 0.5, ship.getY(), island.getZ() + 0.5).subtract(heading.scale(13));
+                aroundIsland = mc.level.getEntitiesOfClass(FlotsamEntity.class, player.getBoundingBox().inflate(64), FlotsamEntity::isBarrel).stream()
+                        .min(Comparator.comparingDouble(f -> f.position().distanceToSqr(upstream.x, f.getY(), upstream.z))).orElse(null);
             }
             case 5272 -> mark = ship.position();
+            case 5396 -> {
+                // What's on the island to find, while the raft's beside it (its far side leaves this game's loaded chunks later).
+                int crates = 0, melons = 0, bushes = 0;
+                for (BlockPos at : BlockPos.betweenClosed(island.offset(-16, Mth.floor(ship.getY()) - 2, -16), island.offset(16, Mth.floor(ship.getY()) + 8, 16))) {
+                    var state = mc.level.getBlockState(at);
+                    // A barrel, or (with the pack's Lootr, which gives each player their own loot) Lootr's barrel.
+                    if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().contains("barrel")) crates++;
+                    if (state.is(net.minecraft.world.level.block.Blocks.MELON)) melons++;
+                    if (state.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)) bushes++;
+                }
+                log("on the island: crates " + crates + ", melons " + melons + ", sweet berry bushes " + bushes);
+            }
             case 5390 -> {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                 player.setXRot(40);
@@ -593,6 +615,14 @@ public final class RaftTestDriver {
                 double across = -from.x * heading.z + from.z * heading.x;
                 log(String.format("round the island: the raft is now %.1f blocks past its middle and %.1f to the side; slowest second %.2f blocks; aboard %s",
                         along, across, slowest, ship.isAboard(player.position(), ship.position(), ship.getYRot())));
+                if (aroundIsland != null) {
+                    // Round the island, or washed away from a notch of its shore: either, but not stuck on the beach.
+                    Vec3 off = aroundIsland.position().subtract(island.getX() + 0.5, 0, island.getZ() + 0.5);
+                    log(aroundIsland.isRemoved() ? "the barrel set afloat before the island: washed away"
+                            : String.format("the barrel set afloat before the island: now %.1f blocks past its middle and %.1f to the side, moving %.3f a tick",
+                            off.x * heading.x + off.z * heading.z, -off.x * heading.z + off.z * heading.x, aroundIsland.getDeltaMovement().length()));
+                }
+
                 command("adrifttest current 1");
             }
             // A real island of the world, if it has any (the flat test world has none).
@@ -618,6 +648,11 @@ public final class RaftTestDriver {
             mark = ship.position();
         }
         if (predPhase > 0 && ship != null) predatorStep(mc, player, ship);
+        if (aroundIsland != null && island != null && tick > 5237 && tick <= 5552 && tick % 20 == 0) {
+            Vec3 off = aroundIsland.position().subtract(island.getX() + 0.5, 0, island.getZ() + 0.5);
+            log(String.format("the barrel by the island: %.1f past its middle, %.1f to the side, moving %.3f a tick, afloat %s", off.x * heading.x + off.z * heading.z,
+                    -off.x * heading.z + off.z * heading.x, aroundIsland.getDeltaMovement().length(), !aroundIsland.isRemoved()));
+        }
         if (passing != null && tick > 1135 && tick < 1340 && ship != null) {
             if (ship.isAboard(new Vec3(passing.getX(), ship.getY() + 0.5, passing.getZ()), ship.position(), ship.getYRot())) insideTicks++;
             closest = Math.min(closest, Math.hypot(passing.getX() - player.getX(), passing.getZ() - player.getZ()));

@@ -51,6 +51,10 @@ public class FlotsamEntity extends Entity {
     public static final ResourceKey<LootTable> BARREL_LOOT = ResourceKey.create(Registries.LOOT_TABLE, Adrift.id("gameplay/flotsam_barrel"));
 
     private int age;
+    private int slideSide = 1;
+    /** Ticks touching land since agroundFrom, where it first did (see tick). */
+    private int aground;
+    private Vec3 agroundFrom = Vec3.ZERO;
     /** The hook it's caught on, if any: then the hook moves it. */
     HookEntity hookedBy;
     /** Where in its bob it starts, so pieces don't bob together (drawing only). */
@@ -102,10 +106,52 @@ public class FlotsamEntity extends Entity {
             next = slidePast(raft, next);
             if (!isBarrel() && caughtInNet(raft)) return;
         }
-        // Run aground: it stays there until it sinks away.
+        // Run aground: along the shore instead, as a raft goes round an island. Which way the land lies is felt all round,
+        // near and further out (an island's outline is a staircase of blocks, whose notches would turn a piece about), and
+        // the piece goes along the shore at right angles to that, to the side it chose first, edging off it as much as it
+        // must. One that's touched land for five seconds without getting anywhere (caught in a notch) washes away.
         if (!inWater(level(), next)) {
-            setDeltaMovement(Vec3.ZERO);
-            return;
+            if (aground++ == 0) agroundFrom = position();
+            if (aground >= 100) {
+                if (position().distanceTo(agroundFrom) < 2) {
+                    discard();
+                    return;
+                }
+                aground = 0;
+            }
+            Vec3 step = next.subtract(position());
+            double length = step.length();
+            Vec3 land = Vec3.ZERO;
+            for (double reach : new double[] {0.7, 1.5, 2.5}) {
+                for (int i = 0; i < 16; i++) {
+                    double angle = i * Math.PI / 8;
+                    Vec3 dir = new Vec3(Math.cos(angle), 0, Math.sin(angle));
+                    if (!inWater(level(), position().add(dir.scale(reach)))) land = land.add(dir);
+                }
+            }
+            Vec3 slid = null;
+            if (land.lengthSqr() > 1.0E-6 && length > 1.0E-6) {
+                Vec3 normal = land.normalize();
+                Vec3 along = new Vec3(-normal.z, 0, normal.x);
+                double lean = along.dot(step) / length;
+                if (Math.abs(lean) > 0.3) slideSide = lean > 0 ? 1 : -1;
+                tries:
+                for (int side : new int[] {slideSide, -slideSide}) {
+                    for (double off : new double[] {0.3, 0.8, 1.5, 3}) {
+                        Vec3 at = position().add(along.scale(side).subtract(normal.scale(off)).normalize().scale(length));
+                        if (inWater(level(), at)) {
+                            slid = at;
+                            slideSide = side;
+                            break tries;
+                        }
+                    }
+                }
+            }
+            if (slid == null) {
+                setDeltaMovement(Vec3.ZERO);
+                return;
+            }
+            next = slid;
         }
         setDeltaMovement(next.subtract(position()));
         setPos(next);
