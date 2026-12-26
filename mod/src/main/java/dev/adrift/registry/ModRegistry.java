@@ -33,7 +33,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.PlaceOnWaterBlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -91,8 +90,12 @@ public final class ModRegistry {
     public static final DeferredBlock<LiquidBlock> FRESH_WATER_BLOCK = BLOCKS.registerBlock("fresh_water",
             properties -> new LiquidBlock(FRESH_WATER.get(), properties), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER));
 
-    public static final DeferredItem<BlockItem> RAFT_PLANK_ITEM = ITEMS.registerItem("raft_plank",
-            properties -> new PlaceOnWaterBlockItem(RAFT_PLANK.get(), properties.useBlockDescriptionPrefix()));
+    /**
+     * An ordinary block item: it goes onto the water only by being lashed to the raft (raft/RaftInteraction.lash). Were
+     * it placed on water as a lily pad is, a click that missed the raft would leave a plank in the open sea, a solid
+     * block the raft could never sail through.
+     */
+    public static final DeferredItem<BlockItem> RAFT_PLANK_ITEM = ITEMS.registerSimpleBlockItem(RAFT_PLANK);
     public static final DeferredItem<BlockItem> HELM_ITEM = ITEMS.registerSimpleBlockItem(HELM);
     public static final DeferredItem<BlockItem> RAFT_CORE_ITEM = ITEMS.registerSimpleBlockItem(RAFT_CORE);
     public static final DeferredItem<BlockItem> ANCHOR_ITEM = ITEMS.registerSimpleBlockItem(ANCHOR);

@@ -39,6 +39,10 @@ neoForge {
 
         configureEach {
             logLevel = org.slf4j.event.Level.INFO
+            // Other mods' deprecated translation keys and logo files are warned about only in development, on a screen
+            // that waits for a click; the pack's mods (tools/raft_test.sh --pack) have several, so skip that screen.
+            systemProperty 'neoforge.warnings.mods.info.description.hide', 'true'
+            systemProperty 'neoforge.warnings.logofile.hide', 'true'
         }
     }
 

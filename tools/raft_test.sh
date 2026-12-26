@@ -3,6 +3,8 @@
 # (mod/src/main/java/dev/adrift/client/RaftTestDriver.java) joins onto the raft's core, builds on it, sails with a
 # furnace smelting, steers from the helm, and breaks blocks. Needs JAVA_HOME set to a JDK 25 and xvfb-run.
 #
+# With --pack, the pack's own mods (tools/pack_mods.py) load alongside the companion mod; without, they're cleared.
+#
 # Logs go to mod/build/raft-test/ (grep the client's for "[adrift-test]"), screenshots to mod/run/screenshots/adrift_*.
 # Errors from OpenAL/ALSA and the X11 cursor are expected in a headless run.
 set -u
@@ -35,6 +37,12 @@ view-distance=8
 PROPS
 echo '[{"uuid":"380df991-f603-344c-a090-369bad2a924a","name":"Dev","level":4,"bypassesPlayerLimit":false}]' > run-server/ops.json
 [ -f run/options.txt ] || printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\njoinedFirstServer:true\npauseOnLostFocus:false\ntutorialStep:none\nguiScale:2\nrenderDistance:8\n' > run/options.txt
+
+if [ "${1:-}" = "--pack" ]; then
+    python3 -I ../tools/pack_mods.py || exit 1
+else
+    python3 -I ../tools/pack_mods.py --clear
+fi
 
 stop_server
 rm -rf run-server/world

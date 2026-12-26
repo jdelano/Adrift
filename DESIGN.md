@@ -207,8 +207,12 @@ Fresh water is a NeoForge fluid with a bucket, tagged as `minecraft:water` so bo
 treat it as water. Its textures, the anchor's and the thirst bar's are drawn by `tools/textures.py`. New worlds turn
 `natural_health_regeneration` off (`hold/RaftWorld`).
 
-**Other mods**, to confirm for 26.1.2: JEI and Jade; FTB Quests, Teams and Library; a cooking mod (Farmer's Delight
-or similar); a fishing mod; storage (Sophisticated Backpacks); Storms.
+**Other mods** (MODS.md has the list, and why each is in or out): a vanilla+ pack (John's call), taken from The
+Eternal Blade's list. In: Iron Vault for storage (John's pick: inventory juggling was the other annoying part of raft
+games), Sophisticated Backpacks and the Tool Belt, Croptopia and Cooking for Blockheads for food, Storms, Lootr,
+Underwater Village for something to dive to, Macaw's building blocks, FTB Quests and Teams, JEI and Jade, and Sodium,
+Iris and Complementary. Out: tech and automation (Mekanism and the rest), maps and teleporting (JourneyMap, Waystones),
+land worldgen, and The Eternal Blade's dragons and RPG gear.
 
 ### The sailing raft
 
@@ -220,7 +224,8 @@ Built in `mod/src/main/java/dev/adrift/` (the prototype, milestone 1):
   stays loaded (a chunk ticket), so its machines run wherever its players are.
 - **The rafts** (`hold/RaftWorld`, saved with the world): a new world launches raft 0, its core in the hold and its
   ship at the world's spawn. Players are put on its deck when they first join and when they respawn, and held there
-  for a few seconds, until the deck has reached their screen.
+  until their game has loaded the world and the deck beside them (it says so: `RaftNet.Boarded`), then for a second
+  more, and for a minute at most. A slow computer can take a while to load, and the raft drifts meanwhile.
 - **The ship** (`raft/RaftEntity`) turns about the middle of the core. It reads the raft's blocks from the hold as it
   loads, and hears of every change there through the hold's block updates (a mixin on `sendBlockUpdated`), which it
   passes to its players with the block entities' data. On the server it steers by its helmsman's keys (or
@@ -245,20 +250,26 @@ Built in `mod/src/main/java/dev/adrift/` (the prototype, milestone 1):
   own renderer, turned with the ship, lit from where it is on the ocean.
 
 **Known gaps:** beds on the raft are refused for now (sleeping in one would put the sleeper at its place in the hold,
-far out to sea), so sleeping heals only ashore until the hammock; blocks' own client-side effects (a furnace's crackle and smoke, a torch's flame) don't show on the
-ship; no outline or crack on the raft block being aimed at or broken; buckets and other items that work on the world
-around you act on the ocean, not the raft; machines that need the world around them (pumps, fishing nets, rain
-collectors) see the hold's empty air; the ship doesn't bob or rock; only raft 0 exists; nothing stops two ships
-sailing into each other. How it feels at a real frame rate, especially in multiplayer, needs the family to play it.
-How well other mods' machines (Mekanism and the rest) take to the hold needs testing with each.
+far out to sea), so sleeping heals only ashore until the hammock; blocks' own client-side effects (a furnace's crackle
+and smoke, a torch's flame) don't show on the ship; no outline or crack on the raft block being aimed at or broken;
+buckets do nothing when aimed at the raft (they can't yet fill or empty on it; aimed past its edge, they work on the sea
+as anywhere), and block items and buckets clicked at the deck are kept from acting on the sea under it, where a block,
+or stone from poured lava, would stop the raft for good; machines that need the world around them (pumps, fishing nets,
+rain collectors) see the hold's empty air; the ship doesn't bob or rock; only raft 0 exists; nothing stops two ships
+sailing into each other; now and then (one test run in four, with or without the pack) a block broken at the deck's edge
+leaves no drop the test can find, not yet explained. How it feels at a real frame rate, especially in multiplayer, needs
+the family to play it. How well the pack's own mods take to the hold needs trying with each: Iron Vault's network,
+Cooking for Blockheads' kitchen and Croptopia's crops have only been loaded, not built on the raft. Jade shows nothing
+for a raft block, since it looks at the world where the block appears to be, not into the hold.
 
 **Testing:** `/adrift raft go <speed> <turn>` and `info` try it out. `tools/raft_test.sh` runs it in game: a dedicated
-server with a flat ocean, and a client whose test driver (`client/RaftTestDriver`, only with ADRIFT_TEST set) joins
-onto the core, lashes planks on, places a furnace, a chest and a helm, loads the furnace, opens it and sails with it
-open, steers from the helm, checks the furnace smelted on the way, breaks the chest and finds its drop on the deck,
-tries to break the core, measures the drift, drops an anchor and checks the raft holds still (even told to sail), raises
-it and checks it drifts again, drinks salt water and fresh water and checks thirst, fills a bottle from the sea, checks
-a full stomach doesn't heal and a bandage does, and logs and screenshots each step.
+server with a flat ocean, and a client whose test driver (`client/RaftTestDriver`, only with ADRIFT_TEST set) joins onto
+the core, lashes planks on, places a furnace, a chest and a helm, loads the furnace, opens it and sails with it open,
+steers from the helm, checks the furnace smelted on the way, breaks the chest and finds its drop on the deck, tries to
+break the core, clicks a raft plank onto the deck and checks none ends up in the sea, measures the drift, drops an
+anchor and checks the raft holds still (even told to sail), raises it and checks it drifts again, drinks salt water and
+fresh water and checks thirst, fills a bottle from the sea, checks a full stomach doesn't heal and a bandage does, and
+logs and screenshots each step. With `--pack`, every mod in the pack loads too (`tools/pack_mods.py`).
 
 ## Milestones
 

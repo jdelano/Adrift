@@ -45,14 +45,21 @@ public final class RaftWorld extends SavedData {
     /** Keeps every raft's hold loaded and ticking. */
     public static final TicketController TICKETS = new TicketController(Adrift.id("hold"));
     private static final String ABOARD = "adrift.aboard";
-    /** How long a boarding player is held on the deck once the ship is sailing, in ticks. */
-    private static final int HOLD_ON_DECK = 60;
+    /**
+     * How long a boarding player is held on the deck once the ship is sailing and their game has the deck (it says so:
+     * RaftNet.Boarded), in ticks: a second, for the server's last word on where they stand to reach them.
+     */
+    private static final int HOLD_ON_DECK = 20;
+    /** The longest a player is held, whatever happens: a minute. */
+    private static final int HOLD_AT_MOST = 1200;
 
     private final List<Raft> rafts;
     /** The ships under sail right now, by raft. Not saved: each ship registers itself as it ticks. */
     private final Map<Integer, RaftEntity> ships = new HashMap<>();
     /** Players waiting to be put on the deck, with how many ticks they'll wait. Not saved. */
     private final Map<java.util.UUID, Integer> boarding = new HashMap<>();
+    /** Boarding players whose game has loaded the world and the deck. */
+    private final java.util.Set<java.util.UUID> boarded = new java.util.HashSet<>();
 
     private RaftWorld() {
         this(List.of());
@@ -190,7 +197,14 @@ public final class RaftWorld extends SavedData {
         if (world.rafts.isEmpty()) return;
         Vec3 at = world.rafts.getFirst().lastSeen();
         player.teleportTo(server.overworld(), at.x, at.y + 1, at.z, Set.of(), player.getYRot(), player.getXRot(), false);
-        world.boarding.put(player.getUUID(), 400);
+        world.boarding.put(player.getUUID(), HOLD_AT_MOST);
+        world.boarded.remove(player.getUUID());
+    }
+
+    /** A boarding player's game has loaded the world and has the deck: hold them there a little longer, then let go. */
+    public static void boarded(ServerPlayer player) {
+        RaftWorld world = get(player.level().getServer());
+        if (world.boarding.containsKey(player.getUUID())) world.boarded.add(player.getUUID());
     }
 
     private static void onServerTick(ServerTickEvent.Post event) {
@@ -203,12 +217,13 @@ public final class RaftWorld extends SavedData {
             var entry = waiting.next();
             ServerPlayer player = event.getServer().getPlayerList().getPlayer(entry.getKey());
             if (player == null || entry.getValue() <= 0) {
+                world.boarded.remove(entry.getKey());
                 waiting.remove();
                 continue;
             }
-            // Until the ship is sailing, and for a few seconds after (its deck reaches the player's screen a little
-            // after the sea does), hold the player where the deck is.
-            if (sailing && entry.getValue() > HOLD_ON_DECK) entry.setValue(HOLD_ON_DECK);
+            // Until the ship is sailing and the player's game has loaded and has its deck (a slow computer can take a
+            // while, and the raft drifts meanwhile), and for a few seconds after, hold the player where the deck is.
+            if (sailing && world.boarded.contains(entry.getKey()) && entry.getValue() > HOLD_ON_DECK) entry.setValue(HOLD_ON_DECK);
             entry.setValue(entry.getValue() - 1);
             Vec3 at = sailing ? ship.position() : world.rafts.getFirst().lastSeen();
             ServerLevel level = sailing ? (ServerLevel) ship.level() : event.getServer().overworld();

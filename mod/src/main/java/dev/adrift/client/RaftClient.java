@@ -12,6 +12,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 
@@ -42,6 +43,15 @@ public final class RaftClient {
 
     /** The raft this client's player was steering last tick, if any. */
     private static RaftEntity steering;
+    /** The player this client last told the server has loaded with a deck beside it (a new one at each join and respawn). */
+    private static LocalPlayer boardedAs;
+    /** Ticks since this client said so, or -1 if it hasn't yet for this player. */
+    private static int sinceBoarded = -1;
+
+    /** Ticks since this client told the server it has loaded with a deck beside it, or -1 if it hasn't yet. */
+    public static int sinceBoarded() {
+        return sinceBoarded;
+    }
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
@@ -52,6 +62,16 @@ public final class RaftClient {
             player.setPos(steering.seat());
         }
         steering = player != null && player.getVehicle() instanceof RaftEntity raft ? raft : null;
+        // Joining or respawning: once the world has loaded and a raft beside the player has its blocks, say so, and the
+        // server stops holding the player on its deck (hold/RaftWorld).
+        if (player != boardedAs) sinceBoarded = -1;
+        else if (sinceBoarded >= 0) sinceBoarded++;
+        if (player != null && player != boardedAs && player.connection.hasClientLoaded()
+                && !player.level().getEntitiesOfClass(RaftEntity.class, player.getBoundingBox().inflate(32), raft -> !raft.grid().isEmpty()).isEmpty()) {
+            boardedAs = player;
+            sinceBoarded = 0;
+            ClientPacketDistributor.sendToServer(new RaftNet.Boarded());
+        }
         if (player != null && !player.isPassenger()) {
             for (RaftEntity.Motion motion : RaftEntity.CLIENT_MOTIONS) {
                 if (motion.raft().level() != player.level() || !motion.raft().isAboard(player.position(), motion.oldPivot(), motion.oldYaw())) continue;

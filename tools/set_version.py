@@ -3,6 +3,8 @@
 
     pack.toml                                               what the pack is called and says it is
     config/fancymenu/customization/adrift_title_screen.txt  the title screen's top left corner
+    config/bcc-common.json                                  Better Compatibility Checker: crash reports, and the
+                                                            server list's warning when a server runs another version
 
     python3 tools/set_version.py 0.2.0     sets it (then run tools/refresh_index.py, or packwiz refresh)
     python3 tools/set_version.py           says what each file has, and fails if they differ
@@ -16,6 +18,7 @@ VERSION = r"\d+\.\d+\.\d+"
 LINES = {
     ROOT / "pack.toml": re.compile(rf'^(version = ")({VERSION})(")$', re.M),
     ROOT / "config/fancymenu/customization/adrift_title_screen.txt": re.compile(rf"^(  source = Adrift )({VERSION})()$", re.M),
+    ROOT / "config/bcc-common.json": re.compile(rf'^(    "value": ")({VERSION})(",?)$', re.M),
 }
 
 

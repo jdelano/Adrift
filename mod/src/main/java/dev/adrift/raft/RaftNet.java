@@ -1,6 +1,7 @@
 package dev.adrift.raft;
 
 import dev.adrift.Adrift;
+import dev.adrift.hold.RaftWorld;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
@@ -95,6 +96,20 @@ public final class RaftNet {
         modBus.addListener(RaftNet::onRegister);
     }
 
+    /**
+     * To the server: this client has finished loading the world and has a raft's deck beside it to stand on, so the
+     * server can stop holding the player there (see RaftWorld's boarding).
+     */
+    public record Boarded() implements CustomPacketPayload {
+        public static final Type<Boarded> TYPE = new Type<>(Adrift.id("raft_boarded"));
+        public static final StreamCodec<ByteBuf, Boarded> STREAM_CODEC = StreamCodec.unit(new Boarded());
+
+        @Override
+        public Type<Boarded> type() {
+            return TYPE;
+        }
+    }
+
     private static void onRegister(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToClient(Blocks.TYPE, Blocks.STREAM_CODEC);
@@ -114,6 +129,7 @@ public final class RaftNet {
             RaftEntity ship = ship(context, broke.ship());
             if (ship != null) RaftInteraction.breakBlock((ServerPlayer) context.player(), ship, broke.local());
         });
+        registrar.playToServer(Boarded.TYPE, Boarded.STREAM_CODEC, (boarded, context) -> RaftWorld.boarded((ServerPlayer) context.player()));
     }
 
     private static RaftEntity ship(IPayloadContext context, int id) {

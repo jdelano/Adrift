@@ -10,6 +10,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -70,7 +72,10 @@ public final class RaftInteraction {
         dev.adrift.Adrift.LOGGER.debug("{} used {} on raft block {}: {}", player.getPlainTextName(), stack, local, result);
         if (result instanceof InteractionResult.Success success && success.swingSource() == InteractionResult.SwingSource.SERVER) {
             player.swing(hand, true);
-        } else if (!result.consumesAction()) {
+        } else if (!result.consumesAction() && !(stack.getItem() instanceof BlockItem) && !(stack.getItem() instanceof BucketItem)) {
+            // As Minecraft does when a click on a block does nothing: the item's own use (food, a bow, a thrown pearl),
+            // at sea. Not a block's or a bucket's: either would act on the sea under the raft (a plank or a lily pad
+            // left there, lava turning it to stone), which would stop the raft for good.
             player.gameMode.useItem(player, player.level(), stack, hand);
         }
     }

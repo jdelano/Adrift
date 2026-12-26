@@ -42,7 +42,8 @@ public final class RaftTestDriver {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) return;
-        if (++inWorld < 60) {
+        // Wait until the server has let go of the player (a second after this client says it has the deck), or 30 s.
+        if (++inWorld < 60 || inWorld < 600 && (RaftClient.sinceBoarded() < 0 || RaftClient.sinceBoarded() < 40)) {
             if (inWorld % 10 == 1) {
                 RaftEntity near = raft(mc, player);
                 log("joining, tick " + inWorld + ": player at " + player.position() + ", onGround " + player.onGround() + ", inWater " + player.isInWater()
@@ -154,6 +155,9 @@ public final class RaftTestDriver {
                         .filter(item -> item.getItem().is(net.minecraft.world.item.Items.CHEST)).count();
                 log("chest broken: " + ship.blockAt(new BlockPos(-1, 1, 2)).isAir() + ", chest items on the deck: " + drops
                         + ", chests in the player's inventory: " + player.getInventory().countItem(net.minecraft.world.item.Items.CHEST));
+                for (ItemEntity item : mc.level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(16))) {
+                    log("  item near: " + item.getItem() + " at local " + ship.worldToLocal(item.position()) + ", in water " + item.isInWater());
+                }
             }
             // Try to break a core block: it shouldn't budge.
             case 510 -> {
@@ -175,8 +179,18 @@ public final class RaftTestDriver {
                 command("adrift raft go 0 0");
                 stand(player, ship, 0, 1);
             }
+            // A raft plank clicked on top of the core, where it can't be lashed: it's built there, as any block would be,
+            // and doesn't end up in the sea.
+            case 594 -> select(player, 0);
+            case 596 -> useAt(mc, player, ship, new Vec3(1, 1, 0));
             case 600 -> mark = ship.position();
-            case 640 -> log(String.format("drifted %.2f blocks in 40 ticks with the anchor up (current %.2f a tick)", ship.position().distanceTo(mark), 0.03));
+            case 640 -> {
+                log(String.format("drifted %.2f blocks in 40 ticks with the anchor up (current %.2f a tick)", ship.position().distanceTo(mark), 0.03));
+                long stray = BlockPos.betweenClosedStream(BlockPos.containing(ship.position()).offset(-6, -3, -6), BlockPos.containing(ship.position()).offset(6, 2, 6))
+                        .filter(pos -> mc.level.getBlockState(pos).is(dev.adrift.registry.ModRegistry.RAFT_PLANK.get())).count();
+                log("raft plank clicked on top of the core: on the raft " + ship.blockAt(new BlockPos(1, 1, 0)) + "; raft planks in the sea around the raft: "
+                        + stray + ", planks in hand " + player.getInventory().getItem(0).getCount());
+            }
             // Drop an anchor on the core: the raft stops, and won't sail.
             case 645 -> {
                 select(player, 6);
