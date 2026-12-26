@@ -51,6 +51,7 @@ public final class RaftTestDriver {
     private static int scrap;
     private static HookEntity hook;
     private static String counts = "";
+    private static net.minecraft.world.item.ItemStack storyBook;
 
     /** Catches /locate's answer: "The nearest adrift:island is at [x, ~, z] ...". */
     @SubscribeEvent
@@ -82,6 +83,16 @@ public final class RaftTestDriver {
         switch (tick) {
             case 0 -> {
                 report(mc, player, "joined");
+                // Nothing at spawn but the story book (John's call).
+                StringBuilder carried = new StringBuilder();
+                for (net.minecraft.world.item.ItemStack stack : player.getInventory().getNonEquipmentItems()) {
+                    if (stack.isEmpty()) continue;
+                    carried.append(' ').append(stack.getCount()).append(' ').append(stack.getItem());
+                    if (stack.is(net.minecraft.world.item.Items.WRITTEN_BOOK)) storyBook = stack.copy();
+                }
+                var content = storyBook == null ? null : storyBook.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                log("carried at the first join:" + carried + (content == null ? "; no story book"
+                        : "; the story book: \"" + content.title().raw() + "\" by " + content.author() + ", " + content.pages().size() + " pages"));
                 command("time set noon");
                 command("adrifttest flotsam off");
                 command("item replace entity @s hotbar.0 with adrift:raft_plank 16");
@@ -89,6 +100,12 @@ public final class RaftTestDriver {
                 command("item replace entity @s hotbar.2 with minecraft:chest");
                 command("item replace entity @s hotbar.3 with adrift:helm");
             }
+            case 3 -> {
+                var access = storyBook == null ? null : net.minecraft.client.gui.screens.inventory.BookViewScreen.BookAccess.fromItem(storyBook);
+                if (access != null) mc.setScreen(new net.minecraft.client.gui.screens.inventory.BookViewScreen(access));
+            }
+            case 8 -> shot("0_the_story_book");
+            case 12 -> mc.setScreen(null);
             // Stand at the core's south edge, and lash three planks onto the water beyond it.
             case 20 -> {
                 select(player, 0);

@@ -1,0 +1,36 @@
+# The book every player starts with (story/StoryBook gives it on their first join).
+# A draft of DESIGN's recommended premise, the Dark Lighthouses: John's to rewrite.
+# Lines starting with # are notes. "title:" and "author:" name the book; "---" starts a page.
+# A page holds about 220 characters.
+title: The Last Light
+author: Maren, the Ninth Keeper
+---
+If you're reading this, you're on the raft, and you're safe for now. The middle of it is the strongest thing I ever built. Nothing can break it.
+
+Keep this book dry. It's all I could give you.
+---
+For a hundred years, nine lighthouses watched over these waters. Their beams crossed above the sea and made a road of light that any ship could follow, from the far islands all the way home.
+---
+Then, one by one, the lights went dark. The other keepers stopped answering. Fog came in, the sea rose, and the islands began to slip beneath the waves.
+
+Mine was the last light still burning.
+---
+Last night the water reached the lamp room. There was only time to put you on the raft and cut the rope.
+
+The current here always runs the same way. It will carry you, but it won't take you anywhere.
+---
+So take what the sea gives you. Driftwood, plastic, scraps of metal and kelp float by all the time. Grab what you can reach, and make a hook for what you can't. Lash on planks. Make the raft bigger.
+---
+Never drink the sea: boil it first. Eat what you find, rest when you can, and bind your cuts with kelp.
+
+And don't swim far from the raft. Something lives down there, and it is always hungry.
+---
+In time you'll learn to steer. Then leave the current behind and look for land.
+
+Every keeper left a logbook in their lighthouse, and each log tells where the next light stands.
+---
+Light them again. When all nine burn, their beams will meet, and the road home will shine across the water.
+
+I'll be watching for it.
+
+- M.

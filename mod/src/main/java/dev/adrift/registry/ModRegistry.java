@@ -136,6 +136,9 @@ public final class ModRegistry {
     /** How far toward losing its next point a player's thirst is, 0 to 1. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> THIRST_DRAIN = ATTACHMENTS.register("thirst_drain", () -> AttachmentType
             .builder(() -> 0.0F).serialize(Codec.FLOAT.fieldOf("drain")).build());
+    /** Whether a player has been given the story book (once, on their first join; kept through death). */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> GOT_STORY_BOOK = ATTACHMENTS.register("got_story_book", () -> AttachmentType
+            .builder(() -> false).serialize(Codec.BOOL.fieldOf("given")).copyOnDeath().build());
     /** Dying of thirst. */
     public static final ResourceKey<DamageType> DEHYDRATION = ResourceKey.create(Registries.DAMAGE_TYPE, Adrift.id("dehydration"));
 

@@ -64,8 +64,10 @@ Three original premises to choose from (or mix):
 3. **The Bottled Letters.** A lost cartographer threw letters into the sea, one by one, as their own raft drifted on.
    Each letter is a page of a map. Follow them, and find the cartographer (or what's left of them).
 
-**Recommendation:** the Dark Lighthouses. It gives every island a reason to visit, a goal you can see from far off,
-and room for the other two as side stories (a drowned tower here, a bottled letter there).
+**Recommendation:** the Dark Lighthouses. It gives every island a reason to visit, a goal you can see from far off, and
+room for the other two as side stories (a drowned tower here, a bottled letter there). The story book players start with
+is a draft of it (`data/adrift/story/book.txt`): the keeper of the last light put you on the raft as the sea rose;
+relight the nine lights and their beams show the road home.
 
 **Decide:** the premise, and the ending: home, a new home, or something stranger.
 
@@ -123,8 +125,10 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
 
 ## The first hour
 
-1. **Spawn** on the raft's 3×3 core with nothing but a book: the story of why you're on the raft (John's call; the
-   story's to come).
+1. **Spawn** on the raft's 3×3 core with nothing but a book: the story of why you're on the raft (John's call).
+   Built: `story/StoryBook` gives it on a player's first join; its text, a draft of the Dark Lighthouses for John to
+   rewrite, is `data/adrift/story/book.txt` (a plain text file: a title, an author, and pages). Nothing else is given:
+   the test checks a player joins with the book alone, every mod in the pack loaded.
 2. **Flotsam** drifts past on the current: driftwood, plastic, scrap, seaweed and now and then a potato or other
    food, and the odd barrel (random supplies). The first pieces float close enough to grab by hand. Flotsam isn't
    Minecraft's dropped items, picked up by walking into them: it's floating things of its own, carried by the current,
@@ -383,7 +387,7 @@ screen, so the two don't clash. Only Minecraft's crafting table counts as a tabl
    carries everyone on it and steers, with the 3×3 core everyone starts on.
 2. **Skeleton:** the packwiz pack around the companion mod. Started: the pack's files and its dressed menus.
 3. **Day one:** the ocean world, the starting raft, the hook and flotsam, raft planks. Built: the ocean world and its
-   islands, flotsam and the hook, the crafting picker. Next: the story book.
+   islands, flotsam and the hook, the crafting picker, the story book (a draft).
 4. **Staying alive:** water, the still, food, thirst. Started: thirst, salt and fresh water, faster hunger, healing
    from rest, bandages and sleep.
 5. **The predator.**
