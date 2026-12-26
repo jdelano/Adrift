@@ -33,6 +33,7 @@ public final class RaftTestDriver {
     private static int inWorld;
     private static Vec3 mark = Vec3.ZERO;
     private static float health;
+    private static BlockPos grave;
 
     private RaftTestDriver() {}
 
@@ -274,13 +275,43 @@ public final class RaftTestDriver {
                 command("adrift thirst");
             }
             case 1005 -> shot("8_thirst_bar");
-            case 1020 -> {
+            // Dying: the grave (Corail Tombstone's, when the pack is loaded) goes on the raft, and gives the things back.
+            case 1010 -> {
+                command("gamerule immediate_respawn true");
+                command("item replace entity @s hotbar.4 with minecraft:diamond 5");
+            }
+            case 1015 -> {
+                log("tombstone loaded: " + net.neoforged.fml.ModList.get().isLoaded("tombstone") + "; diamonds before dying: "
+                        + player.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND));
+                command("kill @s");
+            }
+            case 1080 -> {
+                grave = ship.grid().entrySet().stream().filter(e -> dev.adrift.raft.RaftGraves.isGrave(e.getValue())).map(java.util.Map.Entry::getKey)
+                        .findFirst().orElse(null);
+                log("after dying and respawning: aboard " + ship.isAboard(player.position(), ship.position(), ship.getYRot()) + ", grave on the raft at "
+                        + grave + (grave == null ? "" : " (" + ship.blockAt(grave) + ")") + ", diamonds in hand " + player.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND));
+                if (grave != null) {
+                    aimAt(player, ship, new Vec3(grave.getX(), grave.getY() + 0.4, grave.getZ()));
+                    mc.options.hideGui = true;
+                }
+            }
+            case 1082 -> shot("9_grave_on_the_raft");
+            case 1085 -> {
+                mc.options.hideGui = false;
+                if (grave != null) {
+                    select(player, 8);
+                    useAt(mc, player, ship, new Vec3(grave.getX(), grave.getY() + 0.4, grave.getZ()));
+                }
+            }
+            case 1100 -> log("after opening the grave: diamonds " + player.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND)
+                    + ", grave still there " + (grave != null && dev.adrift.raft.RaftGraves.isGrave(ship.blockAt(grave))));
+            case 1110 -> {
                 report(mc, player, "done");
                 mc.stop();
             }
             default -> {}
         }
-        if (tick > 0 && tick % 20 == 0 && tick < 1020 && ship != null) {
+        if (tick > 0 && tick % 20 == 0 && tick < 1110 && ship != null) {
             Vec3 local = ship.worldToLocal(player.position());
             log(String.format("t=%d raft %.1f %.1f %.1f yaw %.1f, %d blocks | player on it at %.2f %.2f %.2f, aboard %s, onGround %s, inWater %s",
                     tick, ship.getX(), ship.getY(), ship.getZ(), ship.getYRot(), ship.grid().size(), local.x, local.y, local.z,

@@ -99,6 +99,12 @@ public final class RaftWorld extends SavedData {
 
     // ---------------------------------------------------------------- the ships
 
+    /** The first raft's ship, if it's under sail (loaded) right now. */
+    public RaftEntity firstShip() {
+        RaftEntity ship = ships.get(0);
+        return ship == null || ship.isRemoved() ? null : ship;
+    }
+
     /** A ship says it's sailing (each tick), so its hold can find it. */
     public void shipAlive(RaftEntity ship) {
         ships.put(ship.raft(), ship);

@@ -2,7 +2,9 @@ package dev.adrift;
 
 import com.mojang.logging.LogUtils;
 import dev.adrift.hold.RaftWorld;
+import dev.adrift.compat.Tombstone;
 import dev.adrift.raft.RaftCommands;
+import dev.adrift.raft.RaftGraves;
 import dev.adrift.raft.RaftEvents;
 import dev.adrift.raft.RaftNet;
 import dev.adrift.registry.ModRegistry;
@@ -26,6 +28,8 @@ public final class Adrift {
         RaftNet.register(modBus);
         RaftEvents.register(NeoForge.EVENT_BUS);
         Survival.register(modBus, NeoForge.EVENT_BUS);
+        Tombstone.register(NeoForge.EVENT_BUS);
+        RaftGraves.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(RaftCommands::register);
     }
 

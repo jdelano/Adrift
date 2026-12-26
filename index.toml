@@ -69,6 +69,14 @@ file = "config/fml/theme-default.json"
 hash = "48dfed8453b5b3336a3ebe5cbae476c5774eac3507f6743621f5ff26af0519dc"
 
 [[files]]
+file = "config/tombstone-common.toml"
+hash = "0592c880e04b52fbb188efd330293288c5143650b50ed4f62e0f29f388f127af"
+
+[[files]]
+file = "config/tombstone-server.toml"
+hash = "d2d47990785e1e44185a4a8b7a5cfad86575f1f01b185e7a4b00928e73794787"
+
+[[files]]
 file = "mods/appleskin.pw.toml"
 hash = "de7c7b5b18ca4d989b40dc3a2d2f6508af2af418558ae4f08af2c2b4635648b1"
 metafile = true
@@ -111,6 +119,11 @@ metafile = true
 [[files]]
 file = "mods/cooking-for-blockheads.pw.toml"
 hash = "141755b031b2e8eeccee7a1bcf297a019ca0a818380bdf477be33a1cc8f5644c"
+metafile = true
+
+[[files]]
+file = "mods/corail-tombstone.pw.toml"
+hash = "ab4ba79ffc000f0bb07cf7df6f51d549877bf4eee7d543b4e587e26d5a112c79"
 metafile = true
 
 [[files]]

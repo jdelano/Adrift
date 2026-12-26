@@ -1,0 +1,416 @@
+{
+  "values": [
+    {
+      "id": "tombstone:advancement_0",
+      "required": false
+    },
+    {
+      "id": "tombstone:advancement_1",
+      "required": false
+    },
+    {
+      "id": "tombstone:advancement_10",
+      "required": false
+    },
+    {
+      "id": "tombstone:advancement_11",
+      "required": false
+    },
+    {
+      "id": "tombstone:advancement_12",
+      "required": false
+    },
+    {
+      "id": "tombstone:advancement_13",
+      "required": false
+    },
+    {
+      "id": "tombstone:advancement_14",
+      "required": false
+    },
+    {
+      "id": "tombstone:advancement_15",
+      "required": false
+    },
+    {
+      "id": "tombstone:advancement_16",
+      "required": false
+    },
+    {
+      "id": "tombstone:advancement_17",
+      "required": false
+    },
+    {
+      "id": "tombstone:advancement_18",
+      "required": false
+    },
+    {
+      "id": "tombstone:advancement_2",
+      "required": false
+    },
+    {
+      "id": "tombstone:advancement_3",
+      "required": false
+    },
+    {
+      "id": "tombstone:advancement_4",
+      "required": false
+    },
+    {
+      "id": "tombstone:advancement_5",
+      "required": false
+    },
+    {
+      "id": "tombstone:advancement_6",
+      "required": false
+    },
+    {
+      "id": "tombstone:advancement_7",
+      "required": false
+    },
+    {
+      "id": "tombstone:advancement_8",
+      "required": false
+    },
+    {
+      "id": "tombstone:advancement_9",
+      "required": false
+    },
+    {
+      "id": "tombstone:ankh_of_prayer",
+      "required": false
+    },
+    {
+      "id": "tombstone:bag_of_seeds",
+      "required": false
+    },
+    {
+      "id": "tombstone:blue_marble",
+      "required": false
+    },
+    {
+      "id": "tombstone:blue_marble_slab",
+      "required": false
+    },
+    {
+      "id": "tombstone:blue_marble_stairs",
+      "required": false
+    },
+    {
+      "id": "tombstone:blue_marble_wall",
+      "required": false
+    },
+    {
+      "id": "tombstone:bone_needle",
+      "required": false
+    },
+    {
+      "id": "tombstone:bone_scepter",
+      "required": false
+    },
+    {
+      "id": "tombstone:book_of_disenchantment",
+      "required": false
+    },
+    {
+      "id": "tombstone:book_of_magic_impregnation",
+      "required": false
+    },
+    {
+      "id": "tombstone:book_of_oblivion",
+      "required": false
+    },
+    {
+      "id": "tombstone:book_of_recycling",
+      "required": false
+    },
+    {
+      "id": "tombstone:book_of_repairing",
+      "required": false
+    },
+    {
+      "id": "tombstone:book_of_scribe",
+      "required": false
+    },
+    {
+      "id": "tombstone:book_of_soulbound",
+      "required": false
+    },
+    {
+      "id": "tombstone:carmin_marble",
+      "required": false
+    },
+    {
+      "id": "tombstone:carmin_marble_slab",
+      "required": false
+    },
+    {
+      "id": "tombstone:carmin_marble_stairs",
+      "required": false
+    },
+    {
+      "id": "tombstone:carmin_marble_wall",
+      "required": false
+    },
+    {
+      "id": "tombstone:christmas_gift",
+      "required": false
+    },
+    {
+      "id": "tombstone:christmas_hat",
+      "required": false
+    },
+    {
+      "id": "tombstone:dark_marble",
+      "required": false
+    },
+    {
+      "id": "tombstone:dark_marble_slab",
+      "required": false
+    },
+    {
+      "id": "tombstone:dark_marble_stairs",
+      "required": false
+    },
+    {
+      "id": "tombstone:dark_marble_wall",
+      "required": false
+    },
+    {
+      "id": "tombstone:decorative_grave_cross",
+      "required": false
+    },
+    {
+      "id": "tombstone:decorative_grave_normal",
+      "required": false
+    },
+    {
+      "id": "tombstone:decorative_grave_original",
+      "required": false
+    },
+    {
+      "id": "tombstone:decorative_grave_simple",
+      "required": false
+    },
+    {
+      "id": "tombstone:decorative_subaraki_grave",
+      "required": false
+    },
+    {
+      "id": "tombstone:decorative_tombstone",
+      "required": false
+    },
+    {
+      "id": "tombstone:dust_of_frost",
+      "required": false
+    },
+    {
+      "id": "tombstone:dust_of_vanishing",
+      "required": false
+    },
+    {
+      "id": "tombstone:essence_of_undeath",
+      "required": false
+    },
+    {
+      "id": "tombstone:fishing_rod_of_misadventure",
+      "required": false
+    },
+    {
+      "id": "tombstone:flying_carpet",
+      "required": false
+    },
+    {
+      "id": "tombstone:gemstone_of_familiar",
+      "required": false
+    },
+    {
+      "id": "tombstone:gemstone_of_guardian",
+      "required": false
+    },
+    {
+      "id": "tombstone:gemstone_of_merchant",
+      "required": false
+    },
+    {
+      "id": "tombstone:gemstone_of_prayer",
+      "required": false
+    },
+    {
+      "id": "tombstone:gift",
+      "required": false
+    },
+    {
+      "id": "tombstone:grave_dust",
+      "required": false
+    },
+    {
+      "id": "tombstone:grave_key",
+      "required": false
+    },
+    {
+      "id": "tombstone:green_marble",
+      "required": false
+    },
+    {
+      "id": "tombstone:green_marble_slab",
+      "required": false
+    },
+    {
+      "id": "tombstone:green_marble_stairs",
+      "required": false
+    },
+    {
+      "id": "tombstone:green_marble_wall",
+      "required": false
+    },
+    {
+      "id": "tombstone:impregnated_diamond",
+      "required": false
+    },
+    {
+      "id": "tombstone:lollipop",
+      "required": false
+    },
+    {
+      "id": "tombstone:lost_tablet",
+      "required": false
+    },
+    {
+      "id": "tombstone:magic_scroll",
+      "required": false
+    },
+    {
+      "id": "tombstone:memorial_plaque",
+      "required": false
+    },
+    {
+      "id": "tombstone:readable_scroll",
+      "required": false
+    },
+    {
+      "id": "tombstone:receptacle_of_familiar",
+      "required": false
+    },
+    {
+      "id": "tombstone:receptacle_of_soul",
+      "required": false
+    },
+    {
+      "id": "tombstone:ritual_flute",
+      "required": false
+    },
+    {
+      "id": "tombstone:scroll_of_aquatic_life",
+      "required": false
+    },
+    {
+      "id": "tombstone:scroll_of_feather_fall",
+      "required": false
+    },
+    {
+      "id": "tombstone:scroll_of_frost_resistance",
+      "required": false
+    },
+    {
+      "id": "tombstone:scroll_of_knowledge",
+      "required": false
+    },
+    {
+      "id": "tombstone:scroll_of_lightning_resistance",
+      "required": false
+    },
+    {
+      "id": "tombstone:scroll_of_mercy",
+      "required": false
+    },
+    {
+      "id": "tombstone:scroll_of_preservation",
+      "required": false
+    },
+    {
+      "id": "tombstone:scroll_of_projectile_reflection",
+      "required": false
+    },
+    {
+      "id": "tombstone:scroll_of_purification",
+      "required": false
+    },
+    {
+      "id": "tombstone:scroll_of_reach",
+      "required": false
+    },
+    {
+      "id": "tombstone:scroll_of_true_sight",
+      "required": false
+    },
+    {
+      "id": "tombstone:scroll_of_unstable_intangibility",
+      "required": false
+    },
+    {
+      "id": "tombstone:seeker_rod",
+      "required": false
+    },
+    {
+      "id": "tombstone:smoke_ball",
+      "required": false
+    },
+    {
+      "id": "tombstone:strange_scroll",
+      "required": false
+    },
+    {
+      "id": "tombstone:strange_tablet",
+      "required": false
+    },
+    {
+      "id": "tombstone:tablet_of_assistance",
+      "required": false
+    },
+    {
+      "id": "tombstone:tablet_of_cupidity",
+      "required": false
+    },
+    {
+      "id": "tombstone:tablet_of_guard",
+      "required": false
+    },
+    {
+      "id": "tombstone:tablet_of_home",
+      "required": false
+    },
+    {
+      "id": "tombstone:tablet_of_recall",
+      "required": false
+    },
+    {
+      "id": "tombstone:thornveil",
+      "required": false
+    },
+    {
+      "id": "tombstone:villager_gift",
+      "required": false
+    },
+    {
+      "id": "tombstone:voodoo_poppet",
+      "required": false
+    },
+    {
+      "id": "tombstone:white_marble",
+      "required": false
+    },
+    {
+      "id": "tombstone:white_marble_slab",
+      "required": false
+    },
+    {
+      "id": "tombstone:white_marble_stairs",
+      "required": false
+    },
+    {
+      "id": "tombstone:white_marble_wall",
+      "required": false
+    }
+  ]
+}

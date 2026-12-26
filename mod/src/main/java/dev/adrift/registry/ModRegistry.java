@@ -5,7 +5,9 @@ import com.mojang.serialization.Codec;
 import dev.adrift.raft.AnchorBlock;
 import dev.adrift.raft.HelmBlock;
 import com.mojang.serialization.MapCodec;
+import dev.adrift.compat.RemoveModItems;
 import dev.adrift.survival.KelpBandageItem;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import dev.adrift.survival.SaltSea;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import dev.adrift.survival.Survival;
@@ -54,6 +56,8 @@ public final class ModRegistry {
     public static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, Adrift.MODID);
     public static final DeferredRegister<MapCodec<? extends BiomeModifier>> BIOME_MODIFIERS = DeferredRegister.create(NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, Adrift.MODID);
     public static final DeferredHolder<MapCodec<? extends BiomeModifier>, MapCodec<SaltSea>> SALT_SEA = BIOME_MODIFIERS.register("salt_sea", () -> SaltSea.CODEC);
+    public static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> LOOT_MODIFIERS = DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, Adrift.MODID);
+    public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<RemoveModItems>> REMOVE_MOD_ITEMS = LOOT_MODIFIERS.register("remove_mod_items", () -> RemoveModItems.CODEC);
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Adrift.MODID);
 
     /** The raft's floor: placed straight onto the water, like a lily pad. */
@@ -142,5 +146,6 @@ public final class ModRegistry {
         FLUIDS.register(modBus);
         ATTACHMENTS.register(modBus);
         BIOME_MODIFIERS.register(modBus);
+        LOOT_MODIFIERS.register(modBus);
     }
 }

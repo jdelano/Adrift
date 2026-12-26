@@ -5,9 +5,9 @@ past, and build a raft that becomes your home and your ship. It's an original pa
 questions still to decide.
 
 - The packwiz pack is at the root: `pack.toml`, `index.toml`, `mods/` (each mod's metadata), `shaderpacks/` and
-  `config/`. It's a vanilla+ pack of 63 mods: storage (Iron Vault, backpacks), food, Storms, building blocks, quests,
-  and performance and shaders. MODS.md lists them, why each is in, what was left out and why, and what the pack sets
-  in their configs.
+  `config/`. It's a vanilla+ pack of 64 mods: storage (Iron Vault, backpacks), food, Storms, graves, building blocks,
+  quests, and performance and shaders. MODS.md lists them, why each is in, what was left out and why, and what the pack
+  sets in their configs.
 - `mod/` is the companion mod: everything no existing mod does. So far, the sailing raft, thirst, salt and fresh water,
   hunger and healing, and the key art behind menus.
 - `tools/` holds scripts: the raft's in-game test, the pack's index and version, the mod's copy of the key art, and the
@@ -31,6 +31,7 @@ until you raise it again: go ashore and it'll be waiting.
 - **Hunger** runs down faster than in Minecraft.
 - **Healing:** eating doesn't heal. Health comes back slowly while you're fed and watered, a Kelp Bandage (two dried
   kelp and a string) heals three hearts, and a night's sleep heals fully. Beds don't work on the raft yet.
+- **Dying:** you respawn on the raft, and your things wait in a grave on its deck, beside the core: right-click it.
 
 ## Building and testing
 

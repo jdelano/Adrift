@@ -22,5 +22,14 @@ The companion mod for the Adrift modpack: an ocean-survival pack where the raft 
     ordering="NONE"
     side="BOTH"
 
+# Not needed, but loaded first when present, so the pack's data that turns most of Corail Tombstone off (written by
+# tools/tombstone.py) replaces Tombstone's own.
+[[dependencies.${mod_id}]]
+    modId="tombstone"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
 [[mixins]]
 config="adrift.mixins.json"

@@ -13,11 +13,14 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   place, the furnace screen stays open while sailing and the furnace smelts, the helm steers, the chest's drop lands on
   the deck, the core won't break, a raft plank clicked on the deck is built there and none ends up in the sea, the raft
   drifts with the anchor up and holds still with it down, salt water makes thirst worse and fresh water quenches it, a
-  bottle dipped in the sea holds salt water, a full stomach doesn't heal and a kelp bandage does, and the server logs no
-  "moved wrongly" or kicks.
+  bottle dipped in the sea holds salt water, a full stomach doesn't heal and a kelp bandage does, a player who dies
+  finds their grave on the raft and gets their things back from it (with `--pack`, which loads Corail Tombstone), and
+  the server logs no "moved wrongly" or kicks.
 - When the raft's behaviour changes, update "The sailing raft" in DESIGN.md; when thirst, hunger or healing changes,
   "Surviving".
 - The mod's own textures are drawn by `tools/textures.py`: change the script, not the PNGs, then run it.
+- Corail Tombstone is cut down to its graves by `tools/tombstone.py` (configs, and data in the companion mod): run it
+  again after changing Tombstone's version.
 - The pack: after changing anything under `config/`, `mods/` or the other pack files, refresh `index.toml` and
   `pack.toml` (`packwiz refresh`; in the cloud sessions, which have no packwiz, `python3 tools/refresh_index.py`, which
   writes the same). Keep MODS.md up to date with the pack's mods and config settings. Adrift is vanilla+ (John's

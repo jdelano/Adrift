@@ -5,7 +5,7 @@ where they help that, and Adrift's own companion mod (`mod/`) for everything abo
 packwiz pack at the repository's root (`pack.toml`, `index.toml`, `mods/`, `shaderpacks/`, `config/`).
 
 **Where the list came from:** The Eternal Blade's 196 mods, also on NeoForge 26.1.2, were the starting point.
-63 stay (with the two Complementary shader packs); 133 are left out, below, each with the reason. The files in
+64 stay (with the two Complementary shader packs); 132 are left out, below, each with the reason. The files in
 `mods/` and `shaderpacks/` are The Eternal Blade's own, so each is the same release it plays with. `tools/check_deps.py`
 (The Eternal Blade's) reads every jar's metadata and finds each kept mod's required dependencies in the pack, and no
 declared incompatibility.
@@ -50,6 +50,12 @@ in-game test with every mod in the pack loaded.
 | Storms | John's weather: squalls, hurricanes, storm surges and tsunamis at sea |
 | Underwater Village | Ocean structures to dive to, until Adrift's own reefs and wrecks |
 | Lootr | Each crewmate gets their own loot from every barrel and chest, so the family doesn't race for it |
+
+### Dying
+
+| Mod | Why |
+|---|---|
+| Corail Tombstone | A player who dies leaves their things in a grave, and the companion mod puts the grave on the raft beside the core, where they respawn (John's calls: keep the grave, turn the rest off, grave on the raft). Everything else Tombstone does is off: see [Turned off in the pack](#turned-off-in-the-pack) |
 
 ### Building on the raft
 
@@ -140,17 +146,36 @@ in-game test with every mod in the pack loaded.
 | **Maps, teleporting and finders:** Explorer's Compass, FTB Chunks, FTB Essentials, JourneyMap, Nature's Compass, Waystones, WITS (What Is This Structure?) | They skip the voyage: finding your way by compass, chart and sight is the game (John's call on JourneyMap) |
 | **Land worldgen, structures and dimensions:** Dungeon Crawl, Nether Trials & Chambers, Nullscape, Regions Unexplored, Stellaris, Tectonic, Terralith, The Undergarden, Towns and Towers, Underground Villages, Villages&Pillages, When Dungeons Arise | Adrift's world is an endless ocean with small islands, from its own world preset; these reshape land, fill it with towns and dungeons, or add dimensions |
 | **Creatures, combat and RPG:** AttributeFix, Baubley Heart Canisters, Easy Piglins, Easy Villagers, IceAndFire Community Edition, Jonn's Trophies, Max Health Fix, More Dragon Eggs, Spider Overhaul, Training Dummy, Transmog, Wither Skeleton Tweaks | The Eternal Blade's dragons, bosses and gear; Adrift will have its own predator |
-| **Graves:** Corail Tombstone | How punishing dying is, is still John's to decide (DESIGN.md); at sea a grave is lost under water, so keeping your things on death may suit better |
 | **The Eternal Blade's own:** Eternal Blade Core, KubeGroovy | Its companion mod, and the recipe scripting its data needed; Adrift's companion mod carries its own data |
 | **Decoration beyond vanilla+:** Camol, Chisel 3, Crystalix, Dyenamics, FramedBlocks, Luminax, Macaw's Paths and Pavings, MrCrayfish's Furniture Mod: Refurbished | Macaw's covers building on the raft in Minecraft's own style; these add whole new block sets (and paths, which a raft has no ground for) |
 | **Overlaps Adrift's design:** Comforts, Farming for Blockheads, Fireproof Boats, In World Recipes, Jumpy Boats, NetherPortalFix, Spice of Life: Carrot Edition | Each does something Adrift plans to do its own way, or works against it |
 | **Quality of life Adrift doesn't need:** Better Advanced Tooltips, Better Advancements, Clickable advancements, Crafting on a stick, Crash Utilities, Default Options, Extreme sound muffler - (Neo)Forge, Fancy Tab Sections, FlickerFix, FTB Filter System, FTB Ranks, FTB Ultimine, Get It Together, Drops!, I'm Fast, Iris & Oculus Search, JEI Stuff, Just Enough Archaeology, Just Enough Professions (JEP), Just Enough Recipe Sharing (JERS), KeyBind Bundles, KeybindsPurger, Measurements, More Overlays Updated, Oracle Index | Small tools for things Adrift doesn't have (advancements as the guide, night vision, ranks) or for pack makers |
 | **Libraries only left-out mods needed:** Architectury API, BBL Core, Cloth Config API (Fabric/Forge/NeoForge), Common Capabilities, Cristel Lib, CTM Lib, Cucumber Library, Cupboard, Cyclops Core, EdivadLib, ExoConfig, Framework, GeckoLib, GuideME, Jupiter, Lithostitched, Modonomicon, Patchouli, Potentials, Scalable Cat's Force, Shogi, Sky Aesthetics, SuperMartijn642's Config Lib, SuperMartijn642's Core Lib, Uranus | Nothing kept uses them |
 
+## Turned off in the pack
+
+**Corail Tombstone, all but its graves.** `tools/tombstone.py` writes it all: run it again after updating Tombstone.
+
+| What | How |
+|---|---|
+| Every magic item (scrolls, tablets, books, dusts, gemstones, the Voodoo Poppet, the Grave's Key and the rest), its potions, Ghostly Shape after respawning, the Grave Guardian, Grave Souls, holiday events, undead village sieges | Its configs: see below. An item turned off loses its recipe, trades and loot |
+| All 104 of its recipes (the decorative graves and marble too) | `mod/src/main/resources/data/tombstone/recipe/`: each replaced by a file that never loads (`neoforge:never`) |
+| All 258 of its advancements, which are where its "knowledge of death" perks come from | `data/tombstone/advancement/`, the same way |
+| Its 12 enchantments (Soulbound and the rest) at the enchanting table, in loot and in trades | The config, and `data/tombstone/tags/enchantment/enchantments.json`, emptied: the vanilla tags take them in through it |
+| Its abandoned graves (a structure) and dead coral patches | `data/tombstone/tags/worldgen/biome/has_structure/*.json` emptied; `data/tombstone/neoforge/biome_modifier/dead_coral_patch.json` replaced by one that adds no features to no biomes |
+| Its items in any loot, including what it adds to loot tables in code | `data/adrift/loot_modifiers/no_tombstone_loot.json`, the companion mod's `remove_mod_items` loot modifier |
+| The extra drops it gives undead mobs in code | The companion mod's `compat/Tombstone` takes them out of the drops |
+| Its items in JEI | `data/c/tags/item/hidden_from_recipe_viewers.json` |
+
+The companion mod loads after Tombstone (`neoforge.mods.toml`), so its data replaces Tombstone's. What's left: a player's
+grave, which keeps their things (Tombstone's default keeps 5% of their experience), and its admin commands
+(`/tbrecovery` and the rest). Its key binding for the knowledge screen stays too, but there's no knowledge to earn.
+
 ## Set in the pack's configs
 
 | Mod | File | Setting |
 |---|---|---|
+| Corail Tombstone | `config/tombstone-server.toml`, `config/tombstone-common.toml` (written by `tools/tombstone.py`) | Every magic item off, the Grave's Key too (`allowedMagicItems`), its potions and enchantments off, `ghostly_shape_duration = 0`, no Grave Guardian (`allow_grave_gardian`), no Grave Souls (`soul_chance = 0`), no holiday events or undead village sieges, and a copy of each player as they die (`backup_on_death`), for `/tbrecovery`. The files hold only these settings; NeoForge fills in the rest |
 | Better Compatibility Checker | `config/bcc-common.json` | The pack's name and version. They go into crash reports, and the server list marks a server that runs this mod with a different pack or version. `tools/set_version.py` keeps the version in step |
 | NeoForge loading screen | `config/fml/theme-default.json`, `theme-darkmode.json`, `adrift-loading.png` | The pack's key art as the background of the early loading screen, with the Mojang logo hidden so the art's title shows. The theme extends NeoForge's built-in one, so the progress bars and memory readout stay, and the dark-mode theme extends it in turn. The image must be a PNG |
 | FancyMenu | `config/fancymenu/options.txt`, `customizablemenus.txt`, `customization/adrift_*.txt` | `show_welcome_screen = 'false'` skips the welcome window FancyMenu shows on the first launch, which is meant for pack makers. The title screen layout puts the key art (the loading screen's image) behind the menu and hides the Minecraft logo and splash text, so the art's own title shows; it also writes the pack's name and version in the top left corner, from `tools/set_version.py`. Three more put the same art behind the screens a world loads and closes through ("Preparing Resources...", "Saving world", "Loading terrain...", and the blank screen shown when leaving a server). Seven more put it, blurred and darkened as vanilla does its panorama, behind the menus off the title screen: the world list, Create New World, Edit World, the server list, Add Server, Direct Connection and the online-play warning. `customizablemenus.txt` turns customization on for each of these screens, which a layout needs. Every other screen shown with no world loaded (the options and their pages, the accessibility screen on the very first launch, the mod list) gets the same art from the companion mod (`client/MenuArt`, a scaled copy made by `tools/menu_art.py`), drawn where Minecraft would draw its panorama |
@@ -168,6 +193,7 @@ in-game test with every mod in the pack loaded.
 - Configured
 - Controlling
 - Cooking for Blockheads
+- Corail Tombstone
 - Crafting Tweaks
 - Crash Assistant
 - Croptopia

@@ -1,0 +1,5 @@
+{
+  "type": "adrift:remove_mod_items",
+  "conditions": [],
+  "namespace": "tombstone"
+}

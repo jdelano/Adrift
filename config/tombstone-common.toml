@@ -1,0 +1,26 @@
+# Written by tools/tombstone.py: only the settings the pack changes. Adrift keeps Corail Tombstone's graves and
+# nothing else (John's call); NeoForge fills in every other setting with Tombstone's default.
+
+#For settings related to village sieges
+[village_siege]
+	#Adrift: false. Vanilla's rare zombie siege happens instead of Tombstone's undead sieges.
+	handle_village_siege = false
+
+#For settings related to decorative graves
+[decorative_grave]
+	#Adrift: false. The Grave Guardian sells Tombstone's magic.
+	allow_grave_gardian = false
+	#Adrift: 0. Grave Souls enchant magic items and teach rituals.
+	soul_chance = 0
+
+#For settings related to the command recovery and auto-save of players
+[recovery]
+	#Adrift: true. A copy of each player just before they die: /tbrecovery load_player <player> <copy> puts one back.
+	backup_on_death = true
+
+#For settings related to special events
+[special_events]
+	#Adrift: no holiday events (Halloween's lollipops, Christmas's gifts and hats, Spring Bloom).
+	allow_halloween = false
+	allow_christmas = false
+	allow_spring_bloom = false

@@ -88,7 +88,7 @@ backs off after a hit, dying puts you back on the raft with your things), with a
 **Decided (John's calls):** thirst is in; hunger runs down faster than Minecraft's, but not so fast that eating becomes
 a chore; and health comes back slowly, from bandages and from sleep, not from a full stomach. See Surviving.
 
-**Decide:** how punishing dying is.
+**Decide:** how punishing dying is. Built so far: you keep your things, in a grave on the raft.
 
 ## The world
 
@@ -139,7 +139,10 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
   in two seconds. Sleeping through the night heals fully. (Raft, for comparison, regenerates health slowly at all
   times and heals with salves; it has no bandages, and sleep doesn't heal.)
 - **Sun and cold:** not in the first version. Maybe later: shade on deck, a fire at night.
-- **Dying:** you wake on the raft, in your hammock if you've built one.
+- **Dying:** you wake on the raft, in your hammock if you've built one. Your things wait in a grave on the raft beside
+  the core (built; John's calls): Corail Tombstone's grave, with the rest of that mod turned off, and the companion mod
+  putting the grave on the deck (`raft/RaftGraves`). Right-click it to get them back. You keep 5% of your experience
+  (Tombstone's default).
 
 ## The raft
 
@@ -207,6 +210,15 @@ Fresh water is a NeoForge fluid with a bucket, tagged as `minecraft:water` so bo
 treat it as water. Its textures, the anchor's and the thirst bar's are drawn by `tools/textures.py`. New worlds turn
 `natural_health_regeneration` off (`hold/RaftWorld`).
 
+**Graves** (`raft/RaftGraves`, `compat/`): Corail Tombstone makes a dead player's grave next to wherever their level and
+block position say they are, as it handles their drops (at LOW priority). Just before (NORMAL), `RaftGraves` sets those
+two to a free spot on the raft's deck in the hold, beside the core if there's room; just after (LOWEST), it puts them
+back. Only those two are swapped, as raft clicks swap the level: moving the player there for real would make the
+ocean's world stop and start tracking them. Tombstone's chat message with the grave's hold coordinates is held back (the
+`ServerPlayer` mixin), and the companion mod says the grave is on the raft instead. Tombstone keeps the grave there
+(it puts back any grave something removes) and gives the things back when its owner right-clicks it on the deck.
+`tools/tombstone.py` turns the rest of Tombstone off (MODS.md).
+
 **Other mods** (MODS.md has the list, and why each is in or out): a vanilla+ pack (John's call), taken from The
 Eternal Blade's list. In: Iron Vault for storage (John's pick: inventory juggling was the other annoying part of raft
 games), Sophisticated Backpacks and the Tool Belt, Croptopia and Cooking for Blockheads for food, Storms, Lootr,
@@ -268,8 +280,9 @@ the core, lashes planks on, places a furnace, a chest and a helm, loads the furn
 steers from the helm, checks the furnace smelted on the way, breaks the chest and finds its drop on the deck, tries to
 break the core, clicks a raft plank onto the deck and checks none ends up in the sea, measures the drift, drops an
 anchor and checks the raft holds still (even told to sail), raises it and checks it drifts again, drinks salt water and
-fresh water and checks thirst, fills a bottle from the sea, checks a full stomach doesn't heal and a bandage does, and
-logs and screenshots each step. With `--pack`, every mod in the pack loads too (`tools/pack_mods.py`).
+fresh water and checks thirst, fills a bottle from the sea, checks a full stomach doesn't heal and a bandage does, dies
+and checks the grave is on the raft and gives the things back (with `--pack`, which loads Corail Tombstone), and logs
+and screenshots each step. With `--pack`, every mod in the pack loads too (`tools/pack_mods.py`).
 
 ## Milestones
 
