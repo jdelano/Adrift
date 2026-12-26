@@ -32,8 +32,11 @@ public class HookRenderer extends EntityRenderer<HookEntity, HookRenderer.State>
     /** How big the hook is drawn, how far its prongs dip (degrees), and where its shaft's end is from its middle. */
     private static final float SCALE = 0.6F, TILT = 40;
     private static final double SHAFT = 0.53 * SCALE, LIFT = 0.1;
-    /** Where the coil in the hand is on the screen, in first person: right of the middle and down, as fractions of half the screen. */
-    private static final float HAND_ACROSS = 0.62F, HAND_DOWN = 0.5F;
+    /**
+     * Each hand's height as Minecraft last drew it (0 raised, 1 lowered: it dips after a click, and while swapping items),
+     * from NeoForge's hand event (RaftClient), for {@link #handPosition}.
+     */
+    public static final float[] HAND_DOWN = new float[2];
 
     private final ItemModelResolver items;
 
@@ -84,15 +87,31 @@ public class HookRenderer extends EntityRenderer<HookEntity, HookRenderer.State>
     private Vec3 handPosition(Player owner, float partialTicks) {
         boolean main = owner.getMainHandItem().getItem() instanceof HookItem;
         int side = (main ? owner.getMainArm() : owner.getMainArm().getOpposite()) == HumanoidArm.RIGHT ? 1 : -1;
-        if (entityRenderDispatcher.options.getCameraType().isFirstPerson() && owner == Minecraft.getInstance().player) {
-            // A point that's drawn where the coil is on the screen: from the camera itself (not the player's eye, which
-            // can be a little off where the view is drawn from), along the screen's own ray through that spot.
+        if (entityRenderDispatcher.options.getCameraType().isFirstPerson() && owner instanceof net.minecraft.client.player.LocalPlayer player
+                && owner == Minecraft.getInstance().player) {
+            // Where Minecraft draws the coil: the held item is drawn in the camera's own frame, so this follows its steps
+            // (ItemInHandRenderer) to the coil's middle there, swaying as the view turns, raised or dipped, and swinging
+            // when the player clicks to reel in, then turns that into the world through the camera.
+            net.minecraft.world.InteractionHand hand = main ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND;
+            net.minecraft.world.InteractionHand swinging = player.swingingArm == null ? net.minecraft.world.InteractionHand.MAIN_HAND : player.swingingArm;
+            float attack = swinging == hand ? player.getAttackAnim(partialTicks) : 0;
+            float down = HAND_DOWN[hand.ordinal()];
+            float xBob = Mth.lerp(partialTicks, player.xBobO, player.xBob), yBob = Mth.lerp(partialTicks, player.yBobO, player.yBob);
+            float swing = Mth.sin(Mth.sqrt(attack) * Mth.PI);
+            org.joml.Matrix4f pose = new org.joml.Matrix4f()
+                    .rotateX((player.getViewXRot(partialTicks) - xBob) * 0.1F * Mth.DEG_TO_RAD)
+                    .rotateY((player.getViewYRot(partialTicks) - yBob) * 0.1F * Mth.DEG_TO_RAD)
+                    .translate(side * 0.56F, -0.52F - down * 0.6F, -0.72F)
+                    .translate(side * -0.4F * swing, 0.2F * Mth.sin(Mth.sqrt(attack) * Mth.PI * 2), -0.2F * Mth.sin(attack * Mth.PI))
+                    .rotateY(side * (45.0F - Mth.sin(attack * attack * Mth.PI) * 20.0F) * Mth.DEG_TO_RAD)
+                    .rotateZ(side * swing * -20.0F * Mth.DEG_TO_RAD)
+                    .rotateX(swing * -80.0F * Mth.DEG_TO_RAD)
+                    .rotateY(side * -45.0F * Mth.DEG_TO_RAD);
+            // The coil's middle: where a flat item's first-person transform puts it (item/generated's translation).
+            org.joml.Vector3f coil = pose.transformPosition(new org.joml.Vector3f(side * 1.13F / 16, 3.2F / 16, 1.13F / 16));
             Camera camera = entityRenderDispatcher.camera;
-            float fov = entityRenderDispatcher.options.fov().get().intValue();
-            Camera.NearPlane plane = camera.getNearPlane(fov);
-            Vec3 ray = plane.getPointOnPlane(side * HAND_ACROSS, -HAND_DOWN);
-            double depth = 0.6 / plane.getPointOnPlane(0, 0).length();
-            return camera.position().add(ray.scale(depth));
+            org.joml.Vector3f world = camera.rotation().transform(coil, new org.joml.Vector3f());
+            return camera.position().add(world.x, world.y, world.z);
         }
         float yaw = Mth.lerp(partialTicks, owner.yBodyRotO, owner.yBodyRot) * Mth.DEG_TO_RAD;
         double sin = Mth.sin(yaw), cos = Mth.cos(yaw);

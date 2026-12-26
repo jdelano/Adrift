@@ -33,7 +33,14 @@ public final class RaftClient {
         event.registerEntityRenderer(ModRegistry.FLOTSAM.get(), FlotsamRenderer::new);
         event.registerEntityRenderer(ModRegistry.HOOK.get(), HookRenderer::new);
         event.registerBlockEntityRenderer(ModRegistry.LIGHTHOUSE_LAMP_ENTITY.get(), context -> new LampRenderer());
+        event.registerBlockEntityRenderer(ModRegistry.FLOTSAM_NET_ENTITY.get(), FlotsamNetRenderer::new);
         event.registerEntityRenderer(ModRegistry.SCARBACK.get(), ScarbackRenderer::new);
+    }
+
+    /** Each hand's height as it's drawn, for the hook's line (HookRenderer). */
+    @SubscribeEvent
+    public static void onRenderHand(net.neoforged.neoforge.client.event.RenderHandEvent event) {
+        HookRenderer.HAND_DOWN[event.getHand().ordinal()] = event.getEquipProgress();
     }
 
     @SubscribeEvent

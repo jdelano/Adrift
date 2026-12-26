@@ -83,7 +83,7 @@ public final class ModRegistry {
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Adrift.MODID);
 
     /** The raft's floor: placed straight onto the water, like a lily pad. */
-    public static final DeferredBlock<Block> RAFT_PLANK = BLOCKS.registerSimpleBlock("raft_plank", () -> BlockBehaviour.Properties.of()
+    public static final DeferredBlock<dev.adrift.raft.RaftPlankBlock> RAFT_PLANK = BLOCKS.registerBlock("raft_plank", dev.adrift.raft.RaftPlankBlock::new, () -> BlockBehaviour.Properties.of()
             .mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(1.5F, 3.0F).sound(SoundType.WOOD).ignitedByLava());
     /** The raft's 3x3 heart, which every raft starts as: nothing can break it, the predator included. */
     public static final DeferredBlock<Block> RAFT_CORE = BLOCKS.registerSimpleBlock("raft_core", () -> BlockBehaviour.Properties.of()
@@ -119,7 +119,8 @@ public final class ModRegistry {
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.8F).sound(SoundType.WOOL).noOcclusion().ignitedByLava());
     /** Boils salt water fresh over a fire (see {@link dev.adrift.survival.StillBlock}). */
     public static final DeferredBlock<dev.adrift.survival.StillBlock> STILL = BLOCKS.registerBlock("still", dev.adrift.survival.StillBlock::new,
-            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(2.0F, 6.0F).sound(SoundType.COPPER).noOcclusion());
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(2.0F, 6.0F).sound(SoundType.COPPER).noOcclusion()
+                    .lightLevel(state -> state.getValue(dev.adrift.survival.StillBlock.LIT) ? 10 : 0));
     public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<dev.adrift.survival.StillBlockEntity>> STILL_ENTITY =
             BLOCK_ENTITY_TYPES.register("still", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(dev.adrift.survival.StillBlockEntity::new, STILL.get()));
     /** Where a player takes the wheel and steers the raft. */
@@ -183,6 +184,8 @@ public final class ModRegistry {
     public static final DeferredItem<BlockItem> REINFORCED_RAFT_PLANK_ITEM = ITEMS.registerSimpleBlockItem(REINFORCED_RAFT_PLANK);
     public static final DeferredItem<BlockItem> FLOTSAM_NET_ITEM = ITEMS.registerSimpleBlockItem(FLOTSAM_NET);
     public static final DeferredItem<BlockItem> STILL_ITEM = ITEMS.registerSimpleBlockItem(STILL);
+    /** A copper water tank (seven scrap): over a campfire in the crafting grid, it makes the still. */
+    public static final DeferredItem<Item> WATER_TANK = ITEMS.registerSimpleItem("water_tank", () -> new Item.Properties().stacksTo(16));
     public static final DeferredItem<BlockItem> HAMMOCK_ITEM = ITEMS.registerSimpleBlockItem(HAMMOCK);
     public static final DeferredItem<BlockItem> SAIL_ITEM = ITEMS.registerSimpleBlockItem(SAIL);
     /** What relights a lighthouse's lamp: each island's puzzle unlocks the next one's (see {@link dev.adrift.story.Lights}). */
@@ -207,7 +210,7 @@ public final class ModRegistry {
             net.minecraft.tags.BlockTags.INCORRECT_FOR_WOODEN_TOOL, 160, 6.0F, 1.0F, 10,
             net.minecraft.tags.TagKey.create(Registries.ITEM, Adrift.id("repairs_hammer")));
     /** Takes the raft apart, plank by plank (and works as a stone axe does elsewhere). */
-    public static final DeferredItem<Item> HAMMER = ITEMS.registerItem("hammer", Item::new,
+    public static final DeferredItem<dev.adrift.raft.HammerItem> HAMMER = ITEMS.registerItem("hammer", dev.adrift.raft.HammerItem::new,
             () -> new Item.Properties().tool(HAMMER_MATERIAL, MINEABLE_WITH_HAMMER, 3.0F, -3.0F, 0));
     public static final DeferredItem<HookItem> HOOK_ITEM = ITEMS.registerItem("hook", HookItem::new, () -> new Item.Properties().durability(128));
 

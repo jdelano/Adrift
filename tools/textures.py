@@ -367,6 +367,32 @@ save(from_rows([
     "..............k.",
 ], {"k": 0x3b3225, "S": 0xd8cfb4, "s": 0xa89e84}), "item/hook_coil.png")
 
+# ---------------------------------------------------------------- bite marks on a raft plank: the eel's teeth, worse each bite
+
+def bites(level):
+    image = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    dark, splinter = (40, 30, 20, 255), (196, 170, 120, 255)
+    # Rows of tooth marks from the plank's edge, more of them each bite, and splinters lifting by them.
+    marks = [(1, 2), (4, 3), (7, 2), (10, 3), (13, 2), (2, 9), (5, 10), (8, 9), (11, 10), (14, 9), (3, 14), (9, 13), (12, 14)]
+    for i, (x, y) in enumerate(marks[: 4 + 3 * level]):
+        for dy in range(level + 1):
+            if 0 <= y + dy < 16:
+                image.putpixel((x, y + dy), dark)
+        if x + 1 < 16 and y > 0:
+            image.putpixel((x + 1, y - 1), splinter)
+    if level >= 2:
+        for x in range(2, 14):
+            if x % 3 != 0:
+                image.putpixel((x, 6 + (x % 2)), dark)
+    if level >= 3:
+        for y in range(1, 15):
+            image.putpixel((7 + (y % 3 == 0), y), dark)
+    return image
+
+
+for level in (1, 2, 3):
+    save(bites(level), f"block/plank_bites_{level}.png")
+
 # ---------------------------------------------------------------- a message in a bottle: a corked bottle, a rolled letter inside
 
 save(from_rows([

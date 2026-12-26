@@ -106,5 +106,20 @@
   "advancements.adrift.story.light_8.title": "The Eighth Light",
   "advancements.adrift.story.light_8.description": "Set a lens in the Eighth Light's lamp, and it burns again",
   "advancements.adrift.story.light_9.title": "The Ninth Light",
-  "advancements.adrift.story.light_9.description": "Set a lens in the Ninth Light's lamp, and it burns again"
+  "advancements.adrift.story.light_9.description": "Set a lens in the Ninth Light's lamp, and it burns again",
+  "item.adrift.cup.how": "Right-click water to fill it (or a still, to dip it out)",
+  "item.adrift.full_cup.drink": "Right-click to drink it",
+  "item.adrift.full_cup.pour": "Right-click a still (or a cauldron, if it's fresh) to pour it in",
+  "item.adrift.full_cup.tip": "Sneak and right-click to tip it out",
+  "message.adrift.mend_needs": "Mending this plank takes %s driftwood: one for each bite.",
+  "item.adrift.hammer.apart": "Takes the raft's planks apart",
+  "item.adrift.hammer.mend": "Right-click a bitten plank to mend it (a driftwood a bite)",
+  "item.adrift.still.how": "Fill it with seawater (a bucket, bottles or cups)",
+  "gui.adrift.still.empty": "Still: empty (fill it with seawater)",
+  "gui.adrift.still.fresh": "Still: fresh water, ready",
+  "gui.adrift.still.cold": "Still: no fire (feed it driftwood)",
+  "gui.adrift.still.boiling": "Still: boiling, %s%% (%s s left; fire for %s s)",
+  "item.adrift.water_tank": "Water Tank",
+  "item.adrift.still.fuel": "Feed its fire driftwood through its side: one boils a batch fresh in 30 seconds",
+  "message.adrift.still_full_of_fuel": "The still's firebox is full."
 }

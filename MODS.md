@@ -40,7 +40,7 @@ in-game test with every mod in the pack loaded.
 | Mod | Why |
 |---|---|
 | AppleSkin | Shows how filling each food is and how much saturation you have: useful now that hunger runs faster |
-| Cooking for Blockheads | A galley: a cooking book that shows what you can make from what's in the raft's stores |
+| Cooking for Blockheads | A galley: a cooking book that shows what you can make from what's in the raft's stores. Its oven is later game (John's call): the companion mod's recipe for it is glass, gold, a furnace and iron (not black stained glass, which needs dye from squid the calm sea doesn't have), taught once the player has gold, not a furnace |
 
 ### The sea
 

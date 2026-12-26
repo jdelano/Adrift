@@ -16,4 +16,32 @@ public class FlotsamNetBlockEntity extends DispenserBlockEntity {
     protected Component getDefaultName() {
         return Component.translatable("container.adrift.flotsam_net");
     }
+
+    /** What's caught, up to four kinds, to draw lying on top of the net (client/FlotsamNetRenderer). */
+    public java.util.List<net.minecraft.world.item.ItemStack> shown() {
+        java.util.List<net.minecraft.world.item.ItemStack> shown = new java.util.ArrayList<>();
+        for (net.minecraft.world.item.ItemStack stack : getItems()) {
+            if (stack.isEmpty() || shown.stream().anyMatch(s -> net.minecraft.world.item.ItemStack.isSameItem(s, stack))) continue;
+            shown.add(stack);
+            if (shown.size() == 4) break;
+        }
+        return shown;
+    }
+
+    /** Its contents go to clients when they change, so what's caught shows on top (on a raft too: hold/ServerLevelMixin). */
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        if (level != null && !level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+    }
+
+    @Override
+    public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
 }

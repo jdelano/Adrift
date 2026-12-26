@@ -47,7 +47,8 @@ The raft is always a ship; it never turns back into ordinary blocks in the world
   reinforced planks, the `adrift:raft_frame` tag) come apart only with a hammer, three scrap on a two-driftwood handle;
   hit by hand, the player is told so. With it they come apart in a moment and drop as themselves. What's built on the
   deck (a chest, a furnace, oak planks) breaks by hand as anywhere, and the hammer is quick on it too (it works as an
-  axe does). The core still can't be broken.
+  axe does). The core still can't be broken. Right-clicked on a plank the eel has bitten, the hammer mends it (John's
+  call), at a driftwood for each bite, from the player's inventory; its tooltip says so.
 - **Drift and the anchor:** left alone, the raft drifts with the current. Drop an anchor on it and it stays put, so the
   crew can go ashore and find it waiting (John's call). It's still a ship at anchor, and its machines keep running.
 
@@ -158,11 +159,17 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
    crafting screen lets players pick what they want to make, until they've learned the recipes (John's call). Built:
    both (see "The crafting picker" below).
 4. **Grow the raft:** a mallet lashes new raft planks on the water, only next to planks you already have.
-5. **Water:** a rain catcher on deck fills in the rain; a **still** turns seawater into fresh water over a fire.
-   Until then, a bottle of seawater boiled on a campfire or in a furnace comes out fresh. Built: the still (seven scrap,
-   the shape of a cauldron): fill it with seawater (a bucket, or bottles), light a fire under it (a campfire, fire,
-   magma or lava), and in thirty seconds the batch is fresh; draw it off with bottles or, full, a bucket
-   (`survival/StillBlock`). A cauldron catches rain as the rain catcher, as in Minecraft.
+5. **Water:** a rain catcher on deck fills in the rain; a **still** turns seawater into fresh water over a fire. Until
+   then, a bottle of seawater boiled on a campfire or in a furnace comes out fresh. Built: the still
+   (`survival/StillBlock`): a water tank (seven scrap, the shape of a cauldron) over a campfire in the crafting grid,
+   one block tall, a copper tank on legs over a firebox of its own (John's calls: on a campfire it stood too high to see
+   into; and its fire is fed driftwood through its side). Fill it with seawater (a bucket, bottles or cups) and feed its
+   fire: a driftwood boils one batch, anything a furnace burns for as long as it burns there, up to eight batches'
+   worth. It burns only while there's seawater to boil, as a furnace does, and its flames show (and give light) while it
+   does; in thirty seconds the batch is fresh; draw it off with bottles, cups or, full, a bucket. Looked at, on the raft
+   or ashore, it shows under the crosshair how its batch is getting on: a bar and the seconds left, its fire's time, or
+   that it's fresh, empty or unfired (John's call; Jade can't, as it doesn't look into the hold:
+   `client/SurvivalClient`). Its tooltip says how. A cauldron catches rain as the rain catcher, as in Minecraft.
 6. **Food:** a fishing line, then a grill. Seaweed and floating coconuts are the first snacks.
 7. **The first bite:** the predator shows up and chews an edge plank. A spear made from driftwood and scrap drives it
    off; reinforced planks keep it from biting through. Built: the predator (see "The predator" below), and the spear (a
@@ -183,7 +190,9 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
 - **The cup** (John's call: a cup to scoop water from the sea, which pours out as well as being drunk from): three
   driftwood, carved. Dipped in the sea it holds seawater (dipped in fresh water, fresh), and it's drunk as a bottle is.
   It pours into a still (a level a cupful, and dips back out of one) or, fresh, into a cauldron; sneaking, right-click
-  tips it out. A cup of seawater costs and a cup of fresh water quenches what a bottle does.
+  tips it out. Drunk from or tipped out it's empty, in creative too (where Minecraft would leave what's drunk as it was:
+  John found a cup that stayed full), and its tooltip says all this. A cup of seawater costs and a cup of fresh water
+  quenches what a bottle does.
 - **Hunger** (built): runs down faster than Minecraft's, about a point a minute on top of what running and fighting
   cost, so a full bar lasts around twenty minutes. More than Minecraft asks, less than other raft games (John's call:
   eating constantly was the annoying part of those).
@@ -323,17 +332,30 @@ Built in `mod/src/main/java/dev/adrift/` (the prototype, milestone 1):
   start, and on the server, which refuses). Reach to hold blocks is measured to where they are on the ocean (a mixin),
   so menus stay open while the raft sails.
 - **What happens in the hold, at sea** (`raft/RaftEvents`, the `ServerLevel` mixin): sounds and level events (a block
-  breaking) play where the raft is, and anything that appears in the hold (a broken block's drop) washes up on the deck.
+  breaking) play where the raft is, and anything that appears in the hold (a broken block's drop) washes up on the deck,
+  a drop on the raft where its block was (without the sideways pop Minecraft gives it, which took a drop from the raft's
+  edge over the side: John's still).
+- **Aboard** (`RaftEntity.isAboard`): something counts as on the raft if its middle, or any corner of a player's
+  footprint (0.3 blocks out), is over one of the raft's columns, so a player sneaking at the edge, leaning out past it
+  with their feet still on the deck, is still carried (counted off, they were left behind a moment each tick, and their
+  view shook: John's report). Flotsam goes by its middle alone (`isOver`). The raft's collision boxes (its parts) merge
+  blocks stacked one on another, but never with the deck's own: Minecraft lets something already inside a box pass
+  through it, and a player pushed a little into a chest or the helm (by Storms' wind, or the raft turning) fell through
+  the deck under it while the two were one box (John's report).
 - **Placing a block where someone stands** on the raft is refused (`RaftInteraction`), as Minecraft refuses a block
   placed into anyone: a raft's blocks are placed in the hold, where nobody stands, so the players on the ship are checked
   instead (a block placed into a player dropped them through the deck into the sea).
-- **The hammock** (`survival/HammockBlock`, `Hammock`; four driftwood and three plastic): somewhere to sleep at sea.
-  Right-click it at night and you sleep as in a bed (the same checks: night, no monsters near, the predator included),
-  but the hammock is in the hold and a sleeper is pinned where they lie, so: the click is taken up once the player's
-  back in the world, they lie down where the hammock is on the ocean, Minecraft's "is the bed still there?" is answered
-  yes (NeoForge's CanContinueSleepingEvent), where they lie follows the drifting raft, and on waking they're put back on
-  the hammock. The night passes once everyone sleeps, and sleep heals fully, as in a bed. It doesn't set a respawn
-  point.
+- **The hammock** (`survival/HammockBlock`, `Hammock`; four driftwood and three plastic): somewhere to sleep at sea. Two
+  blocks long, as a bed is (John's call: one was too short to lie in), placed from where it's clicked away from the
+  player, a post at each end and the sling sagging between; broken at either end it comes down whole, giving back one
+  hammock. A sleeper lies along it in the sling's middle (with no bed under them, Minecraft lays a sleeper along their
+  body's turn, so each client turns a hammock sleeper's body the hammock's way, the raft's turn included:
+  `client/SurvivalClient`). Right-click it at night and you sleep as in a bed (the same checks: night, no monsters near,
+  the predator included), but the hammock is in the hold and a sleeper is pinned where they lie, so: the click is taken
+  up once the player's back in the world, they lie down where the hammock is on the ocean, Minecraft's "is the bed still
+  there?" is answered yes (NeoForge's CanContinueSleepingEvent), where they lie follows the drifting raft, and on waking
+  they're put back on the hammock. The night passes once everyone sleeps, and sleep heals fully, as in a bed. It doesn't
+  set a respawn point.
 - **Sails** (`raft/SailBlock`; John's call: steering needs sails, and they're gated): a raft with no sail only drifts,
   whatever the helm says (the helmsman is told why). Each sail on it raises the helm's top speed: 0.12 blocks a tick
   with one, 0.18 with two, 0.22 with three, 0.25 with four or more (`RaftEntity.SAIL_SPEEDS`). The gate is time at sea:
@@ -406,13 +428,19 @@ Built in `mod/src/main/java/dev/adrift/flotsam/` (milestone 3):
   reels in by itself, landed on a raft it comes straight back, and it lets go if its thrower puts it away. It lasts 128
   throws, and isn't saved. Out, it lies along its line with its prongs away from the thrower, dipped in the water, the
   line tied to its shaft; the thrower holds the coil it was thrown from (the item's `adrift:hook_out` look,
-  `client/HookOut`), and the line runs to that coil: in first person to where the coil is drawn on the screen, worked
-  out from the camera itself (John's report: worked out from the player's eye, as Minecraft's fishing line is, it ended
-  in the sky).
+  `client/HookOut`), and the line runs to that coil: in first person to the coil's middle as Minecraft draws it,
+  following the hand's sway as the view turns, its dip after a click and its swing as the player reels in (John's
+  report: the line came loose from the coil for a moment), worked out from the camera itself (John's report: worked out
+  from the player's eye, as Minecraft's fishing line is, it ended in the sky).
 - **Nets** (`FlotsamNetBlock`, its block entity a dispenser's nine slots and screen): a Flotsam Net (four driftwood and
   five kelp) set on the raft catches any piece that drifts within a block of it, sideways: set at the edge, it catches
   what slides along that edge, while the crew's busy. What doesn't fit stays afloat; barrels are too big for it (hook
-  those). On a raft it sits in the hold like any block; right-click to empty it.
+  those). Flotsam drifts into a net lashed on at the waterline rather than going round it as round the rest of the raft
+  (John's report: they went round nets, so only one heading straight in was caught); barrels still go round. It's lashed
+  onto the water beside the raft as a raft plank is (John's call: placing one against the edge meant leaning out over
+  it), or set on the deck like any block; on a raft it sits in the hold. Right-click to empty it. What it's caught shows
+  on top of it (John's call): up to four kinds, lying across it (`client/FlotsamNetRenderer`; its contents go to clients
+  as they change, a raft's too).
 - **Made at sea** (where there are no logs, coal or stone): a campfire from three sticks and three driftwood, a furnace
   (a scrap-metal stove) from eight scrap, and three glass bottles from three plastic, so the first water can be boiled
   before any island.
@@ -470,13 +498,15 @@ an eel's, and its texture is drawn by `tools/textures.py`). Not on Peaceful.
   there a couple of seconds, or hits it. A dip out of the water doesn't reset the clock; ten seconds out does. Driven
   off, another comes after a fresh wait if they're still swimming.
 - **Mining under water** (`survival/Diving`, John's call): Minecraft slows mining five times with your head under water
-  and five times again when you're not standing on anything, so a swimmer mines 25 times slower; here a swimmer mines as
-  one standing on the seabed does. Iron ore takes about five seconds with a stone pickaxe, so two from the coast, with
-  the swim down and back, take about twenty, inside the eel's thirty.
+  and five times again when you're not standing on anything, so a swimmer mines 25 times slower; here neither applies
+  (John's call: under water, mining is as quick as on land). Iron ore takes about a second with a stone pickaxe, so two
+  from the coast, with the swim down and back, take ten seconds or so, well inside the eel's thirty.
 - **Rafts:** a raft with a player near is visited about 10 minutes in, then every 7 or so (give or take a third): it
-  swims to an edge raft plank with nothing on it and chews it for 12 seconds until it breaks (eaten, no drop), unless
-  someone hits it. The core can't be bitten (John's call), so a raft that's only its core is circled a while and left.
-  It passes under a raft, not through or against it.
+  swims to an edge raft plank with nothing on it and bites it every three seconds (John's call): three bites leave their
+  marks on it (`raft/RaftPlankBlock`'s damage, 1 to 3, drawn as tooth marks), and the fourth breaks it off (eaten, no
+  drop), unless someone hits it first. Driven off, it leaves its bites behind, so the next visit finishes the plank
+  sooner; the hammer mends a bitten plank (see "How the raft sails"). The core can't be bitten (John's call), so a raft
+  that's only its core is circled a while and left. It passes under a raft, not through or against it.
 - **Reinforced planks** (`flotsam/ScrapItem`): scrap metal used on a raft plank bolts it over (one scrap), into a
   reinforced raft plank the predator can't bite; broken, it gives back its plank and the scrap.
 - **Driving it off:** any hit from a player sends it away (it leaves and is gone), so a spear's reach keeps you out of

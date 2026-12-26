@@ -83,10 +83,18 @@ public final class RaftInteraction {
         }
     }
 
-    /** Lashing a raft plank onto the water beside the raft: it joins the raft at its waterline, next to a block already there. */
+    /** What can be lashed onto the water beside a raft: a raft plank, or a flotsam net (to catch what drifts along the edge). */
+    public static boolean lashable(ItemStack stack) {
+        return stack.is(ModRegistry.RAFT_PLANK_ITEM.get()) || stack.is(ModRegistry.FLOTSAM_NET_ITEM.get());
+    }
+
+    /**
+     * Lashing a raft plank (or a flotsam net) onto the water beside the raft: it joins the raft at its waterline, next to a
+     * block already there.
+     */
     public static void lash(ServerPlayer player, RaftEntity ship, BlockPos local, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!stack.is(ModRegistry.RAFT_PLANK_ITEM.get()) || local.getY() != 0 || !ship.blockAt(local).isAir()) return;
+        if (!lashable(stack) || !(stack.getItem() instanceof BlockItem item) || local.getY() != 0 || !ship.blockAt(local).isAir()) return;
         if (!reaches(player, ship, local)) return;
         boolean beside = false;
         for (Direction side : Direction.Plane.HORIZONTAL) beside |= !ship.blockAt(local.relative(side)).isAir();
@@ -94,7 +102,7 @@ public final class RaftInteraction {
         ServerLevel hold = hold(player);
         BlockPos at = ship.origin().offset(local);
         if (!Hold.inRegion(ship.origin(), at) || !hold.getBlockState(at).canBeReplaced()) return;
-        BlockState plank = ModRegistry.RAFT_PLANK.get().defaultBlockState();
+        BlockState plank = item.getBlock().defaultBlockState();
         hold.setBlock(at, plank, Block.UPDATE_ALL);
         hold.playSound(null, at, plank.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
         if (!player.hasInfiniteMaterials()) stack.shrink(1);

@@ -37,9 +37,104 @@ public final class SurvivalClient {
 
     private SurvivalClient() {}
 
+    /**
+     * Sleepers in hammocks lie along them: with no bed under them (a raft's hammock is in the hold), Minecraft lays a
+     * sleeper along their body's turn, so each one's is set to the hammock's way, the raft's turn included (see
+     * survival/Hammock).
+     */
+    @SubscribeEvent
+    public static void onClientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        for (Player player : mc.level.players()) {
+            if (!player.isSleeping()) continue;
+            Float facing = hammockFacing(mc, player);
+            if (facing == null) continue;
+            // As Minecraft turns a sleeper in a bed facing that way (LivingEntityRenderer: south 90, west 0, north 270).
+            player.yBodyRot = player.yBodyRotO = 90 - facing;
+        }
+    }
+
+    /** The way a sleeper's hammock runs from its foot to its head (as a yaw: south 0, west 90), or null if not in one. */
+    private static Float hammockFacing(Minecraft mc, Player player) {
+        var sleeping = player.getSleepingPos().orElse(null);
+        if (sleeping != null) {
+            var state = mc.level.getBlockState(sleeping);
+            if (state.getBlock() instanceof dev.adrift.survival.HammockBlock) return state.getValue(dev.adrift.survival.HammockBlock.FACING).toYRot();
+        }
+        for (var ship : mc.level.getEntitiesOfClass(dev.adrift.raft.RaftEntity.class, player.getBoundingBox().inflate(8))) {
+            var local = ship.worldToLocal(player.position());
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    for (int dy = 0; dy >= -1; dy--) {
+                        var cell = net.minecraft.core.BlockPos.containing(Math.round(local.x) + dx, Math.floor(local.y) + dy, Math.round(local.z) + dz);
+                        var state = ship.blockAt(cell);
+                        if (!(state.getBlock() instanceof dev.adrift.survival.HammockBlock)) continue;
+                        var step = state.getValue(dev.adrift.survival.HammockBlock.FACING);
+                        var from = ship.localToWorld(net.minecraft.world.phys.Vec3.atLowerCornerOf(cell));
+                        var to = ship.localToWorld(net.minecraft.world.phys.Vec3.atLowerCornerOf(cell).add(step.getStepX(), 0, step.getStepZ()));
+                        return (float) Math.toDegrees(Math.atan2(-(to.x - from.x), to.z - from.z));
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    /** The still's tooltip: where it goes and what it does. */
+    @SubscribeEvent
+    public static void onTooltip(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) {
+        if (event.getItemStack().is(ModRegistry.STILL_ITEM.get())) {
+            event.getToolTip().add(net.minecraft.network.chat.Component.translatable("item.adrift.still.how").withStyle(net.minecraft.ChatFormatting.GRAY));
+            event.getToolTip().add(net.minecraft.network.chat.Component.translatable("item.adrift.still.fuel").withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+    }
+
     @SubscribeEvent
     public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.FOOD_LEVEL, Adrift.id("thirst"), SurvivalClient::drawThirst);
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, Adrift.id("still"), SurvivalClient::drawStill);
+    }
+
+    /**
+     * A still looked at, on a raft or ashore: under the crosshair, how its batch is getting on (John's call: it should be
+     * clear how long it has left). A bar filling as it boils, and the seconds left; or that it's fresh, empty, or has no
+     * fire under it. (Jade can't show it: it looks at the world where a raft's block appears to be, not into the hold.)
+     */
+    private static void drawStill(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options.hideGui || mc.screen != null || !(mc.getCameraEntity() instanceof net.minecraft.client.player.LocalPlayer player)) return;
+        net.minecraft.world.level.block.state.BlockState state = null;
+        dev.adrift.survival.StillBlockEntity still = null;
+        var target = RaftInput.aim(mc, player, false);
+        if (target != null) {
+            state = target.ship().blockAt(target.local());
+            if (target.ship().blockEntities().get(target.local()) instanceof dev.adrift.survival.StillBlockEntity be) still = be;
+        } else if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            state = mc.level.getBlockState(hit.getBlockPos());
+            if (mc.level.getBlockEntity(hit.getBlockPos()) instanceof dev.adrift.survival.StillBlockEntity be) still = be;
+        }
+        if (still == null || state == null || !state.is(ModRegistry.STILL.get())) return;
+        net.minecraft.network.chat.Component line;
+        float progress = -1;
+        if (state.getValue(dev.adrift.survival.StillBlock.LEVEL) == 0) {
+            line = net.minecraft.network.chat.Component.translatable("gui.adrift.still.empty");
+        } else if (state.getValue(dev.adrift.survival.StillBlock.FRESH)) {
+            line = net.minecraft.network.chat.Component.translatable("gui.adrift.still.fresh");
+        } else if (still.fuel() <= 0) {
+            line = net.minecraft.network.chat.Component.translatable("gui.adrift.still.cold");
+        } else {
+            progress = still.progress();
+            line = net.minecraft.network.chat.Component.translatable("gui.adrift.still.boiling", Math.round(progress * 100), still.secondsLeft(),
+                    (still.fuel() + 19) / 20);
+        }
+        int x = graphics.guiWidth() / 2, y = graphics.guiHeight() / 2 + 12;
+        graphics.centeredText(mc.font, line, x, y, 0xFFFFFFFF);
+        if (progress >= 0) {
+            int width = 60, left = x - width / 2, top = y + 11;
+            graphics.fill(left - 1, top - 1, left + width + 1, top + 4, 0xC0000000);
+            graphics.fill(left, top, left + Math.round(width * progress), top + 3, 0xFF5BB8E8);
+        }
     }
 
     private static void drawThirst(GuiGraphicsExtractor graphics, DeltaTracker delta) {

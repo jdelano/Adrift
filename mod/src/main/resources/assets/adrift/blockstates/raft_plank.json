@@ -1,1 +1,1 @@
-{"variants": {"": {"model": "adrift:block/raft_plank"}}}
+{"variants": {"damage=0": {"model": "adrift:block/raft_plank"}, "damage=1": {"model": "adrift:block/raft_plank_bitten_1"}, "damage=2": {"model": "adrift:block/raft_plank_bitten_2"}, "damage=3": {"model": "adrift:block/raft_plank_bitten_3"}}}

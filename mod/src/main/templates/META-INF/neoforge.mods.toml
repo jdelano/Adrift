@@ -31,5 +31,13 @@ The companion mod for the Adrift modpack: an ocean-survival pack where the raft 
     ordering="AFTER"
     side="BOTH"
 
+# The same for Cooking for Blockheads, so Adrift's oven recipe and its unlock (later game: John's call) replace its own.
+[[dependencies.${mod_id}]]
+    modId="cookingforblockheads"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
 [[mixins]]
 config="adrift.mixins.json"

@@ -60,7 +60,8 @@ to throw it, and it catches whatever floats into it; right-click again to reel i
 of its line, and the hook trails from the line by its shaft. Two driftwood make an oak plank, two and a plastic a raft
 plank, and scrap smelts into iron nuggets. With no logs, coal or stone at sea, a campfire is three sticks and three
 driftwood, a furnace eight scrap, and three plastic make three glass bottles. A Flotsam Net (four driftwood and five
-kelp) set on the raft's edge catches what drifts along it: right-click it to empty it.
+kelp) at the raft's edge catches what drifts along it: put it on the water beside the raft as you would a raft plank,
+and right-click it to empty it. What it's caught shows on top of it.
 
 ## Crafting
 
@@ -75,25 +76,27 @@ reach, on the raft or ashore. Green means you can make it now, gold that it need
 
 Something lives under the raft. Swim in deep water for long and it comes for you: never at once (half a minute at
 least), but always in the end, and it doesn't stop until you're out of the water, back in the shallows, or eaten. That's
-time enough to dive for the iron off an island's coast: under water you mine as fast as someone standing on the seabed,
-and an ore takes about five seconds with a stone pickaxe. Now and then it comes to chew a plank off the raft's edge
-(never the core). Hit it, best with a spear (two driftwood and a scrap make a copper spear), and it goes away for a
-while. Right-click a raft plank with scrap metal to bolt it over: it can't bite a reinforced plank. It doesn't come on
+time enough to dive for the iron off an island's coast: under water you mine as fast as on land, about a second an ore
+with a stone pickaxe. Now and then it comes to bite a plank at the raft's edge (never the core): each bite leaves marks,
+and the fourth breaks it off. Drive it off in time and right-click the bitten plank with a Hammer to mend it, a
+driftwood for each bite. Hit it, best with a spear (two driftwood and a scrap make a copper spear), and it goes away for
+a while. Right-click a raft plank with scrap metal to bolt it over: it can't bite a reinforced plank. It doesn't come on
 Peaceful.
 
 ## Staying alive
 
 - **Thirst:** the droplets above the hunger bar. The sea is salt water: a bottle of it makes you thirstier. Boil it on a
-  campfire or in a furnace for a bottle of fresh water, which quenches thirst. A Still (seven scrap metal, shaped like a
-  cauldron) does it by the bucket: fill it with seawater, light a campfire under it, and in thirty seconds it's fresh;
-  take it out with bottles or a bucket. A cauldron holds fresh water (rain fills it), and Fresh Water is a fluid of its
+  campfire or in a furnace for a bottle of fresh water, which quenches thirst. A Still does it by the bucket: craft a
+  Water Tank (seven scrap metal, shaped like a cauldron) over a campfire. Fill it with seawater, feed its fire a
+  driftwood through its side, and in thirty seconds the batch is fresh; take it out with bottles, cups or a bucket. Look
+  at it to see how long it has left. A cauldron holds fresh water (rain fills it), and Fresh Water is a fluid of its
   own, with its own bucket. A Cup (three driftwood) scoops seawater (or fresh water) and is drunk from like a bottle; it
   pours into a still or a cauldron, and sneak-right-click tips it out.
 - **Hunger** runs down faster than in Minecraft.
 - **Healing:** eating doesn't heal. Health comes back slowly while you're fed and watered, a Kelp Bandage (two dried
   kelp and a string) heals three hearts, and a night's sleep heals fully. Beds don't work on the raft: sleep in a
-  Hammock (four driftwood and three plastic), which works as a bed at night, wherever the raft drifts. New worlds have
-  no phantoms (`/gamerule spawn_phantoms false` turns them off in an older one).
+  Hammock (four driftwood and three plastic), two blocks long like a bed, which works as one at night, wherever the raft
+  drifts. New worlds have no phantoms (`/gamerule spawn_phantoms false` turns them off in an older one).
 - **Dying:** you respawn on the raft, and your things wait in a grave on its deck, beside the core: right-click it.
 
 ## Installing

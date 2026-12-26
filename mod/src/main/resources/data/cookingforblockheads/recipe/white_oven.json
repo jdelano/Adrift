@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:glass",
+    "D": "#c:ingots/gold",
+    "F": "minecraft:furnace",
+    "I": "#c:ingots/iron"
+  },
+  "pattern": [
+    "GGG",
+    "DFD",
+    "III"
+  ],
+  "result": {
+    "id": "cookingforblockheads:white_oven"
+  }
+}

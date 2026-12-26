@@ -206,10 +206,21 @@ public final class Predator {
         return planks.isEmpty() ? null : planks.get(random.nextInt(planks.size()));
     }
 
-    /** Breaks a chewed plank: it's gone (eaten), with no drop. */
-    static void breakPlank(ServerLevel level, RaftEntity raft, BlockPos local) {
+    /**
+     * A bite out of a plank: it's marked (its damage one more), or, bitten through, gone (eaten, with no drop). Whether it
+     * broke.
+     */
+    static boolean bite(ServerLevel level, RaftEntity raft, BlockPos local) {
         ServerLevel hold = level.getServer().getLevel(Hold.HOLD);
-        if (hold != null) hold.removeBlock(raft.origin().offset(local), false);
+        if (hold == null) return false;
+        BlockPos at = raft.origin().offset(local);
+        var state = hold.getBlockState(at);
+        if (state.is(ModRegistry.RAFT_PLANK.get()) && state.getValue(dev.adrift.raft.RaftPlankBlock.DAMAGE) < dev.adrift.raft.RaftPlankBlock.MAX_DAMAGE) {
+            hold.setBlock(at, state.setValue(dev.adrift.raft.RaftPlankBlock.DAMAGE, state.getValue(dev.adrift.raft.RaftPlankBlock.DAMAGE) + 1), 3);
+            return false;
+        }
+        hold.removeBlock(at, false);
+        return true;
     }
 
     /** The predators near a point (the in-game test). */

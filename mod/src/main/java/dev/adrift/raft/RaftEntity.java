@@ -67,6 +67,8 @@ import org.jspecify.annotations.Nullable;
 public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
     /** The most collision boxes a raft can have; each raft keeps this many entity IDs for its parts. */
     public static final int MAX_PARTS = 1024;
+    /** The top of the raft's floor, in its frame: boxes below it (the deck) are never merged with ones above. */
+    private static final double DECK_TOP = 1.0 - 1.0E-6;
     /** Top speed, in blocks a tick (5 blocks a second), and in reverse. */
     public static final double MAX_SPEED = 0.25;
     /** The top speed with one sail, two, three, and four or more (a raft with none only drifts). */
@@ -306,14 +308,17 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
         }
         if (grid.isEmpty()) floor = top = 0;
         anchored = grid.values().stream().anyMatch(AnchorBlock::holds);
-        // Boxes stacked one on another with the same footprint (a wall, a post) become one.
+        // Boxes stacked one on another with the same footprint (a wall, a post) become one, but never with the deck's own:
+        // Minecraft lets something already inside a box pass through it (so it can get out), and a player pushed a little
+        // into a chest or the helm (by the wind, or the raft turning under them) then fell through the deck beneath it too,
+        // when the two were one box (John's report).
         raw.sort(Comparator.comparingDouble(Box::cx).thenComparingDouble(Box::cz).thenComparingDouble(Box::hx)
                 .thenComparingDouble(Box::hz).thenComparingDouble(Box::minY));
         boxes.clear();
         for (Box box : raw) {
             Box last = boxes.isEmpty() ? null : boxes.getLast();
             if (last != null && last.cx == box.cx && last.cz == box.cz && last.hx == box.hx && last.hz == box.hz
-                    && box.minY <= last.maxY + 1.0E-6) {
+                    && box.minY <= last.maxY + 1.0E-6 && last.minY >= DECK_TOP && box.minY >= DECK_TOP) {
                 List<BlockPos> both = new ArrayList<>(last.blocks);
                 for (BlockPos at : box.blocks) if (!both.contains(at)) both.add(at);
                 boxes.set(boxes.size() - 1, new Box(last.cx, last.cz, last.hx, last.hz, last.minY, Math.max(last.maxY, box.maxY), List.copyOf(both)));
@@ -388,10 +393,26 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
 
     /** Whether something at {@code at} stands on (or in) the raft, were the ship's pivot at {@code pivot} facing {@code yaw}. */
     public boolean isAboard(Vec3 at, Vec3 pivot, float yaw) {
+        // Its middle, or any corner of a player's footprint: one sneaking at the edge leans out past it, feet still on the
+        // deck, and counting them off then (uncarried for a tick, the raft sliding out from under them, then carried
+        // again) shook their view.
+        for (double[] offset : FOOTPRINT) {
+            Vec3 local = toRaft(at.x + offset[0] - pivot.x, at.y - pivot.y, at.z + offset[1] - pivot.z, yaw);
+            int[] range = columns.get(column(Mth.floor(local.x + 0.5), Mth.floor(local.z + 0.5)));
+            if (range != null && local.y >= range[0] - 0.25 && local.y <= range[1] + 2.5) return true;
+        }
+        return false;
+    }
+
+    /** Whether a point (not something with width: see isAboard) is over one of the raft's columns. */
+    public boolean isOver(Vec3 at, Vec3 pivot, float yaw) {
         Vec3 local = toRaft(at.x - pivot.x, at.y - pivot.y, at.z - pivot.z, yaw);
         int[] range = columns.get(column(Mth.floor(local.x + 0.5), Mth.floor(local.z + 0.5)));
         return range != null && local.y >= range[0] - 0.25 && local.y <= range[1] + 2.5;
     }
+
+    /** A player's footprint, from their middle: the middle itself, then the corners of their width. */
+    private static final double[][] FOOTPRINT = {{0, 0}, {0.3, 0.3}, {0.3, -0.3}, {-0.3, 0.3}, {-0.3, -0.3}};
 
     /** Where something at {@code at} ends up when the ship moves from one pivot and facing to another. */
     public static Vec3 carry(Vec3 at, Vec3 oldPivot, float oldYaw, Vec3 newPivot, float newYaw) {

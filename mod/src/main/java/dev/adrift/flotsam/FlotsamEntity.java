@@ -174,10 +174,22 @@ public class FlotsamEntity extends Entity {
         side = side.scale(sign);
         // Its way ahead runs into the raft: start sliding.
         Vec3 ahead = next.add(way.scale(2 + speed * 10));
-        if (aboard(raft, ahead) || aboard(raft, next.add(way))) next = next.add(side.scale(0.05 + speed));
+        if (blocked(raft, ahead) || blocked(raft, next.add(way))) next = next.add(side.scale(0.05 + speed));
         // Inside all the same (the raft turned, or it was set afloat there): out sideways.
-        for (int tries = 0; tries < 80 && aboard(raft, next); tries++) next = next.add(side.scale(0.25));
+        for (int tries = 0; tries < 80 && blocked(raft, next); tries++) next = next.add(side.scale(0.25));
         return next;
+    }
+
+    /**
+     * Whether the raft is in this piece's way at {@code at}: any of its blocks but a flotsam net lashed on at the waterline,
+     * which a piece drifts into and is caught by (John's call: they went round nets as round the raft), unless it's a
+     * barrel, too big for a net, which goes round it too.
+     */
+    private boolean blocked(RaftEntity raft, Vec3 at) {
+        if (!aboard(raft, at)) return false;
+        if (isBarrel()) return true;
+        Vec3 local = raft.worldToLocal(new Vec3(at.x, raft.getY(), at.z));
+        return !raft.blockAt(net.minecraft.core.BlockPos.containing(local.x + 0.5, 0, local.z + 0.5)).is(dev.adrift.registry.ModRegistry.FLOTSAM_NET.get());
     }
 
     /** Whether something floating at {@code at} is over water (its block of water is just under it). */
@@ -214,7 +226,7 @@ public class FlotsamEntity extends Entity {
     }
 
     static boolean aboard(RaftEntity raft, Vec3 at) {
-        return raft.isAboard(new Vec3(at.x, raft.getY() + 0.5, at.z), raft.position(), raft.getYRot());
+        return raft.isOver(new Vec3(at.x, raft.getY() + 0.5, at.z), raft.position(), raft.getYRot());
     }
 
     /** Gives what this is to a player (a barrel's supplies, for a barrel), dropping at their feet what won't fit. */

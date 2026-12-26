@@ -37,15 +37,22 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The still (DESIGN, "The first hour": "a still turns seawater into fresh water over a fire"): a copper pot holding
- * up to three bottles' worth. Fill it with salt water (a bucket of seawater, or bottles of it), light a fire under it (a
- * campfire, fire, magma or lava) and in {@link #BOIL} ticks the batch is fresh; draw it off with bottles or, full, a
- * bucket. Fresh water (a bucket or bottles) can go in too. Its water is drawn paler while it's salt.
+ * The still (DESIGN, "The first hour": "a still turns seawater into fresh water over a fire"): a copper tank over a
+ * firebox of its own, one block tall (John's calls: on a campfire it stood too high to see into, so it's a water tank
+ * and a campfire crafted together; and its fire is fed driftwood through its side). It holds up to three bottles'
+ * worth. Fill it with salt water (a bucket of seawater, bottles or cups of it), feed its fire (a driftwood boils one
+ * batch; anything a furnace burns, for as long as it burns there) and in {@link #BOIL} ticks the batch is fresh; draw
+ * it off with bottles, cups or, full, a bucket. The fire burns only while there's seawater to boil, as a furnace's
+ * does, and it's drawn lit (LIT) while it does. Fresh water can go in too. Its water is drawn paler while it's salt.
  */
 public class StillBlock extends BaseEntityBlock {
     public static final MapCodec<StillBlock> CODEC = simpleCodec(StillBlock::new);
     public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 3);
     public static final BooleanProperty FRESH = BooleanProperty.create("fresh");
+    /** Whether its fire's burning (it has fuel, and seawater to boil). */
+    public static final BooleanProperty LIT = BooleanProperty.create("lit");
+    /** How much fuel its firebox takes: once it holds eight batches' worth, no more. */
+    public static final int MAX_BATCHES = 8;
     /** How long a batch takes to boil fresh, in ticks: thirty seconds. */
     public static final int BOIL = 30 * 20;
     /** For the in-game test: a shorter boil. */
@@ -54,7 +61,7 @@ public class StillBlock extends BaseEntityBlock {
 
     public StillBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(LEVEL, 0).setValue(FRESH, false));
+        registerDefaultState(stateDefinition.any().setValue(LEVEL, 0).setValue(FRESH, false).setValue(LIT, false));
     }
 
     @Override
@@ -64,7 +71,7 @@ public class StillBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(LEVEL, FRESH);
+        builder.add(LEVEL, FRESH, LIT);
     }
 
     @Override
@@ -86,11 +93,13 @@ public class StillBlock extends BaseEntityBlock {
         return testBoil != null ? testBoil : BOIL;
     }
 
-    /** Whether there's a fire under the still. */
-    public static boolean heated(Level level, BlockPos pos) {
-        BlockState below = level.getBlockState(pos.below());
-        return below.is(BlockTags.CAMPFIRES) && below.getValue(CampfireBlock.LIT) || below.is(BlockTags.FIRE)
-                || below.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK) || below.getFluidState().is(FluidTags.LAVA);
+    /**
+     * What a fuel item gives the still's fire, in ticks (John's call: its own fire, fed driftwood through its side): a
+     * driftwood one batch, anything else that burns in a furnace as long as it burns there, or 0.
+     */
+    public static int fuelValue(Level level, ItemStack stack) {
+        if (stack.is(ModRegistry.DRIFTWOOD.get())) return boilTicks();
+        return level.fuelValues().burnDuration(stack);
     }
 
     @Override
@@ -98,6 +107,20 @@ public class StillBlock extends BaseEntityBlock {
         int water = state.getValue(LEVEL);
         boolean fresh = state.getValue(FRESH);
         boolean freshBottle = stack.is(Items.POTION) && stack.getOrDefault(net.minecraft.core.component.DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER);
+        // Fuel for its fire, through its side.
+        int fuel = fuelValue(level, stack);
+        if (fuel > 0 && level.getBlockEntity(pos) instanceof StillBlockEntity still) {
+            if (still.fuel() >= MAX_BATCHES * boilTicks()) {
+                if (!level.isClientSide()) player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.adrift.still_full_of_fuel"));
+                return InteractionResult.SUCCESS;
+            }
+            if (!level.isClientSide()) {
+                still.addFuel(fuel);
+                if (!player.hasInfiniteMaterials()) stack.shrink(1);
+                level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.5F, 1.2F);
+            }
+            return InteractionResult.SUCCESS;
+        }
         // Cups pour in and dip out a level at a time, as bottles do.
         CupItem.Water cup = CupItem.of(stack);
         if (cup != CupItem.Water.NONE) {
@@ -144,8 +167,16 @@ public class StillBlock extends BaseEntityBlock {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (state.getValue(LEVEL) > 0 && !state.getValue(FRESH) && heated(level, pos) && random.nextInt(3) == 0) {
+        if (!state.getValue(LIT)) return;
+        // Its fire: flames and smoke from the firebox, a crackle now and then; steam off the boiling water.
+        if (random.nextInt(3) == 0) {
             level.addParticle(ParticleTypes.CLOUD, pos.getX() + 0.3 + random.nextDouble() * 0.4, pos.getY() + 1.0, pos.getZ() + 0.3 + random.nextDouble() * 0.4, 0, 0.04, 0);
+        }
+        if (random.nextInt(4) == 0) {
+            level.addParticle(ParticleTypes.SMALL_FLAME, pos.getX() + 0.3 + random.nextDouble() * 0.4, pos.getY() + 0.2, pos.getZ() + 0.3 + random.nextDouble() * 0.4, 0, 0.01, 0);
+        }
+        if (random.nextInt(10) == 0) {
+            level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 0.6F, 1.0F, false);
         }
     }
 

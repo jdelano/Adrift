@@ -90,6 +90,7 @@ public final class RaftTestDriver {
         var located = java.util.regex.Pattern.compile("adrift:lighthouse is at \\[(-?\\d+), ~, (-?\\d+)\\]").matcher(event.getMessage().getString());
         if (located.find()) lighthouseFound = new int[] {Integer.parseInt(located.group(1)), Integer.parseInt(located.group(2))};
         if (event.getMessage().getString().contains("burns again") || event.getMessage().getString().contains("lock clicks open")
+                || event.getMessage().getString().startsWith("item at ")
                 || event.getMessage().getString().contains("story: ")
                 || event.getMessage().getString().startsWith("1. the First Light")) {
             log("chat: " + event.getMessage().getString());
@@ -620,9 +621,9 @@ public final class RaftTestDriver {
             case 1800 -> log("38 ticks into the swim: predators near " + scarbacks(mc, player).size());
             // An island dead ahead of the drifting raft, with the current sped up: the raft flows on round it, never
             // stopping, and the player stays aboard.
-            case 5210 -> command("adrifttest current 10");
-            case 5212 -> mark = ship.position();
-            case 5232 -> {
+            case 5810 -> command("adrifttest current 10");
+            case 5812 -> mark = ship.position();
+            case 5832 -> {
                 heading = ship.position().subtract(mark).normalize();
                 // Far enough ahead that the raft reaches it after the stall its building can cause (a couple of
                 // seconds, with the whole pack), so a stall isn't taken for the raft stopping.
@@ -636,13 +637,13 @@ public final class RaftTestDriver {
                 Vec3 upstream = center.subtract(heading.scale(13));
                 summon("minecraft:barrel", new Vec3(upstream.x, ship.getY() + FlotsamEntity.AFLOAT, upstream.z));
             }
-            case 5237 -> {
+            case 5837 -> {
                 Vec3 upstream = new Vec3(island.getX() + 0.5, ship.getY(), island.getZ() + 0.5).subtract(heading.scale(13));
                 aroundIsland = mc.level.getEntitiesOfClass(FlotsamEntity.class, player.getBoundingBox().inflate(64), FlotsamEntity::isBarrel).stream()
                         .min(Comparator.comparingDouble(f -> f.position().distanceToSqr(upstream.x, f.getY(), upstream.z))).orElse(null);
             }
-            case 5272 -> mark = ship.position();
-            case 5396 -> {
+            case 5872 -> mark = ship.position();
+            case 5996 -> {
                 // What's on the island to find, while the raft's beside it (its far side leaves this game's loaded chunks later).
                 int crates = 0, melons = 0, bushes = 0;
                 java.util.List<String> ores = new java.util.ArrayList<>();
@@ -664,7 +665,7 @@ public final class RaftTestDriver {
                 }
                 log("on the island: crates " + crates + ", melons " + melons + ", sweet berry bushes " + bushes);
             }
-            case 5380 -> {
+            case 5980 -> {
                 // A calm sea (John's call): nothing in the water but the eel, no hostile mob anywhere near.
                 java.util.Map<String, Integer> mobs = new java.util.TreeMap<>();
                 for (var mob : mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player.getBoundingBox().inflate(96))) {
@@ -674,13 +675,13 @@ public final class RaftTestDriver {
                 }
                 log("hostile or water mobs within 96 blocks, the eel aside: " + mobs.values().stream().mapToInt(Integer::intValue).sum() + " " + mobs);
             }
-            case 5390 -> {
+            case 5990 -> {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                 player.setXRot(40);
             }
-            case 5392 -> shot("10_sliding_round_an_island");
-            case 5394 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
-            case 5552 -> {
+            case 5992 -> shot("10_sliding_round_an_island");
+            case 5994 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
+            case 6152 -> {
                 Vec3 from = ship.position().subtract(island.getX() + 0.5, 0, island.getZ() + 0.5);
                 double along = from.x * heading.x + from.z * heading.z;
                 double across = -from.x * heading.z + from.z * heading.x;
@@ -697,44 +698,44 @@ public final class RaftTestDriver {
                 command("adrifttest current 1");
             }
             // A real island of the world, if it has any (the flat test world has none).
-            case 5560 -> command("locate structure adrift:island");
-            case 5580 -> {
+            case 6160 -> command("locate structure adrift:island");
+            case 6180 -> {
                 log("nearest island: " + (located == null ? "none" : located[0] + ", " + located[1]));
                 if (located != null) {
                     command("gamemode spectator");
                     command("tp @s " + (located[0] - 24) + " 82 " + (located[1] - 24) + " -45 35");
                 }
             }
-            case 5640 -> {
+            case 6240 -> {
                 if (located != null) shot("11_an_island");
             }
-            case 5650 -> {
+            case 6250 -> {
                 report(mc, player, "done");
                 mc.stop();
             }
             default -> {}
         }
-        if (tick > 5272 && tick <= 5552 && tick % 20 == 12 && ship != null) {
+        if (tick > 5872 && tick <= 6152 && tick % 20 == 12 && ship != null) {
             slowest = Math.min(slowest, ship.position().distanceTo(mark));
             mark = ship.position();
         }
         if (predPhase > 0 && ship != null) predatorStep(mc, player, ship);
-        if (aroundIsland != null && island != null && tick > 5237 && tick <= 5552 && tick % 20 == 0) {
+        if (aroundIsland != null && island != null && tick > 5837 && tick <= 6152 && tick % 20 == 0) {
             Vec3 off = aroundIsland.position().subtract(island.getX() + 0.5, 0, island.getZ() + 0.5);
             log(String.format("the barrel by the island: %.1f past its middle, %.1f to the side, moving %.3f a tick, afloat %s", off.x * heading.x + off.z * heading.z,
                     -off.x * heading.z + off.z * heading.x, aroundIsland.getDeltaMovement().length(), !aroundIsland.isRemoved()));
         }
         if (passing != null && tick > 1135 && tick < 1340 && ship != null) {
-            if (ship.isAboard(new Vec3(passing.getX(), ship.getY() + 0.5, passing.getZ()), ship.position(), ship.getYRot())) insideTicks++;
+            if (ship.isOver(new Vec3(passing.getX(), ship.getY() + 0.5, passing.getZ()), ship.position(), ship.getYRot())) insideTicks++;
             closest = Math.min(closest, Math.hypot(passing.getX() - player.getX(), passing.getZ() - player.getZ()));
         }
-        if (tick > 0 && tick % 20 == 0 && tick < 5560 && ship != null) {
+        if (tick > 0 && tick % 20 == 0 && tick < 6160 && ship != null) {
             Vec3 local = ship.worldToLocal(player.position());
             boolean aboard = ship.isAboard(player.position(), ship.position(), ship.getYRot());
             // In the sea on purpose: swimming, respawning after being eaten, or just out by the server's teleport.
             boolean swimming = predPhase == 1 || predPhase == 3 || predPhase == 5 || predPhase == 4 && tick - phaseStart < 80
                     || predPhase > 0 && tick - phaseStart < 6 || predPhase == 12 && tick - phaseStart < 152
-                    || predPhase == 13 && tick - phaseStart > 326 && tick - phaseStart < 550;
+                    || predPhase == 13 && tick - phaseStart > 376 && tick - phaseStart < 600;
             log(String.format("t=%d raft %.1f %.1f %.1f yaw %.1f, %d blocks | player on it at %.2f %.2f %.2f, aboard %s, onGround %s, inWater %s",
                     tick, ship.getX(), ship.getY(), ship.getZ(), ship.getYRot(), ship.grid().size(), local.x, local.y, local.z,
                     aboard || !swimming ? String.valueOf(aboard) : "no (swimming on purpose)", player.onGround(), player.isInWater()));
@@ -950,8 +951,11 @@ public final class RaftTestDriver {
                             mc.getEntityRenderDispatcher().getRenderer(scarback).getClass().getSimpleName(), scarback.isInvisible(), scarback.biting()));
                 }
                 if (shotTaken && hitAt >= 0 && since == hitAt + 10) shot("19_the_scarback_close");
+                // The bites it leaves on the plank before the last breaks it off (John's call).
+                ship.blockAt(new BlockPos(-1, 0, 2)).getOptionalValue(dev.adrift.raft.RaftPlankBlock.DAMAGE).ifPresent(bitesSeen::add);
                 if (ship.grid().size() < blocksBefore || since > 700) {
                     long cores = ship.grid().values().stream().filter(state -> state.is(dev.adrift.registry.ModRegistry.RAFT_CORE.get())).count();
+                    log("raft visit: the plank's bites seen " + bitesSeen);
                     log("raft visit: raft blocks " + blocksBefore + " -> " + ship.grid().size() + " after " + since + " ticks; -1, 0, 2 is now "
                             + ship.blockAt(new BlockPos(-1, 0, 2)) + "; core blocks " + cores + "; player aboard " + ship.isAboard(player.position(), ship.position(), ship.getYRot()));
                     stand(player, ship, 0, 0);
@@ -1029,6 +1033,14 @@ public final class RaftTestDriver {
                 }
                 if (since == 550) {
                     if (mc.screen != null) player.closeContainer();
+                    // What it's caught, as this client has it, to draw on top of it (John's call).
+                    String shown = ship.blockEntities().get(new BlockPos(-1, 1, 2)) instanceof dev.adrift.flotsam.FlotsamNetBlockEntity net
+                            ? net.shown().toString() : "(no net here)";
+                    log("the net's catch shown on top of it: " + shown);
+                    aimAt(player, ship, new Vec3(-1, 2, 2));
+                }
+                if (since == 554) shot("20b_the_net_with_its_catch");
+                if (since == 556) {
                     stand(player, ship, 0, 0);
                     predPhase = 10;
                     phaseStart = tick;
@@ -1060,17 +1072,31 @@ public final class RaftTestDriver {
                 if (since == 34) useAt(mc, player, ship, new Vec3(2, 2.6, 0));
                 if (since == 44) {
                     log("still filled with a bucket of seawater: " + ship.blockAt(new BlockPos(2, 2, 0)) + ", in hand " + player.getMainHandItem());
+                    holdItem(player, dev.adrift.registry.ModRegistry.DRIFTWOOD.get());
+                }
+                // Its fire fed a driftwood through its side (John's call), and lit.
+                if (since == 46) useAt(mc, player, ship, new Vec3(2, 2.3, 0));
+                if (since == 54) {
+                    log("the still's fire fed a driftwood: " + ship.blockAt(new BlockPos(2, 2, 0)));
                     mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                     aimAt(player, ship, new Vec3(2, 2, 0));
                 }
-                if (since == 47) shot("21_the_still");
-                if (since == 49) mc.options.setCameraType(CameraType.FIRST_PERSON);
-                if (since == 114) {
-                    log("the still after 70 ticks over the fire: " + ship.blockAt(new BlockPos(2, 2, 0)));
+                if (since == 57) shot("21_the_still");
+                if (since == 59) mc.options.setCameraType(CameraType.FIRST_PERSON);
+                // Partway through its boil, looked at: its progress, as this client has it, shows under the crosshair.
+                if (since == 76) aimAt(player, ship, new Vec3(2, 2.5, 0));
+                if (since == 80) {
+                    String progress = ship.blockEntities().get(new BlockPos(2, 2, 0)) instanceof dev.adrift.survival.StillBlockEntity still
+                            ? Math.round(still.progress() * 100) + "%, " + still.secondsLeft() + " s left" : "(no still here)";
+                    log("the still partway through its boil, as this client has it: " + progress);
+                }
+                if (since == 82) shot("21b_the_still_boiling");
+                if (since == 130) {
+                    log("the still after 76 ticks with its fire fed: " + ship.blockAt(new BlockPos(2, 2, 0)));
                     holdItem(player, net.minecraft.world.item.Items.GLASS_BOTTLE);
                 }
-                if (since == 118) useAt(mc, player, ship, new Vec3(2, 2.6, 0));
-                if (since == 128) {
+                if (since == 134) useAt(mc, player, ship, new Vec3(2, 2.6, 0));
+                if (since == 144) {
                     log("a bottle drawn off the still: fresh water bottles " + player.getInventory().countItem(net.minecraft.world.item.Items.POTION)
                             + ", the still now " + ship.blockAt(new BlockPos(2, 2, 0)));
                     stand(player, ship, 0, 0);
@@ -1081,28 +1107,54 @@ public final class RaftTestDriver {
             // The hammock: at night, hurt, right-click it: asleep; the night passes, and the player wakes healed, on the raft.
             case 11 -> {
                 if (since == 2) {
-                    BlockPos hammock = ship.origin().offset(1, 1, 1);
-                    command("execute in adrift:hold run setblock " + hammock.getX() + " " + hammock.getY() + " " + hammock.getZ() + " adrift:hammock");
+                    // Two blocks long, as a bed: its foot at (0, 1, 1), its head east of it at (1, 1, 1).
+                    BlockPos foot = ship.origin().offset(0, 1, 1), head = ship.origin().offset(1, 1, 1);
+                    command("execute in adrift:hold run setblock " + head.getX() + " " + head.getY() + " " + head.getZ() + " adrift:hammock[facing=east,part=head]");
+                    command("execute in adrift:hold run setblock " + foot.getX() + " " + foot.getY() + " " + foot.getZ() + " adrift:hammock[facing=east,part=foot]");
                     command("time set 18000");
+                    command("effect give @s minecraft:night_vision 30 0 true");
                     command("damage @s 6 minecraft:generic");
                     command("item replace entity @s hotbar.8 with minecraft:air");
                 }
                 if (since == 8) {
                     select(player, 8);
-                    // Beside it: from the middle, the plank built on the core at (1, 1, 0) is in the way.
-                    stand(player, ship, 0, 1);
+                    // Beside its foot, west of it.
+                    stand(player, ship, -1, 1);
                 }
                 if (since == 12) {
                     health = player.getHealth();
-                    useAt(mc, player, ship, new Vec3(1, 1.3, 1));
+                    useAt(mc, player, ship, new Vec3(0, 1.3, 1));
                 }
                 if (since == 24) log(String.format("in the hammock at night: asleep %s, time %d, health %.1f", player.isSleeping(), mc.level.getOverworldClockTime() % 24000, player.getHealth()));
                 if (since == 26) shot("22_asleep_in_the_hammock");
+                if (since == 28) {
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                    mc.gui.getChat().clearMessages(false);
+                    mc.options.hideGui = true;
+                }
+                if (since == 32) {
+                    log(String.format(java.util.Locale.ROOT, "asleep in the hammock at local %s, body turned %.0f (the raft %.0f)", ship.worldToLocal(player.position()),
+                            player.yBodyRot, ship.getYRot()));
+                    shot("22b_asleep_in_the_hammock_from_behind");
+                }
+                if (since == 34) {
+                    mc.options.setCameraType(CameraType.FIRST_PERSON);
+                    mc.options.hideGui = false;
+                }
                 if (since == 180) {
                     log(String.format("after the night in the hammock: asleep %s, time %d, health %.1f (%.1f before), aboard %s, at local %s",
                             player.isSleeping(), mc.level.getOverworldClockTime() % 24000, player.getHealth(), health,
                             ship.isAboard(player.position(), ship.position(), ship.getYRot()), ship.worldToLocal(player.position())));
                     command("time set noon");
+                    stand(player, ship, -1, 1);
+                }
+                if (since == 184) player.lookAt(EntityAnchorArgument.Anchor.EYES, ship.localToWorld(new Vec3(0.8, 1.2, 1)));
+                if (since == 188) shot("22c_the_hammock");
+                if (since == 190) {
+                    // Out of the way of what's next.
+                    BlockPos foot = ship.origin().offset(0, 1, 1), head = ship.origin().offset(1, 1, 1);
+                    command("execute in adrift:hold run setblock " + head.getX() + " " + head.getY() + " " + head.getZ() + " air");
+                    command("execute in adrift:hold run setblock " + foot.getX() + " " + foot.getY() + " " + foot.getZ() + " air");
                     stand(player, ship, 0, 0);
                     predPhase = 12;
                     phaseStart = tick;
@@ -1343,11 +1395,20 @@ public final class RaftTestDriver {
         if (since == 320) {
             log("an empty cup dipped in the still: " + ship.blockAt(new BlockPos(2, 2, 0)) + ", holding " + player.getMainHandItem());
             stand(player, ship, 0, 0);
+            // Drunk from, it's empty (and the seawater makes thirst worse).
+            player.setXRot(-60);
+            thirstBefore = dev.adrift.survival.Survival.thirst(player);
+            hold(mc.options.keyUse, true);
+        }
+        if (since == 362) {
+            hold(mc.options.keyUse, false);
+            log(String.format(java.util.Locale.ROOT, "a cup of seawater drunk: holding %s, thirst %.0f -> %.0f", player.getMainHandItem(), thirstBefore,
+                    dev.adrift.survival.Survival.thirst(player)));
         }
         // Mining under water: iron ore set five blocks down, behind the drifting raft, mined with a stone pickaxe by a swimmer
-        // floating over it (Minecraft's 25 times slower is only 5 here: Diving).
+        // floating over it (as quickly as on land: Diving).
         if (since == 2) diveFrom = ship.position();
-        if (since == 324) {
+        if (since == 374) {
             Vec3 drift = ship.position().subtract(diveFrom);
             Vec3 back = drift.lengthSqr() > 0.01 ? drift.normalize().scale(-9) : new Vec3(-9, 0, 0);
             int x = Mth.floor(ship.getX() + back.x), z = Mth.floor(ship.getZ() + back.z);
@@ -1357,8 +1418,8 @@ public final class RaftTestDriver {
             command("item replace entity @s hotbar.8 with minecraft:stone_pickaxe");
             select(player, 8);
         }
-        if (since == 328 && dive != null) tp(new Vec3(dive.getX() + 0.5, dive.getY() + 2.4, dive.getZ() + 0.5));
-        if (since == 332 && dive != null) {
+        if (since == 378 && dive != null) tp(new Vec3(dive.getX() + 0.5, dive.getY() + 2.4, dive.getZ() + 0.5));
+        if (since == 382 && dive != null) {
             player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(dive));
             var ore = net.minecraft.world.level.block.Blocks.IRON_ORE.defaultBlockState();
             log(String.format(java.util.Locale.ROOT, "floating over iron ore %d blocks down (in water %s, on ground %s): mining speed %.2f with a stone pickaxe "
@@ -1367,15 +1428,15 @@ public final class RaftTestDriver {
             hold(mc.options.keyAttack, true);
             KeyMapping.click(mc.options.keyAttack.getKey());
         }
-        if (since > 332 && since < 540 && dive != null && diveBroke < 0 && mc.level.getBlockState(dive).isAir()) diveBroke = since - 332;
-        if (since == 540) {
+        if (since > 382 && since < 590 && dive != null && diveBroke < 0 && mc.level.getBlockState(dive).isAir()) diveBroke = since - 382;
+        if (since == 590) {
             hold(mc.options.keyAttack, false);
             log("the iron ore under water: " + (diveBroke < 0 ? "not broken in 208 ticks" : "broken in " + diveBroke + " ticks") + ", raw iron carried "
                     + player.getInventory().countItem(net.minecraft.world.item.Items.RAW_IRON));
             tp(ship.localToWorld(new Vec3(0, 1, 0)));
         }
         // A message in a bottle, opened: the letter, with where the next dark light is on its back.
-        if (since == 546) {
+        if (since == 596) {
             stand(player, ship, 0, 0);
             booksBefore = books(player);
             // A free slot for the letter (by now the inventory's full, and a full one drops it at the player's feet).
@@ -1384,8 +1445,8 @@ public final class RaftTestDriver {
             select(player, 8);
             player.setXRot(-60);
         }
-        if (since == 552) KeyMapping.click(mc.options.keyUse.getKey());
-        if (since == 560) {
+        if (since == 602) KeyMapping.click(mc.options.keyUse.getKey());
+        if (since == 610) {
             for (var stack : player.getInventory().getNonEquipmentItems()) {
                 var content = stack.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
                 if (content != null && !booksBefore.contains(content.title().raw())) {
@@ -1395,11 +1456,116 @@ public final class RaftTestDriver {
             }
             log("message bottles left " + player.getInventory().countItem(dev.adrift.registry.ModRegistry.MESSAGE_BOTTLE.get()) + ", glass bottles "
                     + player.getInventory().countItem(net.minecraft.world.item.Items.GLASS_BOTTLE));
+        }
+        // Mending a bitten plank with the hammer: refused with no driftwood, done with a driftwood for each bite.
+        BlockPos bitten = new BlockPos(-1, 1, 1);
+        if (since == 612) {
+            BlockPos at = ship.origin().offset(bitten);
+            command("execute in adrift:hold run setblock " + at.getX() + " " + at.getY() + " " + at.getZ() + " adrift:raft_plank[damage=2]");
+            command("clear @s adrift:driftwood");
+            command("item replace entity @s hotbar.8 with adrift:hammer");
+            select(player, 8);
+            stand(player, ship, 0, 1);
+        }
+        if (since == 618 || since == 630) useAt(mc, player, ship, new Vec3(-1, 1.5, 1));
+        if (since == 626) {
+            log("a plank bitten twice, the hammer with no driftwood: " + ship.blockAt(bitten) + ", overlay: " + overlay(mc));
+            command("give @s adrift:driftwood 2");
+        }
+        if (since == 638) {
+            log("the hammer with two driftwood: " + ship.blockAt(bitten) + ", driftwood left "
+                    + player.getInventory().countItem(dev.adrift.registry.ModRegistry.DRIFTWOOD.get()) + ", hammer damage " + player.getMainHandItem().getDamageValue());
+        }
+        // The still broken (by hand, off its campfire): its drop on the deck, drawn as a small block, and picked up when walked onto.
+        if (since == 640) {
+            stand(player, ship, 1, 1);
+            command("item replace entity @s hotbar.8 with minecraft:air");
+            select(player, 8);
+        }
+        if (since == 644) {
+            aimAt(player, ship, new Vec3(2, 2.5, 0));
+            hold(mc.options.keyAttack, true);
+            KeyMapping.click(mc.options.keyAttack.getKey());
+        }
+        if (since > 644 && since < 760 && stillBroke < 0 && ship.blockAt(new BlockPos(2, 2, 0)).isAir()) stillBroke = since - 644;
+        if (since == 760) {
+            hold(mc.options.keyAttack, false);
+            StringBuilder drops = new StringBuilder();
+            for (ItemEntity item : mc.level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(8))) {
+                if (!item.getItem().is(dev.adrift.registry.ModRegistry.STILL_ITEM.get())) continue;
+                stillDrop = item;
+                drops.append(String.format(java.util.Locale.ROOT, " at local %s", ship.worldToLocal(item.position())));
+            }
+            log("the still broken by hand: " + (stillBroke < 0 ? "not in 116 ticks" : "in " + stillBroke + " ticks") + "; its drop" + (drops.length() == 0 ? " nowhere" : drops));
+            // Where the server has every item near, in the sea and in the hold.
+            String where = "[{\"text\":\"item at \"},{\"nbt\":\"Pos\",\"entity\":\"@s\"},{\"text\":\" \"},{\"nbt\":\"Item.id\",\"entity\":\"@s\"}]";
+            command("execute as @e[type=item,distance=..16] run tellraw @p " + where);
+            command("execute in adrift:hold as @e[type=item] run tellraw @p " + where);
+            if (stillDrop != null) tp(stillDrop.position());
+        }
+        if (since == 790) {
+            log("walked onto the still's drop: stills carried " + player.getInventory().countItem(dev.adrift.registry.ModRegistry.STILL_ITEM.get())
+                    + ", the drop still there " + (stillDrop != null && !stillDrop.isRemoved()));
+            // Put back: not on the bare deck (John's call: only on a fire), but on its campfire.
+            stand(player, ship, 1, 1);
+            command("item replace entity @s hotbar.8 with adrift:still");
+            select(player, 8);
+        }
+        if (since == 794) useAt(mc, player, ship, new Vec3(0, 1, 1));
+        if (since == 802) {
+            log("a still placed on the bare deck (it has its own fire): " + ship.blockAt(new BlockPos(0, 1, 1)));
+            BlockPos placed = ship.origin().offset(0, 1, 1);
+            command("execute in adrift:hold run setblock " + placed.getX() + " " + placed.getY() + " " + placed.getZ() + " air");
+            command("give @s adrift:still");
+            useAt(mc, player, ship, new Vec3(2, 1.42, 0));
+        }
+        if (since == 810) {
+            log("a still placed back on the campfire there: " + ship.blockAt(new BlockPos(2, 2, 0)) + " on " + ship.blockAt(new BlockPos(2, 1, 0)));
+            // Sneaking to the deck's edge (its north side, with nothing beyond), then looking back down at its side, while the
+            // raft drifts.
+            stand(player, ship, 1, -1);
+            Vec3 from = ship.localToWorld(new Vec3(1, 1, -1)), to = ship.localToWorld(new Vec3(1, 1, -2));
+            player.setYRot((float) Math.toDegrees(Math.atan2(-(to.x - from.x), to.z - from.z)));
+            player.setXRot(0);
+            hold(mc.options.keyShift, true);
+            hold(mc.options.keyUp, true);
+        }
+        if (since == 812) {
+            hold(mc.options.keyUp, false);
+            log("sneaked to the edge: at local " + ship.worldToLocal(player.position()) + ", on ground " + player.onGround());
+        }
+        if (since == 814) aimAt(player, ship, new Vec3(1, 0.5, -1.5));
+        if (since > 816 && since <= 876) {
+            Vec3 local = ship.worldToLocal(player.position());
+            if (edgeLast != null) edgeJump = Math.max(edgeJump, local.distanceTo(edgeLast));
+            edgeLast = local;
+            if (!ship.isAboard(player.position(), ship.position(), ship.getYRot())) edgeOff++;
+        }
+        if (since == 876) {
+            log(String.format(java.util.Locale.ROOT, "sneaking at the edge, leaning past it for 60 ticks: off the raft %d ticks, moved on the deck at most %.3f blocks a tick, at local %s",
+                    edgeOff, edgeJump, ship.worldToLocal(player.position())));
+            hold(mc.options.keyShift, false);
+            stand(player, ship, 1, -1);
+            holdItem(player, dev.adrift.registry.ModRegistry.FLOTSAM_NET_ITEM.get());
+        }
+        // A flotsam net lashed onto the water beside the raft, as a plank is (from a free cell, at the water past its edge).
+        if (since == 880) useAt(mc, player, ship, new Vec3(1, 1, -2));
+        if (since == 888) {
+            log("a flotsam net lashed onto the water beside the raft: " + ship.blockAt(new BlockPos(1, 0, -2)));
+            BlockPos at = ship.origin().offset(1, 0, -2);
+            command("execute in adrift:hold run setblock " + at.getX() + " " + at.getY() + " " + at.getZ() + " air");
             predPhase = 0;
         }
     }
 
     private static int planks;
+    private static Vec3 edgeLast;
+    private static double edgeJump;
+    private static int edgeOff;
+    private static int stillBroke = -1;
+    private static ItemEntity stillDrop;
+    private static final java.util.Set<Integer> bitesSeen = new java.util.TreeSet<>();
+    private static double thirstBefore;
     private static java.util.Set<String> booksBefore = java.util.Set.of();
 
     /** The titles of the written books the player carries. */

@@ -63,6 +63,9 @@ public final class RaftEvents {
         washed.restoreFrom(entity);
         Vec3 at = ship.holdToWorld(entity.position());
         Vec3 motion = entity.getDeltaMovement();
+        // A broken block's drop pops out sideways, as in Minecraft; from a block at the raft's edge, that took it over the
+        // side and into the sea (John's still, which he couldn't pick up). Drops land on the raft where the block was.
+        if (entity instanceof net.minecraft.world.entity.item.ItemEntity) motion = new Vec3(0, Math.max(0, motion.y), 0);
         washed.snapTo(at.x, at.y, at.z, entity.getYRot() + ship.getYRot(), entity.getXRot());
         washed.setDeltaMovement(RaftEntity.toWorld(motion.x, motion.y, motion.z, ship.getYRot()));
         sea.addFreshEntity(washed);

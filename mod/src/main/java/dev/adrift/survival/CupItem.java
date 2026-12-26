@@ -9,7 +9,11 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
@@ -25,7 +29,8 @@ import net.minecraft.world.phys.Vec3;
  * A driftwood cup (John's call: a cup to scoop water from the sea, that pours out as well as being drunk from). Empty,
  * it's dipped in water: the sea fills it with seawater, fresh water with fresh. Full, it's drunk from (seawater makes
  * thirst worse, fresh quenches it, as the bottles do: see {@link Survival}), poured into a still or a cauldron
- * ({@link StillBlock}, {@link Survival}), or, sneaking, tipped out.
+ * ({@link StillBlock}, {@link Survival}), or, sneaking, tipped out. Drunk from or tipped out, it's empty even in
+ * creative (where Minecraft would leave what's drunk as it was), so it always does what it says; its tooltip says how.
  */
 public class CupItem extends Item {
     public enum Water { NONE, SALT, FRESH }
@@ -75,8 +80,27 @@ public class CupItem extends Item {
                 level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_EMPTY, SoundSource.NEUTRAL, 1.0F, 0.9F);
                 server.sendParticles(ParticleTypes.SPLASH, at.x, at.y, at.z, 12, 0.15, 0.1, 0.15, 0.1);
             }
-            return InteractionResult.SUCCESS.heldItemTransformedTo(ItemUtils.createFilledResult(stack, player, filled(Water.NONE)));
+            return InteractionResult.SUCCESS.heldItemTransformedTo(filled(Water.NONE));
         }
         return super.use(level, player, hand);
+    }
+
+    /** Drunk from: empty (in creative too). */
+    @Override
+    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
+        ItemStack result = super.finishUsingItem(stack, level, entity);
+        return water != Water.NONE && entity instanceof Player player && player.hasInfiniteMaterials() ? filled(Water.NONE) : result;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, java.util.function.Consumer<Component> builder,
+                                TooltipFlag flag) {
+        if (water == Water.NONE) {
+            builder.accept(Component.translatable("item.adrift.cup.how").withStyle(net.minecraft.ChatFormatting.GRAY));
+        } else {
+            builder.accept(Component.translatable("item.adrift.full_cup.drink").withStyle(net.minecraft.ChatFormatting.GRAY));
+            builder.accept(Component.translatable("item.adrift.full_cup.pour").withStyle(net.minecraft.ChatFormatting.GRAY));
+            builder.accept(Component.translatable("item.adrift.full_cup.tip").withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
     }
 }

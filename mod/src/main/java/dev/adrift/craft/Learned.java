@@ -24,8 +24,14 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
  */
 @EventBusSubscriber(modid = Adrift.MODID)
 public final class Learned {
-    /** Raise this when tools/recipes.py's list shrinks, so players forget what's dropped. */
-    private static final int VERSION = 1;
+    /** Raise this when tools/recipes.py's list shrinks, or LATER grows, so players forget what's dropped. */
+    private static final int VERSION = 2;
+    /**
+     * Recipes other mods teach early that Adrift teaches later (with the advancements that teach them, so they're taught
+     * again when the time comes): Cooking for Blockheads' oven, once its ingredients include gold (John's call).
+     */
+    private static final java.util.Map<String, String> LATER = java.util.Map.of(
+            "cookingforblockheads:white_oven", "cookingforblockheads:recipes/decorations/white_oven");
 
     private Learned() {}
 
@@ -42,6 +48,16 @@ public final class Learned {
                     && player.getRecipeBook().contains(recipe.id())) {
                 forget.add(recipe);
             }
+        }
+        for (var later : LATER.entrySet()) {
+            var recipe = server.getRecipeManager().byKey(ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE,
+                    net.minecraft.resources.Identifier.parse(later.getKey())));
+            AdvancementHolder teaches = server.getAdvancements().get(net.minecraft.resources.Identifier.parse(later.getValue()));
+            if (recipe.isEmpty() || teaches == null || !player.getRecipeBook().contains(recipe.get().id())) continue;
+            forget.add(recipe.get());
+            // Its teaching undone too, so it's taught again when the player has what it now needs.
+            var progress = player.getAdvancements().getOrStartProgress(teaches);
+            for (String criterion : progress.getCompletedCriteria()) player.getAdvancements().revoke(teaches, criterion);
         }
         if (!forget.isEmpty()) player.resetRecipes(forget);
         Adrift.LOGGER.info("{} forgot {} Minecraft recipes Adrift doesn't teach", player.getPlainTextName(), forget.size());

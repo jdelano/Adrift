@@ -261,8 +261,9 @@ public class Scarback extends Monster {
             chomp(level);
             level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, SoundSource.HOSTILE, 0.7F, 0.8F);
         }
-        if (chewed >= Predator.chewTicks()) {
-            Predator.breakPlank(level, raft, plank);
+        // A bite every quarter of its chew: three leave their marks on the plank, the fourth breaks it off (John's call). The
+        // marks stay if it's driven off, so the next one finishes the job sooner.
+        if (chewed % Math.max(1, Predator.chewTicks() / (dev.adrift.raft.RaftPlankBlock.MAX_DAMAGE + 1)) == 0 && Predator.bite(level, raft, plank)) {
             level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.HOSTILE, 1.0F, 0.9F);
             leave("chewed through");
         }
