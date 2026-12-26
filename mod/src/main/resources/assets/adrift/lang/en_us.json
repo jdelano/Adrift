@@ -72,5 +72,10 @@
   "message.adrift.light_lit": "%s burns again (%s of 9).",
   "message.adrift.ending_title": "The road home",
   "message.adrift.ending_subtitle": "All nine lights burn again",
-  "message.adrift.ending": "All nine lights burn again. Their beams meet over the sea, and the road home shines across the water."
+  "message.adrift.ending": "All nine lights burn again. Their beams meet over the sea, and the road home shines across the water.",
+  "item.adrift.hammer": "Hammer",
+  "message.adrift.needs_hammer": "The raft's planks come apart only with a hammer.",
+  "item.adrift.cup": "Cup",
+  "item.adrift.seawater_cup": "Cup of Seawater",
+  "item.adrift.fresh_water_cup": "Cup of Fresh Water"
 }

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XXX",
+    " D ",
+    " D "
+  ],
+  "key": {
+    "X": "adrift:scrap",
+    "D": "adrift:driftwood"
+  },
+  "result": {
+    "id": "adrift:hammer",
+    "count": 1
+  }
+}

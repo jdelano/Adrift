@@ -43,6 +43,11 @@ The raft is always a ship; it never turns back into ordinary blocks in the world
   work the machines, fish off the side.
 - **The core:** every raft starts as a 3×3 of planks that nothing can break, the predator included (John's call), and
   everyone spawns, and respawns, on it.
+- **The hammer** (John's call: the raft is altered with a hammer, not by hand): the raft's planks (raft planks and
+  reinforced planks, the `adrift:raft_frame` tag) come apart only with a hammer, three scrap on a two-driftwood handle;
+  hit by hand, the player is told so. With it they come apart in a moment and drop as themselves. What's built on the
+  deck (a chest, a furnace, oak planks) breaks by hand as anywhere, and the hammer is quick on it too (it works as an
+  axe does). The core still can't be broken.
 - **Drift and the anchor:** left alone, the raft drifts with the current. Drop an anchor on it and it stays put, so the
   crew can go ashore and find it waiting (John's call). It's still a ship at anchor, and its machines keep running.
 
@@ -166,6 +171,10 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
   water bottle is Adrift's bottle of fresh water, and comes from boiling a salt water bottle (a campfire, smoker or
   furnace), from a cauldron (rain fills one; salt water won't go in one), or from fresh water. Later: the still, the
   rain catcher, coconuts and island springs.
+- **The cup** (John's call: a cup to scoop water from the sea, which pours out as well as being drunk from): three
+  driftwood, carved. Dipped in the sea it holds seawater (dipped in fresh water, fresh), and it's drunk as a bottle is.
+  It pours into a still (a level a cupful, and dips back out of one) or, fresh, into a cauldron; sneaking, right-click
+  tips it out. A cup of seawater costs and a cup of fresh water quenches what a bottle does.
 - **Hunger** (built): runs down faster than Minecraft's, about a point a minute on top of what running and fighting
   cost, so a full bar lasts around twenty minutes. More than Minecraft asks, less than other raft games (John's call:
   eating constantly was the annoying part of those).
@@ -258,12 +267,12 @@ ocean's world stop and start tracking them. Tombstone's chat message with the gr
 (it puts back any grave something removes) and gives the things back when its owner right-clicks it on the deck.
 `tools/tombstone.py` turns the rest of Tombstone off (MODS.md).
 
-**Other mods** (MODS.md has the list, and why each is in or out): a vanilla+ pack (John's call), taken from The
-Eternal Blade's list. In: Iron Vault for storage (John's pick: inventory juggling was the other annoying part of raft
-games), Sophisticated Backpacks and the Tool Belt, Croptopia and Cooking for Blockheads for food, Storms, Lootr,
-Underwater Village for something to dive to, Macaw's building blocks, FTB Quests and Teams, JEI and Jade, and Sodium,
-Iris and Complementary. Out: tech and automation (Mekanism and the rest), maps and teleporting (JourneyMap, Waystones),
-land worldgen, and The Eternal Blade's dragons and RPG gear.
+**Other mods** (MODS.md has the list, and why each is in or out): a vanilla+ pack (John's call), taken from The Eternal
+Blade's list. In: Iron Vault for storage (John's pick: inventory juggling was the other annoying part of raft games),
+Sophisticated Backpacks and the Tool Belt, Cooking for Blockheads for food, Storms, Lootr, Underwater Village for
+something to dive to, FTB Quests and Teams, JEI and Jade, and Sodium, Iris and Complementary. Out: tech and automation
+(Mekanism and the rest), maps and teleporting (JourneyMap, Waystones), land worldgen, and The Eternal Blade's dragons
+and RPG gear.
 
 ### The sailing raft
 
@@ -300,9 +309,10 @@ Built in `mod/src/main/java/dev/adrift/` (the prototype, milestone 1):
 - **Aiming at it** (`client/RaftInput`): the crosshair can't find blocks that are really in the hold, so the client
   traces the player's line of sight through the ship in its own frame. A click on a raft block (or on the water beside
   it, with a raft plank) goes to the server, which does it in the hold (`raft/RaftInteraction`): the player is moved
-  into the hold for that moment and turned into the raft's frame, so the game's own code places, uses and breaks
-  blocks there. Breaking takes as long as anywhere. Reach to hold blocks is measured to where they are on the ocean (a
-  mixin), so menus stay open while the raft sails.
+  into the hold for that moment and turned into the raft's frame, so the game's own code places, uses and breaks blocks
+  there. Breaking takes as long as anywhere, but the raft's frame needs the hammer (checked on the client, which doesn't
+  start, and on the server, which refuses). Reach to hold blocks is measured to where they are on the ocean (a mixin),
+  so menus stay open while the raft sails.
 - **What happens in the hold, at sea** (`raft/RaftEvents`, the `ServerLevel` mixin): sounds and level events (a block
   breaking) play where the raft is, and anything that appears in the hold (a broken block's drop) washes up on the deck.
 - **Placing a block where someone stands** on the raft is refused (`RaftInteraction`), as Minecraft refuses a block
@@ -320,7 +330,8 @@ Built in `mod/src/main/java/dev/adrift/` (the prototype, milestone 1):
   with one, 0.18 with two, 0.22 with three, 0.25 with four or more (`RaftEntity.SAIL_SPEEDS`). The gate is time at sea:
   a sail is four sailcloth on a three-stick mast with two scrap for rigging; sailcloth is four plastic and two kelp
   rope; kelp rope is three dried kelp. Some 16 plastic and 24 kelp for the first sail, half an hour or more of hooking.
-- **The helmsman** rides the ship, standing a block behind the helm; sneaking lets go.
+- **The helmsman** rides the ship, standing a block behind the helm; sneaking lets go, and they're left standing
+  behind the helm (unless something took them elsewhere, a teleport say: then they stay where it put them).
 - **Drawing it** (`client/RaftRenderer`): each block is drawn as a falling block is, and each block entity through its
   own renderer, turned with the ship, lit from where it is on the ocean.
 
@@ -334,9 +345,9 @@ raft for good; machines that need the world around them (pumps, fishing nets, ra
 the ship doesn't bob or rock; only raft 0 exists; nothing stops two ships sailing into each other; now and then (one
 test run in four, with or without the pack) a block broken at the deck's edge leaves no drop the test can find, not yet
 explained. How it feels at a real frame rate, especially in multiplayer, needs the family to play it. How well the
-pack's own mods take to the hold needs trying with each: Iron Vault's network, Cooking for Blockheads' kitchen and
-Croptopia's crops have only been loaded, not built on the raft. Jade shows nothing for a raft block, since it looks at
-the world where the block appears to be, not into the hold.
+pack's own mods take to the hold needs trying with each: Iron Vault's network and Cooking for Blockheads' kitchen have
+only been loaded, not built on the raft. Jade shows nothing for a raft block, since it looks at the world where the
+block appears to be, not into the hold.
 
 **Testing:** `/adrift raft go <speed> <turn>` and `info` try it out. `tools/raft_test.sh` runs it in game: a dedicated
 server with a flat ocean, and a client whose test driver (`client/RaftTestDriver` in `mod/src/devtest`, a source set the
@@ -384,7 +395,11 @@ Built in `mod/src/main/java/dev/adrift/flotsam/` (milestone 3):
   (John's call). Right-click throws it; where it lands in the sea it floats and drifts, and catches any flotsam that
   comes within 1.25 blocks. Right-click again reels it in with its catch, which goes to the thrower; past 24 blocks it
   reels in by itself, landed on a raft it comes straight back, and it lets go if its thrower puts it away. It lasts 128
-  throws, and isn't saved.
+  throws, and isn't saved. Out, it lies along its line with its prongs away from the thrower, dipped in the water, the
+  line tied to its shaft; the thrower holds the coil it was thrown from (the item's `adrift:hook_out` look,
+  `client/HookOut`), and the line runs to that coil: in first person to where the coil is drawn on the screen, worked
+  out from the camera itself (John's report: worked out from the player's eye, as Minecraft's fishing line is, it ended
+  in the sky).
 - **Nets** (`FlotsamNetBlock`, its block entity a dispenser's nine slots and screen): a Flotsam Net (four driftwood and
   five kelp) set on the raft catches any piece that drifts within a block of it, sideways: set at the edge, it catches
   what slides along that edge, while the crew's busy. What doesn't fit stays afloat; barrels are too big for it (hook
@@ -405,10 +420,15 @@ Built in `craft/CraftPicker` (the crafting) and `client/CraftPickerScreen`, `cli
 opening it with R or the crafting table button beside the inventory's recipe book button), milestone 3. John's call:
 players pick what they want to make until they've learned the recipes.
 
-- **What it shows:** every crafting recipe in the player's recipe book, as icons: Minecraft unlocks a recipe once one of
-  its ingredients is picked up, so the list starts nearly empty and grows with each new kind of flotsam. Green: it can
-  be made now; gold: the ingredients are there but it needs a crafting table near; dimmed: something's missing. A search
-  box, and a button to show only what can be made.
+- **What it shows:** every crafting recipe in the player's recipe book, as icons. Minecraft teaches a recipe once one of
+  its ingredients is picked up; Adrift lets it teach only what's needed at sea (John's call): its own recipes, and of
+  Minecraft's (`tools/recipes.py`, which turns off the advancements that teach the rest): tools, weapons and armour,
+  food and cooking, light, storage and work stations, buckets, bottles and the cauldron, smelting metal and the anchor's
+  chain, and plain wooden building (planks, slabs, stairs, fences, gates, doors, trapdoors, signs). Boats and bamboo
+  rafts are removed from the game, since one would skip the raft. A player from an older Adrift forgets the rest once
+  (`craft/Learned`). The list starts nearly empty and grows with each new kind of flotsam. Green: it can be made now;
+  gold: the ingredients are there but it needs a crafting table near; dimmed: something's missing. A search box, and a
+  button to show only what can be made.
 - **The one picked:** its ingredients with how many the inventory holds and how many it needs, and where each goes in a
   3×3 crafting grid, so the recipe can be learned for a crafting table. Craft makes one; shift-click makes as many as
   can be (up to 64); double-clicking an icon crafts it too.
@@ -420,9 +440,10 @@ players pick what they want to make until they've learned the recipes.
   the inventory's 2×2 grid needs a crafting table within 4 blocks, ashore or on a raft (vanilla+: the table stays worth
   making).
 
-**Known gaps:** only crafting recipes (not furnaces or other mods' machines), and only those in the recipe book: a mod
-recipe with no unlock never shows there (JEI, in the pack, still lists every recipe). JEI binds R too, but only over a
-screen, so the two don't clash. Only Minecraft's crafting table counts as a table.
+**Known gaps:** a recipe Adrift doesn't teach can still be made at a table by laying it out by hand (and is learned
+then), and JEI still lists every recipe. Only crafting recipes (not furnaces or other mods' machines), and only those in
+the recipe book: a mod recipe with no unlock never shows there (JEI, in the pack, still lists every recipe). JEI binds R
+too, but only over a screen, so the two don't clash. Only Minecraft's crafting table counts as a table.
 
 ### The predator
 

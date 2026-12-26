@@ -40,6 +40,8 @@ public class HookEntity extends Entity {
     private static final double REEL = 0.4;
     /** Each player's hook out, on the server. */
     private static final Map<UUID, HookEntity> OUT = new HashMap<>();
+    /** Each player's hook out, on the client, by the player's entity id (to draw the held hook as a coil of line). */
+    private static final Map<Integer, HookEntity> CLIENT_OUT = new HashMap<>();
 
     private enum State { FLYING, FLOATING, REELING }
 
@@ -69,6 +71,12 @@ public class HookEntity extends Entity {
         return hook != null && hook.isAlive() ? hook : null;
     }
 
+    /** The hook {@code player} has out, as this client sees it, if any. */
+    public static HookEntity clientOut(Player player) {
+        HookEntity hook = CLIENT_OUT.get(player.getId());
+        return hook != null && !hook.isRemoved() && hook.level() == player.level() ? hook : null;
+    }
+
     /** Its thrower, on the client too (for the line). */
     public Player owner() {
         if (owner == null && level().getEntity(entityData.get(OWNER)) instanceof Player player) owner = player;
@@ -93,6 +101,7 @@ public class HookEntity extends Entity {
         super.tick();
         if (level().isClientSide()) {
             setPos(position().add(getDeltaMovement()));
+            CLIENT_OUT.put(entityData.get(OWNER), this);
             return;
         }
         Player player = owner;
@@ -179,6 +188,7 @@ public class HookEntity extends Entity {
     @Override
     public void remove(RemovalReason reason) {
         if (owner != null) OUT.remove(owner.getUUID(), this);
+        if (level().isClientSide()) CLIENT_OUT.remove(entityData.get(OWNER), this);
         for (FlotsamEntity piece : caught) piece.hookedBy = null;
         super.remove(reason);
     }

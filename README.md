@@ -5,9 +5,9 @@ past, and build a raft that becomes your home and your ship. It's an original pa
 questions still to decide.
 
 - The packwiz pack is at the root: `pack.toml`, `index.toml`, `mods/` (each mod's metadata), `shaderpacks/` and
-  `config/`. It's a vanilla+ pack of 64 mods: storage (Iron Vault, backpacks), food, Storms, graves, building blocks,
-  quests, and performance and shaders. MODS.md lists them, why each is in, what was left out and why, and what the pack
-  sets in their configs.
+  `config/`. It's a vanilla+ pack of 53 mods: storage (Iron Vault, backpacks), food, Storms, graves, quests, and
+  performance and shaders. MODS.md lists them, why each is in, what was left out and why, and what the pack sets in
+  their configs.
 - `mod/` is the companion mod: everything no existing mod does. So far, the sailing raft, thirst, salt and fresh water,
   hunger and healing, flotsam and the hook, the predator, the lighthouses of the story, and the key art behind menus.
 - `tools/` holds scripts: the raft's in-game test, publishing to the `downloads` branch, the players' updater, the
@@ -40,7 +40,8 @@ Helm facing the way to go: right-click the Helm to steer (forward and back for s
 let go). The helm needs a Sail on the raft (four sailcloth on a three-stick mast, with two scrap for the rigging;
 sailcloth is four plastic and two kelp rope; kelp rope is three dried kelp): with none the raft only drifts, and each
 sail makes it faster, up to four. The raft's real blocks are kept in a dimension of their own, the hold, where they
-never move, so furnaces, pipes and machines keep working while it sails.
+never move, so furnaces, pipes and machines keep working while it sails. The raft's planks come apart only with a Hammer
+(three scrap on a handle of two driftwood): everything else on it breaks by hand as usual.
 
 Left alone, the raft drifts with the current. Right-click an Anchor on it to drop it, and the raft stays where it is
 until you raise it again: go ashore and it'll be waiting.
@@ -51,15 +52,18 @@ Things float past on the current: driftwood, plastic, scrap metal, kelp, now and
 odd barrel full of supplies. A drifting raft overtakes them, and anything in its way slides along its edge: step to the
 edge, look at a piece and right-click to pick it up (walking into it does nothing). The Driftwood Hook reaches further:
 craft it in the inventory's grid from scrap (top right), driftwood (bottom left) and kelp (the other two), right-click
-to throw it, and it catches whatever floats into it; right-click again to reel it in. Two driftwood make an oak plank,
-two and a plastic a raft plank, and scrap smelts into iron nuggets. With no logs, coal or stone at sea, a campfire is
-three sticks and three driftwood, a furnace eight scrap, and three plastic make three glass bottles. A Flotsam Net (four
-driftwood and five kelp) set on the raft's edge catches what drifts along it: right-click it to empty it.
+to throw it, and it catches whatever floats into it; right-click again to reel it in. While it's out you hold the coil
+of its line, and the hook trails from the line by its shaft. Two driftwood make an oak plank, two and a plastic a raft
+plank, and scrap smelts into iron nuggets. With no logs, coal or stone at sea, a campfire is three sticks and three
+driftwood, a furnace eight scrap, and three plastic make three glass bottles. A Flotsam Net (four driftwood and five
+kelp) set on the raft's edge catches what drifts along it: right-click it to empty it.
 
 ## Crafting
 
-Press R (or the crafting table button beside the inventory's recipe book) for the crafting picker: everything you can
-make from what you've picked up so far. Pick one to see what it needs and where it goes in a crafting grid, then press
+Press R (or the crafting table button beside the inventory's recipe book) for the crafting picker: everything you've
+learned to make. You learn a recipe when you pick up one of its ingredients, and only what's needed at sea is taught:
+tools, weapons and armour, food, light, storage and stations, water and plain wooden building. Boats can't be made at
+all: the raft is the only way across. Pick one to see what it needs and where it goes in a crafting grid, then press
 Craft (shift-click for as many as you can). Anything bigger than the inventory's 2×2 grid needs a crafting table within
 reach, on the raft or ashore. Green means you can make it now, gold that it needs a crafting table near.
 
@@ -77,7 +81,8 @@ Peaceful.
   campfire or in a furnace for a bottle of fresh water, which quenches thirst. A Still (seven scrap metal, shaped like a
   cauldron) does it by the bucket: fill it with seawater, light a campfire under it, and in thirty seconds it's fresh;
   take it out with bottles or a bucket. A cauldron holds fresh water (rain fills it), and Fresh Water is a fluid of its
-  own, with its own bucket.
+  own, with its own bucket. A Cup (three driftwood) scoops seawater (or fresh water) and is drunk from like a bottle; it
+  pours into a still or a cauldron, and sneak-right-click tips it out.
 - **Hunger** runs down faster than in Minecraft.
 - **Healing:** eating doesn't heal. Health comes back slowly while you're fed and watered, a Kelp Bandage (two dried
   kelp and a string) heals three hearts, and a night's sleep heals fully. Beds don't work on the raft: sleep in a

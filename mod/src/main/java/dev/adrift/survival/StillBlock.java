@@ -98,6 +98,17 @@ public class StillBlock extends BaseEntityBlock {
         int water = state.getValue(LEVEL);
         boolean fresh = state.getValue(FRESH);
         boolean freshBottle = stack.is(Items.POTION) && stack.getOrDefault(net.minecraft.core.component.DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER);
+        // Cups pour in and dip out a level at a time, as bottles do.
+        CupItem.Water cup = CupItem.of(stack);
+        if (cup != CupItem.Water.NONE) {
+            boolean freshCup = cup == CupItem.Water.FRESH;
+            if (water >= 3 || water > 0 && fresh != freshCup) return InteractionResult.TRY_WITH_EMPTY_HAND;
+            return fill(level, pos, player, hand, stack, water + 1, freshCup, CupItem.filled(CupItem.Water.NONE), SoundEvents.BOTTLE_EMPTY);
+        }
+        if (stack.is(ModRegistry.CUP.get())) {
+            if (water == 0) return InteractionResult.TRY_WITH_EMPTY_HAND;
+            return fill(level, pos, player, hand, stack, water - 1, fresh, CupItem.filled(fresh ? CupItem.Water.FRESH : CupItem.Water.SALT), SoundEvents.BOTTLE_FILL);
+        }
         if (stack.is(Items.WATER_BUCKET) || stack.is(ModRegistry.FRESH_WATER_BUCKET.get())) {
             if (water > 0) return InteractionResult.TRY_WITH_EMPTY_HAND;
             return fill(level, pos, player, hand, stack, 3, !stack.is(Items.WATER_BUCKET), new ItemStack(Items.BUCKET), SoundEvents.BUCKET_EMPTY);

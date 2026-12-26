@@ -59,6 +59,7 @@ public final class RaftTestDriver {
     private static float stabbedHealth;
     private static FlotsamEntity aroundIsland;
     private static int[] lighthouse;
+    private static int waited;
     private static int[] lighthouseFound;
     private static java.util.List<int[]> clicks;
     private static int clickAt;
@@ -705,7 +706,7 @@ public final class RaftTestDriver {
             boolean aboard = ship.isAboard(player.position(), ship.position(), ship.getYRot());
             // In the sea on purpose: swimming, respawning after being eaten, or just out by the server's teleport.
             boolean swimming = predPhase == 1 || predPhase == 3 || predPhase == 5 || predPhase == 4 && tick - phaseStart < 80
-                    || predPhase > 0 && tick - phaseStart < 6 || predPhase == 12;
+                    || predPhase > 0 && tick - phaseStart < 6 || predPhase == 12 && tick - phaseStart < 152;
             log(String.format("t=%d raft %.1f %.1f %.1f yaw %.1f, %d blocks | player on it at %.2f %.2f %.2f, aboard %s, onGround %s, inWater %s",
                     tick, ship.getX(), ship.getY(), ship.getZ(), ship.getYRot(), ship.grid().size(), local.x, local.y, local.z,
                     aboard || !swimming ? String.valueOf(aboard) : "no (swimming on purpose)", player.onGround(), player.isInWater()));
@@ -984,6 +985,8 @@ public final class RaftTestDriver {
                     log("the plastic beside the net, 18 ticks on: still afloat " + afloat(mc, player, "adrift:plastic"));
                     select(player, 8);
                     command("item replace entity @s hotbar.8 with minecraft:air");
+                    // Right beside the net, so the crafting table next to it can't take the click.
+                    stand(player, ship, -1, 1);
                 }
                 if (since == 534) useAt(mc, player, ship, new Vec3(-1, 1.5, 2));
                 if (since == 544) {
@@ -1080,6 +1083,7 @@ public final class RaftTestDriver {
             // A lighthouse, built 50 blocks off: its chest (logbook, lens), its lamp relit, its puzzle wrong then right,
             // its vault opened (the next lens, the chart). Then back to the raft.
             case 12 -> lighthouseStep(mc, player, ship, since);
+            case 13 -> hammerStep(mc, player, ship, since);
             default -> {}
         }
     }
@@ -1120,8 +1124,12 @@ public final class RaftTestDriver {
             command("adrifttest lighthouse answer 0");
         }
         if (lighthouse == null || clicks == null) {
-            if (since == 30) log("the lighthouse wasn't built (or no answer)");
-            if (since == 30) predPhase = 0;
+            // Building it can stall the server a moment (with the whole pack): wait for its reply, up to 20 seconds.
+            if (since > 2 && waited++ < 400) phaseStart = tick - 3;
+            if (waited >= 400) {
+                log("the lighthouse wasn't built (or no answer)");
+                predPhase = 0;
+            }
             return;
         }
         int floor = 3;
@@ -1198,7 +1206,124 @@ public final class RaftTestDriver {
             player.closeContainer();
             Vec3 deck = ship.localToWorld(new Vec3(0, 1, 0));
             tp(deck);
+            predPhase = 13;
+            phaseStart = tick;
+        }
+    }
+
+    /**
+     * The hammer: a raft plank clicked on top of the core won't come apart by hand (John's call: the frame takes a
+     * hammer), and does with the hammer, back into the player's hands; oak planks on the deck still break by hand.
+     */
+    private static void hammerStep(Minecraft mc, LocalPlayer player, RaftEntity ship, int since) {
+        // A cell a grave takes only third (graves take the core's free cells in turn, from -1, 1, -1: RaftGraves), clicked
+        // from right beside it, so no other block can take the ray.
+        BlockPos spot = new BlockPos(-1, 1, 1);
+        BlockPos clear = ship.origin().offset(spot);
+        if (since == 2) {
+            log("the hammer's spot held " + ship.blockAt(spot) + " before it was cleared");
+            command("execute in adrift:hold run setblock " + clear.getX() + " " + clear.getY() + " " + clear.getZ() + " air");
+            stand(player, ship, 0, 1);
+            holdItem(player, dev.adrift.registry.ModRegistry.RAFT_PLANK_ITEM.get());
+        }
+        if (since == 8) useAt(mc, player, ship, new Vec3(-1, 1, 1));
+        if (since == 16) {
+            log("a raft plank clicked on top of the core: " + ship.blockAt(spot));
+            command("item replace entity @s hotbar.8 with air");
+            select(player, 8);
+        }
+        if (since == 20) {
+            aimAt(player, ship, new Vec3(-1, 1.5, 1));
+            hold(mc.options.keyAttack, true);
+            KeyMapping.click(mc.options.keyAttack.getKey());
+        }
+        if (since == 100) {
+            hold(mc.options.keyAttack, false);
+            log("hit by hand for 80 ticks: " + ship.blockAt(spot) + ", overlay: " + overlay(mc));
+            planks = player.getInventory().countItem(dev.adrift.registry.ModRegistry.RAFT_PLANK_ITEM.get());
+            command("item replace entity @s hotbar.8 with adrift:hammer");
+        }
+        if (since == 106) {
+            aimAt(player, ship, new Vec3(-1, 1.5, 1));
+            hold(mc.options.keyAttack, true);
+            KeyMapping.click(mc.options.keyAttack.getKey());
+        }
+        if (since == 136) {
+            hold(mc.options.keyAttack, false);
+            log("hit with the hammer for 30 ticks: " + ship.blockAt(spot) + ", raft planks carried " + planks + " -> "
+                    + player.getInventory().countItem(dev.adrift.registry.ModRegistry.RAFT_PLANK_ITEM.get()) + ", hammer damage "
+                    + player.getMainHandItem().getDamageValue());
+            holdItem(player, net.minecraft.world.item.Items.OAK_PLANKS);
+        }
+        if (since == 140) useAt(mc, player, ship, new Vec3(-1, 1, 1));
+        if (since == 148) {
+            command("item replace entity @s hotbar.8 with air");
+            select(player, 8);
+        }
+        if (since == 152) {
+            log("oak planks clicked on top of the core: " + ship.blockAt(spot));
+            aimAt(player, ship, new Vec3(-1, 1.5, 1));
+            hold(mc.options.keyAttack, true);
+            KeyMapping.click(mc.options.keyAttack.getKey());
+        }
+        if (since == 252) {
+            hold(mc.options.keyAttack, false);
+            log("oak planks hit by hand for 100 ticks: " + ship.blockAt(spot));
+            // The recipes learned (John's call: only what the game needs; no boats), now oak planks have been held.
+            var context = net.minecraft.world.item.crafting.display.SlotDisplayContext.fromLevel(mc.level);
+            java.util.Set<String> results = new java.util.TreeSet<>();
+            for (var collection : player.getRecipeBook().getCollections()) {
+                for (var recipe : collection.getRecipes()) {
+                    var result = recipe.display().result().resolveForFirstStack(context);
+                    if (!result.isEmpty()) results.add(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(result.getItem()).getPath());
+                }
+            }
+            log("recipes learned: " + results.size() + "; a boat " + results.stream().anyMatch(r -> r.endsWith("boat") || r.endsWith("raft"))
+                    + ", oak button " + results.contains("oak_button") + ", oak stairs " + results.contains("oak_stairs") + ", hammer "
+                    + results.contains("hammer"));
+        }
+        // The cup: dipped in the sea past the raft's west edge, tipped out (sneaking), dipped again and poured into the
+        // still, then dipped in the still.
+        Vec3 sea = new Vec3(-2.6, -0.5, 1.6);
+        if (since == 256) {
+            stand(player, ship, -1, 1);
+            command("item replace entity @s hotbar.8 with adrift:cup");
+            select(player, 8);
+        }
+        if (since == 262 || since == 290) aimAt(player, ship, sea);
+        if (since == 266 || since == 294) KeyMapping.click(mc.options.keyUse.getKey());
+        if (since == 274) log("a cup dipped in the sea: holding " + player.getMainHandItem());
+        if (since == 276) hold(mc.options.keyShift, true);
+        if (since == 279) KeyMapping.click(mc.options.keyUse.getKey());
+        if (since == 283) hold(mc.options.keyShift, false);
+        if (since == 286) {
+            log("the cup tipped out, sneaking: holding " + player.getMainHandItem());
+            BlockPos still = ship.origin().offset(2, 2, 0);
+            command("execute in adrift:hold run setblock " + still.getX() + " " + still.getY() + " " + still.getZ() + " adrift:still[level=0,fresh=false]");
+        }
+        if (since == 300) useAt(mc, player, ship, new Vec3(2, 2.5, 0));
+        if (since == 310) {
+            log("a cup of seawater poured into the still: " + ship.blockAt(new BlockPos(2, 2, 0)) + ", holding " + player.getMainHandItem());
+            useAt(mc, player, ship, new Vec3(2, 2.5, 0));
+        }
+        if (since == 320) {
+            log("an empty cup dipped in the still: " + ship.blockAt(new BlockPos(2, 2, 0)) + ", holding " + player.getMainHandItem());
+            stand(player, ship, 0, 0);
             predPhase = 0;
+        }
+    }
+
+    private static int planks;
+
+    /** The action-bar message showing, if any. */
+    private static String overlay(Minecraft mc) {
+        try {
+            var field = net.minecraft.client.gui.Gui.class.getDeclaredField("overlayMessageString");
+            field.setAccessible(true);
+            Object text = field.get(mc.gui);
+            return text == null ? "none" : ((net.minecraft.network.chat.Component) text).getString();
+        } catch (ReflectiveOperationException e) {
+            return "(unreadable)";
         }
     }
 

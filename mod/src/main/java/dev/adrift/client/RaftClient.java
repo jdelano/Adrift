@@ -36,6 +36,11 @@ public final class RaftClient {
     }
 
     @SubscribeEvent
+    public static void onRegisterItemProperties(net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent event) {
+        event.register(Adrift.id("hook_out"), HookOut.MAP_CODEC);
+    }
+
+    @SubscribeEvent
     public static void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(ScarbackModel.LAYER, ScarbackModel::createBodyLayer);
     }
@@ -65,8 +70,10 @@ public final class RaftClient {
     public static void onClientTick(ClientTickEvent.Post event) {
         LocalPlayer player = Minecraft.getInstance().player;
         // Letting go of the wheel: the server puts the player behind the helm where its raft is, a little ahead of where
-        // this client draws it, so put them behind the helm here.
-        if (player != null && steering != null && !player.isPassenger() && !steering.isRemoved() && steering.level() == player.level()) {
+        // this client draws it, so put them behind the helm here. Not if they're somewhere else altogether: taken off the
+        // helm by a teleport (a command, a pearl), they'd be pulled back aboard.
+        if (player != null && steering != null && !player.isPassenger() && !steering.isRemoved() && steering.level() == player.level()
+                && player.position().distanceToSqr(steering.seat()) < 3 * 3) {
             player.setPos(steering.seat());
         }
         steering = player != null && player.getVehicle() instanceof RaftEntity raft ? raft : null;

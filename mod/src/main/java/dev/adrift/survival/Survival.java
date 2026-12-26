@@ -120,9 +120,10 @@ public final class Survival {
     private static void onUseFinish(LivingEntityUseItemEvent.Finish event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         ItemStack drunk = event.getItem();
-        if (drunk.is(ModRegistry.SALT_WATER_BOTTLE.get())) {
+        if (drunk.is(ModRegistry.SALT_WATER_BOTTLE.get()) || drunk.is(ModRegistry.SEAWATER_CUP.get())) {
             setThirst(player, thirst(player) + SALT_DRINK);
-        } else if (drunk.is(Items.POTION) && drunk.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER)) {
+        } else if (drunk.is(Items.POTION) && drunk.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER)
+                || drunk.is(ModRegistry.FRESH_WATER_CUP.get())) {
             setThirst(player, thirst(player) + FRESH_DRINK);
         }
     }
@@ -158,9 +159,40 @@ public final class Survival {
             return InteractionResult.FAIL;
         });
         event.registerToAll(ModRegistry.FRESH_WATER_BUCKET.get(), CauldronInteractions::fillWaterInteraction);
+        // Cups: fresh water pours in and is dipped out, a cupful a level, as a bottle's; seawater won't go in.
+        event.registerToAll(ModRegistry.SEAWATER_CUP.get(), (state, level, pos, player, hand, stack) -> {
+            if (!level.isClientSide()) player.sendOverlayMessage(Component.translatable("message.adrift.salt_cauldron"));
+            return InteractionResult.FAIL;
+        });
+        event.register(Identifier.withDefaultNamespace("empty"), ModRegistry.FRESH_WATER_CUP.get(), (state, level, pos, player, hand, stack) ->
+                pourCup(level, pos, player, hand, stack, net.minecraft.world.level.block.Blocks.WATER_CAULDRON.defaultBlockState()));
+        event.register(Identifier.withDefaultNamespace("water"), ModRegistry.FRESH_WATER_CUP.get(), (state, level, pos, player, hand, stack) ->
+                state.getValue(LayeredCauldronBlock.LEVEL) >= 3 ? InteractionResult.TRY_WITH_EMPTY_HAND
+                        : pourCup(level, pos, player, hand, stack, state.cycle(LayeredCauldronBlock.LEVEL)));
+        event.register(Identifier.withDefaultNamespace("water"), ModRegistry.CUP.get(), (state, level, pos, player, hand, stack) -> {
+            if (!level.isClientSide()) {
+                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, CupItem.filled(CupItem.Water.FRESH)));
+                LayeredCauldronBlock.lowerFillLevel(state, level, pos);
+                level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 0.9F);
+                level.gameEvent(null, GameEvent.FLUID_PICKUP, pos);
+            }
+            return InteractionResult.SUCCESS;
+        });
         event.register(Identifier.withDefaultNamespace("water"), Items.BUCKET, (state, level, pos, player, hand, stack) -> CauldronInteractions.fillBucket(
                 state, level, pos, player, hand, stack, new ItemStack(ModRegistry.FRESH_WATER_BUCKET.get()),
                 s -> s.getValue(LayeredCauldronBlock.LEVEL) == 3, SoundEvents.BUCKET_FILL));
+    }
+
+    /** A cup of fresh water poured into a cauldron: it rises to {@code to}, and the cup is empty. */
+    private static InteractionResult pourCup(Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, ItemStack stack,
+                                             net.minecraft.world.level.block.state.BlockState to) {
+        if (!level.isClientSide()) {
+            player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, CupItem.filled(CupItem.Water.NONE)));
+            level.setBlockAndUpdate(pos, to);
+            level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 0.9F);
+            level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
+        }
+        return InteractionResult.SUCCESS;
     }
 
     /** Sleeping through the night heals fully. */

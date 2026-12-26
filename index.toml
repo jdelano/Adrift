@@ -2,7 +2,7 @@ hash-format = "sha256"
 
 [[files]]
 file = "config/bcc-common.json"
-hash = "97acbc1a9564abfd996a550eb414aebf1050678481ee1e10a2c3d3e4a5f7b7e6"
+hash = "fd67adfe47246b87ab92b71341cc8dcb386c217f37ce7fbbf3e16c3ceec4964e"
 
 [[files]]
 file = "config/fancymenu/customizablemenus.txt"
@@ -50,7 +50,7 @@ hash = "4983a1d0be2d86896f416ff7ce3d303e884ca2f0cf1fd818536c622943537ac4"
 
 [[files]]
 file = "config/fancymenu/customization/adrift_title_screen.txt"
-hash = "6f5ad7c36da99cbc17061008fe3d41d56ab03f71f6dfcc58bd705cc3f8294e73"
+hash = "cc54f6352b9767d989b69ef66951de7c01fe1c7316674a81f4e6796974d6dbb4"
 
 [[files]]
 file = "config/fancymenu/options.txt"
@@ -137,11 +137,6 @@ hash = "f33077d101a9759612016f6c54465fef11b293a3392fb53a4b0c542f21636dc2"
 metafile = true
 
 [[files]]
-file = "mods/croptopia.pw.toml"
-hash = "68489cb412d53a95bfbf9256bc85c161410b8840f83397e6fbece5c49b486760"
-metafile = true
-
-[[files]]
 file = "mods/curios.pw.toml"
 hash = "e538cf9b2a5198a109772d6482bab727f3528a6cb6793b2550ae08823c58886b"
 metafile = true
@@ -154,11 +149,6 @@ metafile = true
 [[files]]
 file = "mods/enchantment-descriptions.pw.toml"
 hash = "3b13a6c91250bce868a16561fb09032bff3a59d57bef9cf073587e82385a132b"
-metafile = true
-
-[[files]]
-file = "mods/epherolib.pw.toml"
-hash = "f871491abaffbc9f1324377525c4cbf47d46ffdf65def452b2816a009ead74aa"
 metafile = true
 
 [[files]]
@@ -259,51 +249,6 @@ metafile = true
 [[files]]
 file = "mods/lootr.pw.toml"
 hash = "9cf731291dcb08804960c86b443af7251ef228ed4609a1087d77b28135cc06ab"
-metafile = true
-
-[[files]]
-file = "mods/macaws-bridges.pw.toml"
-hash = "db7e31ee0f5580f839d55b034170b90d05f4b8c205205200bb7bb2d49b43182f"
-metafile = true
-
-[[files]]
-file = "mods/macaws-doors.pw.toml"
-hash = "321f87853f051e88867fc1a6a9311119a6a474458369d0b7e2f4aef02a8d1a9d"
-metafile = true
-
-[[files]]
-file = "mods/macaws-fences-and-walls.pw.toml"
-hash = "db4d97416c769ba43dece8a986e7a8b12374d9c7e1d311affe3016fed0ad7a58"
-metafile = true
-
-[[files]]
-file = "mods/macaws-furniture.pw.toml"
-hash = "6d0c80fe11a61f5b434027ddb499c0f0c7000ff7cea91cef67e16e6b06ab42f5"
-metafile = true
-
-[[files]]
-file = "mods/macaws-lights-and-lamps.pw.toml"
-hash = "38daf2d9408f3913d148f9cf34c83c94c11650958d729368c6a07c58eb26eb97"
-metafile = true
-
-[[files]]
-file = "mods/macaws-roofs.pw.toml"
-hash = "3bd806782bfe9facf2c4fdec1d3659c37a663ca16ae17ab81419c6df25f3c015"
-metafile = true
-
-[[files]]
-file = "mods/macaws-stairs.pw.toml"
-hash = "6eef08c81e7802151b999330bff6dfccfe5ef1ab1cc152f9a133f829baae0731"
-metafile = true
-
-[[files]]
-file = "mods/macaws-trapdoors.pw.toml"
-hash = "99360c3fe78e82e1a00828e41239ba619637008c5ba915a1a7b33ef956d73a49"
-metafile = true
-
-[[files]]
-file = "mods/macaws-windows.pw.toml"
-hash = "d22e1acd3ddb8f4363c297f4452875ddebc3c3a507797e2788326d4d833e9165"
 metafile = true
 
 [[files]]

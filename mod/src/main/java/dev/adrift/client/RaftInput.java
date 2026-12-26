@@ -99,6 +99,12 @@ public final class RaftInput {
             progress = 0;
         }
         BlockState state = now.ship().blockAt(now.local());
+        if (needsHammer(player, state)) {
+            // The raft's frame comes apart only with a hammer (John's call): say so, once a swing or so.
+            if (player.tickCount % 20 == 0) player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.adrift.needs_hammer"));
+            if (player.tickCount % 4 == 0) player.swing(InteractionHand.MAIN_HAND);
+            return;
+        }
         progress += state.getDestroyProgress(player, new RaftGetter(now.ship()), now.local());
         if (player.tickCount % 4 == 0) player.swing(InteractionHand.MAIN_HAND);
         if (progress >= 1) {
@@ -106,6 +112,11 @@ public final class RaftInput {
             breaking = null;
             progress = 0;
         }
+    }
+
+    /** Whether a raft block is part of the raft's frame, which only a hammer takes apart, and the player has none in hand. */
+    public static boolean needsHammer(net.minecraft.world.entity.player.Player player, BlockState state) {
+        return state.is(ModRegistry.RAFT_FRAME) && !player.getMainHandItem().is(ModRegistry.HAMMER.get()) && !player.isCreative();
     }
 
     /** How far through breaking a raft block the player is, 0 to 1, or -1. */

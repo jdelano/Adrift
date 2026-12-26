@@ -124,6 +124,9 @@ public final class RaftInteraction {
         BlockPos at = ship.origin().offset(local);
         BlockState state = hold.getBlockState(at);
         if (state.isAir() || state.getDestroySpeed(hold, at) < 0) return;
+        // The raft's frame comes apart only with a hammer (John's call).
+        if (state.is(dev.adrift.registry.ModRegistry.RAFT_FRAME) && !player.getMainHandItem().is(dev.adrift.registry.ModRegistry.HAMMER.get())
+                && !player.isCreative()) return;
         inHold(player, ship, () -> player.gameMode.destroyBlock(at));
         if (!hold.getBlockState(at).isAir()) hold.playSound(null, at, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.5F, 1.0F);
     }

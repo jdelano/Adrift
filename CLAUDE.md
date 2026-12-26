@@ -25,13 +25,16 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   refused, a still over a campfire boils seawater fresh, a hammock at night puts the player to sleep and the night
   passes with them waking healed on the raft, a lighthouse built up the current from the raft gives its logbook and lens
   from the keeper's chest, its lamp relights with the lens, its braziers lit out of order go out and lit in order open
-  the keeper's vault (the next lens and the chart), none of Adrift's models fails to bake, and the server logs no "moved
-  wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest flotsam off`) so no stray piece takes its
-  clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default world type, which is Adrift's ocean world
-  (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its plants and the grave test runs): run it after
-  changing the world, how the raft launches, or how players board. It also drifts the raft into an island (`/adrifttest
-  island`, sped up by `/adrifttest current`) and checks it flows round without stopping (a barrel set afloat before it
-  goes round or washes away, and it has its crate and food), and screenshots a real island.
+  the keeper's vault (the next lens and the chart), a raft plank on the deck won't break by hand but does with the
+  hammer and oak planks do by hand, the recipes learned hold no boat and no oak button but oak stairs, a cup dipped in
+  the sea holds seawater, tips out when sneaking, pours into the still and dips back out of it, none of Adrift's models
+  fails to bake, and the server logs no "moved wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest
+  flotsam off`) so no stray piece takes its clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default
+  world type, which is Adrift's ocean world (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its
+  plants and the grave test runs): run it after changing the world, how the raft launches, or how players board. It also
+  drifts the raft into an island (`/adrifttest island`, sped up by `/adrifttest current`) and checks it flows round
+  without stopping (a barrel set afloat before it goes round or washes away, and it has its crate and food), and
+  screenshots a real island.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.
@@ -41,7 +44,10 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   reword it unasked. The same goes for the keepers' logbooks, `data/adrift/story/lighthouses.txt`. Where the nine
   lighthouses stand, and their puzzles' answers, come from the world's seed (`world/Lighthouses`); keep them outside the
   drift lane.
-- The mod's own textures are drawn by `tools/textures.py`: change the script, not the PNGs, then run it.
+- The mod's own textures are drawn by `tools/textures.py`: change the script, not the PNGs, then run it. Which of
+  Minecraft's recipes players learn, and which are removed (boats), is set by `tools/recipes.py`, which writes the
+  overrides under `data/minecraft/advancement/recipes` and `data/minecraft/recipe`: change it, not them, run it, and
+  raise `craft/Learned`'s VERSION when its list shrinks.
 - The ocean world's data (terrain, oceans, the island structure's spread, what grows on islands) is written by
   `tools/ocean_world.py`: change it, not the JSON. Islands must stay convex at every height (`world/IslandPiece`), and
   out of the drift lane (`world/Current`), so a raft never sticks and an idle one never meets an island.

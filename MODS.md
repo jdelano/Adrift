@@ -5,7 +5,7 @@ where they help that, and Adrift's own companion mod (`mod/`) for everything abo
 packwiz pack at the repository's root (`pack.toml`, `index.toml`, `mods/`, `shaderpacks/`, `config/`).
 
 **Where the list came from:** The Eternal Blade's 196 mods, also on NeoForge 26.1.2, were the starting point.
-64 stay (with the two Complementary shader packs); 132 are left out, below, each with the reason. The files in
+53 stay (with the two Complementary shader packs); 143 are left out, below, each with the reason. The files in
 `mods/` and `shaderpacks/` are The Eternal Blade's own, so each is the same release it plays with. `tools/check_deps.py`
 (The Eternal Blade's) reads every jar's metadata and finds each kept mod's required dependencies in the pack, and no
 declared incompatibility.
@@ -40,7 +40,6 @@ in-game test with every mod in the pack loaded.
 | Mod | Why |
 |---|---|
 | AppleSkin | Shows how filling each food is and how much saturation you have: useful now that hunger runs faster |
-| Croptopia | Fruit trees and crops for islands and planters, seafood from fishing, salt, and hundreds of dishes: variety for a faster appetite |
 | Cooking for Blockheads | A galley: a cooking book that shows what you can make from what's in the raft's stores |
 
 ### The sea
@@ -56,20 +55,6 @@ in-game test with every mod in the pack loaded.
 | Mod | Why |
 |---|---|
 | Corail Tombstone | A player who dies leaves their things in a grave, and the companion mod puts the grave on the raft beside the core, where they respawn (John's calls: keep the grave, turn the rest off, grave on the raft). Everything else Tombstone does is off: see [Turned off in the pack](#turned-off-in-the-pack) |
-
-### Building on the raft
-
-| Mod | Why |
-|---|---|
-| Macaw's Furniture | Vanilla-style furniture for the raft's cabins |
-| Macaw's Doors | Vanilla-style doors |
-| Macaw's Windows | Vanilla-style windows, shutters and blinds |
-| Macaw's Roofs | Roofs and awnings over the deck |
-| Macaw's Trapdoors | Vanilla-style trapdoors: hatches in the deck |
-| Macaw's Fences and Walls | Rails round the deck |
-| Macaw's Stairs | Stairs, handrails and balconies for a raft with decks |
-| Macaw's Bridges | Gangways between decks and to a dock |
-| Macaw's Lights and Lamps | Lanterns and tiki torches |
 
 ### Quests and crews
 
@@ -132,7 +117,6 @@ in-game test with every mod in the pack loaded.
 | Placebo | Library for the Fast mods and Toast Control |
 | Prickle | Library for Enchantment Descriptions |
 | Searchables | Library for Controlling |
-| EpheroLib | Library for Croptopia |
 | Collective | Library for Hide Experimental Warning |
 | Sophisticated Core | Library for Sophisticated Backpacks |
 | Konkrete | Library for FancyMenu, Drippy and Just Zoom |
@@ -147,7 +131,9 @@ in-game test with every mod in the pack loaded.
 | **Land worldgen, structures and dimensions:** Dungeon Crawl, Nether Trials & Chambers, Nullscape, Regions Unexplored, Stellaris, Tectonic, Terralith, The Undergarden, Towns and Towers, Underground Villages, Villages&Pillages, When Dungeons Arise | Adrift's world is an endless ocean with small islands, from its own world preset; these reshape land, fill it with towns and dungeons, or add dimensions |
 | **Creatures, combat and RPG:** AttributeFix, Baubley Heart Canisters, Easy Piglins, Easy Villagers, IceAndFire Community Edition, Jonn's Trophies, Max Health Fix, More Dragon Eggs, Spider Overhaul, Training Dummy, Transmog, Wither Skeleton Tweaks | The Eternal Blade's dragons, bosses and gear; Adrift will have its own predator |
 | **The Eternal Blade's own:** Eternal Blade Core, KubeGroovy | Its companion mod, and the recipe scripting its data needed; Adrift's companion mod carries its own data |
-| **Decoration beyond vanilla+:** Camol, Chisel 3, Crystalix, Dyenamics, FramedBlocks, Luminax, Macaw's Paths and Pavings, MrCrayfish's Furniture Mod: Refurbished | Macaw's covers building on the raft in Minecraft's own style; these add whole new block sets (and paths, which a raft has no ground for) |
+| **Decoration beyond vanilla+:** Camol, Chisel 3, Crystalix, Dyenamics, FramedBlocks, Luminax, Macaw's Paths and Pavings, MrCrayfish's Furniture Mod: Refurbished | Minecraft's own blocks cover building on the raft; these add whole new block sets (and paths, which a raft has no ground for) |
+| **Croptopia** (and EpheroLib, its library) | John's call: hundreds of dishes Adrift doesn't need; Minecraft's own foods and the sea's are enough (it was in the pack until 0.10.0) |
+| **Macaw's building blocks:** Macaw's Bridges, Macaw's Doors, Macaw's Fences and Walls, Macaw's Furniture, Macaw's Lights and Lamps, Macaw's Roofs, Macaw's Stairs, Macaw's Trapdoors, Macaw's Windows | John's call: their walls, windows and furniture don't match the rustic feel of a raft (they were in the pack until 0.10.0) |
 | **Overlaps Adrift's design:** Comforts, Farming for Blockheads, Fireproof Boats, In World Recipes, Jumpy Boats, NetherPortalFix, Spice of Life: Carrot Edition | Each does something Adrift plans to do its own way, or works against it |
 | **Quality of life Adrift doesn't need:** Better Advanced Tooltips, Better Advancements, Clickable advancements, Crafting on a stick, Crash Utilities, Default Options, Extreme sound muffler - (Neo)Forge, Fancy Tab Sections, FlickerFix, FTB Filter System, FTB Ranks, FTB Ultimine, Get It Together, Drops!, I'm Fast, Iris & Oculus Search, JEI Stuff, Just Enough Archaeology, Just Enough Professions (JEP), Just Enough Recipe Sharing (JERS), KeyBind Bundles, KeybindsPurger, Measurements, More Overlays Updated, Oracle Index | Small tools for things Adrift doesn't have (advancements as the guide, night vision, ranks) or for pack makers |
 | **Libraries only left-out mods needed:** Architectury API, BBL Core, Cloth Config API (Fabric/Forge/NeoForge), Common Capabilities, Cristel Lib, CTM Lib, Cucumber Library, Cupboard, Cyclops Core, EdivadLib, ExoConfig, Framework, GeckoLib, GuideME, Jupiter, Lithostitched, Modonomicon, Patchouli, Potentials, Scalable Cat's Force, Shogi, Sky Aesthetics, SuperMartijn642's Config Lib, SuperMartijn642's Core Lib, Uranus | Nothing kept uses them |
@@ -196,11 +182,9 @@ grave, which keeps their things (Tombstone's default keeps 5% of their experienc
 - Corail Tombstone
 - Crafting Tweaks
 - Crash Assistant
-- Croptopia
 - Curios API
 - Drippy Loading Screen
 - Enchantment Descriptions
-- EpheroLib
 - Euphoria Patches
 - FancyMenu
 - FastFurnace
@@ -221,15 +205,6 @@ grave, which keeps their things (Tombstone's default keeps 5% of their experienc
 - Just Zoom
 - Konkrete
 - Lootr
-- Macaw's Bridges
-- Macaw's Doors
-- Macaw's Fences and Walls
-- Macaw's Furniture
-- Macaw's Lights and Lamps
-- Macaw's Roofs
-- Macaw's Stairs
-- Macaw's Trapdoors
-- Macaw's Windows
 - Melody
 - MezzConfig
 - ModernFix

@@ -164,6 +164,15 @@ public final class ModRegistry {
     /** Seawater in a bottle: drinking it makes thirst worse. Boil it (a furnace, smoker or campfire) for fresh water. */
     public static final DeferredItem<Item> SALT_WATER_BOTTLE = ITEMS.registerItem("salt_water_bottle", properties -> new Item(properties
             .stacksTo(16).component(DataComponents.CONSUMABLE, Consumables.defaultDrink().build()).usingConvertsTo(Items.GLASS_BOTTLE)));
+    /** A driftwood cup: dipped in the sea, drunk from, poured into a still or cauldron, or tipped out (see {@link dev.adrift.survival.CupItem}). */
+    public static final DeferredItem<dev.adrift.survival.CupItem> CUP = ITEMS.registerItem("cup",
+            properties -> new dev.adrift.survival.CupItem(dev.adrift.survival.CupItem.Water.NONE, properties.stacksTo(16)));
+    public static final DeferredItem<dev.adrift.survival.CupItem> SEAWATER_CUP = ITEMS.registerItem("seawater_cup",
+            properties -> new dev.adrift.survival.CupItem(dev.adrift.survival.CupItem.Water.SALT, properties.stacksTo(1)
+                    .component(DataComponents.CONSUMABLE, Consumables.defaultDrink().build()).usingConvertsTo(CUP.get())));
+    public static final DeferredItem<dev.adrift.survival.CupItem> FRESH_WATER_CUP = ITEMS.registerItem("fresh_water_cup",
+            properties -> new dev.adrift.survival.CupItem(dev.adrift.survival.CupItem.Water.FRESH, properties.stacksTo(1)
+                    .component(DataComponents.CONSUMABLE, Consumables.defaultDrink().build()).usingConvertsTo(CUP.get())));
     public static final DeferredItem<KelpBandageItem> KELP_BANDAGE = ITEMS.registerItem("kelp_bandage", KelpBandageItem::new,
             () -> new Item.Properties().stacksTo(16));
 
@@ -185,6 +194,16 @@ public final class ModRegistry {
     public static final DeferredItem<Item> SAILCLOTH = ITEMS.registerSimpleItem("sailcloth");
     /** Raft blocks that take a drink (a bottle) when clicked with one, as a cauldron does, rather than it being drunk. */
     public static final net.minecraft.tags.TagKey<Block> TAKES_BOTTLES = net.minecraft.tags.TagKey.create(Registries.BLOCK, Adrift.id("takes_bottles"));
+    /** The raft's frame (its planks), which only a hammer takes apart (John's call). */
+    public static final net.minecraft.tags.TagKey<Block> RAFT_FRAME = net.minecraft.tags.TagKey.create(Registries.BLOCK, Adrift.id("raft_frame"));
+    /** What the hammer is quick on: the raft's frame, and what an axe is for. */
+    public static final net.minecraft.tags.TagKey<Block> MINEABLE_WITH_HAMMER = net.minecraft.tags.TagKey.create(Registries.BLOCK, Adrift.id("mineable/hammer"));
+    public static final net.minecraft.world.item.ToolMaterial HAMMER_MATERIAL = new net.minecraft.world.item.ToolMaterial(
+            net.minecraft.tags.BlockTags.INCORRECT_FOR_WOODEN_TOOL, 160, 6.0F, 1.0F, 10,
+            net.minecraft.tags.TagKey.create(Registries.ITEM, Adrift.id("repairs_hammer")));
+    /** Takes the raft apart, plank by plank (and works as a stone axe does elsewhere). */
+    public static final DeferredItem<Item> HAMMER = ITEMS.registerItem("hammer", Item::new,
+            () -> new Item.Properties().tool(HAMMER_MATERIAL, MINEABLE_WITH_HAMMER, 3.0F, -3.0F, 0));
     public static final DeferredItem<HookItem> HOOK_ITEM = ITEMS.registerItem("hook", HookItem::new, () -> new Item.Properties().durability(128));
 
     /** A player's thirst, 0 to {@link Survival#MAX_THIRST}, sent to their client for the thirst bar. */
@@ -196,6 +215,9 @@ public final class ModRegistry {
     /** Whether a player has been given the story book (once, on their first join; kept through death). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> GOT_STORY_BOOK = ATTACHMENTS.register("got_story_book", () -> AttachmentType
             .builder(() -> false).serialize(Codec.BOOL.fieldOf("given")).copyOnDeath().build());
+    /** Which version of Adrift's list of Minecraft recipes a player has had trimmed to (see {@link dev.adrift.craft.Learned}). */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> RECIPES_TRIMMED = ATTACHMENTS.register("recipes_trimmed", () -> AttachmentType
+            .builder(() -> 0).serialize(Codec.INT.fieldOf("version")).copyOnDeath().build());
     /** Eaten by the predator (see {@link dev.adrift.predator.Scarback}). Bypasses armour: no armour makes a long swim safe. */
     public static final ResourceKey<DamageType> EATEN = ResourceKey.create(Registries.DAMAGE_TYPE, Adrift.id("eaten"));
     /** Dying of thirst. */

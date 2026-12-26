@@ -347,6 +347,78 @@ save(from_rows([
     "................",
 ], {"k": 0x6b6a60, "W": 0xe9e6d8, "w": 0xd2cfbf, "b": 0x5e6e34}), "item/sailcloth.png")
 
+# The hook's coil: the line it was thrown from, coiled in the hand while the hook is out (the line runs from it).
+save(from_rows([
+    "................",
+    "................",
+    "................",
+    ".....kkkkkk.....",
+    "...kkSsSSsSkk...",
+    "..kSsSkkkkSsSk..",
+    "..kSSk....kSSk..",
+    ".kSsk......ksSk.",
+    ".kSSk......kSSk.",
+    ".kSsk......ksSk.",
+    "..kSSk....kSSk..",
+    "..kSsSkkkkSsSk..",
+    "...kkSsSSsSkkS..",
+    ".....kkkkkk.kS..",
+    ".............kS.",
+    "..............k.",
+], {"k": 0x3b3225, "S": 0xd8cfb4, "s": 0xa89e84}), "item/hook_coil.png")
+
+# ---------------------------------------------------------------- the cup: carved driftwood, empty, with seawater, with fresh water
+
+def cup(water):
+    rows = [
+        "................",
+        "................",
+        "................",
+        "...kkkkkkkkkk...",
+        "...kLLLLLLLLk...",
+        "...klWWWWWWlkkk.",
+        "...klWWWWWWlk.k.",
+        "...klWWWWWWlk.k.",
+        "...kLlWWWWlLk.k.",
+        "...kLlllllllkkk.",
+        "...kLLlllllLk...",
+        "....kLLlllLk....",
+        "....kDDDDDDk....",
+        ".....kkkkkk.....",
+        "................",
+        "................",
+    ]
+    return rows, {**WOOD, "W": water}
+
+
+for name, water in [("cup", 0x5a5040), ("seawater_cup", 0x2f6f9e), ("fresh_water_cup", 0x58b8d8)]:
+    rows, palette = cup(water)
+    save(from_rows(rows, palette), f"item/{name}.png")
+
+# ---------------------------------------------------------------- the hammer: a scrap-metal head across a driftwood handle
+
+def hammer():
+    rows = []
+    for y in range(16):
+        row = ""
+        for x in range(16):
+            u, v = x - y, x + y  # along the handle (up and to the right), and across it
+            c = "."
+            if 2 <= u <= 8 and 8 <= v <= 22:
+                c = "k" if u in (2, 8) or v in (8, 9, 21, 22) else ("h" if u == 7 else "M")
+                if c == "M" and (x * 7 + y * 3) % 11 == 0:
+                    c = "r"
+            elif v in (15, 16) and -12 <= u < 2:
+                c = "L" if v == 15 else "D"
+            elif v in (14, 17) and -12 <= u < 2:
+                c = "k"
+            row += c
+        rows.append(row)
+    return rows
+
+
+save(from_rows(hammer(), {**WOOD, "M": 0x8a8f94, "h": 0xc4c9cc, "r": 0x9a5a32}), "item/hammer.png")
+
 # ---------------------------------------------------------------- a lamp lens: a round glass lens in a brass ring
 
 save(from_rows([
