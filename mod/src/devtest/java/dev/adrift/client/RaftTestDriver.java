@@ -52,6 +52,12 @@ public final class RaftTestDriver {
     private static HookEntity hook;
     private static String counts = "";
     private static net.minecraft.world.item.ItemStack storyBook;
+    private static int predPhase, phaseStart, firstSeen, firstBite, hitAt, stabAt, aimAt, stabs, blocksBefore;
+    private static boolean eaten;
+    private static float lastHealth, healthMark, lowest;
+    private static double seenFrom, hitFrom;
+    private static float stabbedHealth;
+    private static boolean shotTaken;
 
     /** Catches /locate's answer: "The nearest adrift:island is at [x, ~, z] ...". */
     @SubscribeEvent
@@ -59,6 +65,10 @@ public final class RaftTestDriver {
         if (!ENABLED) return;
         var match = java.util.regex.Pattern.compile("adrift:island is at \\[(-?\\d+), ~, (-?\\d+)\\]").matcher(event.getMessage().getString());
         if (match.find()) located = new int[] {Integer.parseInt(match.group(1)), Integer.parseInt(match.group(2))};
+        if (event.getMessage().getString().contains("was eaten by")) {
+            eaten = true;
+            log("chat: " + event.getMessage().getString());
+        }
     }
 
     private RaftTestDriver() {}
@@ -95,6 +105,7 @@ public final class RaftTestDriver {
                         : "; the story book: \"" + content.title().raw() + "\" by " + content.author() + ", " + content.pages().size() + " pages"));
                 command("time set noon");
                 command("adrifttest flotsam off");
+                command("adrifttest predator off");
                 command("item replace entity @s hotbar.0 with adrift:raft_plank 16");
                 command("item replace entity @s hotbar.1 with minecraft:furnace");
                 command("item replace entity @s hotbar.2 with minecraft:chest");
@@ -106,6 +117,30 @@ public final class RaftTestDriver {
             }
             case 8 -> shot("0_the_story_book");
             case 12 -> mc.setScreen(null);
+            case 13 -> {
+                // A look at the predator's model, out of the water in front of the camera (on Easy: Peaceful sends it
+                // away), with a salmon in the water beside it.
+                command("difficulty easy");
+                Vec3 at = player.getEyePosition().add(player.getLookAngle().multiply(1, 0, 1).normalize().scale(6));
+                command(String.format(java.util.Locale.ROOT, "summon adrift:scarback %.2f %.2f %.2f", at.x, at.y + 0.6, at.z));
+                command(String.format(java.util.Locale.ROOT, "summon minecraft:salmon %.2f %.2f %.2f", at.x, ship.getY() + 0.2, at.z));
+                player.setXRot(0);
+                mc.options.hideGui = true;
+            }
+            case 18 -> shot("0b_the_scarback_model");
+            case 19 -> command("kill @e[type=adrift:scarback]");
+            case 21 -> {
+                // And in the water, two blocks under the surface, seen from the deck.
+                Vec3 at = player.getEyePosition().add(player.getLookAngle().multiply(1, 0, 1).normalize().scale(6));
+                command(String.format(java.util.Locale.ROOT, "summon adrift:scarback %.2f %.2f %.2f", at.x, ship.getY() - 2, at.z));
+                player.setXRot(35);
+            }
+            case 26 -> shot("0c_the_scarback_in_the_water");
+            case 27 -> {
+                mc.options.hideGui = false;
+                command("difficulty peaceful");
+                command("kill @e[type=adrift:scarback]");
+            }
             // Stand at the core's south edge, and lash three planks onto the water beyond it.
             case 20 -> {
                 select(player, 0);
@@ -519,11 +554,23 @@ public final class RaftTestDriver {
             case 1745 -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(player));
             case 1750 -> shot("16_inventory_with_the_picker_button");
             case 1755 -> mc.setScreen(null);
+            // The predator: hunts a swimmer (never right away), leaves one who climbs out, eats one who stays in, is
+            // driven off by a hit, and chews through an edge plank of the raft.
+            case 1760 -> {
+                // Off the helm, if a click on the grave beside it took the helm instead (it can, aiming past it).
+                if (player.isPassenger()) command("ride @s dismount");
+                command("difficulty easy");
+                command("adrifttest predator on");
+                command("adrifttest predator swim 80");
+                command("effect give @s minecraft:instant_health 1 5");
+            }
+            case 1762 -> swimFrom(mc, player, ship, 1);
+            case 1800 -> log("38 ticks into the swim: predators near " + scarbacks(mc, player).size());
             // An island dead ahead of the drifting raft, with the current sped up: the raft flows on round it, never
             // stopping, and the player stays aboard.
-            case 1910 -> command("adrifttest current 10");
-            case 1912 -> mark = ship.position();
-            case 1932 -> {
+            case 5210 -> command("adrifttest current 10");
+            case 5212 -> mark = ship.position();
+            case 5232 -> {
                 heading = ship.position().subtract(mark).normalize();
                 // Far enough ahead that the raft reaches it after the stall its building can cause (a couple of
                 // seconds, with the whole pack), so a stall isn't taken for the raft stopping.
@@ -533,14 +580,14 @@ public final class RaftTestDriver {
                 mark = ship.position();
                 slowest = Double.MAX_VALUE;
             }
-            case 1972 -> mark = ship.position();
-            case 2090 -> {
+            case 5272 -> mark = ship.position();
+            case 5390 -> {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                 player.setXRot(40);
             }
-            case 2092 -> shot("10_sliding_round_an_island");
-            case 2094 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
-            case 2252 -> {
+            case 5392 -> shot("10_sliding_round_an_island");
+            case 5394 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
+            case 5552 -> {
                 Vec3 from = ship.position().subtract(island.getX() + 0.5, 0, island.getZ() + 0.5);
                 double along = from.x * heading.x + from.z * heading.z;
                 double across = -from.x * heading.z + from.z * heading.x;
@@ -549,36 +596,39 @@ public final class RaftTestDriver {
                 command("adrifttest current 1");
             }
             // A real island of the world, if it has any (the flat test world has none).
-            case 2260 -> command("locate structure adrift:island");
-            case 2280 -> {
+            case 5560 -> command("locate structure adrift:island");
+            case 5580 -> {
                 log("nearest island: " + (located == null ? "none" : located[0] + ", " + located[1]));
                 if (located != null) {
                     command("gamemode spectator");
                     command("tp @s " + (located[0] - 24) + " 82 " + (located[1] - 24) + " -45 35");
                 }
             }
-            case 2340 -> {
+            case 5640 -> {
                 if (located != null) shot("11_an_island");
             }
-            case 2350 -> {
+            case 5650 -> {
                 report(mc, player, "done");
                 mc.stop();
             }
             default -> {}
         }
-        if (tick > 1972 && tick <= 2252 && tick % 20 == 12 && ship != null) {
+        if (tick > 5272 && tick <= 5552 && tick % 20 == 12 && ship != null) {
             slowest = Math.min(slowest, ship.position().distanceTo(mark));
             mark = ship.position();
         }
+        if (predPhase > 0 && ship != null) predatorStep(mc, player, ship);
         if (passing != null && tick > 1135 && tick < 1340 && ship != null) {
             if (ship.isAboard(new Vec3(passing.getX(), ship.getY() + 0.5, passing.getZ()), ship.position(), ship.getYRot())) insideTicks++;
             closest = Math.min(closest, Math.hypot(passing.getX() - player.getX(), passing.getZ() - player.getZ()));
         }
-        if (tick > 0 && tick % 20 == 0 && tick < 2260 && ship != null) {
+        if (tick > 0 && tick % 20 == 0 && tick < 5560 && ship != null) {
             Vec3 local = ship.worldToLocal(player.position());
+            boolean aboard = ship.isAboard(player.position(), ship.position(), ship.getYRot());
+            boolean swimming = predPhase == 1 || predPhase == 3 || predPhase == 5 || predPhase == 4 && tick - phaseStart < 80;
             log(String.format("t=%d raft %.1f %.1f %.1f yaw %.1f, %d blocks | player on it at %.2f %.2f %.2f, aboard %s, onGround %s, inWater %s",
                     tick, ship.getX(), ship.getY(), ship.getZ(), ship.getYRot(), ship.grid().size(), local.x, local.y, local.z,
-                    ship.isAboard(player.position(), ship.position(), ship.getYRot()), player.onGround(), player.isInWater()));
+                    aboard || !swimming ? String.valueOf(aboard) : "no (swimming on purpose)", player.onGround(), player.isInWater()));
         }
     }
 
@@ -632,6 +682,258 @@ public final class RaftTestDriver {
         log("right-click at local " + local + ": aiming at " + (target == null ? "nothing on the raft"
                 : (target.water() ? "water beside " : "block ") + target.local().toShortString() + " face " + target.face()));
         KeyMapping.click(mc.options.keyUse.getKey());
+    }
+
+    private static java.util.List<dev.adrift.predator.Scarback> scarbacks(Minecraft mc, LocalPlayer player) {
+        return mc.level.getEntitiesOfClass(dev.adrift.predator.Scarback.class, player.getBoundingBox().inflate(48));
+    }
+
+    /**
+     * Jumps into the sea 9 blocks behind the drifting raft (so it drifts away rather than picking the swimmer up: holding
+     * jump beside its deck, at the waterline, climbs on), holding jump to stay at the surface, and starts a predator phase.
+     */
+    private static void swimFrom(Minecraft mc, LocalPlayer player, RaftEntity ship, int phase) {
+        Vec3 drift = ship.position().subtract(ship.xo, ship.yo, ship.zo).multiply(1, 0, 1);
+        Vec3 back = drift.lengthSqr() > 1.0E-8 ? drift.normalize().scale(-9) : new Vec3(9, 0, 0);
+        Vec3 at = ship.position().add(back.x, 0.1, back.z);
+        command(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f", at.x, at.y, at.z));
+        hold(mc.options.keyJump, true);
+        predPhase = phase;
+        phaseStart = tick;
+        firstSeen = firstBite = hitAt = stabAt = aimAt = -1;
+        eaten = false;
+        stabs = 0;
+        lastHealth = healthMark = lowest = player.getHealth();
+        shotTaken = false;
+    }
+
+    private static void climbOut(Minecraft mc, LocalPlayer player, RaftEntity ship, int phase) {
+        hold(mc.options.keyJump, false);
+        // By the server: a swimmer can have drifted further off than a client may move in one tick.
+        Vec3 deck = ship.localToWorld(new Vec3(0, 1, 0));
+        command(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f", deck.x, deck.y, deck.z));
+        predPhase = phase;
+        phaseStart = tick;
+        healthMark = lowest = player.getHealth();
+    }
+
+    /** One tick of the predator test (see the steps at 1760). */
+    private static void predatorStep(Minecraft mc, LocalPlayer player, RaftEntity ship) {
+        var near = scarbacks(mc, player);
+        dev.adrift.predator.Scarback scarback = near.stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(player))).orElse(null);
+        int since = tick - phaseStart;
+        float health = player.getHealth();
+        boolean bitten = health < lastHealth - 0.01F;
+        lowest = Math.min(lowest, health);
+        lastHealth = health;
+        if ((predPhase == 1 || predPhase == 3 || predPhase == 5) && since % 20 == 0) {
+            log(String.format("swim, phase %d, %d ticks: health %.1f, in water %s, predator %s", predPhase, since, health, player.isInWater(),
+                    scarback == null ? "none" : String.format("%.1f blocks off, %.1f below", scarback.distanceTo(player), player.getY() - scarback.getY())));
+        }
+        switch (predPhase) {
+            case 1, 3 -> {
+                if (scarback != null && firstSeen < 0) {
+                    firstSeen = since;
+                    seenFrom = scarback.distanceTo(player);
+                }
+                if (bitten && firstBite < 0) {
+                    firstBite = since;
+                    log(String.format("%s: the predator came %d ticks into the swim, %.1f blocks off; first bite %d ticks later, health %.1f -> %.1f",
+                            predPhase == 1 ? "first swim" : "second swim", firstSeen, seenFrom, firstBite - firstSeen, healthMark, health));
+                }
+                if (predPhase == 1 && firstBite >= 0 && !shotTaken && scarback != null) {
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, scarback.position());
+                    shot("17_the_scarback_hunting");
+                    shotTaken = true;
+                }
+                if (predPhase == 1 && (firstBite >= 0 && since >= firstBite + 6 || since > 500)) {
+                    if (firstBite < 0) log("first swim: no bite in 500 ticks (predator seen " + firstSeen + ")");
+                    climbOut(mc, player, ship, 2);
+                }
+                if (predPhase == 3 && (player.isDeadOrDying() || health <= 0 || eaten)) {
+                    log("second swim: eaten " + since + " ticks into the swim (first bite at " + firstBite + ")");
+                    hold(mc.options.keyJump, false);
+                    predPhase = 4;
+                    phaseStart = tick;
+                } else if (predPhase == 3 && since > 700) {
+                    log("second swim: not eaten in 700 ticks; health " + health + ", lowest " + lowest);
+                    climbOut(mc, player, ship, 4);
+                }
+            }
+            case 2 -> {
+                if (since == 220) {
+                    log(String.format("aboard again for 220 ticks: health %.1f at climbing out, lowest since %.1f; predators near now %d",
+                            healthMark, lowest, near.size()));
+                    command("adrifttest predator swim 40");
+                    command("effect give @s minecraft:instant_health 1 5");
+                }
+                if (since == 224) swimFrom(mc, player, ship, 3);
+            }
+            case 4 -> {
+                if (since == 80) {
+                    log("after being eaten: aboard " + ship.isAboard(player.position(), ship.position(), ship.getYRot()) + ", health " + health);
+                    command("item replace entity @s hotbar.6 with minecraft:copper_spear");
+                    command("adrifttest predator swim 40");
+                    command("effect give @s minecraft:instant_health 1 5");
+                }
+                if (since == 84) select(player, 6);
+                if (since == 88) swimFrom(mc, player, ship, 5);
+            }
+            case 5 -> {
+                // A spear stabs where the server knows the player looks (Minecraft 26.1's spears), so turn, let the turn
+                // reach it, then stab, at full charge; aim where it's going. Again until one lands (its health drops).
+                double off = scarback == null ? 99 : player.getEyePosition().distanceTo(scarback.position().add(0, 0.45, 0));
+                if (hitAt < 0 && scarback != null && stabAt >= 0 && since > stabAt && since <= stabAt + 10 && scarback.getHealth() < stabbedHealth) {
+                    hitAt = since;
+                    hitFrom = off;
+                    healthMark = lowest = health;
+                    log(String.format("the stab landed (try %d) %.1f blocks off, holding %s", stabs, hitFrom, player.getMainHandItem()));
+                } else if (hitAt < 0 && scarback != null && aimAt >= 0 && since >= aimAt + 2 && since <= aimAt + 3) {
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, scarback.position().add(scarback.getDeltaMovement().scale(2)).add(0, 0.45, 0));
+                    if (since == aimAt + 3) {
+                        stabAt = since;
+                        stabs++;
+                        stabbedHealth = scarback.getHealth();
+                        KeyMapping.click(mc.options.keyAttack.getKey());
+                        log(String.format("stab %d at the predator %.1f blocks off (its health %.0f, charge %.2f)", stabs, off, stabbedHealth, player.getAttackStrengthScale(0)));
+                        aimAt = -1;
+                    }
+                } else if (hitAt < 0 && scarback != null && aimAt < 0 && (stabAt < 0 || since > stabAt + 30) && off > 2.8 && off < 4.6) {
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, scarback.position().add(scarback.getDeltaMovement().scale(3)).add(0, 0.45, 0));
+                    aimAt = since;
+                }
+                if (hitAt >= 0 && since == hitAt + 100) {
+                    log(String.format("100 ticks after the hit: the predator is %s; health %.1f at the hit, lowest since %.1f",
+                            scarback == null ? "gone" : String.format("%.1f blocks off", scarback.distanceTo(player)), healthMark, lowest));
+                    climbOut(mc, player, ship, 6);
+                } else if (hitAt < 0 && since > 600) {
+                    log("spear swim: no stab landed in 600 ticks (" + stabs + " tries; predator seen " + (scarback != null) + ")");
+                    climbOut(mc, player, ship, 6);
+                }
+            }
+            case 6 -> {
+                if (since == 20) {
+                    blocksBefore = ship.grid().size();
+                    log("a raft plank it can bite: " + dev.adrift.predator.Predator.class.getSimpleName() + " should pick -1, 0, 2 (" + ship.blockAt(new BlockPos(-1, 0, 2))
+                            + ", above it " + ship.blockAt(new BlockPos(-1, 1, 2)) + ")");
+                    command("adrifttest predator visit 60");
+                    predPhase = 7;
+                    phaseStart = tick;
+                }
+            }
+            case 7 -> {
+                if (!shotTaken && scarback != null && scarback.position().distanceTo(ship.localToWorld(new Vec3(-1, 0, 2))) < 3) {
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                    aimAt(player, ship, new Vec3(-1, 0, 3.5));
+                    shotTaken = true;
+                    phaseStart = tick - since;
+                    hitAt = since;
+                }
+                if (shotTaken && hitAt >= 0 && since == hitAt + 3) shot("18_the_scarback_at_the_raft");
+                if (shotTaken && hitAt >= 0 && since == hitAt + 5) {
+                    mc.options.setCameraType(CameraType.FIRST_PERSON);
+                    stand(player, ship, -1, 1);
+                }
+                if (shotTaken && hitAt >= 0 && since == hitAt + 8 && scarback != null) {
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, scarback.position());
+                    log(String.format("the predator at the raft: at %s, yaw %.0f, pitch %.0f, %.1f blocks from the eye; renderer %s; invisible %s; biting %s",
+                            scarback.position(), scarback.getYRot(), scarback.getXRot(), player.getEyePosition().distanceTo(scarback.position()),
+                            mc.getEntityRenderDispatcher().getRenderer(scarback).getClass().getSimpleName(), scarback.isInvisible(), scarback.biting()));
+                }
+                if (shotTaken && hitAt >= 0 && since == hitAt + 10) shot("19_the_scarback_close");
+                if (ship.grid().size() < blocksBefore || since > 700) {
+                    long cores = ship.grid().values().stream().filter(state -> state.is(dev.adrift.registry.ModRegistry.RAFT_CORE.get())).count();
+                    log("raft visit: raft blocks " + blocksBefore + " -> " + ship.grid().size() + " after " + since + " ticks; -1, 0, 2 is now "
+                            + ship.blockAt(new BlockPos(-1, 0, 2)) + "; core blocks " + cores + "; player aboard " + ship.isAboard(player.position(), ship.position(), ship.getYRot()));
+                    stand(player, ship, 0, 0);
+                    // Next: a plank lashed where the eaten one was, bolted over with scrap, which the next visit can't bite.
+                    command("give @s adrift:raft_plank 2");
+                    command("give @s adrift:scrap 2");
+                    command("give @s adrift:flotsam_net 1");
+                    predPhase = 8;
+                    phaseStart = tick;
+                }
+            }
+            case 8 -> {
+                // From the core's south edge, as the first lashing: aimed from the middle, the surface is crossed over the core.
+                // The crafting table the picker test left beside the spot can catch the aim: clear it away first.
+                if (since == 2) {
+                    BlockPos table = ship.origin().offset(0, 1, 2);
+                    command("execute in adrift:hold run setblock " + table.getX() + " " + table.getY() + " " + table.getZ() + " air");
+                }
+                if (since == 6) stand(player, ship, 0, 1);
+                if (since == 10) holdItem(player, dev.adrift.registry.ModRegistry.RAFT_PLANK_ITEM.get());
+                if (since == 14) useAt(mc, player, ship, new Vec3(-1, 0, 2));
+                if (since == 24) holdItem(player, dev.adrift.registry.ModRegistry.SCRAP.get());
+                if (since == 28) useAt(mc, player, ship, new Vec3(-1, 1.0, 2));
+                if (since == 34) {
+                    // The table back, so the reinforced plank is the only edge plank with nothing on it.
+                    BlockPos table = ship.origin().offset(0, 1, 2);
+                    command("execute in adrift:hold run setblock " + table.getX() + " " + table.getY() + " " + table.getZ() + " minecraft:crafting_table");
+                }
+                if (since == 40) {
+                    log("a plank lashed where the eaten one was, then bolted over with scrap: " + ship.blockAt(new BlockPos(-1, 0, 2))
+                            + ", scrap left " + player.getInventory().countItem(dev.adrift.registry.ModRegistry.SCRAP.get()));
+                    blocksBefore = ship.grid().size();
+                    command("adrifttest predator visit 60");
+                    predPhase = 9;
+                    phaseStart = tick;
+                }
+            }
+            case 9 -> {
+                if (since == 500) {
+                    log("a visit to a raft whose only free edge plank is reinforced, 500 ticks on: raft blocks " + blocksBefore + " -> " + ship.grid().size()
+                            + ", -1, 0, 2 is " + ship.blockAt(new BlockPos(-1, 0, 2)) + ", predators near " + near.size());
+                    command("adrifttest predator off");
+                    command("difficulty peaceful");
+                    holdItem(player, dev.adrift.registry.ModRegistry.FLOTSAM_NET_ITEM.get());
+                }
+                if (since == 504) useAt(mc, player, ship, new Vec3(-1, 1, 2));
+                if (since == 512) {
+                    log("flotsam net placed: " + ship.blockAt(new BlockPos(-1, 1, 2)));
+                    summon("adrift:plastic", ship.localToWorld(new Vec3(-1, FlotsamEntity.AFLOAT, 2.95)));
+                }
+                if (since == 516) {
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                    aimAt(player, ship, new Vec3(-1, 0.5, 2.5));
+                }
+                if (since == 520) shot("20_reinforced_plank_and_net");
+                if (since == 524) mc.options.setCameraType(CameraType.FIRST_PERSON);
+                if (since == 530) {
+                    log("the plastic beside the net, 18 ticks on: still afloat " + afloat(mc, player, "adrift:plastic"));
+                    select(player, 8);
+                    command("item replace entity @s hotbar.8 with minecraft:air");
+                }
+                if (since == 534) useAt(mc, player, ship, new Vec3(-1, 1.5, 2));
+                if (since == 544) {
+                    StringBuilder held = new StringBuilder();
+                    if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen) {
+                        for (int i = 0; i < 9; i++) {
+                            var stack = screen.getMenu().getSlot(i).getItem();
+                            if (!stack.isEmpty()) held.append(' ').append(stack);
+                        }
+                    }
+                    log("the flotsam net opened: screen " + screenName(mc) + ", holding" + (held.length() == 0 ? " nothing" : held));
+                }
+                if (since == 550) {
+                    if (mc.screen != null) player.closeContainer();
+                    stand(player, ship, 0, 0);
+                    predPhase = 0;
+                }
+            }
+            default -> {}
+        }
+    }
+
+    /** Puts an item in the hotbar's last slot and selects it. */
+    private static void holdItem(LocalPlayer player, net.minecraft.world.item.Item item) {
+        int slot = player.getInventory().findSlotMatchingItem(new net.minecraft.world.item.ItemStack(item));
+        if (slot >= 0 && slot < 9) {
+            select(player, slot);
+        } else {
+            command("item replace entity @s hotbar.8 with " + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item) + " 2");
+            select(player, 8);
+        }
     }
 
     /** Picks a recipe in the open crafting picker and logs what the picker says of it. */

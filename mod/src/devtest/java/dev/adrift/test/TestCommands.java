@@ -4,6 +4,7 @@ import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import dev.adrift.Adrift;
 import dev.adrift.flotsam.FlotsamSpawner;
+import dev.adrift.predator.Predator;
 import dev.adrift.registry.ModRegistry;
 import dev.adrift.world.Current;
 import dev.adrift.world.IslandPiece;
@@ -23,6 +24,9 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *                                         (the world's own islands keep out of the current's drift lane)
  *   /adrifttest current <factor>          speeds the current up (1 is as in play)
  *   /adrifttest flotsam on|off            sets flotsam afloat round rafts, or not (off also clears what's afloat)
+ *   /adrifttest predator on|off           lets the predator come, or not (off also sends away any that's near)
+ *   /adrifttest predator swim <ticks>     the next swim's hunt comes after this many ticks, not 15 to 45 seconds
+ *   /adrifttest predator visit <ticks>    sends the nearest raft its visit now, chewing a plank through in this many ticks
  */
 @EventBusSubscriber(modid = Adrift.MODID)
 public final class TestCommands {
@@ -69,6 +73,34 @@ public final class TestCommands {
                             int count = cleared;
                             context.getSource().sendSuccess(() -> Component.literal("flotsam off, " + count + " cleared"), false);
                             return 1;
-                        }))));
+                        })))
+                .then(Commands.literal("predator")
+                        .then(Commands.literal("on").executes(context -> {
+                            Predator.enabled = true;
+                            context.getSource().sendSuccess(() -> Component.literal("predator on"), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("off").executes(context -> {
+                            Predator.enabled = false;
+                            ServerLevel level = context.getSource().getLevel();
+                            for (var scarback : level.getEntities(ModRegistry.SCARBACK.get(), entity -> true)) scarback.discard();
+                            context.getSource().sendSuccess(() -> Component.literal("predator off"), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("swim").then(Commands.argument("ticks", IntegerArgumentType.integer(1)).executes(context -> {
+                            Predator.testSwimDelay = IntegerArgumentType.getInteger(context, "ticks");
+                            if (context.getSource().getPlayer() != null) Predator.resetSwim(context.getSource().getPlayer());
+                            context.getSource().sendSuccess(() -> Component.literal("next hunt after " + Predator.testSwimDelay + " ticks of swimming"), false);
+                            return 1;
+                        })))
+                        .then(Commands.literal("visit").then(Commands.argument("ticks", IntegerArgumentType.integer(1)).executes(context -> {
+                            Predator.testChew = IntegerArgumentType.getInteger(context, "ticks");
+                            ServerLevel level = context.getSource().getLevel();
+                            var raft = level.getEntitiesOfClass(dev.adrift.raft.RaftEntity.class,
+                                    new net.minecraft.world.phys.AABB(context.getSource().getPosition(), context.getSource().getPosition()).inflate(64)).stream().findFirst();
+                            raft.ifPresent(ship -> Predator.visitNow(ship.raft()));
+                            context.getSource().sendSuccess(() -> Component.literal("predator visit " + (raft.isPresent() ? "sent" : "found no raft")), false);
+                            return 1;
+                        })))));
     }
 }

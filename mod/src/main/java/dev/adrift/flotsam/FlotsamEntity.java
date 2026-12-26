@@ -100,6 +100,7 @@ public class FlotsamEntity extends Entity {
         Vec3 next = position().add(RaftWorld.current(level()).scale(DRIFT));
         for (RaftEntity raft : level().getEntitiesOfClass(RaftEntity.class, getBoundingBox().inflate(24))) {
             next = slidePast(raft, next);
+            if (!isBarrel() && caughtInNet(raft)) return;
         }
         // Run aground: it stays there until it sinks away.
         if (!inWater(level(), next)) {
@@ -136,6 +137,34 @@ public class FlotsamEntity extends Entity {
     /** Whether something floating at {@code at} is over water (its block of water is just under it). */
     static boolean inWater(Level level, Vec3 at) {
         return level.getFluidState(net.minecraft.core.BlockPos.containing(at.x, at.y - AFLOAT + 0.5, at.z)).is(FluidTags.WATER);
+    }
+
+    /**
+     * Whether a flotsam net on the raft has caught this piece: one within a block of it, sideways (a piece slides
+     * along the raft's edge about that far out from the edge's blocks). What doesn't fit stays afloat.
+     */
+    private boolean caughtInNet(RaftEntity raft) {
+        if (!(level() instanceof ServerLevel level) || Math.hypot(raft.getX() - getX(), raft.getZ() - getZ()) > raft.radius() + 2) return false;
+        java.util.List<net.minecraft.core.BlockPos> nets = new java.util.ArrayList<>();
+        raft.grid().forEach((local, state) -> {
+            if (state.is(dev.adrift.registry.ModRegistry.FLOTSAM_NET.get())) nets.add(local.immutable());
+        });
+        for (net.minecraft.core.BlockPos local : nets) {
+            Vec3 at = raft.localToWorld(new Vec3(local.getX(), 0, local.getZ()));
+            if (Math.hypot(at.x - getX(), at.z - getZ()) > 1.15) continue;
+            ServerLevel hold = level.getServer().getLevel(dev.adrift.hold.Hold.HOLD);
+            if (hold == null || !(hold.getBlockEntity(raft.origin().offset(local)) instanceof FlotsamNetBlockEntity net)) continue;
+            ItemStack left = net.insertItem(getItem().copy());
+            net.setChanged();
+            if (left.getCount() == getItem().getCount()) continue;
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.3F, 0.8F);
+            if (left.isEmpty()) {
+                discard();
+                return true;
+            }
+            setItem(left);
+        }
+        return false;
     }
 
     static boolean aboard(RaftEntity raft, Vec3 at) {

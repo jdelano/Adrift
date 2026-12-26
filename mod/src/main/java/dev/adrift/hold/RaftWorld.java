@@ -66,6 +66,12 @@ public final class RaftWorld extends SavedData {
     private final Map<java.util.UUID, Integer> boarding = new HashMap<>();
     /** Boarding players whose game has loaded the world and the deck. */
     private final java.util.Set<java.util.UUID> boarded = new java.util.HashSet<>();
+    /**
+     * When each player's game last said it had the deck (the server tick). A game says so once per joining or
+     * respawning, and that can come before the server starts holding the player, or before a second hold starts (a
+     * mod's own respawn handling, such as a grave mod's, can send a player aboard twice): either way it counts.
+     */
+    private final Map<java.util.UUID, Integer> boardedAt = new HashMap<>();
 
     private RaftWorld() {
         this(List.of());
@@ -263,13 +269,17 @@ public final class RaftWorld extends SavedData {
         if (world.rafts.isEmpty()) return;
         Vec3 at = clear(server.overworld(), player, world.rafts.getFirst().lastSeen().add(0, 1, 0));
         player.teleportTo(server.overworld(), at.x, at.y, at.z, Set.of(), player.getYRot(), player.getXRot(), false);
+        dev.adrift.Adrift.LOGGER.info("Holding {} on the raft's deck while their game loads", player.getPlainTextName());
         world.boarding.put(player.getUUID(), HOLD_AT_MOST);
         world.boarded.remove(player.getUUID());
+        Integer said = world.boardedAt.get(player.getUUID());
+        if (said != null && server.getTickCount() - said < 100) world.boarded.add(player.getUUID());
     }
 
     /** A boarding player's game has loaded the world and has the deck: hold them there a little longer, then let go. */
     public static void boarded(ServerPlayer player) {
         RaftWorld world = get(player.level().getServer());
+        world.boardedAt.put(player.getUUID(), player.level().getServer().getTickCount());
         if (world.boarding.containsKey(player.getUUID())) world.boarded.add(player.getUUID());
     }
 
@@ -295,6 +305,7 @@ public final class RaftWorld extends SavedData {
             var entry = waiting.next();
             ServerPlayer player = event.getServer().getPlayerList().getPlayer(entry.getKey());
             if (player == null || entry.getValue() <= 0) {
+                if (player != null) dev.adrift.Adrift.LOGGER.info("{} is aboard", player.getPlainTextName());
                 world.boarded.remove(entry.getKey());
                 waiting.remove();
                 continue;

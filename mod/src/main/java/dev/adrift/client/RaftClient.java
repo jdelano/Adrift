@@ -32,6 +32,12 @@ public final class RaftClient {
         event.registerEntityRenderer(ModRegistry.RAFT.get(), RaftRenderer::new);
         event.registerEntityRenderer(ModRegistry.FLOTSAM.get(), FlotsamRenderer::new);
         event.registerEntityRenderer(ModRegistry.HOOK.get(), HookRenderer::new);
+        event.registerEntityRenderer(ModRegistry.SCARBACK.get(), ScarbackRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(ScarbackModel.LAYER, ScarbackModel::createBodyLayer);
     }
 
     /** Changes to a raft's blocks, from the server. */

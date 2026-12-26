@@ -45,5 +45,12 @@
   "gui.adrift.craft.big": "Needs a crafting table's 3×3 grid.",
   "gui.adrift.craft.pick": "Pick something to make. Green: you can make it now. Gold: you have what it needs, but it needs a crafting table near.",
   "gui.adrift.craft.empty": "Nothing to make yet. Pick things up, and what you can make from them shows here.",
-  "gui.adrift.craft.none_shown": "Nothing here matches. Clear the search, or show all."
+  "gui.adrift.craft.none_shown": "Nothing here matches. Clear the search, or show all.",
+  "entity.adrift.scarback": "Scarback",
+  "death.attack.adrift.eaten": "%1$s was eaten by %2$s",
+  "death.attack.adrift.eaten.player": "%1$s was eaten by %2$s",
+  "death.attack.adrift.eaten.item": "%1$s was eaten by %2$s",
+  "block.adrift.reinforced_raft_plank": "Reinforced Raft Plank",
+  "block.adrift.flotsam_net": "Flotsam Net",
+  "container.adrift.flotsam_net": "Flotsam Net"
 }

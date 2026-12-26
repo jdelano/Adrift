@@ -10,6 +10,8 @@ not the JSON, then run it: python3 tools/ocean_world.py
     data/adrift/worldgen/structure*/                    the islands' spread
     data/adrift/worldgen/placed_feature/island_*.json,  what grows on the islands
     data/adrift/neoforge/biome_modifier/island_plants.json
+    data/adrift/neoforge/biome_modifier/no_drowned.json no drowned in the ocean world: the sea's danger is Adrift's own
+                                                        predator, and a raft shouldn't be under trident fire every night
 """
 import json
 import os
@@ -131,4 +133,6 @@ w('adrift/worldgen/placed_feature/island_sugar_cane.json', {"feature": "minecraf
 w('adrift/neoforge/biome_modifier/island_plants.json', {"type": "neoforge:add_features", "biomes": "#adrift:ocean_world",
     "features": ["adrift:island_trees", "adrift:island_grass", "adrift:island_flowers", "adrift:island_sugar_cane"],
     "step": "vegetal_decoration"})
+w('adrift/neoforge/biome_modifier/no_drowned.json', {"type": "neoforge:remove_spawns", "biomes": "#adrift:ocean_world",
+    "entity_types": "minecraft:drowned"})
 print("written")

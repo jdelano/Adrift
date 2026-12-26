@@ -1,0 +1,219 @@
+package dev.adrift.predator;
+
+import dev.adrift.Adrift;
+import dev.adrift.hold.Hold;
+import dev.adrift.raft.RaftEntity;
+import dev.adrift.registry.ModRegistry;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * When the predator ({@link Scarback}) comes. Not on Peaceful.
+ *
+ * <ul>
+ *   <li><b>Swimmers</b> (John's call): a player in deep water (4 blocks or more), off the raft, is always hunted in
+ *       the end, but never right away: after {@link #SWIM_MIN} to {@link #SWIM_MAX} ticks of swimming one is sent after
+ *       them, and it bites until they're eaten, climb out, or drive it off. A short dip doesn't reset the clock; ten
+ *       seconds out of the water does. Driven off, another comes after a fresh wait, if they're still swimming. So a
+ *       short swim is safe, a long one isn't, and nobody swims to an island far off.
+ *   <li><b>Rafts:</b> one with a player near is visited now and then ({@link #RAFT_FIRST} then {@link #RAFT_EVERY},
+ *       give or take a third) by one that chews an edge plank with nothing on it until it breaks, unless it's hit.
+ *       With no such plank (a raft that's only its core, say), it circles a while and goes.
+ * </ul>
+ */
+@EventBusSubscriber(modid = Adrift.MODID)
+public final class Predator {
+    /** Least and most swimming, in ticks, before the hunt: 15 to 45 seconds. */
+    public static final int SWIM_MIN = 15 * 20, SWIM_MAX = 45 * 20;
+    /** Out of the water this long, and the swimming clock starts afresh. */
+    public static final int DRY_RESET = 10 * 20;
+    /** How deep the water under a swimmer must be, in blocks. */
+    public static final int DEEP = 4;
+    /** The first raft visit, then the ones after, in ticks (each give or take a third): 10 minutes, then 7. */
+    public static final int RAFT_FIRST = 10 * 60 * 20, RAFT_EVERY = 7 * 60 * 20;
+    /** How long a plank takes to chew through, in ticks. */
+    public static final int CHEW = 12 * 20;
+    /** How far off a predator is sent from, in blocks. */
+    private static final double SENT_FROM = 22;
+
+    /** For the in-game test: the next swimming clock's length, the chewing time, and whether visits happen at all. */
+    public static Integer testSwimDelay;
+    public static Integer testChew;
+    public static boolean enabled = true;
+
+    private static final Map<UUID, Integer> swimLeft = new HashMap<>();
+    private static final Map<UUID, Integer> dry = new HashMap<>();
+    private static final Map<UUID, Scarback> hunters = new HashMap<>();
+    private static final Map<Integer, Integer> raftLeft = new HashMap<>();
+    private static final Map<Integer, Scarback> visitors = new HashMap<>();
+
+    private Predator() {}
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        ServerLevel level = event.getServer().overworld();
+        if (!enabled || level.getDifficulty() == Difficulty.PEACEFUL) return;
+        RandomSource random = level.getRandom();
+        for (ServerPlayer player : level.players()) {
+            if (player.isSpectator() || player.isCreative()) continue;
+            UUID id = player.getUUID();
+            if (swimming(player)) {
+                dry.remove(id);
+                Scarback hunter = hunters.get(id);
+                if (hunter != null && hunter.isAlive() && hunter.mode() == Scarback.Mode.HUNT) continue;
+                int left = swimLeft.computeIfAbsent(id, key -> swimDelay(random)) - 1;
+                if (left > 0) {
+                    swimLeft.put(id, left);
+                } else {
+                    Scarback sent = send(level, player.position(), random);
+                    if (sent != null) {
+                        sent.hunt(player);
+                        hunters.put(id, sent);
+                        swimLeft.remove(id);
+                    } else {
+                        swimLeft.put(id, 20);
+                    }
+                }
+            } else if (dry.merge(id, 1, Integer::sum) > DRY_RESET) {
+                swimLeft.remove(id);
+            }
+        }
+        // Rafts with a player near.
+        for (RaftEntity raft : rafts(level)) {
+            int key = raft.raft();
+            Scarback visitor = visitors.get(key);
+            if (visitor != null && visitor.isAlive()) continue;
+            int left = raftLeft.computeIfAbsent(key, k -> spread(RAFT_FIRST, random)) - 1;
+            if (left > 0) {
+                raftLeft.put(key, left);
+                continue;
+            }
+            Scarback sent = send(level, raft.position(), random);
+            if (sent != null) {
+                sent.visit(raft, pickPlank(raft, random));
+                visitors.put(key, sent);
+                raftLeft.put(key, spread(RAFT_EVERY, random));
+            } else {
+                raftLeft.put(key, 20);
+            }
+        }
+    }
+
+    /** Sends a raft its visit now (the in-game test). */
+    public static void visitNow(int raft) {
+        raftLeft.put(raft, 1);
+        visitors.remove(raft);
+    }
+
+    /** Starts a player's swimming clock afresh (the in-game test). */
+    public static void resetSwim(Player player) {
+        swimLeft.remove(player.getUUID());
+        dry.remove(player.getUUID());
+    }
+
+    private static int swimDelay(RandomSource random) {
+        if (testSwimDelay != null) return testSwimDelay;
+        return SWIM_MIN + random.nextInt(SWIM_MAX - SWIM_MIN + 1);
+    }
+
+    private static int spread(int ticks, RandomSource random) {
+        return ticks * 2 / 3 + random.nextInt(ticks * 2 / 3 + 1);
+    }
+
+    static int chewTicks() {
+        return testChew != null ? testChew : CHEW;
+    }
+
+    /**
+     * Whether a player is swimming in deep water, off any raft: the water they're in is at least {@link #DEEP} blocks
+     * from its surface to its floor (so diving to the seabed is no hiding place, and wading on an island's shelf is safe).
+     */
+    public static boolean swimming(Player player) {
+        if (!player.isInWater()) return false;
+        BlockPos feet = player.blockPosition();
+        int depth = 0;
+        for (int down = 0; down < 64 && depth < DEEP && player.level().getFluidState(feet.below(down)).is(FluidTags.WATER); down++) depth++;
+        for (int up = 1; up < 64 && depth < DEEP && player.level().getFluidState(feet.above(up)).is(FluidTags.WATER); up++) depth++;
+        if (depth < DEEP) return false;
+        for (RaftEntity raft : player.level().getEntitiesOfClass(RaftEntity.class, player.getBoundingBox().inflate(32))) {
+            if (raft.isAboard(player.position(), raft.position(), raft.getYRot())) return false;
+        }
+        return true;
+    }
+
+    private static List<RaftEntity> rafts(ServerLevel level) {
+        List<RaftEntity> found = new ArrayList<>();
+        for (ServerPlayer player : level.players()) {
+            if (player.isSpectator()) continue;
+            for (RaftEntity raft : level.getEntitiesOfClass(RaftEntity.class, player.getBoundingBox().inflate(48))) {
+                if (!found.contains(raft)) found.add(raft);
+            }
+        }
+        return found;
+    }
+
+    /** Sets a predator in the water about {@link #SENT_FROM} blocks from a point, a few blocks down; null if there's nowhere. */
+    private static Scarback send(ServerLevel level, Vec3 near, RandomSource random) {
+        double start = random.nextDouble() * Math.PI * 2;
+        for (int i = 0; i < 12; i++) {
+            double angle = start + i * Math.PI / 6;
+            int x = (int) Math.floor(near.x + Math.cos(angle) * SENT_FROM), z = (int) Math.floor(near.z + Math.sin(angle) * SENT_FROM);
+            if (!level.isLoaded(new BlockPos(x, 0, z))) continue;
+            int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+            int y = top - 3;
+            boolean deep = true;
+            for (int at = y - 1; at <= top; at++) deep &= level.getFluidState(new BlockPos(x, at, z)).is(FluidTags.WATER);
+            if (!deep) continue;
+            Scarback scarback = new Scarback(ModRegistry.SCARBACK.get(), level);
+            scarback.setPos(x + 0.5, y + 0.2, z + 0.5);
+            scarback.setYRot((float) Math.toDegrees(Math.atan2(near.z - z, near.x - x)) - 90);
+            level.addFreshEntity(scarback);
+            return scarback;
+        }
+        return null;
+    }
+
+    /** Whether a block of a raft can be chewed: a raft plank in its floor, at its edge, with nothing on it. */
+    static boolean bitable(RaftEntity raft, BlockPos local) {
+        if (local.getY() != 0 || !raft.blockAt(local).is(ModRegistry.RAFT_PLANK.get()) || !raft.blockAt(local.above()).isAir()) return false;
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            if (raft.blockAt(local.relative(side)).isAir()) return true;
+        }
+        return false;
+    }
+
+    private static BlockPos pickPlank(RaftEntity raft, RandomSource random) {
+        List<BlockPos> planks = new ArrayList<>();
+        for (BlockPos local : raft.grid().keySet()) {
+            if (bitable(raft, local)) planks.add(local.immutable());
+        }
+        return planks.isEmpty() ? null : planks.get(random.nextInt(planks.size()));
+    }
+
+    /** Breaks a chewed plank: it's gone (eaten), with no drop. */
+    static void breakPlank(ServerLevel level, RaftEntity raft, BlockPos local) {
+        ServerLevel hold = level.getServer().getLevel(Hold.HOLD);
+        if (hold != null) hold.removeBlock(raft.origin().offset(local), false);
+    }
+
+    /** The predators near a point (the in-game test). */
+    public static List<Scarback> near(ServerLevel level, Vec3 at, double range) {
+        return level.getEntitiesOfClass(Scarback.class, new AABB(at, at).inflate(range));
+    }
+}

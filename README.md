@@ -39,7 +39,8 @@ odd barrel full of supplies. A drifting raft overtakes them, and anything in its
 edge, look at a piece and right-click to pick it up (walking into it does nothing). The Driftwood Hook reaches further:
 craft it in the inventory's grid from scrap (top right), driftwood (bottom left) and kelp (the other two), right-click
 to throw it, and it catches whatever floats into it; right-click again to reel it in. Two driftwood make an oak plank,
-two and a plastic a raft plank, and scrap smelts into iron nuggets.
+two and a plastic a raft plank, and scrap smelts into iron nuggets. A Flotsam Net (four driftwood and five kelp) set on
+the raft's edge catches what drifts along it: right-click it to empty it.
 
 ## Crafting
 
@@ -47,6 +48,14 @@ Press R (or the crafting table button beside the inventory's recipe book) for th
 make from what you've picked up so far. Pick one to see what it needs and where it goes in a crafting grid, then press
 Craft (shift-click for as many as you can). Anything bigger than the inventory's 2×2 grid needs a crafting table within
 reach, on the raft or ashore. Green means you can make it now, gold that it needs a crafting table near.
+
+## The Scarback
+
+Something lives under the raft. Swim in deep water for long and it comes for you: never at once, but always in the end,
+and it doesn't stop until you're out of the water or eaten. Now and then it comes to chew a plank off the raft's edge
+(never the core). Hit it, best with a spear (two driftwood and a scrap make a copper spear), and it goes away for a
+while. Right-click a raft plank with scrap metal to bolt it over: it can't bite a reinforced plank. It doesn't come on
+Peaceful.
 
 ## Staying alive
 

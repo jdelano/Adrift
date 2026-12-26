@@ -182,6 +182,116 @@ save(from_rows([
     "...kk...........",
 ], {**WOOD, "m": 0x3a3d40, "M": 0x9aa0a5, "G": 0x56703a, "g": 0x3f552a}), "item/hook.png")
 
+# ---------------------------------------------------------------- the Scarback: its boxes, as client/ScarbackModel builds them
+
+def scarback():
+    """The predator's 128x128 texture, painted face by face onto the model's boxes (sizes and offsets as in
+    client/ScarbackModel): an olive-yellow back mottled dark, like a moray's, and scarred, sides fading to a cream belly,
+    yellow eyes, teeth, ragged fins. Light enough to show through the sea from the raft: a darker one vanishes in it."""
+    import random
+    rng = random.Random(7)
+    image = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    BACK, SIDE_TOP, SIDE_LOW, BELLY = 0x8a8a3e, 0x9a9748, 0xc4bc7c, 0xeee4b4
+    SCAR, SPOT, FIN, FIN_RAY = 0xf2e6d4, 0x3e3818, 0x5a5426, 0x7a7236
+    def mix(a, b, t):
+        return tuple(round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t) for s in (16, 8, 0))
+    def put(x, y, c):
+        image.putpixel((x, y), c if isinstance(c, tuple) and len(c) == 4 else (*c, 255) if isinstance(c, tuple) else rgb(c))
+    def rect(x0, y0, w, h, colour):
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                put(x, y, colour(x - x0, y - y0, w, h))
+    def back(x, y, w, h):
+        if rng.random() < 0.22:
+            return SPOT
+        return rgb(BACK) if rng.random() < 0.8 else mix(BACK, SIDE_TOP, 0.5)
+    def side(x, y, w, h):
+        t = y / max(1, h - 1)
+        c = mix(SIDE_TOP, SIDE_LOW, t * t)
+        if rng.random() < 0.16 and t < 0.7:
+            return SPOT
+        return c
+    def belly(x, y, w, h):
+        return mix(BELLY, SIDE_LOW, 0.15) if rng.random() < 0.2 else rgb(BELLY)
+    def box(u, v, w, h, d):
+        rect(u + d, v, w, d, back)                 # top
+        rect(u + d + w, v, w, d, belly)            # underside
+        rect(u, v + d, d, h, side)                 # one side
+        rect(u + d, v + d, w, h, side)             # front
+        rect(u + d + w, v + d, d, h, side)         # other side
+        rect(u + 2 * d + w, v + d, w, h, side)     # back end
+    def scars(u, v, w, d, count):
+        # Pale slashes across the top: old wounds.
+        for _ in range(count):
+            x, y = u + d + rng.randrange(w), v + rng.randrange(d)
+            for step in range(rng.randint(2, 4)):
+                if u + d <= x + step < u + d + w and v <= y + step < v + d:
+                    put(x + step, y + step, SCAR)
+    # Head (10x7x12 at 0,0) and jaw (9x3x11 at 0,19).
+    box(0, 0, 10, 7, 12)
+    scars(0, 0, 10, 12, 3)
+    rect(22, 0, 10, 12, lambda x, y, w, h: rgb(0x6e2a2a))      # the mouth's roof
+    for x in (13, 14, 19, 20):                                   # eyes, on the front
+        put(x, 13, 0xe8c840)
+    put(14, 14, 0xe8c840); put(19, 14, 0xe8c840)
+    put(13, 14, 0x111111); put(20, 14, 0x111111)
+    for x in range(12, 22, 2):                                   # upper teeth
+        put(x, 18, 0xf2eee0)
+    box(0, 19, 9, 3, 11)
+    rect(11, 19, 9, 11, lambda x, y, w, h: rgb(0x7a3030))       # the mouth's floor
+    for x in range(11, 20, 2):                                   # lower teeth
+        put(x, 30, 0xf2eee0)
+    # Body segments.
+    for (w, h), (u, v) in zip([(10, 9), (9, 8), (8, 7), (7, 6), (6, 5), (4, 4)], [(44, 0), (44, 21), (0, 41), (44, 41), (0, 60), (40, 60)]):
+        box(u, v, w, h, 12)
+        scars(u, v, w, 12, 4)
+    # Tail fin (0x8x10 at 88,0): both faces, ragged at the back.
+    for x0 in (88, 98):
+        for y in range(10, 18):
+            for x in range(10):
+                edge = 10 - abs(y - 13.5) * 0.9
+                if x < edge:
+                    put(x0 + x, y, FIN_RAY if (y - 10) % 3 == 0 else FIN)
+    # Dorsal fins (0x3x12 at 88,18): both faces, sawtoothed.
+    for x0 in (88, 100):
+        for x in range(12):
+            for y in range(3):
+                if y >= (x % 4) // 2:
+                    put(x0 + x, 30 + y, FIN if y else FIN_RAY)
+    return image
+
+save(scarback(), "entity/scarback.png")
+
+# ---------------------------------------------------------------- the reinforced raft plank's straps, and the flotsam net
+
+def straps():
+    """Iron straps bolted round a raft plank (drawn over its own spruce textures): two bands with rivets, clear between."""
+    image = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for band in (2, 11):
+        for y in (band, band + 1, band + 2):
+            for x in range(16):
+                shade = 0x5b6066 if y == band + 2 else 0x7d848b if y == band else 0x6b7178
+                image.putpixel((x, y), rgb(shade))
+        for x in (2, 7, 13):
+            image.putpixel((x, band + 1), rgb(0xb8bec4))
+    return image
+
+save(straps(), "block/reinforced_straps.png")
+
+def net():
+    """A net of kelp cord on a driftwood frame: a light wooden border, a diamond mesh, holes you can see through."""
+    image = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for i in range(16):
+        for (x, y) in ((i, 0), (i, 15), (0, i), (15, i)):
+            image.putpixel((x, y), rgb(0xb7ad94 if (x + y) % 3 else 0x8f866f))
+    for y in range(1, 15):
+        for x in range(1, 15):
+            if (x + y) % 4 == 0 or (x - y) % 4 == 0:
+                image.putpixel((x, y), rgb(0x55693a if (x * 7 + y) % 5 else 0x3e5129))
+    return image
+
+save(net(), "block/flotsam_net.png")
+
 # ---------------------------------------------------------------- the anchor: a winch drum on an iron-bound block
 
 WOOD = (0x5a3d22, 0x4a3019)

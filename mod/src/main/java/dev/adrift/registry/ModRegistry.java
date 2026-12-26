@@ -7,6 +7,9 @@ import dev.adrift.raft.HelmBlock;
 import com.mojang.serialization.MapCodec;
 import dev.adrift.compat.RemoveModItems;
 import dev.adrift.flotsam.FlotsamEntity;
+import dev.adrift.flotsam.FlotsamNetBlock;
+import dev.adrift.flotsam.FlotsamNetBlockEntity;
+import dev.adrift.flotsam.ScrapItem;
 import dev.adrift.flotsam.HookEntity;
 import dev.adrift.flotsam.HookItem;
 import dev.adrift.world.IslandPiece;
@@ -72,6 +75,8 @@ public final class ModRegistry {
     public static final DeferredHolder<StructurePieceType, StructurePieceType> ISLAND_PIECE = STRUCTURE_PIECES.register("island",
             () -> (StructurePieceType.ContextlessType) IslandPiece::new);
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Adrift.MODID);
+    public static final DeferredRegister<net.minecraft.world.level.block.entity.BlockEntityType<?>> BLOCK_ENTITY_TYPES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Adrift.MODID);
 
     /** The raft's floor: placed straight onto the water, like a lily pad. */
     public static final DeferredBlock<Block> RAFT_PLANK = BLOCKS.registerSimpleBlock("raft_plank", () -> BlockBehaviour.Properties.of()
@@ -79,6 +84,14 @@ public final class ModRegistry {
     /** The raft's 3x3 heart, which every raft starts as: nothing can break it, the predator included. */
     public static final DeferredBlock<Block> RAFT_CORE = BLOCKS.registerSimpleBlock("raft_core", () -> BlockBehaviour.Properties.of()
             .mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noLootTable());
+    /** A raft plank bolted over with scrap metal (see {@link ScrapItem}): the predator can't bite through it. Breaks back into its plank and scrap. */
+    public static final DeferredBlock<Block> REINFORCED_RAFT_PLANK = BLOCKS.registerSimpleBlock("reinforced_raft_plank", () -> BlockBehaviour.Properties.of()
+            .mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.5F, 6.0F).sound(SoundType.WOOD));
+    /** Catches the flotsam drifting along the raft's edge (see {@link FlotsamNetBlock}). */
+    public static final DeferredBlock<FlotsamNetBlock> FLOTSAM_NET = BLOCKS.registerBlock("flotsam_net", FlotsamNetBlock::new, () -> BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_GREEN).strength(0.8F).sound(SoundType.WOOL).noOcclusion().ignitedByLava());
+    public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<FlotsamNetBlockEntity>> FLOTSAM_NET_ENTITY =
+            BLOCK_ENTITY_TYPES.register("flotsam_net", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(FlotsamNetBlockEntity::new, FLOTSAM_NET.get()));
     /** Where a player takes the wheel and steers the raft. */
     public static final DeferredBlock<HelmBlock> HELM = BLOCKS.registerBlock("helm", HelmBlock::new, () -> BlockBehaviour.Properties.of()
             .mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava());
@@ -127,7 +140,9 @@ public final class ModRegistry {
     // Flotsam (flotsam/): what drifts past the raft, and the hook to catch it with.
     public static final DeferredItem<Item> DRIFTWOOD = ITEMS.registerSimpleItem("driftwood");
     public static final DeferredItem<Item> PLASTIC = ITEMS.registerSimpleItem("plastic");
-    public static final DeferredItem<Item> SCRAP = ITEMS.registerSimpleItem("scrap");
+    public static final DeferredItem<ScrapItem> SCRAP = ITEMS.registerItem("scrap", ScrapItem::new);
+    public static final DeferredItem<BlockItem> REINFORCED_RAFT_PLANK_ITEM = ITEMS.registerSimpleBlockItem(REINFORCED_RAFT_PLANK);
+    public static final DeferredItem<BlockItem> FLOTSAM_NET_ITEM = ITEMS.registerSimpleBlockItem(FLOTSAM_NET);
     public static final DeferredItem<HookItem> HOOK_ITEM = ITEMS.registerItem("hook", HookItem::new, () -> new Item.Properties().durability(128));
 
     /** A player's thirst, 0 to {@link Survival#MAX_THIRST}, sent to their client for the thirst bar. */
@@ -139,6 +154,8 @@ public final class ModRegistry {
     /** Whether a player has been given the story book (once, on their first join; kept through death). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> GOT_STORY_BOOK = ATTACHMENTS.register("got_story_book", () -> AttachmentType
             .builder(() -> false).serialize(Codec.BOOL.fieldOf("given")).copyOnDeath().build());
+    /** Eaten by the predator (see {@link dev.adrift.predator.Scarback}). Bypasses armour: no armour makes a long swim safe. */
+    public static final ResourceKey<DamageType> EATEN = ResourceKey.create(Registries.DAMAGE_TYPE, Adrift.id("eaten"));
     /** Dying of thirst. */
     public static final ResourceKey<DamageType> DEHYDRATION = ResourceKey.create(Registries.DAMAGE_TYPE, Adrift.id("dehydration"));
 
@@ -156,6 +173,10 @@ public final class ModRegistry {
             HookEntity::new, MobCategory.MISC, builder -> builder.sized(0.25F, 0.25F).noSummon().noLootTable().fireImmune()
                     .clientTrackingRange(8).updateInterval(1));
 
+    /** The predator (see {@link dev.adrift.predator.Scarback}). Never spawned by the world: {@link dev.adrift.predator.Predator} sends it. */
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.adrift.predator.Scarback>> SCARBACK = ENTITIES.registerEntityType("scarback",
+            dev.adrift.predator.Scarback::new, MobCategory.MONSTER, builder -> builder.sized(1.4F, 0.9F).clientTrackingRange(10));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.adrift"))
             .icon(() -> HELM_ITEM.get().getDefaultInstance())
@@ -172,6 +193,9 @@ public final class ModRegistry {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
+        BLOCK_ENTITY_TYPES.register(modBus);
+        modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) ->
+                event.put(SCARBACK.get(), dev.adrift.predator.Scarback.createAttributes().build()));
         TABS.register(modBus);
         FLUID_TYPES.register(modBus);
         FLUIDS.register(modBus);

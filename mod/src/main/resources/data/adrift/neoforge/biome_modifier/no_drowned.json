@@ -1,0 +1,5 @@
+{
+  "type": "neoforge:remove_spawns",
+  "biomes": "#adrift:ocean_world",
+  "entity_types": "minecraft:drowned"
+}

@@ -82,7 +82,8 @@ Ideas, all ours: a **long, scarred eel** that coils around the raft; a **barnacl
 edge at night; a **school of biters** that swarm in a storm. It should be scary but beatable for kids, and it might
 have a name the boys pick.
 
-**Decide:** the creature, and its name.
+**Decide:** the creature, and its name. Built meanwhile: the scarred eel, called the Scarback for now (see "The
+predator" below).
 
 ### 4. How hard
 
@@ -97,10 +98,12 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
 ## The world
 
 - **Ocean, all the way down (built; John's call).** Adrift's world type, the default for new worlds (it replaces
-  Minecraft's "Default", and is called Ocean on the world type button): water from the surface down to a seafloor
-  whose depth varies, from a few deep trenches near the bedrock to banks 40 blocks under, of sand, gravel and clay. Its
-  oceans are warm, lukewarm, temperate and cold, with their kelp, seagrass and reefs; no frozen ones, whose icebergs
-  would trap a raft. (`tools/ocean_world.py` writes it.)
+  Minecraft's "Default", and is called Ocean on the world type button): water from the surface down to a seafloor whose
+  depth varies, from a few deep trenches near the bedrock to banks 40 blocks under, of sand, gravel and clay. Its oceans
+  are warm, lukewarm, temperate and cold, with their kelp, seagrass and reefs; no frozen ones, whose icebergs would trap
+  a raft. No drowned spawn in them (my call while John was away, easy to undo: the sea's danger is Adrift's own
+  predator, and on Easy and up a drowned's trident killed the test player on the raft). (`tools/ocean_world.py` writes
+  it.)
 - **Islands (built; John's call):** very small (6 to 14 blocks across the long way), far apart (about one in every 320
   by 320 blocks), and convex at every height: shaped on an ellipse, a grassy dome with a sand beach level with the
   water, a shallow shelf of sand and clay, and a steep slope to the seafloor, so there's no bay or hook for a raft to
@@ -142,8 +145,11 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
    then, a bottle of seawater boiled on a campfire or in a furnace comes out fresh.
 6. **Food:** a fishing line, then a grill. Seaweed and floating coconuts are the first snacks.
 7. **The first bite:** the predator shows up and chews an edge plank. A spear made from driftwood and scrap drives it
-   off; reinforced planks keep it from biting through.
-8. **Nets:** a net on the raft's edge catches flotsam while you're busy.
+   off; reinforced planks keep it from biting through. Built: the predator (see "The predator" below), and the spear (a
+   copper spear from driftwood and scrap); and reinforced planks (scrap on a raft plank).
+8. **Nets:** a net on the raft's edge catches flotsam while you're busy. Built: the Flotsam Net (four driftwood and
+   five kelp), set on a raft's edge, catches what drifts along that edge into its nine slots; barrels are too big for
+   it.
 9. **The first island** comes into view once the raft can be steered out of the drift lane: land, for the first time.
 
 ## Surviving
@@ -322,7 +328,11 @@ on the raft and gives the things back (with `--pack`, which loads Corail Tombsto
 drifting raft's way and checks it slides past the edge without ever going in, picks one up by hand and opens a barrel,
 throws the hook, puts a piece by it and reels it in with its catch, checks flotsam is set afloat round the raft, crafts
 in the crafting picker (the hook and a crafting table from the inventory; a chest refused with no table near, then made
-once the crafted table is placed on the raft; sticks shift-clicked, as many as can be), drifts the raft into an island
+once the crafted table is placed on the raft; sticks shift-clicked, as many as can be), swims (the predator isn't there
+in the first seconds, then comes and bites; climbing back on the raft ends the hunt; staying in, the swimmer is eaten
+and respawns on the raft; a spear stab drives it off), sends the predator to the raft and checks it chews through an
+edge plank but not the core, lashes a plank where that one was and bolts it over with scrap and checks the next visit
+leaves it be, sets a flotsam net on it and checks it catches a piece floated beside it, drifts the raft into an island
 and checks it flows round, and logs and screenshots each step. Flotsam is off until its steps (`/adrifttest flotsam
 off`), so no stray piece takes the test's clicks. With `--pack`, every mod in the pack loads too (`tools/pack_mods.py`).
 
@@ -348,6 +358,10 @@ Built in `mod/src/main/java/dev/adrift/flotsam/` (milestone 3):
   comes within 1.25 blocks. Right-click again reels it in with its catch, which goes to the thrower; past 24 blocks it
   reels in by itself, landed on a raft it comes straight back, and it lets go if its thrower puts it away. It lasts 128
   throws, and isn't saved.
+- **Nets** (`FlotsamNetBlock`, its block entity a dispenser's nine slots and screen): a Flotsam Net (four driftwood and
+  five kelp) set on the raft catches any piece that drifts within a block of it, sideways: set at the edge, it catches
+  what slides along that edge, while the crew's busy. What doesn't fit stays afloat; barrels are too big for it (hook
+  those). On a raft it sits in the hold like any block; right-click to empty it.
 - **Recipes:** two driftwood make an oak plank, two and a plastic a raft plank, and scrap smelts into two iron nuggets.
   Until the crafting picker, the recipe book shows each Adrift recipe once one of its ingredients has been picked up
   (`data/adrift/advancement/recipes/`).
@@ -381,6 +395,35 @@ players pick what they want to make until they've learned the recipes.
 recipe with no unlock never shows there (JEI, in the pack, still lists every recipe). JEI binds R too, but only over a
 screen, so the two don't clash. Only Minecraft's crafting table counts as a table.
 
+### The predator
+
+Built in `mod/src/main/java/dev/adrift/predator/` (milestone 5): the **Scarback**, a long, scarred eel about six blocks
+long, olive-yellow and mottled like a moray so it shows through the sea from the raft (DESIGN's first idea; the name is
+a placeholder for the boys to change; the creature's art is `client/ScarbackModel`, a chain of segments that swings like
+an eel's, and its texture is drawn by `tools/textures.py`). Not on Peaceful.
+
+- **Swimmers** (`Predator`, John's call): a player in deep water (4 blocks or more from surface to floor, so diving to
+  the seabed is no hiding place, and wading on an island's shelf is safe), off the raft, is always hunted in the end and
+  never right away: after 15 to 45 seconds of swimming one is sent from about 22 blocks off. It closes in, circles a
+  moment, then lunges and bites (2.5 hearts, through armour), again every second and a half or so, until the swimmer is
+  eaten ("was eaten by Scarback"), climbs out (on the raft or ashore, and stays out a few seconds), or hits it. A dip
+  out of the water doesn't reset the clock; ten seconds out does. Driven off, another comes after a fresh wait if
+  they're still swimming.
+- **Rafts:** a raft with a player near is visited about 10 minutes in, then every 7 or so (give or take a third): it
+  swims to an edge raft plank with nothing on it and chews it for 12 seconds until it breaks (eaten, no drop), unless
+  someone hits it. The core can't be bitten (John's call), so a raft that's only its core is circled a while and left.
+  It passes under a raft, not through or against it.
+- **Reinforced planks** (`flotsam/ScrapItem`): scrap metal used on a raft plank bolts it over (one scrap), into a
+  reinforced raft plank the predator can't bite; broken, it gives back its plank and the scrap.
+- **Driving it off:** any hit from a player sends it away (it leaves and is gone), so a spear's reach keeps you out of
+  its bite. Minecraft 26.1's spears stab where you look, from about 2 blocks to 4.5; a copper spear is crafted from two
+  driftwood and a scrap (`data/adrift/recipe/copper_spear_from_scrap.json`, the "spear made from driftwood and scrap"),
+  and the wooden spear from planks and sticks as in Minecraft.
+
+**Known gaps:** it bites only a plank with nothing on it (so a plank under a chest is safe for now); it has no sounds of
+its own (Minecraft's guardian, evoker fangs and zombie door sounds stand in); one predator per swimmer and per raft
+visit.
+
 ## Milestones
 
 1. **The sailing raft prototype.** Built: a raft that's always a ship, its blocks in the hold where machines work, which
@@ -390,7 +433,8 @@ screen, so the two don't clash. Only Minecraft's crafting table counts as a tabl
    islands, flotsam and the hook, the crafting picker, the story book (a draft).
 4. **Staying alive:** water, the still, food, thirst. Started: thirst, salt and fresh water, faster hunger, healing
    from rest, bandages and sleep.
-5. **The predator.**
+5. **The predator.** Built: the Scarback hunts swimmers and chews edge planks; a hit drives it off. Reinforced planks
+   it can't bite. Next: its own sounds.
 6. **Islands, reefs and wrecks.**
 7. **Sailing for real:** sails and engines that set the top speed (the anchor and the current are built), rafts that
    rock in a storm, and the hold copying the ocean around the raft (water under the floor) for pumps and nets.
