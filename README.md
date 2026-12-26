@@ -28,6 +28,7 @@ same version.
 
 | Version | Minecraft | NeoForge | What's new | Pack | Companion mod |
 |---|---|---|---|---|---|
+| 0.4.0 | 26.1.2 | 26.1.2.130 | The crafting picker: press R (or the button by the inventory's recipe book) to pick what to make from what you've found | [Adrift-0.4.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.4.0.zip) | [adrift-0.4.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.4.0.jar) |
 | 0.3.0 | 26.1.2 | 26.1.2.130 | Flotsam drifts past the raft (driftwood, plastic, scrap, kelp, food, barrels), picked up with right-click; the craftable Driftwood Hook catches pieces further off | [Adrift-0.3.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.3.0.zip) | [adrift-0.3.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.3.0.jar) |
 | 0.2.0 | 26.1.2 | 26.1.2.130 | The ocean world: water to the seafloor and small convex islands, none in the drift lane; rafts slide round islands; the raft sits at the waterline so swimmers can climb on. Start a new world | [Adrift-0.2.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.2.0.zip) | [adrift-0.2.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.2.0.jar) |
 | 0.1.3 | 26.1.2 | 26.1.2.130 | The raft launches on the open sea nearest the world's spawn, and nobody spawns inside bedrock any more | [Adrift-0.1.3.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.1.3.zip) | [adrift-0.1.3.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.1.3.jar) |
