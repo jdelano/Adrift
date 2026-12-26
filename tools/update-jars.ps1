@@ -117,7 +117,8 @@
         return 'last played ' + [IO.File]::GetLastWriteTime($log).ToString('yyyy-MM-dd HH:mm')
     }
 
-    # The pack's mods folder: that of the CurseForge profile that has Adrift's companion mod in it. Looks again every time, as
+    # The pack's mods folder: that of the CurseForge profile that has Adrift's companion mod in it, or its loading art
+    # (the pack's zip doesn't carry the jar, so a profile just imported has only the art). Looks again every time, as
     # a new install of the pack is a new profile beside the old one. Asks if there's none, or more than one. The folder
     # used last time only says where else to look, for a CurseForge that keeps its profiles somewhere unusual.
     function Find-ModsFolder {
@@ -131,7 +132,9 @@
             if (-not $instances -or -not [IO.Directory]::Exists($instances)) { continue }
             foreach ($pack in [IO.Directory]::GetDirectories($instances)) {
                 $folder = [IO.Path]::Combine($pack, 'mods')
-                if ([IO.Directory]::Exists($folder) -and (Get-Installed $folder $mods[2]).Count -gt 0 -and $found -notcontains $folder) { $found += $folder }
+                $art = [IO.Path]::Combine($pack, 'config', 'fml', 'adrift-loading.png')
+                $isAdrift = (Get-Installed $folder $mods[2]).Count -gt 0 -or [IO.File]::Exists($art)
+                if ([IO.Directory]::Exists($folder) -and $isAdrift -and $found -notcontains $folder) { $found += $folder }
             }
         }
         if ($found.Count -eq 0 -and $known) { return $known }

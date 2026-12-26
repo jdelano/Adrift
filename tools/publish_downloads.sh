@@ -8,8 +8,8 @@
 # pushed. A version already on the branch is never overwritten. Your working tree is left alone: the branch is checked
 # out in a temporary git worktree. Lines in $RELEASE_COMMIT_TRAILER, if set, end the commit message.
 #
-# The zip is what the CurseForge app imports (Create Custom Profile, then Import); update-profile.sh and
-# tools/update-jars.ps1 take the newest jar from the branch.
+# The zip is what the CurseForge app imports (Create Custom Profile, then Import). It doesn't carry the jar (see
+# tools/pack_zip.py for why): update-profile.sh and tools/update-jars.ps1 take the newest jar from the branch.
 set -euo pipefail
 
 notes="${1:-}"
@@ -62,11 +62,12 @@ if [[ -f "$worktree/$jar_name" || -f "$worktree/$zip_name" ]]; then
     exit 1
 fi
 cp "$jar" "$worktree/$jar_name"
-python3 -I tools/pack_zip.py "$jar" "$worktree/$zip_name"
+python3 -I tools/pack_zip.py "$worktree/$zip_name"
 
 readme="$worktree/README.md"
-if [[ ! -f "$readme" ]]; then
-    cat > "$readme" <<'EOF'
+# The instructions are rewritten every time, so they stay current; the versions table below them is kept.
+rows="$(awk 'seen && /^\|/ { print } /^\|---/ { seen = 1 }' "$readme" 2>/dev/null || true)"
+cat > "$readme" <<'EOF'
 # Adrift downloads
 
 Ready-to-use files of [Adrift](https://github.com/jdelano/adrift), an ocean-survival modpack for Minecraft. This
@@ -74,32 +75,33 @@ branch holds only the downloads: the pack and its companion mod's source are on 
 
 ## Installing the pack
 
-1. Click the newest **zip** in the table below (the top row), and download it.
+1. In the top row of the table below, download both the **zip** (the pack) and the **jar** (its companion mod).
 2. In the CurseForge app, choose **Create Custom Profile**, then **Import**, and pick the zip. CurseForge downloads
    the pack's mods and sets up Minecraft and NeoForge.
-3. Play from that profile.
+3. Put the jar in the new profile's `mods` folder (the profile's **...** menu, then **Open Folder**), then play.
 
-After that, there's no need to import again for each new version: on a computer with the repository,
-`./update-profile.sh` brings the profile up to date; on the other players' Windows PCs, the **Update Adrift** icon
-does it (see the repository's README).
+On a computer with the repository, `./update-profile.sh` does step 3, and on the other players' Windows PCs the
+PowerShell line in the repository's README does it. After that, there's no need to import again for each new
+version: `./update-profile.sh` or the **Update Adrift** icon brings the profile up to date.
+
+The jar is a separate download because Windows Defender flags a zip that carries it (as `Trojan:Script/Wacatac.H!ml`,
+a machine-learning guess about a file nobody else has downloaded yet), though neither the zip nor the jar on its own is
+flagged.
 
 ## Just the companion mod
 
-The jar is the pack's companion mod alone, for a profile that has the pack already: put it in the profile's `mods`
-folder (the profile's **...** menu, then **Open Folder**) and delete any older `adrift-*.jar` there. With two copies
-the game won't start. Everyone who plays together, the host included, needs the same version.
+To update the companion mod alone, put the newest jar in the profile's `mods` folder and delete any older
+`adrift-*.jar` there. With two copies the game won't start. Everyone who plays together, the host included, needs the
+same version.
 
 ## Versions
 
 | Version | Minecraft | NeoForge | What's new | Pack | Companion mod |
 |---|---|---|---|---|---|
 EOF
-fi
-
 row="| ${version} | ${mc} | ${neo} | ${notes} | [${zip_name}](https://github.com/jdelano/adrift/raw/downloads/${zip_name}) | [${jar_name}](https://github.com/jdelano/adrift/raw/downloads/${jar_name}) |"
-# Newest first: the new row goes right under the table's header.
-awk -v row="$row" '{ print } /^\|---/ && !done { print row; done = 1 }' "$readme" > "$readme.new"
-mv "$readme.new" "$readme"
+# Newest first.
+{ echo "$row"; [[ -z "$rows" ]] || echo "$rows"; } >> "$readme"
 
 git -C "$worktree" add "$jar_name" "$zip_name" README.md
 message=(-m "Adrift ${version} for Minecraft ${mc}" -m "$notes")

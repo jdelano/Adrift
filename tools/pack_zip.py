@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Builds the pack's CurseForge zip, the file the CurseForge app imports (Create Custom Profile, then Import), as
-`packwiz curseforge export` would, with the companion mod's jar added:
+`packwiz curseforge export` would:
 
     manifest.json      Minecraft and NeoForge versions, and every mod and shader pack by its CurseForge project and file
     modlist.html       the same list, as links
     overrides/...      the pack's own files (config/ and the rest: every file in index.toml that isn't a .pw.toml)
-    overrides/mods/    the companion mod's jar, which isn't on CurseForge
 
-    python3 -I tools/pack_zip.py <companion mod jar> <zip to write>
+    python3 -I tools/pack_zip.py <zip to write>
+
+The companion mod's jar isn't in it: Windows Defender flags a zip that carries it (as Trojan:Script/Wacatac.H!ml, a
+machine-learning guess about a new file nobody else has), though neither the jar nor the zip without it is flagged. The
+jar is a download of its own, beside the zip on the downloads branch, which update-profile.sh and tools/update-jars.ps1
+put in the profile.
 
 tools/publish_downloads.sh calls it. Refresh index.toml first (tools/refresh_index.py): the zip takes what it lists.
 """
@@ -22,9 +26,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) != 2:
         sys.exit(__doc__)
-    jar, out = Path(sys.argv[1]), Path(sys.argv[2])
+    out = Path(sys.argv[1])
     pack = tomllib.loads((ROOT / "pack.toml").read_text())
     index = tomllib.loads((ROOT / "index.toml").read_text())
     files, links, overrides = [], [], []
@@ -60,8 +64,7 @@ def main():
         z.writestr("modlist.html", "<ul>\n" + "\n".join(links) + "\n</ul>\n")
         for name in overrides:
             z.write(ROOT / name, f"overrides/{name}")
-        z.write(jar, f"overrides/mods/{jar.name}")
-    print(f"{out.name}: {len(files)} mods and shader packs from CurseForge, {len(overrides)} pack files, and {jar.name}")
+    print(f"{out.name}: {len(files)} mods and shader packs from CurseForge, and {len(overrides)} pack files")
 
 
 if __name__ == "__main__":

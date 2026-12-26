@@ -37,9 +37,12 @@ until you raise it again: go ashore and it'll be waiting.
 
 ## Installing
 
-Download the newest zip from the [`downloads` branch](https://github.com/jdelano/adrift/tree/downloads), and in the
-CurseForge app choose **Create Custom Profile**, then **Import**, and pick it. CurseForge fetches the mods and sets up
-Minecraft and NeoForge; the zip carries the companion mod and the pack's settings.
+From the [`downloads` branch](https://github.com/jdelano/adrift/tree/downloads), download the newest zip (the pack)
+and jar (its companion mod). In the CurseForge app, choose **Create Custom Profile**, then **Import**, and pick the zip:
+CurseForge fetches the mods and sets up Minecraft and NeoForge, and the zip brings the pack's settings and art. Then put
+the jar in the new profile's `mods` folder (or run `./update-profile.sh`, or on the other players' PCs the PowerShell
+line below, which do it). The jar isn't in the zip because Windows Defender flags a zip that carries it (as
+`Trojan:Script/Wacatac.H!ml`, a guess about a file nobody else has), though neither the zip nor the jar alone is.
 
 ## Keeping a profile up to date
 
@@ -56,10 +59,11 @@ newer than the last CurseForge release gets in). It keeps those branches in `~/.
 mods and shader packs that changed (from CurseForge's download server, checking each file's hash), moves mods that left
 the pack, and older copies of the three mods above, into the profile's `mods-removed/` folder, and copies the pack's
 settings and pictures (`config/`). A setting you changed in game stays until the pack changes that same file. Mods you
-disabled in CurseForge stay disabled. It finds the profile by the companion mod in it, whatever the profile is called,
-asks which one if you have several, and says which one it's updating. You can also give the profile's folder as an
-argument; see `./update-profile.sh --help`. When `pack.toml` changes the Minecraft or NeoForge version, import the new
-zip instead: the script warns you. On Windows, run it in Git Bash.
+disabled in CurseForge stay disabled. It finds the profile by the companion mod in it (or by the pack's loading art, in
+a profile just imported), whatever the profile is called, asks which one if you have several, and says which one it's
+updating. You can also give the profile's folder as an argument; see `./update-profile.sh --help`. When `pack.toml`
+changes the Minecraft or NeoForge version, import the new zip instead: the script warns you. On Windows, run it in Git
+Bash.
 
 ## Updating the other players' PCs
 

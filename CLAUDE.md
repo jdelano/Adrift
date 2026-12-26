@@ -31,8 +31,9 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   <report.json>` and `tools/raft_test.sh --pack` (the in-game test with every mod in the pack loaded).
 - Releasing: bump the version with `python3 tools/set_version.py X.Y.Z` (it sets the pack's and the companion mod's),
   commit, then `tools/publish_downloads.sh "what's new"`, which puts `Adrift-X.Y.Z.zip` (the CurseForge import) and
-  `adrift-X.Y.Z.jar` on the `downloads` branch. `update-profile.sh` (the repository's root) and `tools/update-jars.ps1`
-  (the players' Windows updater) take the newest jars from there and from Iron Vault's and Storms' `downloads` branches:
-  keep them working when the pack's layout changes.
+  `adrift-X.Y.Z.jar` on the `downloads` branch. Keep the jar out of the zip: Windows Defender flags the two together
+  (`Trojan:Script/Wacatac.H!ml`), though neither alone. `update-profile.sh` (the repository's root) and
+  `tools/update-jars.ps1` (the players' Windows updater) take the newest jars from there and from Iron Vault's and
+  Storms' `downloads` branches: keep them working when the pack's layout changes.
 - The key art (`config/fml/adrift-loading.png`) is used by NeoForge's loading screen theme, every FancyMenu layout, and
   the companion mod's scaled copy and the updater's desktop icon: when it changes, run `python3 tools/menu_art.py`.

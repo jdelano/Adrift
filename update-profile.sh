@@ -4,8 +4,9 @@
 #
 #   ./update-profile.sh [--no-pull] [--no-build] [profile folder]
 #
-# With no folder given, it looks through CurseForge's profiles for ones with Adrift's companion mod, whatever
-# they're called, and asks which to update if there's more than one. They're in
+# With no folder given, it looks through CurseForge's profiles for Adrift's (by its companion mod, or by its loading
+# art for one just imported, which hasn't the mod yet), whatever they're called, and asks which to update if there's
+# more than one. They're in
 # ~/Documents/curseforge/minecraft/Instances, or on Windows (run it in Git Bash) in
 # ~/curseforge/minecraft/Instances.
 # Close the game first. The script:
@@ -78,11 +79,13 @@ for arg in "$@"; do
 done
 if [ -z "$profile" ]; then
     # CurseForge keeps profiles under Documents on a Mac and directly under the home folder on Windows. A second
-    # install of the pack gets a folder of another name, so go by the companion mod's jar, not the folder's name.
+    # install of the pack gets a folder of another name, so go by the companion mod's jar, not the folder's name, or
+    # by the pack's loading art: the pack's zip doesn't carry the jar (tools/pack_zip.py), so a profile just
+    # imported has only the art.
     profiles=() count=0
     for dir in "$HOME/Documents/curseforge/minecraft/Instances"/*/ "$HOME/curseforge/minecraft/Instances"/*/; do
         dir=${dir%/}
-        for jar in "$dir"/mods/adrift-*.jar "$dir"/mods/adrift-*.jar.disabled; do
+        for jar in "$dir"/mods/adrift-*.jar "$dir"/mods/adrift-*.jar.disabled "$dir"/config/fml/adrift-loading.png; do
             if [ -e "$jar" ]; then
                 profiles[count]=$dir
                 count=$((count + 1))
