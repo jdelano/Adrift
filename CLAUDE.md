@@ -15,7 +15,9 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   drifts with the anchor up and holds still with it down, salt water makes thirst worse and fresh water quenches it, a
   bottle dipped in the sea holds salt water, a full stomach doesn't heal and a kelp bandage does, a player who dies
   finds their grave on the raft and gets their things back from it (with `--pack`, which loads Corail Tombstone), and
-  the server logs no "moved wrongly" or kicks.
+  the server logs no "moved wrongly" or kicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in Minecraft's
+  default world (`ADRIFT_TEST_SEED` picks the seed), where the raft has to find the sea: run it after changing how the
+  raft launches or players board.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.

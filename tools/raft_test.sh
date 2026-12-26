@@ -3,6 +3,8 @@
 # (mod/src/main/java/dev/adrift/client/RaftTestDriver.java) joins onto the raft's core, builds on it, sails with a
 # furnace smelting, steers from the helm, and breaks blocks. Needs JAVA_HOME set to a JDK 25 and xvfb-run.
 #
+# With ADRIFT_TEST_WORLD=normal, the world is Minecraft's default one (random seed, or ADRIFT_TEST_SEED), where the
+# spawn is usually on land, in place of the flat ocean: the raft must find the sea, and the player must board it.
 # With --pack, the pack's own mods (tools/pack_mods.py) load alongside the companion mod; without, they're cleared.
 #
 # Logs go to mod/build/raft-test/ (grep the client's for "[adrift-test]"), screenshots to mod/run/screenshots/adrift_*.
@@ -28,13 +30,19 @@ online-mode=false
 allow-flight=false
 spawn-protection=0
 level-name=world
-level-type=minecraft\:flat
-generator-settings={"layers"\:[{"block"\:"minecraft\:bedrock","height"\:1},{"block"\:"minecraft\:sand","height"\:3},{"block"\:"minecraft\:water","height"\:20}],"biome"\:"minecraft\:ocean"}
-generate-structures=false
 spawn-monsters=false
 difficulty=peaceful
 view-distance=8
 PROPS
+if [ "${ADRIFT_TEST_WORLD:-flat}" = normal ]; then
+    printf 'level-type=minecraft\\:normal\ngenerate-structures=true\nlevel-seed=%s\n' "${ADRIFT_TEST_SEED:-}" >> run-server/server.properties
+else
+    cat >> run-server/server.properties <<'PROPS'
+level-type=minecraft\:flat
+generator-settings={"layers"\:[{"block"\:"minecraft\:bedrock","height"\:1},{"block"\:"minecraft\:sand","height"\:3},{"block"\:"minecraft\:water","height"\:20}],"biome"\:"minecraft\:ocean"}
+generate-structures=false
+PROPS
+fi
 echo '[{"uuid":"380df991-f603-344c-a090-369bad2a924a","name":"Dev","level":4,"bypassesPlayerLimit":false}]' > run-server/ops.json
 [ -f run/options.txt ] || printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\njoinedFirstServer:true\npauseOnLostFocus:false\ntutorialStep:none\nguiScale:2\nrenderDistance:8\n' > run/options.txt
 
@@ -54,6 +62,7 @@ ADRIFT_TEST=1 timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runCl
 echo "client exited with $?"
 stop_server
 
+grep -h "Launched the first raft\|Found no open sea" "$LOGS/server-world.log" "$LOGS/server.log" | sed 's/.*\]: //'
 grep "\[adrift-test\]" "$LOGS/client.log" | sed 's/.*\[adrift-test\] //'
 grep "\[CHAT\].*block data" "$LOGS/client.log" | sed 's/.*\[CHAT\] /the furnace in the hold after the voyage: /'
 grep "\[CHAT\].*\(health \|natural_health\)" "$LOGS/client.log" | sed "s/.*\[CHAT\] /chat: /"

@@ -1,5 +1,11 @@
 package dev.adrift.hold;
 
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.LevelData;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.adrift.Adrift;
@@ -156,21 +162,78 @@ public final class RaftWorld extends SavedData {
         // Health comes back slowly on its own in Adrift, not from a full stomach (see survival/Survival).
         ocean.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.NATURAL_HEALTH_REGENERATION, false, server);
         BlockPos spawn = ocean.getRespawnData().pos();
-        int surface = ocean.getMinY();
-        for (int y = ocean.getMaxY(); y > ocean.getMinY(); y--) {
-            if (!ocean.getFluidState(new BlockPos(spawn.getX(), y, spawn.getZ())).isEmpty()) {
-                surface = y;
-                break;
-            }
+        BlockPos water = openSea(ocean, spawn);
+        BlockPos at;
+        if (water != null) {
+            at = water.above();
+        } else {
+            // No open sea near: the raft sits on the land at spawn, where at least nobody is put inside the ground.
+            ocean.getChunk(spawn);
+            at = new BlockPos(spawn.getX(), ocean.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX(), spawn.getZ()), spawn.getZ());
+            Adrift.LOGGER.warn("Found no open sea within {} blocks of the world's spawn: the first raft is on land", SEA_SEARCH);
         }
-        ocean.getChunk(spawn.getX() >> 4, spawn.getZ() >> 4);
         RaftEntity ship = new RaftEntity(ModRegistry.RAFT.get(), ocean);
         ship.setRaft(0);
-        ship.snapTo(spawn.getX() + 0.5, surface + 1, spawn.getZ() + 0.5, 0, 0);
+        ship.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
         ocean.addFreshEntity(ship);
+        // New players' worlds load around the raft, not the land the world chose for its spawn.
+        ocean.setRespawnData(LevelData.RespawnData.of(ocean.dimension(), at, 0, 0));
         rafts.add(new Raft(0, ship.position()));
         setDirty();
-        Adrift.LOGGER.info("Launched the first raft at {}", ship.position());
+        Adrift.LOGGER.info("Launched the first raft at {}, {} blocks from the world's spawn, on {}", ship.position(),
+                (int) Math.sqrt(at.distSqr(spawn.atY(at.getY()))), ocean.getBlockState(at.below()));
+    }
+
+    /** How far from the world's spawn to look for open sea to launch the first raft on, in blocks. */
+    private static final int SEA_SEARCH = 6400;
+
+    /**
+     * The top water block of open sea nearest to {@code near}: the spot itself if it's open sea, else the nearest
+     * ocean on the world's biome map (which generates no chunks), searched there for open water. Null if none.
+     */
+    static BlockPos openSea(ServerLevel level, BlockPos near) {
+        BlockPos here = openWater(level, near.getX(), near.getZ());
+        if (here != null) return here;
+        var ocean = level.findClosestBiome3d(biome -> biome.is(BiomeTags.IS_OCEAN), near.atY(level.getSeaLevel()), SEA_SEARCH, 32, 64);
+        if (ocean == null) return null;
+        BlockPos center = ocean.getFirst();
+        // The biome map is coarse, and an ocean can hold an island: look around the spot it gave, nearest first.
+        for (int r = 0; r <= 96; r += 8) {
+            for (int dx = -r; dx <= r; dx += 8) {
+                for (int dz = -r; dz <= r; dz += 8) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                    BlockPos found = openWater(level, center.getX() + dx, center.getZ() + dz);
+                    if (found != null) return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** How far open sea must reach around the first raft when it's launched, in blocks: room to sail off. */
+    private static final int SEA_ROOM = 8;
+
+    /**
+     * The top water block at x, z, if the sea around it (17 by 17) is open: an ocean, water at the top, at least 3 deep,
+     * the same height throughout, with nothing above it (not ice or land). Else null.
+     */
+    private static BlockPos openWater(ServerLevel level, int x, int z) {
+        // The height of a chunk that isn't loaded reads as the bottom of the world: load (or make) each one first.
+        for (int dx = -SEA_ROOM; dx <= SEA_ROOM; dx += 2 * SEA_ROOM) {
+            for (int dz = -SEA_ROOM; dz <= SEA_ROOM; dz += 2 * SEA_ROOM) level.getChunk((x + dx) >> 4, (z + dz) >> 4);
+        }
+        int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+        if (top < level.getSeaLevel() - 2 || !level.getBiome(new BlockPos(x, top, z)).is(BiomeTags.IS_OCEAN)) return null;
+        for (int dx = -SEA_ROOM; dx <= SEA_ROOM; dx++) {
+            for (int dz = -SEA_ROOM; dz <= SEA_ROOM; dz++) {
+                if (level.getHeight(Heightmap.Types.WORLD_SURFACE, x + dx, z + dz) - 1 != top) return null;
+                for (int depth = 0; depth < 3; depth++) {
+                    BlockPos pos = new BlockPos(x + dx, top - depth, z + dz);
+                    if (!level.getBlockState(pos).is(Blocks.WATER)) return null;
+                }
+            }
+        }
+        return new BlockPos(x, top, z);
     }
 
     private static void keepLoaded(ServerLevel hold, BlockPos origin) {
@@ -201,8 +264,8 @@ public final class RaftWorld extends SavedData {
         MinecraftServer server = player.level().getServer();
         RaftWorld world = get(server);
         if (world.rafts.isEmpty()) return;
-        Vec3 at = world.rafts.getFirst().lastSeen();
-        player.teleportTo(server.overworld(), at.x, at.y + 1, at.z, Set.of(), player.getYRot(), player.getXRot(), false);
+        Vec3 at = clear(server.overworld(), player, world.rafts.getFirst().lastSeen().add(0, 1, 0));
+        player.teleportTo(server.overworld(), at.x, at.y, at.z, Set.of(), player.getYRot(), player.getXRot(), false);
         world.boarding.put(player.getUUID(), HOLD_AT_MOST);
         world.boarded.remove(player.getUUID());
     }
@@ -211,6 +274,18 @@ public final class RaftWorld extends SavedData {
     public static void boarded(ServerPlayer player) {
         RaftWorld world = get(player.level().getServer());
         if (world.boarding.containsKey(player.getUUID())) world.boarded.add(player.getUUID());
+    }
+
+    /**
+     * Where to put a player standing at {@code at}: there, or, if they'd be inside blocks there (a raft launched in the
+     * wrong place, or something built where the deck should be), on top of the ground above it, so nobody is ever held
+     * inside rock.
+     */
+    private static Vec3 clear(ServerLevel level, ServerPlayer player, Vec3 at) {
+        level.getChunk(BlockPos.containing(at));
+        if (level.noBlockCollision(player, player.getDimensions(Pose.STANDING).makeBoundingBox(at))) return at;
+        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z));
+        return new Vec3(at.x, Math.max(at.y, top), at.z);
     }
 
     private static void onServerTick(ServerTickEvent.Post event) {
@@ -233,7 +308,8 @@ public final class RaftWorld extends SavedData {
             entry.setValue(entry.getValue() - 1);
             Vec3 at = sailing ? ship.position() : world.rafts.getFirst().lastSeen();
             ServerLevel level = sailing ? (ServerLevel) ship.level() : event.getServer().overworld();
-            player.teleportTo(level, at.x, at.y + 1, at.z, Set.of(), player.getYRot(), player.getXRot(), false);
+            at = clear(level, player, new Vec3(at.x, at.y + 1, at.z));
+            player.teleportTo(level, at.x, at.y, at.z, Set.of(), player.getYRot(), player.getXRot(), false);
             player.resetFallDistance();
         }
     }

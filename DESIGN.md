@@ -234,10 +234,15 @@ Built in `mod/src/main/java/dev/adrift/` (the prototype, milestone 1):
   weather and an ocean biome. Raft *n*'s region is centred 24,000,000 + 4096*n* blocks east and 24,000,000 south, at
   height 100, where nothing else ever is, so a position in the hold says which raft it belongs to. Every raft's region
   stays loaded (a chunk ticket), so its machines run wherever its players are.
-- **The rafts** (`hold/RaftWorld`, saved with the world): a new world launches raft 0, its core in the hold and its
-  ship at the world's spawn. Players are put on its deck when they first join and when they respawn, and held there
-  until their game has loaded the world and the deck beside them (it says so: `RaftNet.Boarded`), then for a second
-  more, and for a minute at most. A slow computer can take a while to load, and the raft drifts meanwhile.
+- **The rafts** (`hold/RaftWorld`, saved with the world): a new world launches raft 0, its core in the hold and its ship
+  on the open sea nearest the world's spawn: the spawn itself if it's open sea, else the nearest ocean on the world's
+  biome map, checked for open water (17 by 17, 3 deep, nothing on top) around there. The world's spawn then moves to the
+  raft. With no open sea within 6400 blocks it sits on the land at spawn. (Minecraft's default world spawns on land as
+  often as not; Adrift's own ocean world, milestone 3, will make this simpler.) Players are put on its deck when they
+  first join and when they respawn, and held there until their game has loaded the world and the deck beside them (it
+  says so: `RaftNet.Boarded`), then for a second more, and for a minute at most. Nobody is ever held inside blocks: if
+  the deck's place is solid, they're put on the ground above it. A slow computer can take a while to load, and the raft
+  drifts meanwhile.
 - **The ship** (`raft/RaftEntity`) turns about the middle of the core. It reads the raft's blocks from the hold as it
   loads, and hears of every change there through the hold's block updates (a mixin on `sendBlockUpdated`), which it
   passes to its players with the block entities' data. On the server it steers by its helmsman's keys (or
