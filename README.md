@@ -28,6 +28,7 @@ same version.
 
 | Version | Minecraft | NeoForge | What's new | Pack | Companion mod |
 |---|---|---|---|---|---|
+| 0.7.0 | 26.1.2 | 26.1.2.130 | Islands have a washed-up crate and food; flotsam flows round islands; new worlds have no phantoms | [Adrift-0.7.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.7.0.zip) | [adrift-0.7.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.7.0.jar) |
 | 0.6.0 | 26.1.2 | 26.1.2.130 | The still: seawater over a fire turns fresh; fixed placing a block into a player on the raft, and the reinforced plank's texture | [Adrift-0.6.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.6.0.zip) | [adrift-0.6.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.6.0.jar) |
 | 0.5.0 | 26.1.2 | 26.1.2.130 | The story book; the Scarback, a predator that hunts swimmers and chews edge planks (a spear drives it off); reinforced planks; flotsam nets; no drowned in the ocean | [Adrift-0.5.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.5.0.zip) | [adrift-0.5.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.5.0.jar) |
 | 0.4.0 | 26.1.2 | 26.1.2.130 | The crafting picker: press R (or the button by the inventory's recipe book) to pick what to make from what you've found | [Adrift-0.4.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.4.0.zip) | [adrift-0.4.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.4.0.jar) |
