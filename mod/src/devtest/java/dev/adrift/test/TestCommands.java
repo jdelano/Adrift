@@ -12,6 +12,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -28,6 +29,9 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *   /adrifttest predator swim <ticks>     the next swim's hunt comes after this many ticks, not 15 to 45 seconds
  *   /adrifttest predator visit <ticks>    sends the nearest raft its visit now, chewing a plank through in this many ticks
  *   /adrifttest still <ticks>             a still's batch boils fresh in this many ticks, not thirty seconds
+ *   /adrifttest lighthouse <n> <x> <z>    builds light n's island and lighthouse there, and makes it light n's place
+ *   /adrifttest lighthouse <n> upcurrent <d>  the same, d blocks up the current from the player (where no drift takes the raft)
+ *   /adrifttest lighthouse answer <n>     says light n's puzzle's answer: the pieces to click, in order, from its middle
  */
 @EventBusSubscriber(modid = Adrift.MODID)
 public final class TestCommands {
@@ -80,6 +84,36 @@ public final class TestCommands {
                     context.getSource().sendSuccess(() -> Component.literal("a still boils in " + dev.adrift.survival.StillBlock.testBoil + " ticks"), false);
                     return 1;
                 })))
+                .then(Commands.literal("lighthouse")
+                        .then(Commands.literal("answer").then(Commands.argument("n", IntegerArgumentType.integer(0, 8)).executes(context -> {
+                            int n = IntegerArgumentType.getInteger(context, "n");
+                            var puzzle = dev.adrift.world.Lighthouses.puzzle(context.getSource().getLevel().getSeed(), n);
+                            StringBuilder clicks = new StringBuilder();
+                            if (puzzle.kind() == dev.adrift.world.Lighthouses.Kind.LEVERS) {
+                                for (var piece : puzzle.pieces()) {
+                                    if (puzzle.answer().get(piece.value()) == 1) clicks.append(' ').append(piece.dx()).append(',').append(piece.dz());
+                                }
+                            } else {
+                                for (int value : puzzle.answer()) {
+                                    var piece = puzzle.pieces().stream().filter(p -> p.value() == value).findFirst().orElseThrow();
+                                    clicks.append(' ').append(piece.dx()).append(',').append(piece.dz());
+                                }
+                            }
+                            String text = "answer " + n + " (" + puzzle.kind().name().toLowerCase(java.util.Locale.ROOT) + "):" + clicks;
+                            context.getSource().sendSuccess(() -> Component.literal(text), false);
+                            return 1;
+                        })))
+                        .then(Commands.argument("n", IntegerArgumentType.integer(0, 8)).then(Commands.literal("upcurrent")
+                                .then(Commands.argument("d", IntegerArgumentType.integer(20, 200)).executes(context -> {
+                                    ServerLevel level = context.getSource().getLevel();
+                                    var flow = dev.adrift.world.Current.at(level.getSeed(), level.getGameTime()).normalize();
+                                    var at = context.getSource().getPosition().subtract(flow.scale(IntegerArgumentType.getInteger(context, "d")));
+                                    return buildLighthouse(context.getSource(), IntegerArgumentType.getInteger(context, "n"), Mth.floor(at.x), Mth.floor(at.z));
+                                })))
+                                .then(Commands.argument("x", IntegerArgumentType.integer())
+                                .then(Commands.argument("z", IntegerArgumentType.integer()).executes(context ->
+                                        buildLighthouse(context.getSource(), IntegerArgumentType.getInteger(context, "n"),
+                                                IntegerArgumentType.getInteger(context, "x"), IntegerArgumentType.getInteger(context, "z")))))))
                 .then(Commands.literal("predator")
                         .then(Commands.literal("on").executes(context -> {
                             Predator.enabled = true;
@@ -109,4 +143,23 @@ public final class TestCommands {
                             return 1;
                         })))));
     }
+
+    /** Builds light n's island and lighthouse at x, z (for the in-game test), and makes it light n's place. */
+    private static int buildLighthouse(net.minecraft.commands.CommandSourceStack source, int n, int x, int z) {
+        ServerLevel level = source.getLevel();
+        dev.adrift.world.Lighthouses.TEST_AT.put(n, new BlockPos(x, 0, z));
+        int water = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+        int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+        var island = new IslandPiece(x, z, water, floor, dev.adrift.world.Lighthouses.A, dev.adrift.world.Lighthouses.B, 0,
+                dev.adrift.world.Lighthouses.PEAK, level.getSeed() ^ n);
+        var lighthouse = new dev.adrift.world.LighthousePiece(n, x, z, water, level.getSeed());
+        var chunk = new net.minecraft.world.level.ChunkPos(x >> 4, z >> 4);
+        for (var piece : java.util.List.<net.minecraft.world.level.levelgen.structure.StructurePiece>of(island, lighthouse)) {
+            piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                    piece.getBoundingBox(), chunk, new BlockPos(x, water, z));
+        }
+        source.sendSuccess(() -> Component.literal("lighthouse " + n + " at " + x + ", " + z + ", water " + water), false);
+        return 1;
+    }
+
 }

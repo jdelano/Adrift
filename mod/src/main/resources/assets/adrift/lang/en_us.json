@@ -58,5 +58,19 @@
   "block.adrift.sail": "Sail",
   "item.adrift.kelp_rope": "Kelp Rope",
   "item.adrift.sailcloth": "Sailcloth",
-  "message.adrift.no_sail": "The raft has no sail, so it can only drift. Put up a sail to steer."
+  "message.adrift.no_sail": "The raft has no sail, so it can only drift. Put up a sail to steer.",
+  "block.adrift.lighthouse_lamp": "Lighthouse Lamp",
+  "block.adrift.brazier": "Brazier",
+  "block.adrift.signal_bell": "Signal Bell",
+  "block.adrift.keeper_lever": "Keeper's Lever",
+  "block.adrift.keeper_vault": "Keeper's Vault",
+  "container.adrift.keeper_vault": "Keeper's Vault",
+  "item.adrift.lamp_lens": "Lamp Lens",
+  "message.adrift.lamp_dark": "The lamp is dark. It needs a lamp lens.",
+  "message.adrift.vault_locked": "The vault is locked fast. The keeper's logbook may say how to open it.",
+  "message.adrift.vault_open": "Somewhere in the keeper's hut, a lock clicks open.",
+  "message.adrift.light_lit": "%s burns again (%s of 9).",
+  "message.adrift.ending_title": "The road home",
+  "message.adrift.ending_subtitle": "All nine lights burn again",
+  "message.adrift.ending": "All nine lights burn again. Their beams meet over the sea, and the road home shines across the water."
 }

@@ -30,7 +30,20 @@ public final class RaftCommands {
                         .then(Commands.literal("go")
                                 .then(Commands.argument("speed", DoubleArgumentType.doubleArg(-RaftEntity.MAX_REVERSE, 1))
                                         .then(Commands.argument("turn", FloatArgumentType.floatArg(-10, 10)).executes(RaftCommands::go))))
-                        .then(Commands.literal("info").executes(RaftCommands::info))));
+                        .then(Commands.literal("info").executes(RaftCommands::info)))
+                .then(Commands.literal("lights").executes(context -> {
+                    // Where the story's nine lights stand, and how each is getting on (for an operator; a spoiler).
+                    var level = context.getSource().getServer().overworld();
+                    var state = dev.adrift.story.LightsState.get(context.getSource().getServer());
+                    for (int n = 0; n < dev.adrift.world.Lighthouses.COUNT; n++) {
+                        var at = dev.adrift.world.Lighthouses.at(level.getSeed(), n);
+                        String line = (n + 1) + ". " + dev.adrift.world.Lighthouses.name(n) + " at " + at.getX() + ", " + at.getZ() + ": "
+                                + dev.adrift.world.Lighthouses.kind(n).name().toLowerCase(java.util.Locale.ROOT) + (state.solved(n) ? ", solved" : "")
+                                + (state.lit(n) ? ", lit" : "");
+                        context.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(line), false);
+                    }
+                    return 1;
+                })));
     }
 
     private static RaftEntity nearest(CommandSourceStack source) {

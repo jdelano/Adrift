@@ -1,0 +1,110 @@
+# The keepers' logbooks, one in each lighthouse's hut (story/Lights reads them). A draft for John to rewrite.
+# "== n" begins light n's; then "title:" and "author:"; "---" starts a page (about 220 characters each).
+# {clue} is replaced by the hint to that island's puzzle, worked out for each world; {next} by the next light's name.
+== 1
+title: Logbook of the First Light
+author: Tomas Reed, First Keeper
+---
+The fog came in on the ninth of the month and hasn't lifted since. The lamp still turns, but nobody answers my signals. Not the Second Light, not anyone.
+---
+The sea is higher every morning. The jetty went under today, and the gulls have all gone. I don't like how quiet it is.
+---
+As we agreed, I've locked the spare lens for {next} in my vault, with my chart to find her. The vault opens for whoever keeps my fires as I kept them.
+---
+{clue}
+---
+If the Second Light goes dark, take her lens to her. A light is only dark until somebody comes.
+== 2
+title: Logbook of the Second Light
+author: Ida Vell, Second Keeper
+---
+Tomas's light went out three nights ago. I rang the bells for him every evening, the way we always have, and heard nothing back.
+---
+Last night I heard bells under the water. Not mine. Slow and deep, a long way down. I told myself it was the wind in the rocks.
+---
+My lamp is failing. The oil burns, but the light won't carry through this fog. I've put the lens for {next} in my vault, with my chart.
+---
+{clue}
+---
+Whoever you are: don't swim. Something has been following the supply boats out here, and it's getting bolder.
+== 3
+title: Logbook of the Third Light
+author: Oren Sallow, Third Keeper
+---
+The fog smells of struck matches. My lamp burns half as bright as it should, as if the dark were drinking it.
+---
+I counted the islands from the gallery today. Two more are gone under the sea. Each one went quietly, between one tide and the next.
+---
+I'm leaving. I've locked the lens for {next} in my vault with my chart, and set the levers so only a keeper would know them.
+---
+{clue}
+== 4
+title: Logbook of the Fourth Light
+author: Bea Lund, Fourth Keeper
+---
+My sister keeps the Fifth Light. We used to signal each other goodnight across the water. Tonight I signalled and signalled, and nothing.
+---
+The old maps say there was a road of light once: nine lamps, their beams crossing, so a ship could sail from the far isles all the way home without ever losing her way.
+---
+Nobody's sailed it in a hundred years. Nobody remembers where home was. But the lights remember, I think.
+---
+{clue}
+---
+My vault keeps the lens for {next}, and my chart. Light her for me.
+== 5
+title: Logbook of the Fifth Light
+author: Kasimir Hale, Fifth Keeper
+---
+Bea's light went out last week. I saw it go, from the gallery: not all at once, but slowly, like an eye closing.
+---
+The bells under the water are louder here. There's a drowned tower out to the west, its top just under the surface. On calm nights you can see a glow down there.
+---
+I won't go and look. I've locked away the lens for {next} with my chart. Someone braver than me can carry it.
+---
+{clue}
+== 6
+title: Logbook of the Sixth Light
+author: Nell Penhallow, Sixth Keeper
+---
+A child washed up on a raft today, half-drowned, and wouldn't say where they came from. I fed them and let them sleep by the lamp.
+---
+They say the lights aren't going out on their own: something under the sea wants the dark, because in the dark nobody can find the way home.
+---
+In the morning they were gone, raft and all, toward the Ninth Light. I've put the lens for {next} in my vault with my chart.
+---
+{clue}
+== 7
+title: Logbook of the Seventh Light
+author: Arlo Finch, Seventh Keeper
+---
+The sea took my hut's lower room last night. I've moved my things up the tower, and I sleep on the gallery now, with the lamp at my back.
+---
+I keep thinking about the road of light. If all nine burned at once, the beams would meet, and you could follow them out of this fog. Out of all of it.
+---
+My vault holds the lens for {next}, and my chart.
+---
+{clue}
+== 8
+title: Logbook of the Eighth Light
+author: Sefa Moor, Eighth Keeper
+---
+Maren signals me from the Ninth every night: three long, three short. She's the last of us still burning, besides me.
+---
+She says the child from the raft reached her too. Family, she says, and she'll keep them safe whatever happens to the lights.
+---
+My lamp went out tonight. I've locked the lens for {next} in my vault with my chart. If you're reading this, go to Maren.
+---
+{clue}
+== 9
+title: Logbook of the Ninth Light
+author: Maren, the Ninth Keeper
+---
+The others are all dark now. Mine is the last, and the sea is at the second floor of the tower.
+---
+I've built a raft from the hut's planks and the spare timber, and lashed the strongest of it at the middle, where nothing can break it.
+---
+If the water reaches the lamp room, I'll put the child on the raft and cut the rope. The current will carry them. It always runs the same way here.
+---
+{clue}
+---
+My vault holds a letter, for whoever lights the last lamp. I hope it's them.

@@ -7,7 +7,8 @@ not the JSON, then run it: python3 tools/ocean_world.py
     data/adrift/tags/worldgen/biome/ocean_world.json    the world's oceans (islands and their plants go in these)
     data/minecraft/worldgen/world_preset/normal.json    Minecraft's default world type, replaced by the ocean world, so
                                                         new worlds and servers get it; "Ocean" on the world type button
-    data/adrift/worldgen/structure*/                    the islands' spread
+    data/adrift/worldgen/structure*/                    the islands' spread, and the story's nine lighthouses (each where
+                                                        world/Lighthouses puts it: every chunk is looked at)
     data/adrift/worldgen/placed_feature/island_*.json,  what grows on the islands
     data/adrift/neoforge/biome_modifier/island_plants.json
     data/adrift/neoforge/biome_modifier/no_drowned.json no drowned in the ocean world: the sea's danger is Adrift's own
@@ -133,6 +134,10 @@ w('adrift/worldgen/placed_feature/island_sugar_cane.json', {"feature": "minecraf
 w('adrift/neoforge/biome_modifier/island_plants.json', {"type": "neoforge:add_features", "biomes": "#adrift:ocean_world",
     "features": ["adrift:island_trees", "adrift:island_grass", "adrift:island_flowers", "adrift:island_sugar_cane"],
     "step": "vegetal_decoration"})
+w('adrift/worldgen/structure/lighthouse.json', {"type": "adrift:lighthouse", "biomes": "#adrift:ocean_world",
+    "step": "surface_structures", "spawn_overrides": {}, "terrain_adaptation": "none"})
+w('adrift/worldgen/structure_set/lighthouses.json', {"structures": [{"structure": "adrift:lighthouse", "weight": 1}],
+    "placement": {"type": "minecraft:random_spread", "spacing": 1, "separation": 0, "salt": 4715873}})
 w('adrift/neoforge/biome_modifier/no_drowned.json', {"type": "neoforge:remove_spawns", "biomes": "#adrift:ocean_world",
     "entity_types": "minecraft:drowned"})
 print("written")

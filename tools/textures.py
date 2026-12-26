@@ -347,6 +347,27 @@ save(from_rows([
     "................",
 ], {"k": 0x6b6a60, "W": 0xe9e6d8, "w": 0xd2cfbf, "b": 0x5e6e34}), "item/sailcloth.png")
 
+# ---------------------------------------------------------------- a lamp lens: a round glass lens in a brass ring
+
+save(from_rows([
+    "................",
+    ".....bbbbbb.....",
+    "...bbBBBBBBbb...",
+    "..bBBccccccBBb..",
+    "..bBcwwcccccBb..",
+    ".bBcwwcccccccBb.",
+    ".bBcwccccccccBb.",
+    ".bBcccccccccdBb.",
+    ".bBcccccccccdBb.",
+    ".bBccccccccddBb.",
+    ".bBcccccccdddBb.",
+    "..bBccccddddBb..",
+    "..bBBccdddddBb..",
+    "...bbBBBBBBbb...",
+    ".....bbbbbb.....",
+    "................",
+], {"b": 0x6b4a16, "B": 0xc9962e, "c": 0xbfe6ee, "w": 0xffffff, "d": 0x8fc4d2}), "item/lamp_lens.png")
+
 # ---------------------------------------------------------------- the anchor: a winch drum on an iron-bound block
 
 WOOD = (0x5a3d22, 0x4a3019)

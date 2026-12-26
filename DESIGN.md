@@ -67,7 +67,7 @@ Three original premises to choose from (or mix):
 **Recommendation:** the Dark Lighthouses. It gives every island a reason to visit, a goal you can see from far off, and
 room for the other two as side stories (a drowned tower here, a bottled letter there). The story book players start with
 is a draft of it (`data/adrift/story/book.txt`): the keeper of the last light put you on the raft as the sea rose;
-relight the nine lights and their beams show the road home.
+relight the nine lights and their beams show the road home. Built (John's call): see "The lighthouses".
 
 **Decide:** the premise, and the ending: home, a new home, or something stranger.
 
@@ -453,6 +453,37 @@ an eel's, and its texture is drawn by `tools/textures.py`). Not on Peaceful.
 its own (Minecraft's guardian, evoker fangs and zombie door sounds stand in); one predator per swimmer and per raft
 visit.
 
+### The lighthouses
+
+Built in `world/Lighthouses`, `world/LighthousePiece` and `story/` (milestone 8, the Dark Lighthouses; John's calls:
+build out the islands to explore for the story, and give each island a puzzle whose answer unlocks what the next island
+needs). Nine lighthouses stand on islands of their own, all dark.
+
+- **Where:** outside the drift lane, either side of it in turn and further down it each time, so the First Light is a
+  short sail from the start (300 blocks down the current and 650 to one side) and each next one 450 blocks further on
+  and a little further out. All from the world's seed, so they're the same each time; ordinary islands keep 160 blocks
+  off them. The story book says where the First Light stands from the world's spawn (its `{first_light}`), and `/adrift
+  lights` lists all nine for an operator.
+- **Each island:** a bigger island (28 by 24 blocks) with a tower banded red and white, a ladder up inside to a gallery
+  and a glassed lamp room with the lamp, dark; the keeper's hut beside it with their chest (their logbook, a few
+  supplies, and on the first island its lens) and their vault, locked fast (it can't be broken); and the puzzle.
+- **The puzzles,** one kind per island in turn, each answer different in each world and hinted at in that island's
+  logbook: three braziers to be lit in the order the keeper kept them (out of order, they all go out); three signal
+  bells, copper, iron and gold, to be rung in the keeper's evening tune (a wrong note starts it over); four levers
+  before the tower door to be set up or down as the keeper left them.
+- **What a puzzle unlocks:** the vault, which holds the lamp lens for the next light, the keeper's chart (a book saying
+  where the next light stands: the way, about how far, and near what coordinates), and a few supplies. A lens set in a
+  lamp relights it (light 15), and everyone is told "the Nth Light burns again (k of 9)". The ninth vault holds Maren's
+  letter.
+- **The ending** (a placeholder until John chooses it): when all nine burn, everyone sees "The road home" and is told
+  the beams meet over the sea.
+- **The logbooks** (`data/adrift/story/lighthouses.txt`, a draft for John to rewrite, like the story book): nine
+  keepers' logs telling how the lights went out one by one as the sea rose, ending with Maren putting the child on the
+  raft. `{clue}` in them becomes that island's puzzle hint, and `{next}` the next light's name.
+
+**Known gaps:** the lamps don't cast a beam you can see from far off yet; the puzzles' progress (braziers lit, bells
+rung so far) is forgotten when the server restarts, though a solved puzzle isn't; and the ending is a message.
+
 ## Milestones
 
 1. **The sailing raft prototype.** Built: a raft that's always a ship, its blocks in the hold where machines work, which
@@ -468,7 +499,8 @@ visit.
 7. **Sailing for real:** sails and engines that set the top speed (the anchor, the current and sails are built),
    rafts that rock in a storm, and the hold copying the ocean around the raft (water under the floor) for pumps and
    nets.
-8. **The story:** notes, logbooks, quests, the ending.
+8. **The story:** notes, logbooks, quests, the ending. Built: the nine lighthouses on their islands, with their logbooks,
+   puzzles, vaults, lenses and charts, and a placeholder ending. Next: the lamps' beams, and the real ending.
 9. **Polish:** art, sounds, music, a title screen.
 
 Each milestone is playable on its own, so the family can try it and steer the next one.

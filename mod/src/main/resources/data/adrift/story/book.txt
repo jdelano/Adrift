@@ -1,7 +1,8 @@
 # The book every player starts with (story/StoryBook gives it on their first join).
 # A draft of DESIGN's recommended premise, the Dark Lighthouses: John's to rewrite.
 # Lines starting with # are notes. "title:" and "author:" name the book; "---" starts a page.
-# A page holds about 220 characters.
+# A page holds about 220 characters. {first_light} becomes where the First Light stands from the world's spawn
+# ("about 700 blocks to the north-east, near 1234, -567"), worked out for each world.
 title: The Last Light
 author: Maren, the Ninth Keeper
 ---
@@ -28,6 +29,10 @@ And don't swim far from the raft. Something lives down there, and it is always h
 In time you'll learn to steer. Then leave the current behind and look for land.
 
 Every keeper left a logbook in their lighthouse, and each log tells where the next light stands.
+---
+The nearest is the First Light. It stands {first_light} of where the raft began.
+
+Tomas keeps it. Find his log, and his lens, and start there.
 ---
 Light them again. When all nine burn, their beams will meet, and the road home will shine across the water.
 

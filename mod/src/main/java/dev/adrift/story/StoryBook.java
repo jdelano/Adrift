@@ -36,8 +36,24 @@ public final class StoryBook {
     public static void onLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.getData(ModRegistry.GOT_STORY_BOOK)) return;
         player.setData(ModRegistry.GOT_STORY_BOOK, true);
-        ItemStack copy = book().copy();
+        ItemStack copy = forWorld(player.level().getServer());
         if (!player.getInventory().add(copy)) player.drop(copy, false);
+    }
+
+    /**
+     * The book as this world has it: where it says "{first_light}", where the First Light stands from the world's spawn
+     * ("about 700 blocks to the north-east, near 1234, -567").
+     */
+    public static ItemStack forWorld(net.minecraft.server.MinecraftServer server) {
+        ItemStack copy = book().copy();
+        var content = copy.get(DataComponents.WRITTEN_BOOK_CONTENT);
+        if (content == null) return copy;
+        var level = server.overworld();
+        String first = dev.adrift.world.Lighthouses.bearing(level.getRespawnData().pos(), dev.adrift.world.Lighthouses.at(level.getSeed(), 0));
+        List<Filterable<Component>> pages = content.pages().stream()
+                .map(page -> Filterable.passThrough((Component) Component.literal(page.raw().getString().replace("{first_light}", first)))).toList();
+        copy.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(content.title(), content.author(), content.generation(), pages, true));
+        return copy;
     }
 
     /** The book, read from its text once. */

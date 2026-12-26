@@ -23,7 +23,9 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   stays in and is driven off by a spear stab, and chews through an edge plank but never the core, a plank bolted over
   with scrap isn't bitten, a flotsam net catches a piece floated beside it, a block aimed where the player stands is
   refused, a still over a campfire boils seawater fresh, a hammock at night puts the player to sleep and the night
-  passes with them waking healed on the raft, none of Adrift's models fails to bake, and the server logs no "moved
+  passes with them waking healed on the raft, a lighthouse built up the current from the raft gives its logbook and lens
+  from the keeper's chest, its lamp relights with the lens, its braziers lit out of order go out and lit in order open
+  the keeper's vault (the next lens and the chart), none of Adrift's models fails to bake, and the server logs no "moved
   wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest flotsam off`) so no stray piece takes its
   clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default world type, which is Adrift's ocean world
   (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its plants and the grave test runs): run it after
@@ -35,8 +37,10 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   antivirus scanners mistake for spyware.
 - When the raft's behaviour changes, update "The sailing raft" in DESIGN.md; when thirst, hunger or healing changes,
   "Surviving".
-- The story book's text is `mod/src/main/resources/data/adrift/story/book.txt`, a draft that's John's to rewrite:
-  don't reword it unasked.
+- The story book's text is `mod/src/main/resources/data/adrift/story/book.txt`, a draft that's John's to rewrite: don't
+  reword it unasked. The same goes for the keepers' logbooks, `data/adrift/story/lighthouses.txt`. Where the nine
+  lighthouses stand, and their puzzles' answers, come from the world's seed (`world/Lighthouses`); keep them outside the
+  drift lane.
 - The mod's own textures are drawn by `tools/textures.py`: change the script, not the PNGs, then run it.
 - The ocean world's data (terrain, oceans, the island structure's spread, what grows on islands) is written by
   `tools/ocean_world.py`: change it, not the JSON. Islands must stay convex at every height (`world/IslandPiece`), and

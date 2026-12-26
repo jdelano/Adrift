@@ -9,7 +9,7 @@ questions still to decide.
   quests, and performance and shaders. MODS.md lists them, why each is in, what was left out and why, and what the pack
   sets in their configs.
 - `mod/` is the companion mod: everything no existing mod does. So far, the sailing raft, thirst, salt and fresh water,
-  hunger and healing, and the key art behind menus.
+  hunger and healing, flotsam and the hook, the predator, the lighthouses of the story, and the key art behind menus.
 - `tools/` holds scripts: the raft's in-game test, publishing to the `downloads` branch, the players' updater, the
   pack's index and version, the mod's copy of the key art, and the mod's own textures (`textures.py`: change it, not the
   PNGs, and run it).
@@ -21,6 +21,16 @@ New worlds are Adrift's ocean world (the world type button calls it Ocean): wate
 varying depth, with small islands far apart. No island sits in the path a raft drifts along from the start, so you reach
 one by steering. Islands are convex all round, so a raft the current pushes against one slides on round it. Every island
 has a washed-up crate where the land ends (iron, a chain for an anchor, seeds, tools) and a little food on the grass.
+
+## The lighthouses
+
+The story: nine lighthouses stand on islands of their own, all dark, off to either side of the current and further along
+it each time. The story book says where the First Light is. Each island has a striped tower with its lamp at the top,
+the keeper's hut with their logbook and a locked vault, and a puzzle the logbook hints at: braziers to light in the
+right order, signal bells to ring in the right tune, or levers to set the right way. Solving it opens the vault, which
+holds the lamp lens for the next light and the keeper's chart of where it stands. A lens relights a lamp (the first
+island's lens is in its hut). Relight all nine and the road home shines (the ending is a placeholder for now). `/adrift
+lights` (operators) lists where all nine stand and which are lit.
 
 ## The raft
 

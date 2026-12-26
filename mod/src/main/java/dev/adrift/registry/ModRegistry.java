@@ -72,8 +72,12 @@ public final class ModRegistry {
     public static final DeferredRegister<StructurePieceType> STRUCTURE_PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, Adrift.MODID);
     /** The ocean world's islands (world/IslandStructure). */
     public static final DeferredHolder<StructureType<?>, StructureType<IslandStructure>> ISLAND = STRUCTURE_TYPES.register("island", () -> () -> IslandStructure.CODEC);
+    public static final DeferredHolder<StructureType<?>, StructureType<dev.adrift.world.LighthouseStructure>> LIGHTHOUSE = STRUCTURE_TYPES.register("lighthouse",
+            () -> () -> dev.adrift.world.LighthouseStructure.CODEC);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> ISLAND_PIECE = STRUCTURE_PIECES.register("island",
             () -> (StructurePieceType.ContextlessType) IslandPiece::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> LIGHTHOUSE_PIECE = STRUCTURE_PIECES.register("lighthouse",
+            () -> (StructurePieceType.ContextlessType) dev.adrift.world.LighthousePiece::new);
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Adrift.MODID);
     public static final DeferredRegister<net.minecraft.world.level.block.entity.BlockEntityType<?>> BLOCK_ENTITY_TYPES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Adrift.MODID);
@@ -95,6 +99,21 @@ public final class ModRegistry {
     /** What lets the helm steer, and sets how fast (see {@link dev.adrift.raft.SailBlock}). */
     public static final DeferredBlock<dev.adrift.raft.SailBlock> SAIL = BLOCKS.registerBlock("sail", dev.adrift.raft.SailBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F).sound(SoundType.WOOL).noOcclusion().ignitedByLava());
+    // The story's lighthouses (story/, world/Lighthouses): the lamp, the puzzles' pieces, the keeper's vault.
+    public static final DeferredBlock<dev.adrift.story.LighthouseLampBlock> LIGHTHOUSE_LAMP = BLOCKS.registerBlock("lighthouse_lamp",
+            dev.adrift.story.LighthouseLampBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.GLASS).lightLevel(state -> state.getValue(dev.adrift.story.LighthouseLampBlock.LIT) ? 15 : 0));
+    public static final DeferredBlock<dev.adrift.story.BrazierBlock> BRAZIER = BLOCKS.registerBlock("brazier", dev.adrift.story.BrazierBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()
+                    .lightLevel(state -> state.getValue(dev.adrift.story.BrazierBlock.LIT) ? 13 : 0));
+    public static final DeferredBlock<dev.adrift.story.SignalBellBlock> SIGNAL_BELL = BLOCKS.registerBlock("signal_bell", dev.adrift.story.SignalBellBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).noOcclusion());
+    public static final DeferredBlock<dev.adrift.story.KeeperLeverBlock> KEEPER_LEVER = BLOCKS.registerBlock("keeper_lever", dev.adrift.story.KeeperLeverBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion());
+    public static final DeferredBlock<dev.adrift.story.KeeperVaultBlock> KEEPER_VAULT = BLOCKS.registerBlock("keeper_vault", dev.adrift.story.KeeperVaultBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER));
+    public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<dev.adrift.story.KeeperVaultBlockEntity>> KEEPER_VAULT_ENTITY =
+            BLOCK_ENTITY_TYPES.register("keeper_vault", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(dev.adrift.story.KeeperVaultBlockEntity::new, KEEPER_VAULT.get()));
     /** Somewhere to sleep at sea (see {@link dev.adrift.survival.HammockBlock}). */
     public static final DeferredBlock<dev.adrift.survival.HammockBlock> HAMMOCK = BLOCKS.registerBlock("hammock", dev.adrift.survival.HammockBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.8F).sound(SoundType.WOOL).noOcclusion().ignitedByLava());
@@ -157,6 +176,9 @@ public final class ModRegistry {
     public static final DeferredItem<BlockItem> STILL_ITEM = ITEMS.registerSimpleBlockItem(STILL);
     public static final DeferredItem<BlockItem> HAMMOCK_ITEM = ITEMS.registerSimpleBlockItem(HAMMOCK);
     public static final DeferredItem<BlockItem> SAIL_ITEM = ITEMS.registerSimpleBlockItem(SAIL);
+    /** What relights a lighthouse's lamp: each island's puzzle unlocks the next one's (see {@link dev.adrift.story.Lights}). */
+    public static final DeferredItem<Item> LAMP_LENS = ITEMS.registerSimpleItem("lamp_lens", () -> new Item.Properties().stacksTo(1));
+    public static final DeferredItem<BlockItem> LIGHTHOUSE_LAMP_ITEM = ITEMS.registerSimpleBlockItem(LIGHTHOUSE_LAMP);
     /** Three dried kelp, twisted: for sailcloth. */
     public static final DeferredItem<Item> KELP_ROPE = ITEMS.registerSimpleItem("kelp_rope");
     /** Plastic sewn with kelp rope: for a sail. */

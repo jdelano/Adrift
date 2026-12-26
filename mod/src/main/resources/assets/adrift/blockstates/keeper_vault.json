@@ -1,0 +1,1 @@
+{"variants": {"locked=true": {"model": "adrift:block/keeper_vault_locked"}, "locked=false": {"model": "adrift:block/keeper_vault_open"}}}

@@ -1,0 +1,1 @@
+{"variants": {"up=false": {"model": "minecraft:block/lever"}, "up=true": {"model": "minecraft:block/lever_on"}}}

@@ -58,6 +58,10 @@ public final class RaftTestDriver {
     private static double seenFrom, hitFrom;
     private static float stabbedHealth;
     private static FlotsamEntity aroundIsland;
+    private static int[] lighthouse;
+    private static int[] lighthouseFound;
+    private static java.util.List<int[]> clicks;
+    private static int clickAt;
     private static boolean shotTaken;
 
     /** Catches /locate's answer: "The nearest adrift:island is at [x, ~, z] ...". */
@@ -66,6 +70,22 @@ public final class RaftTestDriver {
         if (!ENABLED) return;
         var match = java.util.regex.Pattern.compile("adrift:island is at \\[(-?\\d+), ~, (-?\\d+)\\]").matcher(event.getMessage().getString());
         if (match.find()) located = new int[] {Integer.parseInt(match.group(1)), Integer.parseInt(match.group(2))};
+        var built = java.util.regex.Pattern.compile("lighthouse (\\d) at (-?\\d+), (-?\\d+), water (-?\\d+)").matcher(event.getMessage().getString());
+        if (built.find()) lighthouse = new int[] {Integer.parseInt(built.group(2)), Integer.parseInt(built.group(3)), Integer.parseInt(built.group(4))};
+        var answer = java.util.regex.Pattern.compile("answer \\d \\(\\w+\\):((?: -?\\d+,-?\\d+)+)").matcher(event.getMessage().getString());
+        if (answer.find()) {
+            clicks = new java.util.ArrayList<>();
+            for (String pair : answer.group(1).trim().split(" ")) {
+                String[] xz = pair.split(",");
+                clicks.add(new int[] {Integer.parseInt(xz[0]), Integer.parseInt(xz[1])});
+            }
+        }
+        var located = java.util.regex.Pattern.compile("adrift:lighthouse is at \\[(-?\\d+), ~, (-?\\d+)\\]").matcher(event.getMessage().getString());
+        if (located.find()) lighthouseFound = new int[] {Integer.parseInt(located.group(1)), Integer.parseInt(located.group(2))};
+        if (event.getMessage().getString().contains("burns again") || event.getMessage().getString().contains("lock clicks open")
+                || event.getMessage().getString().startsWith("1. the First Light")) {
+            log("chat: " + event.getMessage().getString());
+        }
         if (event.getMessage().getString().contains("was eaten by")) {
             eaten = true;
             log("chat: " + event.getMessage().getString());
@@ -483,7 +503,18 @@ public final class RaftTestDriver {
             }
             case 1426 -> shot("13_the_hook_out");
             case 1428 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
-            case 1432 -> {
+            case 1430 -> {
+                shot("13b_the_hook_out_first_person");
+                // Where the line's hand end is (as the hook's renderer works it out), against the camera.
+                var camera = mc.gameRenderer.getMainCamera();
+                float fov = mc.options.fov().get().intValue();
+                Vec3 hand = camera.getNearPlane(fov).getPointOnPlane(0.525F, -0.1F).scale(960.0 / fov);
+                log(String.format(java.util.Locale.ROOT, "first person with the hook out: camera %s, eye %s, line's end %s from the eye; "
+                                + "camera pitch %.1f yaw %.1f, player pitch %.1f yaw %.1f, fov %.0f, window %dx%d",
+                        camera.position(), player.getEyePosition(1), hand, camera.xRot(), camera.yRot(), player.getXRot(), player.getYRot(), fov,
+                        mc.getWindow().getWidth(), mc.getWindow().getHeight()));
+            }
+            case 1433 -> {
                 log("reeling in");
                 KeyMapping.click(mc.options.keyUse.getKey());
             }
@@ -674,7 +705,7 @@ public final class RaftTestDriver {
             boolean aboard = ship.isAboard(player.position(), ship.position(), ship.getYRot());
             // In the sea on purpose: swimming, respawning after being eaten, or just out by the server's teleport.
             boolean swimming = predPhase == 1 || predPhase == 3 || predPhase == 5 || predPhase == 4 && tick - phaseStart < 80
-                    || predPhase > 0 && tick - phaseStart < 6;
+                    || predPhase > 0 && tick - phaseStart < 6 || predPhase == 12;
             log(String.format("t=%d raft %.1f %.1f %.1f yaw %.1f, %d blocks | player on it at %.2f %.2f %.2f, aboard %s, onGround %s, inWater %s",
                     tick, ship.getX(), ship.getY(), ship.getZ(), ship.getYRot(), ship.grid().size(), local.x, local.y, local.z,
                     aboard || !swimming ? String.valueOf(aboard) : "no (swimming on purpose)", player.onGround(), player.isInWater()));
@@ -682,7 +713,7 @@ public final class RaftTestDriver {
     }
 
     private static RaftEntity raft(Minecraft mc, LocalPlayer player) {
-        return mc.level.getEntitiesOfClass(RaftEntity.class, player.getBoundingBox().inflate(48)).stream()
+        return mc.level.getEntitiesOfClass(RaftEntity.class, player.getBoundingBox().inflate(96)).stream()
                 .min(Comparator.comparingDouble(r -> r.distanceToSqr(player))).orElse(null);
     }
 
@@ -1042,10 +1073,132 @@ public final class RaftTestDriver {
                             ship.isAboard(player.position(), ship.position(), ship.getYRot()), ship.worldToLocal(player.position())));
                     command("time set noon");
                     stand(player, ship, 0, 0);
-                    predPhase = 0;
+                    predPhase = 12;
+                    phaseStart = tick;
                 }
             }
+            // A lighthouse, built 50 blocks off: its chest (logbook, lens), its lamp relit, its puzzle wrong then right,
+            // its vault opened (the next lens, the chart). Then back to the raft.
+            case 12 -> lighthouseStep(mc, player, ship, since);
             default -> {}
+        }
+    }
+
+    /** Where a block of the light is: an offset from its middle, at a height (the light's water level plus some). */
+    private static Vec3 lightAt(double dx, double up, double dz) {
+        return new Vec3(lighthouse[0] + dx, lighthouse[2] + up, lighthouse[1] + dz);
+    }
+
+    private static void tp(Vec3 at) {
+        command(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f", at.x, at.y, at.z));
+    }
+
+    /** The height of a block of a kind in a column of the light (a puzzle piece stands on the island, whose height varies). */
+    private static BlockPos findIn(Minecraft mc, int dx, int dz, net.minecraft.world.level.block.Block block) {
+        for (int y = lighthouse[2] - 2; y < lighthouse[2] + 12; y++) {
+            BlockPos at = new BlockPos(lighthouse[0] + dx, y, lighthouse[1] + dz);
+            if (mc.level.getBlockState(at).is(block)) return at;
+        }
+        return null;
+    }
+
+    /** Lights a brazier as a player would: stands two blocks off it, looks at it, right-clicks (over 8 ticks from `at`). */
+    private static void lightBrazier(Minecraft mc, LocalPlayer player, int[] offset, int since, int at) {
+        BlockPos brazier = lighthouse == null ? null : findIn(mc, offset[0], offset[1], dev.adrift.registry.ModRegistry.BRAZIER.get());
+        if (brazier == null) {
+            if (since == at) log("no brazier at " + offset[0] + ", " + offset[1]);
+            return;
+        }
+        if (since == at) tp(Vec3.atBottomCenterOf(brazier).add(0, 1, 2));
+        if (since == at + 4) player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(brazier));
+        if (since == at + 6) KeyMapping.click(mc.options.keyUse.getKey());
+    }
+
+    private static void lighthouseStep(Minecraft mc, LocalPlayer player, RaftEntity ship, int since) {
+        if (since == 2) {
+            command("adrifttest lighthouse 0 upcurrent 50");
+            command("adrifttest lighthouse answer 0");
+        }
+        if (lighthouse == null || clicks == null) {
+            if (since == 30) log("the lighthouse wasn't built (or no answer)");
+            if (since == 30) predPhase = 0;
+            return;
+        }
+        int floor = 3;
+        if (since == 10) tp(lightAt(5.5, floor, 0.5));
+        if (since == 16) player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(7.5, floor + 0.5, -0.5));
+        if (since == 18) KeyMapping.click(mc.options.keyUse.getKey());
+        if (since == 26) {
+            StringBuilder held = new StringBuilder();
+            if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen) {
+                var menu = screen.getMenu();
+                for (int i = 0; i < 27; i++) {
+                    var stack = menu.getSlot(i).getItem();
+                    if (stack.isEmpty()) continue;
+                    held.append(' ').append(stack.getCount()).append(' ').append(stack.getItem());
+                    mc.gameMode.handleContainerInput(menu.containerId, i, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+                }
+            }
+            log("the keeper's chest: screen " + screenName(mc) + ", holding" + held);
+        }
+        if (since == 30) {
+            player.closeContainer();
+            for (var stack : player.getInventory().getNonEquipmentItems()) {
+                var content = stack.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                if (content != null && content.title().raw().contains("Logbook")) {
+                    String clue = content.pages().stream().map(page -> page.raw().getString()).filter(page -> page.contains("Light the three fires")).findFirst().orElse("(no clue)");
+                    log("the logbook \"" + content.title().raw() + "\" by " + content.author() + ", " + content.pages().size() + " pages; its clue: " + clue);
+                }
+            }
+        }
+        // The lamp, at the top: the lens in it.
+        int top = 4 + 17;
+        if (since == 34) tp(lightAt(0.5, top, -0.5));
+        if (since == 38) holdItem(player, dev.adrift.registry.ModRegistry.LAMP_LENS.get());
+        if (since == 42) player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(0.5, top + 0.5, 0.5));
+        if (since == 44) KeyMapping.click(mc.options.keyUse.getKey());
+        if (since == 54) {
+            log("the lamp after the lens: " + mc.level.getBlockState(BlockPos.containing(lightAt(0.5, top, 0.5))) + ", lenses left "
+                    + player.getInventory().countItem(dev.adrift.registry.ModRegistry.LAMP_LENS.get()));
+        }
+        if (since == 55) {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            tp(lightAt(-13.5, 12, 16.5));
+        }
+        if (since == 58) player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(0.5, 12, 0.5));
+        if (since == 60) shot("23_the_lighthouse");
+        // The braziers: the second one first, wrong (they all go out), then all three in order.
+        lightBrazier(mc, player, clicks.get(1), since, 62);
+        if (since == 76) {
+            BlockPos wrong = findIn(mc, clicks.get(1)[0], clicks.get(1)[1], dev.adrift.registry.ModRegistry.BRAZIER.get());
+            log("a brazier lit out of order: " + (wrong == null ? "missing" : mc.level.getBlockState(wrong)));
+        }
+        for (int i = 0; i < 3; i++) lightBrazier(mc, player, clicks.get(i), since, 80 + i * 14);
+        if (since == 130) {
+            BlockPos vault = BlockPos.containing(lightAt(7.5, floor, 1.5));
+            log("after the braziers in order: the vault " + mc.level.getBlockState(vault));
+            tp(lightAt(5.5, floor, 0.5));
+        }
+        if (since == 136) player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(7.5, floor + 0.5, 1.5));
+        if (since == 138) KeyMapping.click(mc.options.keyUse.getKey());
+        if (since == 146) {
+            StringBuilder held = new StringBuilder();
+            if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen) {
+                for (int i = 0; i < 9; i++) {
+                    var stack = screen.getMenu().getSlot(i).getItem();
+                    if (stack.isEmpty()) continue;
+                    var content = stack.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                    held.append(' ').append(stack.getCount()).append(' ').append(stack.getItem())
+                            .append(content == null ? "" : " \"" + content.title().raw() + "\": " + content.pages().getFirst().raw().getString().replace('\n', ' '));
+                }
+            }
+            log("the keeper's vault: screen " + screenName(mc) + ", holding" + held);
+        }
+        if (since == 150) {
+            player.closeContainer();
+            Vec3 deck = ship.localToWorld(new Vec3(0, 1, 0));
+            tp(deck);
+            predPhase = 0;
         }
     }
 

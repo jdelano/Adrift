@@ -29,6 +29,8 @@ public class IslandStructure extends Structure {
         float a = 6 + random.nextFloat() * 8;
         float b = a * (0.6F + random.nextFloat() * 0.4F);
         if (Current.inDriftLane(context.seed(), x, z, a * IslandPiece.SKIRT + 16)) return Optional.empty();
+        // Nor crowding one of the story's lighthouses, which have islands of their own.
+        if (Lighthouses.crowds(context.seed(), x, z)) return Optional.empty();
         var generator = context.chunkGenerator();
         int surface = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
         int floor = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());

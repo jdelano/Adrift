@@ -1,0 +1,1 @@
+{"variants": {"lit=false": {"model": "minecraft:block/campfire_off"}, "lit=true": {"model": "minecraft:block/campfire"}}}
