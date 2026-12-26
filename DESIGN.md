@@ -114,12 +114,21 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
   water, a shallow shelf of sand and clay, and a steep slope to the seafloor, so there's no bay or hook for a raft to
   stick in. They have trees, grass, flowers and sugar cane, and stone with ore under them, and something to find: a
   washed-up crate where the land ends (iron, a chain for an anchor, copper, seeds, string, and now and then a fishing
-  rod, bucket, compass, shears, spyglass or iron pickaxe: `data/adrift/loot_table/chests/island_crate.json`) and a
-  little food on the grass (a melon or two, sweet berry bushes). None is placed in the current's drift lane: a strip
-  about 900 blocks wide along the current from the world's start, where a raft left to drift (even all night) never
-  meets one. To reach an island you steer out of the lane, so only a raft that can be steered gets there without
-  swimming. Later: more kinds (palms, rocky with seabirds, mangrove, volcanic further out), story islands placed outside
-  the lane, fresh fruit. (`world/IslandStructure`, `world/IslandPiece`.)
+  rod, bucket, compass, shears, spyglass or iron pickaxe: `data/adrift/loot_table/chests/island_crate.json`) a little
+  food on the grass (a melon or two, sweet berry bushes), and iron ore on the seabed just off the coast (John's call):
+  two veins of two where the shelf drops away, under at least five blocks of water (where the slope drops away steeply,
+  set into its side at that depth), so in the eel's waters (`IslandPiece.ORE_VEINS`, `ORE_DEPTH`; see "The predator" for
+  why there's time to mine them). None is placed in the current's drift lane: a strip about 900 blocks wide along the
+  current from the world's start, where a raft left to drift (even all night) never meets one. To reach an island you
+  steer out of the lane, so only a raft that can be steered gets there without swimming. Later: more kinds (palms, rocky
+  with seabirds, mangrove, volcanic further out), story islands placed outside the lane, fresh fruit.
+  (`world/IslandStructure`, `world/IslandPiece`.)
+- **A calm sea (built; John's call):** nothing lives in the water but the eel, and no hostile mob walks the islands,
+  even at night: thirst, hunger and the eel are danger enough. In the ocean world and the hold, every monster and every
+  creature of the water (fish, squid, dolphins, turtles, axolotls) is refused however the world would make it (spawning,
+  with a structure such as a sunken village, from a spawner, as reinforcements, or by turning into one, as a zombie into
+  a drowned), and ones already in an older world are gone when their chunk loads, unless named. A command, a spawn egg
+  or a bucket still makes one. (`world/Calm`; the drowned biome modifier above is left in place, but `Calm` covers it.)
 - **Reefs and wrecks:** places to dive. Wrecks hold loot and salvaged plans; reefs hold sea life, coral and pearls.
 - **Weather:** calm days, rain (good for catching water), and storms that throw the raft about and bring the predator
   closer. Storms supplies squalls, hurricanes and tsunamis.
@@ -454,11 +463,16 @@ an eel's, and its texture is drawn by `tools/textures.py`). Not on Peaceful.
 
 - **Swimmers** (`Predator`, John's call): a player in deep water (4 blocks or more from surface to floor, so diving to
   the seabed is no hiding place, and wading on an island's shelf is safe), off the raft, is always hunted in the end and
-  never right away: after 15 to 45 seconds of swimming one is sent from about 22 blocks off. It closes in, circles a
-  moment, then lunges and bites (2.5 hearts, through armour), again every second and a half or so, until the swimmer is
-  eaten ("was eaten by Scarback"), climbs out (on the raft or ashore, and stays out a few seconds), or hits it. A dip
-  out of the water doesn't reset the clock; ten seconds out does. Driven off, another comes after a fresh wait if
-  they're still swimming.
+  never right away: after 30 to 60 seconds of swimming (John's call: time to mine an ore or two off an island's coast
+  first; it was 15 to 45) one is sent from about 22 blocks off. It closes in, circles a moment, then lunges and bites
+  (2.5 hearts, through armour), again every second and a half or so, until the swimmer is eaten ("was eaten by
+  Scarback"), climbs out (on the raft or ashore) or swims back into the shallows (water under 4 blocks deep), and stays
+  there a couple of seconds, or hits it. A dip out of the water doesn't reset the clock; ten seconds out does. Driven
+  off, another comes after a fresh wait if they're still swimming.
+- **Mining under water** (`survival/Diving`, John's call): Minecraft slows mining five times with your head under water
+  and five times again when you're not standing on anything, so a swimmer mines 25 times slower; here a swimmer mines as
+  one standing on the seabed does. Iron ore takes about five seconds with a stone pickaxe, so two from the coast, with
+  the swim down and back, take about twenty, inside the eel's thirty.
 - **Rafts:** a raft with a player near is visited about 10 minutes in, then every 7 or so (give or take a third): it
   swims to an edge raft plank with nothing on it and chews it for 12 seconds until it breaks (eaten, no drop), unless
   someone hits it. The core can't be bitten (John's call), so a raft that's only its core is circled a while and left.
@@ -496,14 +510,23 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   where the next light stands: the way, about how far, and near what coordinates), and a few supplies. A lens set in a
   lamp relights it (light 15), and everyone is told "the Nth Light burns again (k of 9)". The ninth vault holds Maren's
   letter.
+- **The beams** (`client/LampRenderer`): a relit lamp sends a pillar of warm lamp light up into the sky, drawn as a
+  beacon's is and widening with distance, so a lit light is seen from as far as the world is drawn.
+- **The voyage's advancements** (`story/StoryProgress`, `data/adrift/advancement/story/`): a tab of its own, "The Dark
+  Lighthouses": the book, a sail put up, an island of a light reached, a keeper's puzzle solved, each light relit in
+  turn, and all nine (the road home). A light relit counts for the whole crew, those away included.
+- **Messages in bottles** (`story/MessageBottleItem`, letters in `data/adrift/story/bottles.txt`, drafts for John to
+  rewrite): one piece of flotsam in fifty is a message in a bottle. Opened, it gives a letter from someone else the
+  rising sea caught (a ship's cook, a keeper, Maren's child) and the bottle; on the letter's back, in another hand, is
+  where the next dark light stands from there, so a crew that's lost its chart still finds the way.
 - **The ending** (a placeholder until John chooses it): when all nine burn, everyone sees "The road home" and is told
   the beams meet over the sea.
 - **The logbooks** (`data/adrift/story/lighthouses.txt`, a draft for John to rewrite, like the story book): nine
   keepers' logs telling how the lights went out one by one as the sea rose, ending with Maren putting the child on the
   raft. `{clue}` in them becomes that island's puzzle hint, and `{next}` the next light's name.
 
-**Known gaps:** the lamps don't cast a beam you can see from far off yet; the puzzles' progress (braziers lit, bells
-rung so far) is forgotten when the server restarts, though a solved puzzle isn't; and the ending is a message.
+**Known gaps:** the puzzles' progress (braziers lit, bells rung so far) is forgotten when the server restarts, though a
+solved puzzle isn't; and the ending is a message.
 
 ## Milestones
 

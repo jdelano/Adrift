@@ -37,6 +37,8 @@ public class IslandPiece extends StructurePiece {
     /** What a washed-up crate holds. */
     public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> CRATE =
             net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, dev.adrift.Adrift.id("chests/island_crate"));
+    /** The iron ore off the coast: how many veins of two, and how deep the water over them must be at least. */
+    public static final int ORE_VEINS = 2, ORE_DEPTH = 5;
     /** How far out the shallow shelf reaches, and the slope to the seafloor, on the ellipse's scale. */
     public static final float SHELF = 1.15F;
     public static final float SKIRT = 1.6F;
@@ -176,6 +178,35 @@ public class IslandPiece extends StructurePiece {
                 level.setBlock(crate, Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING,
                         net.minecraft.core.Direction.UP), 2);
                 net.minecraft.world.RandomizableContainer.setBlockEntityLootTable(level, finds, crate, CRATE);
+            }
+        }
+        // Iron ore on the seabed just off the coast (John's call): two veins of two, where the shelf drops away and the water's
+        // deep enough for the eel (Predator.DEEP), so going down for them is a risk, but one a swimmer has time for.
+        for (int vein = 0; vein < ORE_VEINS; vein++) {
+            double veinAngle = finds.nextDouble() * Math.PI * 2;
+            BlockPos shallower = null;
+            for (float d = SHELF; d <= SKIRT; d += 0.01F) {
+                BlockPos spot = at(veinAngle, d);
+                int top = height(distance(spot.getX(), spot.getZ()));
+                if (top == Integer.MIN_VALUE) break;
+                if (water - top < ORE_DEPTH) {
+                    shallower = spot;
+                    continue;
+                }
+                // On the slope's top where it's no deeper than a few blocks more; where the slope drops away steeply, into the
+                // side of the last shallower column instead, at the depth wanted, facing the deep water.
+                int y = top;
+                if (water - top > ORE_DEPTH + 3 && shallower != null) {
+                    spot = shallower;
+                    y = water - ORE_DEPTH - 1;
+                }
+                for (int down = 0; down < 2; down++) {
+                    BlockPos ore = spot.atY(y - down);
+                    if (chunk.isInside(ore) && !level.getBlockState(ore).isAir() && level.getFluidState(ore).isEmpty()) {
+                        level.setBlock(ore, Blocks.IRON_ORE.defaultBlockState(), 2);
+                    }
+                }
+                break;
             }
         }
         // Food on the grass: a melon or two and a few sweet berry bushes.

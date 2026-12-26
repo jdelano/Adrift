@@ -199,8 +199,8 @@ public class Scarback extends Monster {
             return;
         }
         if (!Predator.swimming(target)) {
-            // Out of the water: wait about for a little, then give up.
-            if (modeTicks % 20 == 0 && ++outOfReach > 3) {
+            // Out of the water, or back in the shallows: wait about a moment, then give up.
+            if (modeTicks % 20 == 0 && ++outOfReach > 1) {
                 leave("its prey is out of the water");
                 return;
             }

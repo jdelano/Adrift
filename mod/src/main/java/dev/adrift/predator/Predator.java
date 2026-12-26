@@ -40,7 +40,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 @EventBusSubscriber(modid = Adrift.MODID)
 public final class Predator {
     /** Least and most swimming, in ticks, before the hunt: 15 to 45 seconds. */
-    public static final int SWIM_MIN = 15 * 20, SWIM_MAX = 45 * 20;
+    public static final int SWIM_MIN = 30 * 20, SWIM_MAX = 60 * 20;
     /** Out of the water this long, and the swimming clock starts afresh. */
     public static final int DRY_RESET = 10 * 20;
     /** How deep the water under a swimmer must be, in blocks. */

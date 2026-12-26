@@ -10,14 +10,16 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** A lighthouse's lamp, dark until a lamp lens is set in it (see {@link Lights}). Lit, it's the brightest light there is. */
-public class LighthouseLampBlock extends Block {
+public class LighthouseLampBlock extends BaseEntityBlock {
     public static final MapCodec<LighthouseLampBlock> CODEC = simpleCodec(LighthouseLampBlock::new);
     public static final BooleanProperty LIT = BooleanProperty.create("lit");
 
@@ -29,6 +31,12 @@ public class LighthouseLampBlock extends Block {
     @Override
     protected MapCodec<LighthouseLampBlock> codec() {
         return CODEC;
+    }
+
+    /** For its beam (see {@code client/LampRenderer}). */
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new LighthouseLampBlockEntity(pos, state);
     }
 
     @Override

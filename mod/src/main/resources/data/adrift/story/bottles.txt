@@ -1,0 +1,43 @@
+# Letters in bottles (story/MessageBottleItem reads them): drafts for John to rewrite, as the logbooks are.
+# "== " begins a letter with its title; then "author:"; "---" starts a page (about 220 characters). Whoever opens one also
+# finds, on its back, where the next dark light stands from there (worked out when it's opened).
+== A Letter from the Gull
+author: Pell, cook of the Gull
+---
+To whoever finds this: the Gull went down in the fog three nights back. I've a hatch cover for a raft and a sack of onions.
+---
+The lights are out all along this water. We steered by them for twenty years, and now there's nothing to steer by but the current.
+---
+If you're reading this, you're out here too. Keep your feet dry and your water sweet, and don't trust anything that circles.
+== Letter to My Sister
+author: Ida Vell
+---
+Dear Bea, the boat didn't come again. I'm sending this the only way I have left.
+---
+I rang the bells every evening, as Father taught us, and listened for yours. I thought I heard them once, but it was only the sea.
+---
+If the lights all go out, find Maren. She'll know what to do. She always did.
+== A Page of Sums
+author: Unknown
+---
+Water: four bottles. Kelp: plenty. Planks: eleven, and one cracked. Days since the last light: six.
+---
+The current sets the same way every day. It goes somewhere. Everything that floats goes somewhere.
+== Found on the Third Morning
+author: A child's hand
+---
+There was a light on the water last night. Not a lighthouse. Lower, and green, and it went under when I looked at it.
+---
+Aunt Maren says not to look at it. She says it wants us to stop looking at the real lights.
+== The Keepers' Rule
+author: Oren Sallow
+---
+The keepers' rule, as it was told to me: keep your lamp, keep your log, keep your lens for the next light, and never let the dark have the last word.
+---
+I broke the last part. I'm sorry. Whoever you are, keep it better than I did.
+== A Note on a Chart
+author: Kasimir Hale
+---
+I marked where the islands were before the water rose. Half of them are gone. The towers stand because we built them to.
+---
+There's iron off the coasts, under the water, where the old quarries went down. Take what you can reach, and don't stay long.

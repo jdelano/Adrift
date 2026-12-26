@@ -188,6 +188,11 @@ public final class ModRegistry {
     /** What relights a lighthouse's lamp: each island's puzzle unlocks the next one's (see {@link dev.adrift.story.Lights}). */
     public static final DeferredItem<Item> LAMP_LENS = ITEMS.registerSimpleItem("lamp_lens", () -> new Item.Properties().stacksTo(1));
     public static final DeferredItem<BlockItem> LIGHTHOUSE_LAMP_ITEM = ITEMS.registerSimpleBlockItem(LIGHTHOUSE_LAMP);
+    public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<dev.adrift.story.LighthouseLampBlockEntity>> LIGHTHOUSE_LAMP_ENTITY =
+            BLOCK_ENTITY_TYPES.register("lighthouse_lamp", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(dev.adrift.story.LighthouseLampBlockEntity::new, LIGHTHOUSE_LAMP.get()));
+    /** A letter in a bottle, now and then afloat: opened, it gives the letter, which says where the next dark light is (see {@link dev.adrift.story.MessageBottleItem}). */
+    public static final DeferredItem<dev.adrift.story.MessageBottleItem> MESSAGE_BOTTLE = ITEMS.registerItem("message_bottle",
+            dev.adrift.story.MessageBottleItem::new, () -> new Item.Properties().stacksTo(16));
     /** Three dried kelp, twisted: for sailcloth. */
     public static final DeferredItem<Item> KELP_ROPE = ITEMS.registerSimpleItem("kelp_rope");
     /** Plastic sewn with kelp rope: for a sail. */

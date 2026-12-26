@@ -367,6 +367,27 @@ save(from_rows([
     "..............k.",
 ], {"k": 0x3b3225, "S": 0xd8cfb4, "s": 0xa89e84}), "item/hook_coil.png")
 
+# ---------------------------------------------------------------- a message in a bottle: a corked bottle, a rolled letter inside
+
+save(from_rows([
+    "................",
+    "........cc......",
+    ".......kcck.....",
+    ".......kGGk.....",
+    "......kGwwGk....",
+    ".....kGwPPwGk...",
+    "....kGwPpPPGk...",
+    "....kGPPpPPwGk..",
+    "....kGPPpPPwGk..",
+    "....kGwPpPPwGk..",
+    "....kGwPPpPwGk..",
+    "....kGwPPpPGk...",
+    ".....kGwwwGk....",
+    "......kkkkk.....",
+    "................",
+    "................",
+], {"k": 0x2f4a3a, "G": 0x8fc9a8, "w": 0xd6efe2, "P": 0xe8dcb8, "p": 0xb8a882, "c": 0x8a6a42}), "item/message_bottle.png")
+
 # ---------------------------------------------------------------- the cup: carved driftwood, empty, with seawater, with fresh water
 
 def cup(water):

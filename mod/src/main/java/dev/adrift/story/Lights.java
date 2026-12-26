@@ -106,6 +106,7 @@ public final class Lights {
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(near.getX(), near.getY(), near.getZ()) < 64 * 64) {
                 player.sendSystemMessage(Component.translatable("message.adrift.vault_open"));
+                StoryProgress.award(player, "keepers_secret");
             }
         }
     }
@@ -119,6 +120,7 @@ public final class Lights {
         state.light(n);
         int count = state.litCount();
         level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 2.0F, 1.0F);
+        StoryProgress.lit(level.getServer(), n, count);
         for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
             player.sendSystemMessage(Component.translatable("message.adrift.light_lit", capitalise(Lighthouses.name(n)), count));
         }
@@ -182,7 +184,7 @@ public final class Lights {
         return text.isEmpty() ? text : Character.toUpperCase(text.charAt(0)) + text.substring(1);
     }
 
-    static ItemStack book(String title, String author, List<String> pages) {
+    public static ItemStack book(String title, String author, List<String> pages) {
         ItemStack stack = new ItemStack(Items.WRITTEN_BOOK);
         List<Filterable<Component>> text = pages.stream().map(page -> Filterable.passThrough((Component) Component.literal(page))).toList();
         stack.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(title.length() > 32 ? title.substring(0, 32) : title), author, 0, text, true));

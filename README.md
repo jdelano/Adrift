@@ -20,7 +20,9 @@ questions still to decide.
 New worlds are Adrift's ocean world (the world type button calls it Ocean): water everywhere, down to a seafloor of
 varying depth, with small islands far apart. No island sits in the path a raft drifts along from the start, so you reach
 one by steering. Islands are convex all round, so a raft the current pushes against one slides on round it. Every island
-has a washed-up crate where the land ends (iron, a chain for an anchor, seeds, tools) and a little food on the grass.
+has a washed-up crate where the land ends (iron, a chain for an anchor, seeds, tools) and a little food on the grass,
+and two veins of iron ore on the seabed just off its coast, five blocks or more down. The sea is calm: nothing lives in
+the water but the Scarback, and no hostile mob walks the islands, even at night.
 
 ## The lighthouses
 
@@ -29,8 +31,10 @@ it each time. The story book says where the First Light is. Each island has a st
 the keeper's hut with their logbook and a locked vault, and a puzzle the logbook hints at: braziers to light in the
 right order, signal bells to ring in the right tune, or levers to set the right way. Solving it opens the vault, which
 holds the lamp lens for the next light and the keeper's chart of where it stands. A lens relights a lamp (the first
-island's lens is in its hut). Relight all nine and the road home shines (the ending is a placeholder for now). `/adrift
-lights` (operators) lists where all nine stand and which are lit.
+island's lens is in its hut), and a relit lamp sends a beam of light into the sky that's seen from far off. The
+advancements screen has a tab for the voyage, The Dark Lighthouses. Now and then a Message in a Bottle floats by: open
+it for a letter, and on its back, where the next dark light stands. Relight all nine and the road home shines (the
+ending is a placeholder for now). `/adrift lights` (operators) lists where all nine stand and which are lit.
 
 ## The raft
 
@@ -69,8 +73,10 @@ reach, on the raft or ashore. Green means you can make it now, gold that it need
 
 ## The Scarback
 
-Something lives under the raft. Swim in deep water for long and it comes for you: never at once, but always in the end,
-and it doesn't stop until you're out of the water or eaten. Now and then it comes to chew a plank off the raft's edge
+Something lives under the raft. Swim in deep water for long and it comes for you: never at once (half a minute at
+least), but always in the end, and it doesn't stop until you're out of the water, back in the shallows, or eaten. That's
+time enough to dive for the iron off an island's coast: under water you mine as fast as someone standing on the seabed,
+and an ore takes about five seconds with a stone pickaxe. Now and then it comes to chew a plank off the raft's edge
 (never the core). Hit it, best with a spear (two driftwood and a scrap make a copper spear), and it goes away for a
 while. Right-click a raft plank with scrap metal to bolt it over: it can't bite a reinforced plank. It doesn't come on
 Peaceful.

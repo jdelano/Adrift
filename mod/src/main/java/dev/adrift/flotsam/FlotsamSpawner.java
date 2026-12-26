@@ -62,11 +62,13 @@ public final class FlotsamSpawner {
         if (roll < 34) return new ItemStack(ModRegistry.DRIFTWOOD.get(), 1 + random.nextInt(2));
         if (roll < 54) return new ItemStack(ModRegistry.PLASTIC.get());
         if (roll < 69) return new ItemStack(ModRegistry.SCRAP.get());
-        if (roll < 84) return new ItemStack(Items.KELP, 1 + random.nextInt(2));
-        if (roll < 94) {
+        if (roll < 82) return new ItemStack(Items.KELP, 1 + random.nextInt(2));
+        if (roll < 92) {
             Item[] food = {Items.POTATO, Items.CARROT, Items.BEETROOT, Items.MELON_SLICE};
             return new ItemStack(food[random.nextInt(food.length)]);
         }
+        // One in fifty, a letter in a bottle (the story: see story/MessageBottleItem).
+        if (roll < 94) return new ItemStack(ModRegistry.MESSAGE_BOTTLE.get());
         return new ItemStack(Items.BARREL);
     }
 }

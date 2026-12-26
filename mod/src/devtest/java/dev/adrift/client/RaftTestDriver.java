@@ -65,6 +65,12 @@ public final class RaftTestDriver {
     private static int clickAt;
     private static boolean shotTaken;
 
+    /** Logs the replies the test asks for in player chat ("story: ... done", from /say). */
+    @SubscribeEvent
+    public static void onPlayerChat(net.neoforged.neoforge.client.event.ClientChatReceivedEvent.Player event) {
+        if (ENABLED && event.getMessage().getString().contains("story: ")) log("chat: " + event.getMessage().getString());
+    }
+
     /** Catches /locate's answer: "The nearest adrift:island is at [x, ~, z] ...". */
     @SubscribeEvent
     public static void onSystemChat(net.neoforged.neoforge.client.event.ClientChatReceivedEvent.System event) {
@@ -84,6 +90,7 @@ public final class RaftTestDriver {
         var located = java.util.regex.Pattern.compile("adrift:lighthouse is at \\[(-?\\d+), ~, (-?\\d+)\\]").matcher(event.getMessage().getString());
         if (located.find()) lighthouseFound = new int[] {Integer.parseInt(located.group(1)), Integer.parseInt(located.group(2))};
         if (event.getMessage().getString().contains("burns again") || event.getMessage().getString().contains("lock clicks open")
+                || event.getMessage().getString().contains("story: ")
                 || event.getMessage().getString().startsWith("1. the First Light")) {
             log("chat: " + event.getMessage().getString());
         }
@@ -638,6 +645,16 @@ public final class RaftTestDriver {
             case 5396 -> {
                 // What's on the island to find, while the raft's beside it (its far side leaves this game's loaded chunks later).
                 int crates = 0, melons = 0, bushes = 0;
+                java.util.List<String> ores = new java.util.ArrayList<>();
+                int sea = Mth.floor(ship.getY()) + 2;
+                while (sea > Mth.floor(ship.getY()) - 6 && !mc.level.getFluidState(BlockPos.containing(ship.getX(), sea, ship.getZ())).is(net.minecraft.tags.FluidTags.WATER)) sea--;
+                for (BlockPos at : BlockPos.betweenClosed(island.offset(-24, Mth.floor(ship.getY()) - 30, -24), island.offset(24, Mth.floor(ship.getY()) - 3, 24))) {
+                    if (!mc.level.getBlockState(at).is(net.minecraft.world.level.block.Blocks.IRON_ORE)) continue;
+                    boolean wet = false;
+                    for (var side : net.minecraft.core.Direction.values()) wet |= mc.level.getFluidState(at.relative(side)).is(net.minecraft.tags.FluidTags.WATER);
+                    ores.add((sea - at.getY()) + " down" + (wet ? "" : " (inside)"));
+                }
+                log("iron ore off the island's coast: " + ores.size() + " (" + String.join(", ", ores) + ")");
                 for (BlockPos at : BlockPos.betweenClosed(island.offset(-16, Mth.floor(ship.getY()) - 2, -16), island.offset(16, Mth.floor(ship.getY()) + 8, 16))) {
                     var state = mc.level.getBlockState(at);
                     // A barrel, or (with the pack's Lootr, which gives each player their own loot) Lootr's barrel.
@@ -646,6 +663,16 @@ public final class RaftTestDriver {
                     if (state.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)) bushes++;
                 }
                 log("on the island: crates " + crates + ", melons " + melons + ", sweet berry bushes " + bushes);
+            }
+            case 5380 -> {
+                // A calm sea (John's call): nothing in the water but the eel, no hostile mob anywhere near.
+                java.util.Map<String, Integer> mobs = new java.util.TreeMap<>();
+                for (var mob : mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player.getBoundingBox().inflate(96))) {
+                    if (dev.adrift.world.Calm.refused(mob.getType())) {
+                        mobs.merge(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath(), 1, Integer::sum);
+                    }
+                }
+                log("hostile or water mobs within 96 blocks, the eel aside: " + mobs.values().stream().mapToInt(Integer::intValue).sum() + " " + mobs);
             }
             case 5390 -> {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -706,7 +733,8 @@ public final class RaftTestDriver {
             boolean aboard = ship.isAboard(player.position(), ship.position(), ship.getYRot());
             // In the sea on purpose: swimming, respawning after being eaten, or just out by the server's teleport.
             boolean swimming = predPhase == 1 || predPhase == 3 || predPhase == 5 || predPhase == 4 && tick - phaseStart < 80
-                    || predPhase > 0 && tick - phaseStart < 6 || predPhase == 12 && tick - phaseStart < 152;
+                    || predPhase > 0 && tick - phaseStart < 6 || predPhase == 12 && tick - phaseStart < 152
+                    || predPhase == 13 && tick - phaseStart > 326 && tick - phaseStart < 550;
             log(String.format("t=%d raft %.1f %.1f %.1f yaw %.1f, %d blocks | player on it at %.2f %.2f %.2f, aboard %s, onGround %s, inWater %s",
                     tick, ship.getX(), ship.getY(), ship.getZ(), ship.getYRot(), ship.grid().size(), local.x, local.y, local.z,
                     aboard || !swimming ? String.valueOf(aboard) : "no (swimming on purpose)", player.onGround(), player.isInWater()));
@@ -1202,6 +1230,12 @@ public final class RaftTestDriver {
             }
             log("the keeper's vault: screen " + screenName(mc) + ", holding" + held);
         }
+        if (since == 148) {
+            // The voyage's advancements so far (story/StoryProgress): reaching the light, its puzzle, relighting it.
+            for (String name : new String[] {"landfall", "keepers_secret", "light_1", "light_2"}) {
+                command("execute if entity @s[advancements={adrift:story/" + name + "=true}] run tellraw @s \"story: " + name + " done\"");
+            }
+        }
         if (since == 150) {
             player.closeContainer();
             Vec3 deck = ship.localToWorld(new Vec3(0, 1, 0));
@@ -1309,11 +1343,77 @@ public final class RaftTestDriver {
         if (since == 320) {
             log("an empty cup dipped in the still: " + ship.blockAt(new BlockPos(2, 2, 0)) + ", holding " + player.getMainHandItem());
             stand(player, ship, 0, 0);
+        }
+        // Mining under water: iron ore set five blocks down, behind the drifting raft, mined with a stone pickaxe by a swimmer
+        // floating over it (Minecraft's 25 times slower is only 5 here: Diving).
+        if (since == 2) diveFrom = ship.position();
+        if (since == 324) {
+            Vec3 drift = ship.position().subtract(diveFrom);
+            Vec3 back = drift.lengthSqr() > 0.01 ? drift.normalize().scale(-9) : new Vec3(-9, 0, 0);
+            int x = Mth.floor(ship.getX() + back.x), z = Mth.floor(ship.getZ() + back.z);
+            int top = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+            dive = new BlockPos(x, top - 5, z);
+            command("setblock " + x + " " + (top - 5) + " " + z + " minecraft:iron_ore");
+            command("item replace entity @s hotbar.8 with minecraft:stone_pickaxe");
+            select(player, 8);
+        }
+        if (since == 328 && dive != null) tp(new Vec3(dive.getX() + 0.5, dive.getY() + 2.4, dive.getZ() + 0.5));
+        if (since == 332 && dive != null) {
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(dive));
+            var ore = net.minecraft.world.level.block.Blocks.IRON_ORE.defaultBlockState();
+            log(String.format(java.util.Locale.ROOT, "floating over iron ore %d blocks down (in water %s, on ground %s): mining speed %.2f with a stone pickaxe "
+                    + "(4.00 on land; Minecraft's own under water and floating: 0.16)", mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE,
+                    dive.getX(), dive.getZ()) - 1 - dive.getY(), player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER), player.onGround(), player.getDestroySpeed(ore)));
+            hold(mc.options.keyAttack, true);
+            KeyMapping.click(mc.options.keyAttack.getKey());
+        }
+        if (since > 332 && since < 540 && dive != null && diveBroke < 0 && mc.level.getBlockState(dive).isAir()) diveBroke = since - 332;
+        if (since == 540) {
+            hold(mc.options.keyAttack, false);
+            log("the iron ore under water: " + (diveBroke < 0 ? "not broken in 208 ticks" : "broken in " + diveBroke + " ticks") + ", raw iron carried "
+                    + player.getInventory().countItem(net.minecraft.world.item.Items.RAW_IRON));
+            tp(ship.localToWorld(new Vec3(0, 1, 0)));
+        }
+        // A message in a bottle, opened: the letter, with where the next dark light is on its back.
+        if (since == 546) {
+            stand(player, ship, 0, 0);
+            booksBefore = books(player);
+            // A free slot for the letter (by now the inventory's full, and a full one drops it at the player's feet).
+            command("item replace entity @s hotbar.7 with minecraft:air");
+            command("item replace entity @s hotbar.8 with adrift:message_bottle");
+            select(player, 8);
+            player.setXRot(-60);
+        }
+        if (since == 552) KeyMapping.click(mc.options.keyUse.getKey());
+        if (since == 560) {
+            for (var stack : player.getInventory().getNonEquipmentItems()) {
+                var content = stack.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                if (content != null && !booksBefore.contains(content.title().raw())) {
+                    log("a message in a bottle opened: \"" + content.title().raw() + "\" by " + content.author() + ", " + content.pages().size()
+                            + " pages; the last: " + content.pages().getLast().raw().getString().replace('\n', ' '));
+                }
+            }
+            log("message bottles left " + player.getInventory().countItem(dev.adrift.registry.ModRegistry.MESSAGE_BOTTLE.get()) + ", glass bottles "
+                    + player.getInventory().countItem(net.minecraft.world.item.Items.GLASS_BOTTLE));
             predPhase = 0;
         }
     }
 
     private static int planks;
+    private static java.util.Set<String> booksBefore = java.util.Set.of();
+
+    /** The titles of the written books the player carries. */
+    private static java.util.Set<String> books(LocalPlayer player) {
+        java.util.Set<String> titles = new java.util.HashSet<>();
+        for (var stack : player.getInventory().getNonEquipmentItems()) {
+            var content = stack.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+            if (content != null) titles.add(content.title().raw());
+        }
+        return titles;
+    }
+    private static Vec3 diveFrom;
+    private static BlockPos dive;
+    private static int diveBroke = -1;
 
     /** The action-bar message showing, if any. */
     private static String overlay(Minecraft mc) {
