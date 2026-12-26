@@ -10,8 +10,10 @@ questions still to decide.
   sets in their configs.
 - `mod/` is the companion mod: everything no existing mod does. So far, the sailing raft, thirst, salt and fresh water,
   hunger and healing, and the key art behind menus.
-- `tools/` holds scripts: the raft's in-game test, the pack's index and version, the mod's copy of the key art, and the
-  mod's own textures (`textures.py`: change it, not the PNGs, and run it).
+- `tools/` holds scripts: the raft's in-game test, publishing to the `downloads` branch, the players' updater, the
+  pack's index and version, the mod's copy of the key art, and the mod's own textures (`textures.py`: change it, not the
+  PNGs, and run it).
+- `update-profile.sh` brings an imported CurseForge profile up to date (see "Keeping a profile up to date").
 
 ## The raft
 
@@ -33,6 +35,47 @@ until you raise it again: go ashore and it'll be waiting.
   kelp and a string) heals three hearts, and a night's sleep heals fully. Beds don't work on the raft yet.
 - **Dying:** you respawn on the raft, and your things wait in a grave on its deck, beside the core: right-click it.
 
+## Installing
+
+Download the newest zip from the [`downloads` branch](https://github.com/jdelano/adrift/tree/downloads), and in the
+CurseForge app choose **Create Custom Profile**, then **Import**, and pick it. CurseForge fetches the mods and sets up
+Minecraft and NeoForge; the zip carries the companion mod and the pack's settings.
+
+## Keeping a profile up to date
+
+You only need to import once. After that, close the game and, in a copy of this repository, run:
+
+```bash
+./update-profile.sh
+```
+
+It pulls the latest pack, builds the companion mod and copies its jar in (with `--no-build`, it takes the newest jar
+from the `downloads` branch instead, and needs no Java), and copies in the newest Iron Vault and Storms jars from the
+`downloads` branch of each one's repository (they take the place of the CurseForge versions the pack lists, so a build
+newer than the last CurseForge release gets in). It keeps those branches in `~/.cache/adrift/`. Then it downloads the
+mods and shader packs that changed (from CurseForge's download server, checking each file's hash), moves mods that left
+the pack, and older copies of the three mods above, into the profile's `mods-removed/` folder, and copies the pack's
+settings and pictures (`config/`). A setting you changed in game stays until the pack changes that same file. Mods you
+disabled in CurseForge stay disabled. It finds the profile by the companion mod in it, whatever the profile is called,
+asks which one if you have several, and says which one it's updating. You can also give the profile's folder as an
+argument; see `./update-profile.sh --help`. When `pack.toml` changes the Minecraft or NeoForge version, import the new
+zip instead: the script warns you. On Windows, run it in Git Bash.
+
+## Updating the other players' PCs
+
+On a Windows PC that only plays the pack, close Minecraft, open PowerShell from the Start menu and paste this once:
+
+```powershell
+irm https://raw.githubusercontent.com/jdelano/adrift/main/tools/update-jars.ps1 | iex
+```
+
+It puts the newest Iron Vault, Storms and Adrift jars from the three `downloads` branches into the pack, with the pack's
+settings and pictures (`config/` on `main`), and an **Update Adrift** icon on the desktop: double-click that from then
+on. It needs no git, Java or GitHub account. It finds the CurseForge profile that has Adrift's companion mod in it, asks
+which one if there are several, or asks for the folder if it finds none, and moves the files it replaces to the
+profile's `mods-removed/` folder. When the pack's other mods change, import the newest zip on that PC instead. The icon
+updates its own script last, so a change to the script itself takes effect the time after.
+
 ## Building and testing
 
 - Build: `cd mod && ./gradlew build`, with `JAVA_HOME` set to a JDK 25.
@@ -42,4 +85,7 @@ until you raise it again: go ashore and it'll be waiting.
   (`tools/pack_mods.py` fetches them into the dev run folders).
 - Checking the mods' dependencies: `python3 -I tools/check_deps.py . <scratch dir> <report.json>`.
 - After changing the pack's files: `packwiz refresh`, or `python3 tools/refresh_index.py` where packwiz isn't installed.
-- A new pack version: `python3 tools/set_version.py 0.2.0` (the pack and the title screen), then refresh the index.
+- A new pack version: `python3 tools/set_version.py 0.2.0` (the pack, the title screen, the compatibility checker and
+  the companion mod: one version for all), then refresh the index.
+- Publishing it: `tools/publish_downloads.sh "what's new"` builds the companion mod and the pack's CurseForge zip
+  (`tools/pack_zip.py`) and adds both to the `downloads` branch, with a row in its README.

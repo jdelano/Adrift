@@ -10,5 +10,6 @@ LICENSE
 .packwizignore
 *.zip
 tools/
+update-profile.sh
 # The companion mod's source: it reaches the pack as a jar, not as files
 mod/

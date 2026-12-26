@@ -5,6 +5,8 @@
     config/fancymenu/customization/adrift_title_screen.txt  the title screen's top left corner
     config/bcc-common.json                                  Better Compatibility Checker: crash reports, and the
                                                             server list's warning when a server runs another version
+    mod/gradle.properties                                   the companion mod's version: one version for both, as the
+                                                            pack's zip carries the mod (tools/publish_downloads.sh)
 
     python3 tools/set_version.py 0.2.0     sets it (then run tools/refresh_index.py, or packwiz refresh)
     python3 tools/set_version.py           says what each file has, and fails if they differ
@@ -19,6 +21,7 @@ LINES = {
     ROOT / "pack.toml": re.compile(rf'^(version = ")({VERSION})(")$', re.M),
     ROOT / "config/fancymenu/customization/adrift_title_screen.txt": re.compile(rf"^(  source = Adrift )({VERSION})()$", re.M),
     ROOT / "config/bcc-common.json": re.compile(rf'^(    "value": ")({VERSION})(",?)$', re.M),
+    ROOT / "mod/gradle.properties": re.compile(rf"^(mod_version=)({VERSION})()$", re.M),
 }
 
 
