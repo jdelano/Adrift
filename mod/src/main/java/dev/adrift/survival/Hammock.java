@@ -42,8 +42,8 @@ public final class Hammock {
     /** A click on a hammock: its head half, and the way from its foot to its head. */
     private record Ask(ServerPlayer player, boolean inHold, BlockPos head, net.minecraft.core.Direction facing) {}
 
-    /** How high above the hammock's block a sleeper lies, in its sling. */
-    private static final double SLING = 0.35;
+    /** How high above the hammock's block a sleeper lies: on its sling (its collision box's top, so they don't sink). */
+    public static final double SLING = 5.0 / 16;
 
     private static final List<Ask> ASKED = new ArrayList<>();
     private static final Map<UUID, Rest> RESTING = new HashMap<>();
@@ -78,19 +78,16 @@ public final class Hammock {
                 player.teleportTo(player.level(), at.x, at.y, at.z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);
                 continue;
             }
-            if (rest.ship() != null) {
-                if (rest.ship().isRemoved()) {
-                    player.stopSleepInBed(true, true);
-                    continue;
-                }
-                // Where they lie follows the raft.
-                Vec3 middle = rest.ship().localToWorld(rest.middle());
-                BlockPos bed = BlockPos.containing(middle.add(0, 0.3, 0));
-                if (!player.getSleepingPos().map(bed::equals).orElse(false)) {
-                    player.setSleepingPos(bed);
-                    player.setPos(middle.x, middle.y + SLING, middle.z);
-                }
+            if (rest.ship() == null) continue;
+            if (rest.ship().isRemoved()) {
+                player.stopSleepInBed(true, true);
+                continue;
             }
+            // Where they lie follows the raft, here (the server sends a sleeper whose client strays a block from where
+            // it has them back there) and on each client (SurvivalClient). Their sleeping place isn't moved with it: each
+            // time it changed, Minecraft put them back in the middle of that block, and they bobbed (John's report).
+            Vec3 middle = rest.ship().localToWorld(rest.middle());
+            player.setPos(middle.x, middle.y + SLING, middle.z);
         }
     }
 

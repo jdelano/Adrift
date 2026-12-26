@@ -38,6 +38,8 @@ public class HammockBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<HammockBlock> CODEC = simpleCodec(HammockBlock::new);
     public static final EnumProperty<BedPart> PART = BlockStateProperties.BED_PART;
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 9, 16);
+    /** What stands (or lies) on it: the sling, lower than the posts. A sleeper lies on top of it ({@link Hammock#SLING}). */
+    private static final VoxelShape SLING_SHAPE = Block.box(0, 0, 0, 16, 5, 16);
 
     public HammockBlock(Properties properties) {
         super(properties);
@@ -111,6 +113,11 @@ public class HammockBlock extends HorizontalDirectionalBlock {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SLING_SHAPE;
     }
 
     @Override

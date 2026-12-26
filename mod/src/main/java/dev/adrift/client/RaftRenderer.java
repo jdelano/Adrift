@@ -41,6 +41,9 @@ public class RaftRenderer extends EntityRenderer<RaftEntity, RaftRenderer.State>
     public static class State extends EntityRenderState {
         float yaw;
         List<RaftBlockView> blocks = List.of();
+        /** The block being broken, in the raft's frame, and its cracks' stage (0 to 9), or -1. */
+        BlockPos cracking;
+        int crackStage = -1;
         final List<Drawn> blockEntities = new ArrayList<>();
     }
 
@@ -72,6 +75,12 @@ public class RaftRenderer extends EntityRenderer<RaftEntity, RaftRenderer.State>
             views.put(ship, cached);
         }
         state.blocks = cached.list;
+        // The cracks on a block being broken, as Minecraft draws them on a block in the world (John's report: no sign it
+        // was breaking).
+        RaftInput.Target breaking = RaftInput.breakingTarget();
+        float progress = RaftInput.breakingProgress();
+        state.cracking = breaking != null && breaking.ship() == ship && progress > 0 ? breaking.local() : null;
+        state.crackStage = state.cracking == null ? -1 : Math.min(9, (int) (progress * 10));
         state.blockEntities.clear();
         if (!(ship.level() instanceof ClientLevel level)) return;
         BlockPos origin = BlockPos.containing(state.x, state.y + 0.5, state.z);
@@ -106,11 +115,18 @@ public class RaftRenderer extends EntityRenderer<RaftEntity, RaftRenderer.State>
             poseStack.pushPose();
             poseStack.translate(view.local().getX() - 0.5, view.local().getY(), view.local().getZ() - 0.5);
             collector.submitMovingBlock(poseStack, view);
+            if (view.local().equals(state.cracking)) {
+                var model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(view.blockState);
+                collector.submitBreakingBlockModel(poseStack, model, view.blockState.getSeed(view.blockPos), state.crackStage);
+            }
             poseStack.popPose();
         }
         for (Drawn drawn : state.blockEntities) {
             poseStack.pushPose();
             poseStack.translate(drawn.local().getX() - 0.5, drawn.local().getY(), drawn.local().getZ() - 0.5);
+            // A chest's cracks, say: its renderer draws them, given where the block is (as Minecraft gives it one).
+            drawn.state().breakProgress = drawn.local().equals(state.cracking)
+                    ? new net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay(state.crackStage, poseStack.last().copy()) : null;
             drawn.renderer().submit(drawn.state(), poseStack, collector, camera);
             poseStack.popPose();
         }

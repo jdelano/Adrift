@@ -510,11 +510,17 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
 
     /** How many sails the raft carries. */
     public int sails() {
-        int count = 0;
+        return sailPower();
+    }
+
+    /** How much sail the raft has: a sail counts one, a square sail two (up to four counts, at the helm's top speed). */
+    public int sailPower() {
+        int power = 0;
         for (BlockState state : grid.values()) {
-            if (state.is(dev.adrift.registry.ModRegistry.SAIL.get())) count++;
+            if (state.is(dev.adrift.registry.ModRegistry.SAIL.get())) power++;
+            else if (state.is(dev.adrift.registry.ModRegistry.SQUARE_SAIL.get())) power += 2;
         }
-        return count;
+        return power;
     }
 
     /** The fastest the helm can sail the raft, from how many sails it has ({@link #SAIL_SPEEDS}). */

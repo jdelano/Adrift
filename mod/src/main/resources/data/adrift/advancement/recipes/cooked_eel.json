@@ -1,0 +1,1 @@
+{"parent": "minecraft:recipes/root", "criteria": {"has_raw_eel": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "adrift:raw_eel"}]}}, "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": "adrift:cooked_eel"}}}, "requirements": [["has_raw_eel", "has_the_recipe"]], "rewards": {"recipes": ["adrift:cooked_eel"]}}

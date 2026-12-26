@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""Which of Minecraft's recipes Adrift players learn (John's call: the crafting picker shows only learned recipes, and
-those only the ones the game needs; no boats, which would skip the raft).
+"""Which of Minecraft's recipes Adrift players learn, and when (John's calls: the crafting picker shows only learned
+recipes, and those only the ones the game needs; no boats, which would skip the raft; and what isn't needed yet is
+learned along the way, as it's needed: no iron, furnace, tools or weapons but the copper spear before the islands).
 
 Minecraft teaches a recipe through an advancement (data/minecraft/advancement/recipes/...) that fires when the player
 picks up an ingredient: planks alone teach boats, stairs, signs, buttons and more. This writes, into the companion mod:
 
-- an override that turns off (NeoForge's "never" condition) every one of those advancements whose recipe isn't in
-  LEARNED below, so the recipe book, and with it the picker, holds only what's needed at sea; and
+- for a recipe in LEARNED below, nothing: Minecraft teaches it as ever, when an ingredient is picked up;
+- for one in STAGES, an override teaching it at that stage of the voyage instead: when the player first has one of the
+  stage's things (logs, which grow only on islands; raw iron, mined from an island's iron ore; and so on), with the
+  criterion "adrift_stage", which craft/Learned looks for;
+- an override that turns off (NeoForge's "never" condition) every other one of those advancements, so the recipe book,
+  and with it the picker, holds only what's needed at sea; and
 - an override that removes the recipes in REMOVED from the game altogether (boats and bamboo rafts).
 
 A recipe that's no longer taught can still be made at a crafting table by laying it out by hand (and is learned then);
@@ -32,31 +37,72 @@ WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "
 METALS = ["wooden", "stone", "copper", "iron", "golden", "diamond"]
 ARMOUR = ["leather", "copper", "iron", "golden", "diamond"]
 
+# Taught by Minecraft as ever, when an ingredient is picked up: what a raft needs from the start, and what's taught by
+# things found only later anyway (food from an island's crops, diamond tools from diamonds).
 LEARNED = [
     # Wooden building: what a raft's cabins and an island camp are made of.
     *[f"{wood}_{part}" for wood in WOODS for part in ["planks", "slab", "stairs", "fence", "fence_gate", "door", "trapdoor", "sign"]],
     "bamboo_block", "stick", "ladder", "glass", "glass_pane",
-    # Tools, weapons and armour.
-    *[f"{metal}_{tool}" for metal in METALS for tool in ["axe", "hoe", "pickaxe", "shovel", "sword", "spear"]],
-    *[f"{kind}_{piece}" for kind in ARMOUR for piece in ["helmet", "chestplate", "leggings", "boots"]],
-    "turtle_helmet", "bow", "arrow", "shield", "fishing_rod", "flint_and_steel", "shears", "compass", "spyglass",
+    # Armour and tools of what's found late, and the sea's own.
+    *[f"{kind}_{piece}" for kind in ["leather", "golden", "diamond"] for piece in ["helmet", "chestplate", "leggings", "boots"]],
+    *[f"{metal}_{tool}" for metal in ["golden", "diamond"] for tool in ["axe", "hoe", "pickaxe", "shovel", "sword", "spear"]],
+    "turtle_helmet", "fishing_rod", "spyglass", "conduit",
     # Food and cooking.
     "bread", "cake", "cookie", "pumpkin_pie", "mushroom_stew", "beetroot_soup", "rabbit_stew_*", "golden_apple", "golden_carrot",
     "baked_potato*", "cooked_*", "dried_kelp*", "sugar_from_sugar_cane", "wheat", "melon_seeds", "pumpkin_seeds", "bone_meal",
     "bowl",
-    # Light, storage, work and water.
-    "torch", "lantern", "campfire", "crafting_table", "chest", "barrel", "furnace", "smoker", "blast_furnace", "composter",
-    "bucket", "glass_bottle", "cauldron", "paper", "leather",
-    # Metal: smelting what the crates and wrecks give, and the chain for an anchor.
-    "iron_ingot_from_*", "gold_ingot_from_*", "copper_ingot*", "iron_nugget*", "gold_nugget*", "copper_nugget*", "iron_chain",
-    "raw_iron", "raw_gold", "raw_copper", "charcoal",
-    # The sea's own.
-    "conduit",
+    # Storage, work and water.
+    "crafting_table", "chest", "barrel", "glass_bottle", "paper", "leather",
+    "gold_ingot_from_*", "gold_nugget*", "raw_gold",
 ]
+
+ORES = ["minecraft:raw_iron", "minecraft:iron_ore", "minecraft:deepslate_iron_ore"]
+SEEDS = ["minecraft:wheat_seeds", "minecraft:beetroot_seeds", "minecraft:melon_seeds", "minecraft:pumpkin_seeds", "minecraft:potato",
+         "minecraft:carrot"]
+
+# Taught along the way (John's call), each when the player first has any one thing of each list in its first part (a
+# string is a tag or an item): (what it takes, which recipes, and why).
+STAGES = [
+    # Landfall: logs grow only on islands. Tools for what's there: a pickaxe for stone, an axe, a shovel for sand.
+    ([["#minecraft:logs"]], ["wooden_pickaxe", "wooden_axe", "wooden_shovel"]),
+    # An island's stone.
+    ([["minecraft:cobblestone", "minecraft:cobbled_deepslate"]], ["stone_pickaxe", "stone_axe", "stone_shovel"]),
+    # Seeds (an island crate's, or its grass's): something to plant them with.
+    ([SEEDS], ["wooden_hoe", "stone_hoe", "composter"]),
+    # Iron ore, mined off an island's coast (John's call: no furnace before it): a furnace, and iron smelted.
+    ([ORES + ["minecraft:furnace"]], ["furnace", "iron_ingot_from_*", "raw_iron", "charcoal"]),
+    # Copper ore.
+    ([["minecraft:raw_copper", "minecraft:copper_ore", "minecraft:deepslate_copper_ore"]], ["copper_ingot*", "copper_nugget*", "raw_copper"]),
+    # Iron in hand (smelted, or an island crate's): iron tools, a chain for an anchor, a bucket and the rest.
+    ([["minecraft:iron_ingot"]], [*[f"iron_{tool}" for tool in ["axe", "hoe", "pickaxe", "shovel", "sword", "spear"]],
+                                  *[f"iron_{piece}" for piece in ["helmet", "chestplate", "leggings", "boots"]],
+                                  "iron_nugget*", "iron_chain", "bucket", "shears", "cauldron", "flint_and_steel", "shield", "compass"]),
+    ([["minecraft:copper_ingot"]], [*[f"copper_{tool}" for tool in ["axe", "hoe", "pickaxe", "shovel", "sword", "spear"]],
+                                    *[f"copper_{piece}" for piece in ["helmet", "chestplate", "leggings", "boots"]]]),
+    # A furnace built: the others.
+    ([["minecraft:furnace"]], ["smoker", "blast_furnace"]),
+    # Light: coal or charcoal for torches; a torch and iron for a lantern.
+    ([["minecraft:coal", "minecraft:charcoal"]], ["torch"]),
+    ([["minecraft:torch"], ["minecraft:iron_nugget", "minecraft:iron_ingot"]], ["lantern"]),
+    # Feathers (an island's birds): a bow and arrows.
+    ([["minecraft:feather"]], ["bow", "arrow"]),
+]
+# Never taught: Minecraft's campfire (Adrift's is made of driftwood), and wooden and stone swords and spears (the copper
+# spear, made of scrap, is the weapon at sea: John's call).
 
 REMOVED = ["*_boat", "*_chest_boat", "bamboo_raft", "bamboo_chest_raft"]
 
 OFF = {"neoforge:conditions": [{"type": "neoforge:never"}]}
+
+
+def staged(advancement, needs):
+    """The advancement, teaching its recipes once the player has one thing of each list in needs (or knows them)."""
+    criteria = {"adrift_stage": {"trigger": "minecraft:inventory_changed",
+                                 "conditions": {"items": [{"items": things if len(things) > 1 else things[0]} for things in needs]}}}
+    for name, criterion in advancement.get("criteria", {}).items():
+        if criterion.get("trigger") == "minecraft:recipe_unlocked":
+            criteria[name] = criterion
+    return {**advancement, "criteria": criteria, "requirements": [list(criteria)]}
 
 
 def matches(name, patterns):
@@ -81,15 +127,21 @@ def main():
     for generated in [OUT / "advancement/recipes", OUT / "recipe"]:
         if generated.exists():
             shutil.rmtree(generated)
-    taught = off = removed = 0
+    taught = off = removed = staged_count = 0
     with zipfile.ZipFile(client_jar()) as jar:
         for entry in jar.namelist():
             if entry.startswith("data/minecraft/advancement/recipes/") and entry.endswith(".json") and not entry.endswith("/root.json"):
                 advancement = json.loads(jar.read(entry))
                 recipes = [r.split(":", 1)[-1] for r in advancement.get("rewards", {}).get("recipes", [])]
-                if recipes and all(matches(r, LEARNED) and not matches(r, REMOVED) for r in recipes):
-                    taught += 1
-                    continue
+                if recipes and not any(matches(r, REMOVED) for r in recipes):
+                    stage = next((needs for needs, patterns in STAGES if all(matches(r, patterns) for r in recipes)), None)
+                    if stage is not None:
+                        write(OUT / entry[len("data/minecraft/"):], staged(advancement, stage))
+                        staged_count += 1
+                        continue
+                    if all(matches(r, LEARNED) for r in recipes):
+                        taught += 1
+                        continue
                 write(OUT / entry[len("data/minecraft/"):], OFF)
                 off += 1
             elif entry.startswith("data/minecraft/recipe/") and entry.endswith(".json"):
@@ -97,7 +149,8 @@ def main():
                 if matches(name, REMOVED):
                     write(OUT / "recipe" / f"{name}.json", OFF)
                     removed += 1
-    print(f"taught {taught} of Minecraft's recipes, stopped teaching {off}, removed {removed} from the game")
+    print(f"taught {taught} of Minecraft's recipes as ever, {staged_count} along the way, stopped teaching {off}, "
+          f"removed {removed} from the game")
 
 
 if __name__ == "__main__":

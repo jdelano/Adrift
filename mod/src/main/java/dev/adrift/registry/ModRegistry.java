@@ -174,6 +174,11 @@ public final class ModRegistry {
     public static final DeferredItem<dev.adrift.survival.CupItem> FRESH_WATER_CUP = ITEMS.registerItem("fresh_water_cup",
             properties -> new dev.adrift.survival.CupItem(dev.adrift.survival.CupItem.Water.FRESH, properties.stacksTo(1)
                     .component(DataComponents.CONSUMABLE, Consumables.defaultDrink().build()).usingConvertsTo(CUP.get())));
+    /** The eel's meat (John's call: killed, it drops a good deal of it), cooked on a campfire as fish is. */
+    public static final DeferredItem<Item> RAW_EEL = ITEMS.registerSimpleItem("raw_eel",
+            () -> new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationModifier(0.1F).build()));
+    public static final DeferredItem<Item> COOKED_EEL = ITEMS.registerSimpleItem("cooked_eel",
+            () -> new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(7).saturationModifier(0.8F).build()));
     public static final DeferredItem<KelpBandageItem> KELP_BANDAGE = ITEMS.registerItem("kelp_bandage", KelpBandageItem::new,
             () -> new Item.Properties().stacksTo(16));
 
@@ -188,6 +193,21 @@ public final class ModRegistry {
     public static final DeferredItem<Item> WATER_TANK = ITEMS.registerSimpleItem("water_tank", () -> new Item.Properties().stacksTo(16));
     public static final DeferredItem<BlockItem> HAMMOCK_ITEM = ITEMS.registerSimpleBlockItem(HAMMOCK);
     public static final DeferredItem<BlockItem> SAIL_ITEM = ITEMS.registerSimpleBlockItem(SAIL);
+    /** A square sail: as much as two sails (see {@link dev.adrift.raft.RaftEntity#sailPower}), learned from its plan. */
+    public static final DeferredBlock<dev.adrift.raft.SailBlock> SQUARE_SAIL = BLOCKS.registerBlock("square_sail", dev.adrift.raft.SailBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.8F).sound(SoundType.WOOL).noOcclusion().ignitedByLava());
+    public static final DeferredItem<BlockItem> SQUARE_SAIL_ITEM = ITEMS.registerSimpleBlockItem(SQUARE_SAIL);
+    /** Catches rainwater, fresh (see {@link dev.adrift.survival.RainCatcherBlock}), learned from its plan. */
+    public static final DeferredBlock<dev.adrift.survival.RainCatcherBlock> RAIN_CATCHER = BLOCKS.registerBlock("rain_catcher",
+            dev.adrift.survival.RainCatcherBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F).sound(SoundType.WOOD).noOcclusion());
+    public static final DeferredItem<BlockItem> RAIN_CATCHER_ITEM = ITEMS.registerSimpleBlockItem(RAIN_CATCHER);
+    public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<dev.adrift.survival.RainCatcherBlockEntity>> RAIN_CATCHER_ENTITY =
+            BLOCK_ENTITY_TYPES.register("rain_catcher", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(dev.adrift.survival.RainCatcherBlockEntity::new, RAIN_CATCHER.get()));
+    /** Salvaged plans: what the voyage turns up teaches what nothing else does (see {@link dev.adrift.story.PlanItem}). */
+    public static final DeferredItem<dev.adrift.story.PlanItem> PLAN_RAIN_CATCHER = ITEMS.registerItem("plan_rain_catcher",
+            properties -> new dev.adrift.story.PlanItem(properties.stacksTo(1), "block.adrift.rain_catcher", "adrift:rain_catcher"));
+    public static final DeferredItem<dev.adrift.story.PlanItem> PLAN_SQUARE_SAIL = ITEMS.registerItem("plan_square_sail",
+            properties -> new dev.adrift.story.PlanItem(properties.stacksTo(1), "block.adrift.square_sail", "adrift:square_sail"));
     /** What relights a lighthouse's lamp: each island's puzzle unlocks the next one's (see {@link dev.adrift.story.Lights}). */
     public static final DeferredItem<Item> LAMP_LENS = ITEMS.registerSimpleItem("lamp_lens", () -> new Item.Properties().stacksTo(1));
     public static final DeferredItem<BlockItem> LIGHTHOUSE_LAMP_ITEM = ITEMS.registerSimpleBlockItem(LIGHTHOUSE_LAMP);

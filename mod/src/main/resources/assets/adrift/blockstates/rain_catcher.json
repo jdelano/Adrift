@@ -1,0 +1,1 @@
+{"multipart": [{"apply": {"model": "adrift:block/rain_catcher"}}, {"when": {"level": "1"}, "apply": {"model": "adrift:block/rain_catcher_water_1"}}, {"when": {"level": "2"}, "apply": {"model": "adrift:block/rain_catcher_water_2"}}, {"when": {"level": "3"}, "apply": {"model": "adrift:block/rain_catcher_water_3"}}]}

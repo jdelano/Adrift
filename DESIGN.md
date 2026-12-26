@@ -248,8 +248,18 @@ Gear comes in tiers, each opening up more of the sea:
 | The deep | Air bottles, the diving helmet, lights for the dark water |
 | The end | Whatever the story needs at its end |
 
-**Salvaged plans:** advanced recipes are locked until you find their plans, in barrels, wrecks and island ruins (like
-The Eternal Blade's Schematics). Two players who each find half a plan can put it together.
+**Salvaged plans** (`story/PlanItem`; built: John's call, recipes learned with the story): some recipes are taught only
+by a plan found on the voyage, studied (right-clicked) to learn it and used up; its tooltip says what it teaches. So far:
+the **Rain Catcher**'s plan, in the First Light keeper's chest and now and then in an island's crate (two in five), and
+the **Square Sail**'s, in the First Light's vault (for the long sail to the Second). Next: a plan in each vault for what
+helps reach the next light, and in wrecks. Two players who each find half a plan can put it together (not built).
+
+- **The rain catcher** (`survival/RainCatcherBlock`): a water tank, two driftwood and three plastic make a wooden tub
+  under a canvas funnel. In the rain, with open sky over it (on a raft, nothing of the raft over it, and rain where the
+  raft is), it fills with fresh water, a third every forty seconds; bottles and cups dip it out, and a bucket takes it
+  full. No fire, no fuel, but only in the rain.
+- **The square sail:** three sailcloth, two sticks and two iron ingots: a wide square-rigged sail that counts as two
+  sails (`RaftEntity.sailPower`) toward the raft's top speed.
 
 **Quests:** FTB Quests guides each tier, as in The Eternal Blade, with a chapter per stretch of the story.
 
@@ -331,8 +341,10 @@ Built in `mod/src/main/java/dev/adrift/` (the prototype, milestone 1):
   it, with a raft plank) goes to the server, which does it in the hold (`raft/RaftInteraction`): the player is moved
   into the hold for that moment and turned into the raft's frame, so the game's own code places, uses and breaks blocks
   there. Breaking takes as long as anywhere, but the raft's frame needs the hammer (checked on the client, which doesn't
-  start, and on the server, which refuses). Reach to hold blocks is measured to where they are on the ocean (a mixin),
-  so menus stay open while the raft sails.
+  start, and on the server, which refuses); while a raft block is being broken it shows Minecraft's cracks
+  (`client/RaftRenderer`), chips fly off the face struck and its hit sound plays (John's report: no sign it was
+  breaking). Reach to hold blocks is measured to where they are on the ocean (a mixin), so menus stay open while the
+  raft sails.
 - **What happens in the hold, at sea** (`raft/RaftEvents`, the `ServerLevel` mixin): sounds and level events (a block
   breaking) play where the raft is, and anything that appears in the hold (a broken block's drop) washes up on the deck,
   a drop on the raft where its block was (without the sideways pop Minecraft gives it, which took a drop from the raft's
@@ -355,14 +367,17 @@ Built in `mod/src/main/java/dev/adrift/` (the prototype, milestone 1):
   `client/SurvivalClient`). Right-click it at night and you sleep as in a bed (the same checks: night, no monsters near,
   the predator included), but the hammock is in the hold and a sleeper is pinned where they lie, so: the click is taken
   up once the player's back in the world, they lie down where the hammock is on the ocean, Minecraft's "is the bed still
-  there?" is answered yes (NeoForge's CanContinueSleepingEvent), where they lie follows the drifting raft, and on waking
+  there?" is answered yes (NeoForge's CanContinueSleepingEvent), each client keeps a sleeper on the sling's middle as
+  the raft drifts (their sleeping place in the world isn't moved with it: each time it moved, Minecraft set them back in
+  the middle of that block, and they bobbed: John's report), lying on the sling's top, not sunk into it, and on waking
   they're put back on the hammock. The night passes once everyone sleeps, and sleep heals fully, as in a bed. It doesn't
   set a respawn point.
 - **Sails** (`raft/SailBlock`; John's call: steering needs sails, and they're gated): a raft with no sail only drifts,
-  whatever the helm says (the helmsman is told why). Each sail on it raises the helm's top speed: 0.12 blocks a tick
-  with one, 0.18 with two, 0.22 with three, 0.25 with four or more (`RaftEntity.SAIL_SPEEDS`). The gate is time at sea:
-  a sail is four sailcloth on a three-stick mast with two scrap for rigging; sailcloth is four plastic and two kelp
-  rope; kelp rope is three dried kelp. Some 16 plastic and 24 kelp for the first sail, half an hour or more of hooking.
+  whatever the helm says (the helmsman is told why). Each sail on it raises the helm's top speed (a square sail, learned
+  from its plan, counts as two): 0.12 blocks a tick with one, 0.18 with two, 0.22 with three, 0.25 with four or more
+  (`RaftEntity.SAIL_SPEEDS`). The gate is time at sea: a sail is four sailcloth on a three-stick mast with two scrap for
+  rigging; sailcloth is four plastic and two kelp rope; kelp rope is three dried kelp. Some 16 plastic and 24 kelp for
+  the first sail, half an hour or more of hooking.
 - **The helmsman** rides the ship, standing a block behind the helm; sneaking lets go, and they're left standing
   behind the helm (unless something took them elsewhere, a teleport say: then they stay where it put them).
 - **Drawing it** (`client/RaftRenderer`): each block is drawn as a falling block is, and each block entity through its
@@ -460,14 +475,24 @@ opening it with R or the crafting table button beside the inventory's recipe boo
 players pick what they want to make until they've learned the recipes.
 
 - **What it shows:** every crafting recipe in the player's recipe book, as icons. Minecraft teaches a recipe once one of
-  its ingredients is picked up; Adrift lets it teach only what's needed at sea (John's call): its own recipes, and of
-  Minecraft's (`tools/recipes.py`, which turns off the advancements that teach the rest): tools, weapons and armour,
-  food and cooking, light, storage and work stations, buckets, bottles and the cauldron, smelting metal and the anchor's
-  chain, and plain wooden building (planks, slabs, stairs, fences, gates, doors, trapdoors, signs). Boats and bamboo
-  rafts are removed from the game, since one would skip the raft. A player from an older Adrift forgets the rest once
-  (`craft/Learned`). The list starts nearly empty and grows with each new kind of flotsam. Green: it can be made now;
-  gold: the ingredients are there but it needs a crafting table near; dimmed: something's missing. A search box, and a
-  button to show only what can be made.
+  its ingredients is picked up; Adrift lets it teach only what's needed at sea (John's call), and that only as it's
+  needed (John's call: before the first island, no iron, furnace, lantern, smoker, tools or weapons but the copper
+  spear). From flotsam: the raft's own recipes (raft planks, the hook, the cup, the hammer, the spear, the water tank
+  and still, nets, kelp rope, sailcloth and the sail, the helm once there's a sail, the hammock, the driftwood campfire,
+  bandages), plain wooden building (planks, slabs, stairs, fences, gates, doors, trapdoors, signs), a crafting table, a
+  chest and a barrel. Along the way (`tools/recipes.py`'s STAGES, taught when the player first has the stage's thing,
+  whatever it was got from): a log (logs grow only on islands) teaches a wooden pickaxe, axe and shovel; cobblestone the
+  stone ones; seeds a hoe and a composter; iron ore or raw iron (mined off an island's coast) the furnaces, Adrift's of
+  scrap included, and smelting iron and scrap; an iron ingot iron tools, armour and a sword, the chain and the anchor, a
+  bucket, shears, a cauldron, a shield and a compass; copper the same of copper; a furnace the smoker and blast furnace;
+  coal or charcoal torches, and a torch with iron the lantern; feathers a bow and arrows. Food is taught by its
+  ingredients as in Minecraft (an island's crops, the eel's meat). Never: Minecraft's campfire (Adrift's is
+  driftwood's), and wooden and stone swords and spears. Of the pack's other mods, Cooking for Blockheads' spice rack,
+  fruit basket and cookie jar wait for its cookbook, and its oven for gold. Boats and bamboo rafts are removed from the
+  game, since one would skip the raft. A player from an older Adrift forgets, once, what's taught later now
+  (`craft/Learned`), and is taught it again as soon as they have its stage's thing. Green: it can be made now; gold: the
+  ingredients are there but it needs a crafting table near; dimmed: something's missing. A search box, and a button to
+  show only what can be made.
 - **The one picked:** its ingredients with how many the inventory holds and how many it needs, and where each goes in a
   3×3 crafting grid, so the recipe can be learned for a crafting table. Craft makes one; shift-click makes as many as
   can be (up to 64); double-clicking an icon crafts it too.
@@ -497,8 +522,8 @@ an eel's, and its texture is drawn by `tools/textures.py`). Not on Peaceful.
   first; it was 15 to 45) one is sent from about 22 blocks off. It closes in, circles a moment, then lunges and bites
   (2.5 hearts, through armour), again every second and a half or so, until the swimmer is eaten ("was eaten by
   Scarback"), climbs out (on the raft or ashore) or swims back into the shallows (water under 4 blocks deep), and stays
-  there a couple of seconds, or hits it. A dip out of the water doesn't reset the clock; ten seconds out does. Driven
-  off, another comes after a fresh wait if they're still swimming.
+  there a couple of seconds, or kills it. A dip out of the water doesn't reset the clock; ten seconds out does. Killed,
+  another comes after a fresh wait if they're still swimming.
 - **Mining under water** (`survival/Diving`, John's call): Minecraft slows mining five times with your head under water
   and five times again when you're not standing on anything, so a swimmer mines 25 times slower; here neither applies
   (John's call: under water, mining is as quick as on land). Iron ore takes about a second with a stone pickaxe, so two
@@ -506,15 +531,19 @@ an eel's, and its texture is drawn by `tools/textures.py`). Not on Peaceful.
 - **Rafts:** a raft with a player near is visited about 10 minutes in, then every 7 or so (give or take a third): it
   swims to an edge raft plank with nothing on it and bites it every three seconds (John's call): three bites leave their
   marks on it (`raft/RaftPlankBlock`'s damage, 1 to 3, drawn as tooth marks), and the fourth breaks it off (eaten, no
-  drop), unless someone hits it first. Driven off, it leaves its bites behind, so the next visit finishes the plank
-  sooner; the hammer mends a bitten plank (see "How the raft sails"). The core can't be bitten (John's call), so a raft
-  that's only its core is circled a while and left. It passes under a raft, not through or against it.
+  drop), while each hit drives it back a few seconds. Killed or gone, it leaves its bites behind, so the next visit
+  finishes the plank sooner; the hammer mends a bitten plank (see "How the raft sails"). The core can't be bitten
+  (John's call), so a raft that's only its core is circled a while and left. It passes under a raft, not through or
+  against it.
 - **Reinforced planks** (`flotsam/ScrapItem`): scrap metal used on a raft plank bolts it over (one scrap), into a
   reinforced raft plank the predator can't bite; broken, it gives back its plank and the scrap.
-- **Driving it off:** any hit from a player sends it away (it leaves and is gone), so a spear's reach keeps you out of
-  its bite. Minecraft 26.1's spears stab where you look, from about 2 blocks to 4.5; a copper spear is crafted from two
-  driftwood and a scrap (`data/adrift/recipe/copper_spear_from_scrap.json`, the "spear made from driftwood and scrap"),
-  and the wooden spear from planks and sticks as in Minecraft.
+- **Fighting it** (John's call: it can be killed, and more come): a hit drives it back for three seconds
+  (`Scarback.RECOIL`), not biting, then it comes on again; it has 16 health, five or six jabs of a copper spear. Killed,
+  it drops five to eight raw eel (`RAW_EEL`), cooked on a campfire, in a furnace or a smoker into cooked eel (7 food, as
+  good as a steak); the next one comes when the next visit or swim is due. A spear's reach keeps you out of its bite:
+  Minecraft 26.1's spears stab where you look, from about 2 blocks to 4.5; a copper spear is crafted from two driftwood
+  and a scrap (`data/adrift/recipe/copper_spear_from_scrap.json`, the "spear made from driftwood and scrap"), the only
+  weapon taught before the islands.
 
 **Known gaps:** it bites only a plank with nothing on it (so a plank under a chest is safe for now); it has no sounds of
 its own (Minecraft's guardian, evoker fangs and zombie door sounds stand in); one predator per swimmer and per raft
@@ -533,15 +562,16 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   lights` lists all nine for an operator.
 - **Each island:** a bigger island (28 by 24 blocks) with a tower banded red and white, a ladder up inside to a gallery
   and a glassed lamp room with the lamp, dark; the keeper's hut beside it with their chest (their logbook, a few
-  supplies, and on the first island its lens) and their vault, locked fast (it can't be broken); and the puzzle.
+  supplies, and on the first island its lens and a rain catcher's plan) and their vault, locked fast (it can't be
+  broken); and the puzzle.
 - **The puzzles,** one kind per island in turn, each answer different in each world and hinted at in that island's
   logbook: three braziers to be lit in the order the keeper kept them (out of order, they all go out); three signal
   bells, copper, iron and gold, to be rung in the keeper's evening tune (a wrong note starts it over); four levers
   before the tower door to be set up or down as the keeper left them.
 - **What a puzzle unlocks:** the vault, which holds the lamp lens for the next light, the keeper's chart (a book saying
-  where the next light stands: the way, about how far, and near what coordinates), and a few supplies. A lens set in a
-  lamp relights it (light 15), and everyone is told "the Nth Light burns again (k of 9)". The ninth vault holds Maren's
-  letter.
+  where the next light stands: the way, about how far, and near what coordinates), and a few supplies (in the first, the
+  square sail's plan). A lens set in a lamp relights it (light 15), and everyone is told "the Nth Light burns again (k
+  of 9)". The ninth vault holds Maren's letter.
 - **The beams** (`client/LampRenderer`): a relit lamp sends a pillar of warm lamp light up into the sky, drawn as a
   beacon's is and widening with distance, so a lit light is seen from as far as the world is drawn.
 - **The voyage's advancements** (`story/StoryProgress`, `data/adrift/advancement/story/`): a tab of its own, "The Dark

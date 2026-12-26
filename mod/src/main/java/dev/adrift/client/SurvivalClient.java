@@ -38,9 +38,9 @@ public final class SurvivalClient {
     private SurvivalClient() {}
 
     /**
-     * Sleepers in hammocks lie along them: with no bed under them (a raft's hammock is in the hold), Minecraft lays a
-     * sleeper along their body's turn, so each one's is set to the hammock's way, the raft's turn included (see
-     * survival/Hammock).
+     * Sleepers in hammocks lie in them: with no bed under them (a raft's hammock is in the hold), Minecraft would lay a
+     * sleeper along their body's turn, wherever their sleeping place is; so each client keeps a hammock sleeper on its
+     * sling's middle, following the raft, turned the hammock's way, the raft's turn included (see survival/Hammock).
      */
     @SubscribeEvent
     public static void onClientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
@@ -48,46 +48,46 @@ public final class SurvivalClient {
         if (mc.level == null) return;
         for (Player player : mc.level.players()) {
             if (!player.isSleeping()) continue;
-            Float facing = hammockFacing(mc, player);
-            if (facing == null) continue;
+            Lying lying = lying(mc, player);
+            if (lying == null) continue;
             // As Minecraft turns a sleeper in a bed facing that way (LivingEntityRenderer: south 90, west 0, north 270).
-            player.yBodyRot = player.yBodyRotO = 90 - facing;
+            player.yBodyRot = player.yBodyRotO = 90 - lying.facing();
+            player.setPos(lying.at().x, lying.at().y + dev.adrift.survival.Hammock.SLING, lying.at().z);
         }
     }
 
-    /** The way a sleeper's hammock runs from its foot to its head (as a yaw: south 0, west 90), or null if not in one. */
-    private static Float hammockFacing(Minecraft mc, Player player) {
+    /** Where a hammock sleeper lies (its sling's middle, at the hammock's foot of the block) and which way it runs. */
+    private record Lying(net.minecraft.world.phys.Vec3 at, float facing) {}
+
+    private static Lying lying(Minecraft mc, Player player) {
         var sleeping = player.getSleepingPos().orElse(null);
         if (sleeping != null) {
             var state = mc.level.getBlockState(sleeping);
-            if (state.getBlock() instanceof dev.adrift.survival.HammockBlock) return state.getValue(dev.adrift.survival.HammockBlock.FACING).toYRot();
+            if (state.getBlock() instanceof dev.adrift.survival.HammockBlock) {
+                var facing = state.getValue(dev.adrift.survival.HammockBlock.FACING);
+                var head = dev.adrift.survival.HammockBlock.head(state, sleeping);
+                return new Lying(net.minecraft.world.phys.Vec3.atBottomCenterOf(head).add(-facing.getStepX() * 0.5, 0, -facing.getStepZ() * 0.5), facing.toYRot());
+            }
         }
         for (var ship : mc.level.getEntitiesOfClass(dev.adrift.raft.RaftEntity.class, player.getBoundingBox().inflate(8))) {
             var local = ship.worldToLocal(player.position());
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    for (int dy = 0; dy >= -1; dy--) {
+            for (int dy = 0; dy >= -1; dy--) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
                         var cell = net.minecraft.core.BlockPos.containing(Math.round(local.x) + dx, Math.floor(local.y) + dy, Math.round(local.z) + dz);
                         var state = ship.blockAt(cell);
                         if (!(state.getBlock() instanceof dev.adrift.survival.HammockBlock)) continue;
-                        var step = state.getValue(dev.adrift.survival.HammockBlock.FACING);
-                        var from = ship.localToWorld(net.minecraft.world.phys.Vec3.atLowerCornerOf(cell));
-                        var to = ship.localToWorld(net.minecraft.world.phys.Vec3.atLowerCornerOf(cell).add(step.getStepX(), 0, step.getStepZ()));
-                        return (float) Math.toDegrees(Math.atan2(-(to.x - from.x), to.z - from.z));
+                        var facing = state.getValue(dev.adrift.survival.HammockBlock.FACING);
+                        var head = dev.adrift.survival.HammockBlock.head(state, cell);
+                        var middle = new net.minecraft.world.phys.Vec3(head.getX() - facing.getStepX() * 0.5, head.getY(), head.getZ() - facing.getStepZ() * 0.5);
+                        var from = ship.localToWorld(middle);
+                        var to = ship.localToWorld(middle.add(facing.getStepX(), 0, facing.getStepZ()));
+                        return new Lying(from, (float) Math.toDegrees(Math.atan2(-(to.x - from.x), to.z - from.z)));
                     }
                 }
             }
         }
         return null;
-    }
-
-    /** The still's tooltip: where it goes and what it does. */
-    @SubscribeEvent
-    public static void onTooltip(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) {
-        if (event.getItemStack().is(ModRegistry.STILL_ITEM.get())) {
-            event.getToolTip().add(net.minecraft.network.chat.Component.translatable("item.adrift.still.how").withStyle(net.minecraft.ChatFormatting.GRAY));
-            event.getToolTip().add(net.minecraft.network.chat.Component.translatable("item.adrift.still.fuel").withStyle(net.minecraft.ChatFormatting.GRAY));
-        }
     }
 
     @SubscribeEvent

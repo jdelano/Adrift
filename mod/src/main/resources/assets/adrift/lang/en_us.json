@@ -123,5 +123,14 @@
   "item.adrift.still.fuel": "Feed its fire driftwood through its side: one boils a batch fresh in 30 seconds",
   "message.adrift.still_full_of_fuel": "The still's firebox is full.",
   "item.adrift.seawater_cup.pour": "Right-click the sea or the ground to pour it out",
-  "item.adrift.seawater_cup.drink": "Right-click at the sky to drink it (it makes you thirstier)"
+  "item.adrift.seawater_cup.drink": "Right-click at the sky to drink it (it makes you thirstier)",
+  "block.adrift.rain_catcher": "Rain Catcher",
+  "block.adrift.square_sail": "Square Sail",
+  "item.adrift.plan_rain_catcher": "Plan: Rain Catcher",
+  "item.adrift.plan_square_sail": "Plan: Square Sail",
+  "item.adrift.plan.study": "Right-click to study it, and learn to make a %s",
+  "message.adrift.plan_learned": "You studied the plan: now you can make a %s.",
+  "message.adrift.plan_known": "You already know this plan.",
+  "item.adrift.raw_eel": "Raw Eel",
+  "item.adrift.cooked_eel": "Cooked Eel"
 }

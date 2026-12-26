@@ -393,6 +393,50 @@ def bites(level):
 for level in (1, 2, 3):
     save(bites(level), f"block/plank_bites_{level}.png")
 
+# ---------------------------------------------------------------- a salvaged plan: a weathered sheet with a drawing, tied with kelp
+
+save(from_rows([
+    "................",
+    "..kkkkkkkkkkk...",
+    "..kPPPPPPPPPkk..",
+    "..kPbbbbPPPPPk..",
+    "..kPbPPbPPbbPk..",
+    "..kPbbbbPPbPPk..",
+    "..kPPbPPPPbbPk..",
+    "..kPPbPPPPPPPk..",
+    ".gggggggggggggg.",
+    "..kPPbbbbbPPPk..",
+    "..kPPbPPPbPPPk..",
+    "..kPPbbbbbPPPk..",
+    "..kPPPPPPPPPPk..",
+    "..kkPPPPPPPPkk..",
+    "...kkkkkkkkkk...",
+    "................",
+], {"k": 0x6b5a3a, "P": 0xe6dcc0, "b": 0x3d5a8a, "g": 0x56703a}), "item/plan.png")
+
+# ---------------------------------------------------------------- the eel's meat: a thick steak of it, raw and cooked
+
+EEL_STEAK = [
+    "................",
+    "................",
+    "......kkkk......",
+    "....kkFFFFkk....",
+    "...kFFfFFFFFk...",
+    "..kFFFFFFfFFFk..",
+    "..kFfFFSSFFFFk..",
+    ".kFFFFSWWSFFFFk.",
+    ".kFFFFSWWSFfFFk.",
+    ".kFfFFFSSFFFFFk.",
+    "..kFFFFFFFFfFk..",
+    "..kkFFfFFFFFkk..",
+    "....kkFFFFkk....",
+    "......kkkk......",
+    "................",
+    "................",
+]
+save(from_rows(EEL_STEAK, {"k": 0x6a3a3a, "F": 0xd98c8c, "f": 0xc27272, "S": 0xbfb5a8, "W": 0xf0ece4}), "item/raw_eel.png")
+save(from_rows(EEL_STEAK, {"k": 0x3d2414, "F": 0xa86a3c, "f": 0x8a5230, "S": 0xd8c8a8, "W": 0xf0e6d0}), "item/cooked_eel.png")
+
 # ---------------------------------------------------------------- a message in a bottle: a corked bottle, a rolled letter inside
 
 save(from_rows([

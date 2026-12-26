@@ -106,7 +106,20 @@ public final class RaftInput {
             return;
         }
         progress += state.getDestroyProgress(player, new RaftGetter(now.ship()), now.local());
-        if (player.tickCount % 4 == 0) player.swing(InteractionHand.MAIN_HAND);
+        if (player.tickCount % 4 == 0) {
+            player.swing(InteractionHand.MAIN_HAND);
+            // As Minecraft does while a block's being broken: its hit sound, and chips of it flying off the face struck.
+            Vec3 at = now.ship().localToWorld(new Vec3(now.local().getX(), now.local().getY() + 0.5, now.local().getZ()));
+            var sound = state.getSoundType();
+            mc.level.playLocalSound(at.x, at.y, at.z, sound.getHitSound(), net.minecraft.sounds.SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 8.0F,
+                    sound.getPitch() * 0.5F, false);
+            Vec3 face = now.ship().localToWorld(now.hit().subtract(0.5, 0, 0.5));
+            for (int i = 0; i < 3; i++) {
+                mc.level.addParticle(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, state),
+                        face.x + (mc.level.getRandom().nextDouble() - 0.5) * 0.3, face.y + (mc.level.getRandom().nextDouble() - 0.5) * 0.3,
+                        face.z + (mc.level.getRandom().nextDouble() - 0.5) * 0.3, 0, 0, 0);
+            }
+        }
         if (progress >= 1) {
             ClientPacketDistributor.sendToServer(new RaftNet.Break(now.ship().getId(), now.local()));
             breaking = null;
@@ -117,6 +130,11 @@ public final class RaftInput {
     /** Whether a raft block is part of the raft's frame, which only a hammer takes apart, and the player has none in hand. */
     public static boolean needsHammer(net.minecraft.world.entity.player.Player player, BlockState state) {
         return state.is(ModRegistry.RAFT_FRAME) && !player.getMainHandItem().is(ModRegistry.HAMMER.get()) && !player.isCreative();
+    }
+
+    /** The raft block the player is breaking, if any (for its cracks: RaftRenderer). */
+    public static @Nullable Target breakingTarget() {
+        return breaking;
     }
 
     /** How far through breaking a raft block the player is, 0 to 1, or -1. */

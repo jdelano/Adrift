@@ -270,6 +270,11 @@ public final class RaftTestDriver {
                 hold(mc.options.keyAttack, true);
                 KeyMapping.click(mc.options.keyAttack.getKey());
             }
+            // Halfway, the cracks on it, as on a block in the world (John's report: no sign it was breaking).
+            case 445 -> {
+                log("breaking the chest: " + Math.round(RaftInput.breakingProgress() * 100) + "% through");
+                shot("5b_cracks_on_the_chest");
+            }
             case 495 -> hold(mc.options.keyAttack, false);
             case 505 -> {
                 long drops = mc.level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(6)).stream()
@@ -735,7 +740,7 @@ public final class RaftTestDriver {
             // In the sea on purpose: swimming, respawning after being eaten, or just out by the server's teleport.
             boolean swimming = predPhase == 1 || predPhase == 3 || predPhase == 5 || predPhase == 4 && tick - phaseStart < 80
                     || predPhase > 0 && tick - phaseStart < 6 || predPhase == 12 && tick - phaseStart < 152
-                    || predPhase == 13 && tick - phaseStart > 396 && tick - phaseStart < 620;
+                    || predPhase == 13 && (tick - phaseStart > 396 && tick - phaseStart < 620 || tick - phaseStart >= 910);
             log(String.format("t=%d raft %.1f %.1f %.1f yaw %.1f, %d blocks | player on it at %.2f %.2f %.2f, aboard %s, onGround %s, inWater %s",
                     tick, ship.getX(), ship.getY(), ship.getZ(), ship.getYRot(), ship.grid().size(), local.x, local.y, local.z,
                     aboard || !swimming ? String.valueOf(aboard) : "no (swimming on purpose)", player.onGround(), player.isInWater()));
@@ -912,9 +917,20 @@ public final class RaftTestDriver {
                     player.lookAt(EntityAnchorArgument.Anchor.EYES, scarback.position().add(scarback.getDeltaMovement().scale(3)).add(0, 0.45, 0));
                     aimAt = since;
                 }
-                if (hitAt >= 0 && since == hitAt + 100) {
-                    log(String.format("100 ticks after the hit: the predator is %s; health %.1f at the hit, lowest since %.1f",
-                            scarback == null ? "gone" : String.format("%.1f blocks off", scarback.distanceTo(player)), healthMark, lowest));
+                // Driven back a while by the stab (it comes on again after: John's call, it can be killed), then killed.
+                if (hitAt >= 0 && since == hitAt + 40) {
+                    log(String.format("40 ticks after the hit: the predator is %s; health %.1f at the hit, lowest since %.1f",
+                            scarback == null ? "gone" : String.format("%.1f blocks off, its health %.0f", scarback.distanceTo(player), scarback.getHealth()),
+                            healthMark, lowest));
+                    meatBefore = player.getInventory().countItem(dev.adrift.registry.ModRegistry.RAW_EEL.get());
+                    command("damage @e[type=adrift:scarback,limit=1,sort=nearest] 100 minecraft:player_attack by @s");
+                }
+                if (hitAt >= 0 && since == hitAt + 60) {
+                    int meat = player.getInventory().countItem(dev.adrift.registry.ModRegistry.RAW_EEL.get()) - meatBefore;
+                    for (var item : mc.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(32))) {
+                        if (item.getItem().is(dev.adrift.registry.ModRegistry.RAW_EEL.get())) meat += item.getItem().getCount();
+                    }
+                    log("the predator killed: one still near " + (scarback != null && scarback.isAlive()) + ", raw eel it dropped " + meat);
                     climbOut(mc, player, ship, 6);
                 } else if (hitAt < 0 && since > 600) {
                     log("spear swim: no stab landed in 600 ticks (" + stabs + " tries; predator seen " + (scarback != null) + ")");
@@ -1126,6 +1142,14 @@ public final class RaftTestDriver {
                     useAt(mc, player, ship, new Vec3(0, 1.3, 1));
                 }
                 if (since == 24) log(String.format("in the hammock at night: asleep %s, time %d, health %.1f", player.isSleeping(), mc.level.getOverworldClockTime() % 24000, player.getHealth()));
+                // Lying still in it while the raft drifts (John's report: it bobbed).
+                if (since >= 24 && since <= 90 && player.isSleeping()) {
+                    Vec3 local = ship.worldToLocal(player.position());
+                    if (sleepLast != null) sleepJump = Math.max(sleepJump, local.distanceTo(sleepLast));
+                    sleepLast = local;
+                }
+                if (since == 90) log(String.format(java.util.Locale.ROOT, "asleep for 66 ticks: moved on the raft at most %.3f blocks a tick, at local %s",
+                        sleepJump, sleepLast));
                 if (since == 26) shot("22_asleep_in_the_hammock");
                 if (since == 28) {
                     mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -1352,6 +1376,10 @@ public final class RaftTestDriver {
             hold(mc.options.keyAttack, true);
             KeyMapping.click(mc.options.keyAttack.getKey());
         }
+        if (since == 168) {
+            log("breaking the oak planks: " + Math.round(RaftInput.breakingProgress() * 100) + "% through");
+            shot("23b_cracks_on_oak_planks");
+        }
         if (since == 252) {
             hold(mc.options.keyAttack, false);
             log("oak planks hit by hand for 100 ticks: " + ship.blockAt(spot));
@@ -1563,11 +1591,143 @@ public final class RaftTestDriver {
             log("a flotsam net lashed onto the water beside the raft: " + ship.blockAt(new BlockPos(1, 0, -2)));
             BlockPos at = ship.origin().offset(1, 0, -2);
             command("execute in adrift:hold run setblock " + at.getX() + " " + at.getY() + " " + at.getZ() + " air");
+        }
+        // The recipes taught along the way (John's call): from flotsam alone, nothing of what islands bring (no iron, no
+        // furnace, no tools or weapons but the copper spear); then raw iron, a log and the eel's meat each teach theirs.
+        if (since == 910) {
+            command("clear @s");
+            command("recipe take @s *");
+            command("advancement revoke @s everything");
+        }
+        if (since == 916) {
+            for (String thing : new String[] {"adrift:driftwood 4", "adrift:plastic 4", "adrift:scrap 4", "minecraft:kelp 2", "minecraft:dried_kelp 2",
+                    "minecraft:string 2", "minecraft:iron_nugget 3", "minecraft:oak_planks 4", "adrift:sail 1"}) {
+                command("give @s " + thing);
+            }
+        }
+        String[] later = {"furnace", "iron_ingot", "iron_chain", "smoker", "lantern", "wooden_axe", "wooden_pickaxe", "wooden_hoe", "wooden_shovel",
+                "wooden_sword", "stone_sword", "bow", "spice_rack", "torch", "cooked_eel"};
+        if (since == 926) {
+            var known = learnedResults(mc, player);
+            log("from flotsam alone: " + known.size() + " recipes; of those that wait for later: "
+                    + java.util.Arrays.stream(later).filter(known::contains).toList() + "; of the raft's: "
+                    + java.util.Arrays.stream(new String[] {"raft_plank", "hook", "copper_spear", "campfire_from_driftwood", "cup", "hammer", "kelp_bandage",
+                            "helm", "still", "water_tank", "flotsam_net"}).filter(r -> known.contains(r) || r.equals("campfire_from_driftwood") && known.contains("campfire")).toList());
+            command("give @s minecraft:raw_iron 1");
+        }
+        if (since == 936) {
+            var known = learnedResults(mc, player);
+            log("with raw iron: " + java.util.Arrays.stream(later).filter(known::contains).toList());
+            command("give @s minecraft:oak_log 1");
+            command("give @s adrift:raw_eel 1");
+        }
+        if (since == 946) {
+            var known = learnedResults(mc, player);
+            log("with a log and the eel's meat too: " + java.util.Arrays.stream(later).filter(known::contains).toList());
+            command("clear @s");
+            command("item replace entity @s hotbar.0 with adrift:plan_rain_catcher");
+            command("item replace entity @s hotbar.1 with adrift:rain_catcher");
+            command("item replace entity @s hotbar.2 with adrift:square_sail");
+            command("item replace entity @s hotbar.3 with adrift:cup");
+            command("adrifttest raincatcher 20");
+            command("weather rain");
+            select(player, 0);
+            stand(player, ship, 0, 0);
+        }
+        // A salvaged plan, studied, teaches its recipe and is used up.
+        if (since == 956) {
+            // Looking down at the deck, as a player studying something on the raft would be.
+            player.setXRot(80);
+            log("about to study the plan: holding " + player.getMainHandItem() + ", aiming at " + RaftInput.aim(mc, player, false));
+        }
+        if (since == 958) KeyMapping.click(mc.options.keyUse.getKey());
+        if (since == 966) {
+            log("a plan studied: rain catcher learned " + learnedResults(mc, player).contains("rain_catcher") + ", the plan left "
+                    + player.getInventory().countItem(dev.adrift.registry.ModRegistry.PLAN_RAIN_CATCHER.get()));
+            select(player, 1);
+        }
+        // A rain catcher on the deck, in the rain, fills with fresh water; a cup dips it out.
+        if (since == 967) {
+            // A free cell of the deck to stand on, with two more beside it (open sky over them: on the raft, nothing over
+            // them) for the rain catcher and the square sail.
+            free.clear();
+            java.util.List<BlockPos> open = new java.util.ArrayList<>();
+            for (int x = -2; x <= 2; x++) {
+                for (int z = -2; z <= 3; z++) {
+                    if (!ship.blockAt(new BlockPos(x, 0, z)).isAir() && ship.blockAt(new BlockPos(x, 1, z)).isAir() && ship.blockAt(new BlockPos(x, 2, z)).isAir()) {
+                        open.add(new BlockPos(x, 1, z));
+                    }
+                }
+            }
+            for (BlockPos at : open) {
+                java.util.List<BlockPos> beside = new java.util.ArrayList<>();
+                for (int[] step : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    if (open.contains(at.offset(step[0], 0, step[1]))) beside.add(at.offset(step[0], 0, step[1]));
+                }
+                if (beside.size() >= 2) {
+                    free.add(beside.get(0));
+                    free.add(beside.get(1));
+                    standAt = at;
+                    break;
+                }
+            }
+            log("free cells of the deck for a rain catcher and a square sail: " + free + ", standing at " + standAt);
+        }
+        if (since == 967 && free.size() == 2) stand(player, ship, standAt.getX(), standAt.getZ());
+        if (since == 968 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)));
+        if (since == 972 && free.size() == 2) {
+            log("a rain catcher placed on the deck: " + ship.blockAt(free.get(0)));
+            select(player, 2);
+            sailsBefore = ship.sailPower();
+        }
+        if (since == 973 && free.size() == 2) stand(player, ship, standAt.getX(), standAt.getZ());
+        if (since == 974 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(1)));
+        if (since == 980 && free.size() == 2) {
+            log("a square sail put up: " + ship.blockAt(free.get(1)) + ", the raft's sail " + sailsBefore + " -> " + ship.sailPower());
+        }
+        if (since == 1036 && free.size() == 2) {
+            stand(player, ship, standAt.getX(), standAt.getZ());
+            aimAt(player, ship, Vec3.atLowerCornerOf(free.get(0)).add(0, 0.6, 0));
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        }
+        if (since == 1038 && free.size() == 2) shot("24_a_rain_catcher_and_a_square_sail");
+        if (since == 1039) mc.options.setCameraType(CameraType.FIRST_PERSON);
+        if (since == 1040 && free.size() == 2) {
+            log("the rain catcher after 68 ticks of rain: " + ship.blockAt(free.get(0)));
+            select(player, 3);
+        }
+        if (since == 1041 && free.size() == 2) stand(player, ship, standAt.getX(), standAt.getZ());
+        if (since == 1042 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)).add(0, 0.5, 0));
+        if (since == 1046) {
+            if (free.size() == 2) log("a cup dipped in the rain catcher: holding " + player.getMainHandItem() + ", the catcher now " + ship.blockAt(free.get(0)));
+            command("weather clear");
+            for (BlockPos cell : free) {
+                BlockPos at = ship.origin().offset(cell);
+                command("execute in adrift:hold run setblock " + at.getX() + " " + at.getY() + " " + at.getZ() + " air");
+            }
+            command("clear @s");
             predPhase = 0;
         }
     }
 
-    private static int planks;
+    /** What the player has learned to make: the results of the recipes in their book. */
+    private static java.util.Set<String> learnedResults(Minecraft mc, LocalPlayer player) {
+        var context = net.minecraft.world.item.crafting.display.SlotDisplayContext.fromLevel(mc.level);
+        java.util.Set<String> results = new java.util.TreeSet<>();
+        for (var collection : player.getRecipeBook().getCollections()) {
+            for (var recipe : collection.getRecipes()) {
+                var result = recipe.display().result().resolveForFirstStack(context);
+                if (!result.isEmpty()) results.add(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(result.getItem()).getPath());
+            }
+        }
+        return results;
+    }
+
+    private static int planks, meatBefore, sailsBefore;
+    private static final java.util.List<BlockPos> free = new java.util.ArrayList<>();
+    private static BlockPos standAt = BlockPos.ZERO;
+    private static Vec3 sleepLast;
+    private static double sleepJump;
     private static Vec3 edgeLast;
     private static double edgeJump;
     private static int edgeOff;

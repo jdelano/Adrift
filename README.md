@@ -31,10 +31,12 @@ it each time. The story book says where the First Light is. Each island has a st
 the keeper's hut with their logbook and a locked vault, and a puzzle the logbook hints at: braziers to light in the
 right order, signal bells to ring in the right tune, or levers to set the right way. Solving it opens the vault, which
 holds the lamp lens for the next light and the keeper's chart of where it stands. A lens relights a lamp (the first
-island's lens is in its hut), and a relit lamp sends a beam of light into the sky that's seen from far off. The
-advancements screen has a tab for the voyage, The Dark Lighthouses. Now and then a Message in a Bottle floats by: open
-it for a letter, and on its back, where the next dark light stands. Relight all nine and the road home shines (the
-ending is a placeholder for now). `/adrift lights` (operators) lists where all nine stand and which are lit.
+island's lens is in its hut), and the keepers left plans for things nothing else teaches you to make (a Rain Catcher's
+in the first hut, a Square Sail's in its vault): right-click a plan to study it. and a relit lamp sends a beam of light
+into the sky that's seen from far off. The advancements screen has a tab for the voyage, The Dark Lighthouses. Now and
+then a Message in a Bottle floats by: open it for a letter, and on its back, where the next dark light stands. Relight
+all nine and the road home shines (the ending is a placeholder for now). `/adrift lights` (operators) lists where all
+nine stand and which are lit.
 
 ## The raft
 
@@ -43,9 +45,9 @@ core, which nothing can break. Put Raft Planks on the water beside it to grow it
 Helm facing the way to go: right-click the Helm to steer (forward and back for speed, left and right to turn, sneak to
 let go). The helm needs a Sail on the raft (four sailcloth on a three-stick mast, with two scrap for the rigging;
 sailcloth is four plastic and two kelp rope; kelp rope is three dried kelp): with none the raft only drifts, and each
-sail makes it faster, up to four. The raft's real blocks are kept in a dimension of their own, the hold, where they
-never move, so furnaces, pipes and machines keep working while it sails. The raft's planks come apart only with a Hammer
-(three scrap on a handle of two driftwood): everything else on it breaks by hand as usual.
+sail makes it faster, up to four (a Square Sail counts as two). The raft's real blocks are kept in a dimension of their
+own, the hold, where they never move, so furnaces, pipes and machines keep working while it sails. The raft's planks
+come apart only with a Hammer (three scrap on a handle of two driftwood): everything else on it breaks by hand as usual.
 
 Left alone, the raft drifts with the current. Right-click an Anchor on it to drop it, and the raft stays where it is
 until you raise it again: go ashore and it'll be waiting.
@@ -59,18 +61,21 @@ craft it in the inventory's grid from scrap (top right), driftwood (bottom left)
 to throw it, and it catches whatever floats into it; right-click again to reel it in. While it's out you hold the coil
 of its line, and the hook trails from the line by its shaft. Two driftwood make an oak plank, two and a plastic a raft
 plank, and scrap smelts into iron nuggets. With no logs, coal or stone at sea, a campfire is three sticks and three
-driftwood, a furnace eight scrap, and three plastic make three glass bottles. A Flotsam Net (four driftwood and five
-kelp) at the raft's edge catches what drifts along it: put it on the water beside the raft as you would a raft plank,
-and right-click it to empty it. What it's caught shows on top of it.
+driftwood, and three plastic make three glass bottles; once you've found iron ore, a furnace is eight scrap. A Flotsam
+Net (four driftwood and five kelp) at the raft's edge catches what drifts along it: put it on the water beside the raft
+as you would a raft plank, and right-click it to empty it. What it's caught shows on top of it.
 
 ## Crafting
 
 Press R (or the crafting table button beside the inventory's recipe book) for the crafting picker: everything you've
-learned to make. You learn a recipe when you pick up one of its ingredients, and only what's needed at sea is taught:
-tools, weapons and armour, food, light, storage and stations, water and plain wooden building. Boats can't be made at
-all: the raft is the only way across. Pick one to see what it needs and where it goes in a crafting grid, then press
-Craft (shift-click for as many as you can). Anything bigger than the inventory's 2×2 grid needs a crafting table within
-reach, on the raft or ashore. Green means you can make it now, gold that it needs a crafting table near.
+learned to make. At sea you learn what the raft needs, from what floats by: raft planks, the hook, the cup, the still,
+sails and the rest, a spear, and plain wooden building. The rest is learned along the way, as it's needed: tools once
+you've a log from an island (and stone ones with its stone), a hoe with seeds, the furnace once you've mined iron ore,
+iron tools, the chain and the anchor with iron, the smoker once you've a furnace, a lantern with torches and iron, a bow
+with feathers. Some things are learned only from plans found on the voyage. Boats can't be made at all: the raft is the
+only way across. Pick one to see what it needs and where it goes in a crafting grid, then press Craft (shift-click for
+as many as you can). Anything bigger than the inventory's 2×2 grid needs a crafting table within reach, on the raft or
+ashore. Green means you can make it now, gold that it needs a crafting table near.
 
 ## The Scarback
 
@@ -79,9 +84,10 @@ least), but always in the end, and it doesn't stop until you're out of the water
 time enough to dive for the iron off an island's coast: under water you mine as fast as on land, about a second an ore
 with a stone pickaxe. Now and then it comes to bite a plank at the raft's edge (never the core): each bite leaves marks,
 and the fourth breaks it off. Drive it off in time and right-click the bitten plank with a Hammer to mend it, a
-driftwood for each bite. Hit it, best with a spear (two driftwood and a scrap make a copper spear), and it goes away for
-a while. Right-click a raft plank with scrap metal to bolt it over: it can't bite a reinforced plank. It doesn't come on
-Peaceful.
+driftwood for each bite. Hit it, best with a spear (two driftwood and a scrap make a copper spear), and it backs off a
+few seconds; keep at it (five or six jabs) and it dies, leaving a good deal of raw eel to cook on a campfire. Another
+comes in time. Right-click a raft plank with scrap metal to bolt it over: it can't bite a reinforced plank. It doesn't
+come on Peaceful.
 
 ## Staying alive
 

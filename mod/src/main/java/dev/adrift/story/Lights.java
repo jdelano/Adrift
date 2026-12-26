@@ -164,6 +164,8 @@ public final class Lights {
                     "If you're reading this, you came all this way, and lit what I couldn't.",
                     "When the last lamp turns, look along the beams. Where they meet, the road home begins.\n\n- M.")));
         }
+        // Each vault's plan: what helps reach the next light (the first, a square sail, for the long sail to the second).
+        if (n == 0) items.add(new ItemStack(ModRegistry.PLAN_SQUARE_SAIL.get()));
         items.add(new ItemStack(Items.BREAD, 3));
         items.add(new ItemStack(Items.IRON_INGOT, 2 + n % 3));
         return items;
@@ -173,7 +175,10 @@ public final class Lights {
     public static List<ItemStack> chest(long seed, int n) {
         List<ItemStack> items = new ArrayList<>();
         items.add(logbook(seed, n));
-        if (n == 0) items.add(new ItemStack(ModRegistry.LAMP_LENS.get()));
+        if (n == 0) {
+            items.add(new ItemStack(ModRegistry.LAMP_LENS.get()));
+            items.add(new ItemStack(ModRegistry.PLAN_RAIN_CATCHER.get()));
+        }
         items.add(new ItemStack(Items.TORCH, 4));
         items.add(new ItemStack(Items.STRING, 3));
         items.add(new ItemStack(Items.DRIED_KELP, 6));

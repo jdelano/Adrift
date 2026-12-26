@@ -56,6 +56,11 @@ public class Scarback extends Monster {
     private int circleFor;
     private int outOfWater;
     private int bitingFor;
+    /** Ticks left backing off after a hit, and from where it was hit. */
+    private int recoil;
+    private Vec3 hitFrom = Vec3.ZERO;
+    /** How long a hit drives it back before it comes on again (John's call: it can be killed, so it isn't gone for good). */
+    public static final int RECOIL = 3 * 20;
     private int outOfReach;
     private float circleSide = 1;
 
@@ -66,7 +71,8 @@ public class Scarback extends Monster {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 40).add(Attributes.ATTACK_DAMAGE, 5)
+        // Sixteen health: five or six jabs of a copper spear (John's call: it can be killed, and drops its meat).
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 16).add(Attributes.ATTACK_DAMAGE, 5)
                 .add(Attributes.MOVEMENT_SPEED, 1.0).add(Attributes.FOLLOW_RANGE, 64).add(Attributes.KNOCKBACK_RESISTANCE, 0.8);
     }
 
@@ -163,10 +169,14 @@ public class Scarback extends Monster {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         boolean hurt = super.hurtServer(level, source, damage);
-        if (hurt && source.getEntity() instanceof Player && mode != Mode.LEAVE) {
-            // Driven off.
+        if (hurt && isAlive() && source.getEntity() instanceof Player player && mode != Mode.LEAVE) {
+            // Driven back a while, then it comes on again: hit it enough and it dies (John's call), and another comes
+            // in time (Predator).
             level.playSound(null, getX(), getY(), getZ(), SoundEvents.ELDER_GUARDIAN_HURT, SoundSource.HOSTILE, 1.0F, 1.4F);
-            leave("driven off");
+            dev.adrift.Adrift.LOGGER.info("The Scarback is driven back (health {}), in {}", getHealth(), mode);
+            recoil = RECOIL;
+            hitFrom = player.position();
+            entityData.set(BITING, false);
         }
         return hurt;
     }
@@ -180,6 +190,18 @@ public class Scarback extends Monster {
         outOfWater = isInWater() ? 0 : outOfWater + 1;
         if (outOfWater > 40 || level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) {
             discard();
+            return;
+        }
+        if (recoil > 0 && mode != Mode.LEAVE) {
+            // Backing off from where it was hit, deeper.
+            recoil--;
+            Vec3 away = position().subtract(hitFrom).multiply(1, 0, 1);
+            away = away.lengthSqr() > 1.0E-4 ? away.normalize() : getLookAngle();
+            steer(position().add(away.x * 8, -3, away.z * 8), 0.4);
+            if (recoil == 0) {
+                modeTicks = 0;
+                circleFor = 30 + random.nextInt(30);
+            }
             return;
         }
         switch (mode) {
