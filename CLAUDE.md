@@ -9,26 +9,29 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   cloud sessions).
 - In-game check: `tools/raft_test.sh` (needs `xvfb-run`). It prints the test driver's `[adrift-test]` lines; logs are in
   `mod/build/raft-test/`, screenshots in `mod/run/screenshots/adrift_*.png`. A change to the raft should keep every step
-  passing: the player joins onto the core and stays aboard throughout, planks lash on, the furnace, chest and helm
-  place, the furnace screen stays open while sailing and the furnace smelts, the helm steers, the chest's drop lands on
-  the deck, the core won't break, a raft plank clicked on the deck is built there and none ends up in the sea, the raft
-  drifts with the anchor up and holds still with it down, salt water makes thirst worse and fresh water quenches it, a
-  bottle dipped in the sea holds salt water, a full stomach doesn't heal and a kelp bandage does, a player who dies
-  finds their grave on the raft and gets their things back from it (with `--pack`, which loads Corail Tombstone), a
-  piece of flotsam in the drifting raft's way slides past its edge without going in ("0 ticks inside the raft"), a piece
-  right-clicked in reach is picked up and a barrel gives its supplies, the hook catches a piece and brings it back when
-  reeled in, flotsam is set afloat round the raft, the crafting picker crafts what fits 2×2 from the inventory and
-  refuses a chest until a crafting table is near (then makes it), and the server logs no "moved wrongly" or kicks. The
-  test turns flotsam off at its start (`/adrifttest flotsam off`) so no stray piece takes its clicks.
-  `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default world type, which is Adrift's ocean world
-  (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its plants and the grave test runs): run it after
-  changing the world, how the raft launches, or how players board. It also drifts the raft into an island (`/adrifttest
-  island`, sped up by `/adrifttest current`) and checks it flows round without stopping, and screenshots a real island.
+  passing: the player joins onto the core carrying only the story book and stays aboard throughout, planks lash on, the
+  furnace, chest and helm place, the furnace screen stays open while sailing and the furnace smelts, the helm steers,
+  the chest's drop lands on the deck, the core won't break, a raft plank clicked on the deck is built there and none
+  ends up in the sea, the raft drifts with the anchor up and holds still with it down, salt water makes thirst worse and
+  fresh water quenches it, a bottle dipped in the sea holds salt water, a full stomach doesn't heal and a kelp bandage
+  does, a player who dies finds their grave on the raft and gets their things back from it (with `--pack`, which loads
+  Corail Tombstone), a piece of flotsam in the drifting raft's way slides past its edge without going in ("0 ticks
+  inside the raft"), a piece right-clicked in reach is picked up and a barrel gives its supplies, the hook catches a
+  piece and brings it back when reeled in, flotsam is set afloat round the raft, the crafting picker crafts what fits
+  2×2 from the inventory and refuses a chest until a crafting table is near (then makes it), and the server logs no
+  "moved wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest flotsam off`) so no stray piece takes
+  its clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default world type, which is Adrift's ocean
+  world (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its plants and the grave test runs): run it
+  after changing the world, how the raft launches, or how players board. It also drifts the raft into an island
+  (`/adrifttest island`, sped up by `/adrifttest current`) and checks it flows round without stopping, and screenshots a
+  real island.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.
 - When the raft's behaviour changes, update "The sailing raft" in DESIGN.md; when thirst, hunger or healing changes,
   "Surviving".
+- The story book's text is `mod/src/main/resources/data/adrift/story/book.txt`, a draft that's John's to rewrite:
+  don't reword it unasked.
 - The mod's own textures are drawn by `tools/textures.py`: change the script, not the PNGs, then run it.
 - The ocean world's data (terrain, oceans, the island structure's spread, what grows on islands) is written by
   `tools/ocean_world.py`: change it, not the JSON. Islands must stay convex at every height (`world/IslandPiece`), and

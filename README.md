@@ -23,10 +23,11 @@ reach one by steering. Islands are convex all round, so a raft the current pushe
 
 ## The raft
 
-You start on the raft with nothing but a book: read it to find out how you got there. Everyone starts on the raft's 3×3 core, which nothing can break. Put Raft Planks on the water beside it to grow it,
-build anything on it, and put down a Helm facing the way to go: right-click the Helm to steer (forward and back for
-speed, left and right to turn, sneak to let go). The raft's real blocks are kept in a dimension of their own, the hold,
-where they never move, so furnaces, pipes and machines keep working while it sails.
+You start on the raft with nothing but a book: read it to find out how you got there. Everyone starts on the raft's 3×3
+core, which nothing can break. Put Raft Planks on the water beside it to grow it, build anything on it, and put down a
+Helm facing the way to go: right-click the Helm to steer (forward and back for speed, left and right to turn, sneak to
+let go). The raft's real blocks are kept in a dimension of their own, the hold, where they never move, so furnaces,
+pipes and machines keep working while it sails.
 
 Left alone, the raft drifts with the current. Right-click an Anchor on it to drop it, and the raft stays where it is
 until you raise it again: go ashore and it'll be waiting.
