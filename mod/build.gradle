@@ -14,8 +14,22 @@ base {
 // Mojang ships Java 25 to players in 26.1, so the mod targets Java 25.
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
+// The in-game test's helpers (client/RaftTestDriver, test/TestWorld): in the dev runs, as part of the mod, but not in
+// its jar, so players never get code that drives the game and takes screenshots.
+sourceSets {
+    devtest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+configurations {
+    devtestImplementation.extendsFrom implementation
+    devtestRuntimeOnly.extendsFrom runtimeOnly
+}
+
 neoForge {
     version = project.neo_version
+    addModdingDependenciesTo(sourceSets.devtest)
 
     runs {
         client {
@@ -38,6 +52,7 @@ neoForge {
         }
 
         configureEach {
+            sourceSet = sourceSets.devtest
             logLevel = org.slf4j.event.Level.INFO
             // Other mods' deprecated translation keys and logo files are warned about only in development, on a screen
             // that waits for a click; the pack's mods (tools/raft_test.sh --pack) have several, so skip that screen.
@@ -49,6 +64,7 @@ neoForge {
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            sourceSet(sourceSets.devtest)
         }
     }
 }

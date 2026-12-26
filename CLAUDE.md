@@ -16,6 +16,9 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   bottle dipped in the sea holds salt water, a full stomach doesn't heal and a kelp bandage does, a player who dies
   finds their grave on the raft and gets their things back from it (with `--pack`, which loads Corail Tombstone), and
   the server logs no "moved wrongly" or kicks.
+- Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
+  of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
+  antivirus scanners mistake for spyware.
 - When the raft's behaviour changes, update "The sailing raft" in DESIGN.md; when thirst, hunger or healing changes,
   "Surviving".
 - The mod's own textures are drawn by `tools/textures.py`: change the script, not the PNGs, then run it.

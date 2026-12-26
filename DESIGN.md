@@ -275,14 +275,15 @@ Cooking for Blockheads' kitchen and Croptopia's crops have only been loaded, not
 for a raft block, since it looks at the world where the block appears to be, not into the hold.
 
 **Testing:** `/adrift raft go <speed> <turn>` and `info` try it out. `tools/raft_test.sh` runs it in game: a dedicated
-server with a flat ocean, and a client whose test driver (`client/RaftTestDriver`, only with ADRIFT_TEST set) joins onto
-the core, lashes planks on, places a furnace, a chest and a helm, loads the furnace, opens it and sails with it open,
-steers from the helm, checks the furnace smelted on the way, breaks the chest and finds its drop on the deck, tries to
-break the core, clicks a raft plank onto the deck and checks none ends up in the sea, measures the drift, drops an
-anchor and checks the raft holds still (even told to sail), raises it and checks it drifts again, drinks salt water and
-fresh water and checks thirst, fills a bottle from the sea, checks a full stomach doesn't heal and a bandage does, dies
-and checks the grave is on the raft and gives the things back (with `--pack`, which loads Corail Tombstone), and logs
-and screenshots each step. With `--pack`, every mod in the pack loads too (`tools/pack_mods.py`).
+server with a flat ocean, and a client whose test driver (`client/RaftTestDriver` in `mod/src/devtest`, a source set the
+dev runs load but the mod's jar leaves out; it does nothing without ADRIFT_TEST set) joins onto the core, lashes planks
+on, places a furnace, a chest and a helm, loads the furnace, opens it and sails with it open, steers from the helm,
+checks the furnace smelted on the way, breaks the chest and finds its drop on the deck, tries to break the core, clicks
+a raft plank onto the deck and checks none ends up in the sea, measures the drift, drops an anchor and checks the raft
+holds still (even told to sail), raises it and checks it drifts again, drinks salt water and fresh water and checks
+thirst, fills a bottle from the sea, checks a full stomach doesn't heal and a bandage does, dies and checks the grave is
+on the raft and gives the things back (with `--pack`, which loads Corail Tombstone), and logs and screenshots each step.
+With `--pack`, every mod in the pack loads too (`tools/pack_mods.py`).
 
 ## Milestones
 
