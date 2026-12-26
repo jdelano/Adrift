@@ -29,5 +29,21 @@
   "item.adrift.scrap": "Scrap Metal",
   "item.adrift.hook": "Driftwood Hook",
   "entity.adrift.flotsam": "Flotsam",
-  "entity.adrift.hook": "Driftwood Hook"
+  "entity.adrift.hook": "Driftwood Hook",
+  "key.adrift.craft": "Open the crafting picker",
+  "gui.adrift.craft.title": "Crafting",
+  "gui.adrift.craft.open": "Crafting: pick what to make",
+  "gui.adrift.craft.search": "Search",
+  "gui.adrift.craft.all": "Showing all",
+  "gui.adrift.craft.makeable": "Can make",
+  "gui.adrift.craft.craft": "Craft",
+  "gui.adrift.craft.craft_many": "Shift-click to make as many as you can",
+  "gui.adrift.craft.missing": "Missing some of what it needs.",
+  "gui.adrift.craft.needs_table": "Needs a crafting table within reach.",
+  "gui.adrift.craft.ready": "Ready to craft.",
+  "gui.adrift.craft.small": "Fits the inventory's own 2×2 grid.",
+  "gui.adrift.craft.big": "Needs a crafting table's 3×3 grid.",
+  "gui.adrift.craft.pick": "Pick something to make. Green: you can make it now. Gold: you have what it needs, but it needs a crafting table near.",
+  "gui.adrift.craft.empty": "Nothing to make yet. Pick things up, and what you can make from them shows here.",
+  "gui.adrift.craft.none_shown": "Nothing here matches. Clear the search, or show all."
 }

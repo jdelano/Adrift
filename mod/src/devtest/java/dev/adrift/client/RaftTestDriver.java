@@ -1,6 +1,7 @@
 package dev.adrift.client;
 
 import dev.adrift.Adrift;
+import dev.adrift.client.CraftPickerScreen;
 import dev.adrift.flotsam.FlotsamEntity;
 import dev.adrift.flotsam.HookEntity;
 import dev.adrift.raft.RaftEntity;
@@ -49,6 +50,7 @@ public final class RaftTestDriver {
     private static int carried;
     private static int scrap;
     private static HookEntity hook;
+    private static String counts = "";
 
     /** Catches /locate's answer: "The nearest adrift:island is at [x, ~, z] ...". */
     @SubscribeEvent
@@ -441,11 +443,70 @@ public final class RaftTestDriver {
             case 1504 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
             case 1600 -> log("flotsam afloat near the raft after 110 ticks of spawning (5 placed): "
                     + mc.level.getEntitiesOfClass(FlotsamEntity.class, player.getBoundingBox().inflate(64)).size());
+            // The crafting picker: crafts from the inventory what fits 2x2, needs a crafting table near for more.
+            case 1610 -> {
+                command("clear @s");
+                command("give @s adrift:driftwood 4");
+                command("give @s adrift:scrap 1");
+                command("give @s minecraft:kelp 2");
+                command("give @s minecraft:oak_planks 12");
+                command("recipe give @s minecraft:chest");
+            }
+            case 1625 -> mc.execute(CraftPickerScreen::open);
+            case 1630 -> picker(mc, "hook", dev.adrift.registry.ModRegistry.HOOK_ITEM.get());
+            case 1632 -> shot("15_crafting_picker");
+            case 1635 -> {
+                counts = counts(player);
+                if (mc.screen instanceof CraftPickerScreen screen) screen.pressCraft(false);
+            }
+            case 1650 -> {
+                log("after crafting the hook: " + counts + " -> " + counts(player));
+                picker(mc, "crafting table", net.minecraft.world.item.Items.CRAFTING_TABLE);
+                if (mc.screen instanceof CraftPickerScreen screen) screen.pressCraft(false);
+            }
+            case 1665 -> {
+                log("after crafting a crafting table: " + counts(player));
+                picker(mc, "chest, with no crafting table near", net.minecraft.world.item.Items.CHEST);
+                if (mc.screen instanceof CraftPickerScreen screen) screen.forceCraft();
+            }
+            case 1680 -> {
+                log("after asking for a chest with no table near: chests " + player.getInventory().countItem(net.minecraft.world.item.Items.CHEST));
+                mc.setScreen(null);
+                int slot = player.getInventory().findSlotMatchingItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CRAFTING_TABLE));
+                log("the crafted table is in slot " + slot);
+                if (slot >= 0 && slot < 9) select(player, slot);
+                else command("item replace entity @s hotbar.8 with minecraft:crafting_table");
+            }
+            case 1684 -> {
+                if (!player.getMainHandItem().is(net.minecraft.world.item.Items.CRAFTING_TABLE)) select(player, 8);
+            }
+            case 1688 -> useAt(mc, player, ship, new Vec3(0, 1, 2));
+            case 1700 -> {
+                log("crafting table on the deck: " + ship.blockAt(new BlockPos(0, 1, 2)));
+                command("give @s minecraft:oak_planks 4");
+                mc.execute(CraftPickerScreen::open);
+            }
+            case 1710 -> picker(mc, "chest, by a crafting table", net.minecraft.world.item.Items.CHEST);
+            case 1712 -> {
+                if (mc.screen instanceof CraftPickerScreen screen) screen.pressCraft(false);
+            }
+            case 1725 -> {
+                log("after crafting a chest by the table: " + counts(player));
+                picker(mc, "sticks", net.minecraft.world.item.Items.STICK);
+                if (mc.screen instanceof CraftPickerScreen screen) screen.pressCraft(true);
+            }
+            case 1740 -> {
+                log("after shift-crafting sticks: " + counts(player));
+                mc.setScreen(null);
+            }
+            case 1745 -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(player));
+            case 1750 -> shot("16_inventory_with_the_picker_button");
+            case 1755 -> mc.setScreen(null);
             // An island dead ahead of the drifting raft, with the current sped up: the raft flows on round it, never
             // stopping, and the player stays aboard.
-            case 1610 -> command("adrifttest current 10");
-            case 1612 -> mark = ship.position();
-            case 1632 -> {
+            case 1910 -> command("adrifttest current 10");
+            case 1912 -> mark = ship.position();
+            case 1932 -> {
                 heading = ship.position().subtract(mark).normalize();
                 // Far enough ahead that the raft reaches it after the stall its building can cause (a couple of
                 // seconds, with the whole pack), so a stall isn't taken for the raft stopping.
@@ -455,14 +516,14 @@ public final class RaftTestDriver {
                 mark = ship.position();
                 slowest = Double.MAX_VALUE;
             }
-            case 1672 -> mark = ship.position();
-            case 1790 -> {
+            case 1972 -> mark = ship.position();
+            case 2090 -> {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                 player.setXRot(40);
             }
-            case 1792 -> shot("10_sliding_round_an_island");
-            case 1794 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
-            case 1952 -> {
+            case 2092 -> shot("10_sliding_round_an_island");
+            case 2094 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
+            case 2252 -> {
                 Vec3 from = ship.position().subtract(island.getX() + 0.5, 0, island.getZ() + 0.5);
                 double along = from.x * heading.x + from.z * heading.z;
                 double across = -from.x * heading.z + from.z * heading.x;
@@ -471,24 +532,24 @@ public final class RaftTestDriver {
                 command("adrifttest current 1");
             }
             // A real island of the world, if it has any (the flat test world has none).
-            case 1960 -> command("locate structure adrift:island");
-            case 1980 -> {
+            case 2260 -> command("locate structure adrift:island");
+            case 2280 -> {
                 log("nearest island: " + (located == null ? "none" : located[0] + ", " + located[1]));
                 if (located != null) {
                     command("gamemode spectator");
                     command("tp @s " + (located[0] - 24) + " 82 " + (located[1] - 24) + " -45 35");
                 }
             }
-            case 2040 -> {
+            case 2340 -> {
                 if (located != null) shot("11_an_island");
             }
-            case 2050 -> {
+            case 2350 -> {
                 report(mc, player, "done");
                 mc.stop();
             }
             default -> {}
         }
-        if (tick > 1672 && tick <= 1952 && tick % 20 == 12 && ship != null) {
+        if (tick > 1972 && tick <= 2252 && tick % 20 == 12 && ship != null) {
             slowest = Math.min(slowest, ship.position().distanceTo(mark));
             mark = ship.position();
         }
@@ -496,7 +557,7 @@ public final class RaftTestDriver {
             if (ship.isAboard(new Vec3(passing.getX(), ship.getY() + 0.5, passing.getZ()), ship.position(), ship.getYRot())) insideTicks++;
             closest = Math.min(closest, Math.hypot(passing.getX() - player.getX(), passing.getZ() - player.getZ()));
         }
-        if (tick > 0 && tick % 20 == 0 && tick < 1960 && ship != null) {
+        if (tick > 0 && tick % 20 == 0 && tick < 2260 && ship != null) {
             Vec3 local = ship.worldToLocal(player.position());
             log(String.format("t=%d raft %.1f %.1f %.1f yaw %.1f, %d blocks | player on it at %.2f %.2f %.2f, aboard %s, onGround %s, inWater %s",
                     tick, ship.getX(), ship.getY(), ship.getZ(), ship.getYRot(), ship.grid().size(), local.x, local.y, local.z,
@@ -554,6 +615,26 @@ public final class RaftTestDriver {
         log("right-click at local " + local + ": aiming at " + (target == null ? "nothing on the raft"
                 : (target.water() ? "water beside " : "block ") + target.local().toShortString() + " face " + target.face()));
         KeyMapping.click(mc.options.keyUse.getKey());
+    }
+
+    /** Picks a recipe in the open crafting picker and logs what the picker says of it. */
+    private static void picker(Minecraft mc, String what, net.minecraft.world.item.Item item) {
+        if (mc.screen instanceof CraftPickerScreen screen) {
+            boolean shown = screen.pick(item);
+            log("crafting picker, " + what + ": shown " + shown + "; " + screen.describe());
+        } else {
+            log("crafting picker, " + what + ": the picker isn't open (screen " + mc.screen + ")");
+        }
+    }
+
+    /** What the player holds of the things the picker test makes and uses. */
+    private static String counts(LocalPlayer player) {
+        var inventory = player.getInventory();
+        return String.format("driftwood %d, scrap %d, kelp %d, hooks %d, planks %d, crafting tables %d, chests %d, sticks %d",
+                inventory.countItem(dev.adrift.registry.ModRegistry.DRIFTWOOD.get()), inventory.countItem(dev.adrift.registry.ModRegistry.SCRAP.get()),
+                inventory.countItem(net.minecraft.world.item.Items.KELP), inventory.countItem(dev.adrift.registry.ModRegistry.HOOK_ITEM.get()),
+                inventory.countItem(net.minecraft.world.item.Items.OAK_PLANKS), inventory.countItem(net.minecraft.world.item.Items.CRAFTING_TABLE),
+                inventory.countItem(net.minecraft.world.item.Items.CHEST), inventory.countItem(net.minecraft.world.item.Items.STICK));
     }
 
     /** Sets a piece of flotsam afloat at a point in the world. */

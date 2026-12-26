@@ -110,6 +110,19 @@ public final class RaftNet {
         }
     }
 
+    /** To the server: craft a recipe of the player's recipe book from the crafting picker, once or (many) as often as can be. */
+    public record Craft(net.minecraft.world.item.crafting.display.RecipeDisplayId recipe, boolean many) implements CustomPacketPayload {
+        public static final Type<Craft> TYPE = new Type<>(Adrift.id("craft"));
+        public static final StreamCodec<ByteBuf, Craft> STREAM_CODEC = StreamCodec.composite(
+                net.minecraft.world.item.crafting.display.RecipeDisplayId.STREAM_CODEC, Craft::recipe,
+                net.minecraft.network.codec.ByteBufCodecs.BOOL, Craft::many, Craft::new);
+
+        @Override
+        public Type<Craft> type() {
+            return TYPE;
+        }
+    }
+
     private static void onRegister(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToClient(Blocks.TYPE, Blocks.STREAM_CODEC);
@@ -130,6 +143,8 @@ public final class RaftNet {
             if (ship != null) RaftInteraction.breakBlock((ServerPlayer) context.player(), ship, broke.local());
         });
         registrar.playToServer(Boarded.TYPE, Boarded.STREAM_CODEC, (boarded, context) -> RaftWorld.boarded((ServerPlayer) context.player()));
+        registrar.playToServer(Craft.TYPE, Craft.STREAM_CODEC,
+                (craft, context) -> dev.adrift.craft.CraftPicker.craft((ServerPlayer) context.player(), craft.recipe(), craft.many()));
     }
 
     private static RaftEntity ship(IPayloadContext context, int id) {

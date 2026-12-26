@@ -131,8 +131,8 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
    that you pick up on purpose, by looking at one in reach and pressing use, or with the hook (John's call). Built: see
    "Flotsam and the hook" below.
 3. **The hook,** crafted from that first flotsam (John's call), throws out and reels in what drifts by further off. A
-   crafting screen lets players pick what they want to make, until they've learned the recipes (John's call). Built: the
-   hook; the crafting picker is next.
+   crafting screen lets players pick what they want to make, until they've learned the recipes (John's call). Built:
+   both (see "The crafting picker" below).
 4. **Grow the raft:** a mallet lashes new raft planks on the water, only next to planks you already have.
 5. **Water:** a rain catcher on deck fills in the rain; a **still** turns seawater into fresh water over a fire. Until
    then, a bottle of seawater boiled on a campfire or in a furnace comes out fresh.
@@ -316,10 +316,11 @@ holds still (even told to sail), raises it and checks it drifts again, drinks sa
 thirst, fills a bottle from the sea, checks a full stomach doesn't heal and a bandage does, dies and checks the grave is
 on the raft and gives the things back (with `--pack`, which loads Corail Tombstone), sets a piece of flotsam in the
 drifting raft's way and checks it slides past the edge without ever going in, picks one up by hand and opens a barrel,
-throws the hook, puts a piece by it and reels it in with its catch, checks flotsam is set afloat round the raft, drifts
-the raft into an island and checks it flows round, and logs and screenshots each step. Flotsam is off until its steps
-(`/adrifttest flotsam off`), so no stray piece takes the test's clicks. With `--pack`, every mod in the pack loads too
-(`tools/pack_mods.py`).
+throws the hook, puts a piece by it and reels it in with its catch, checks flotsam is set afloat round the raft, crafts
+in the crafting picker (the hook and a crafting table from the inventory; a chest refused with no table near, then made
+once the crafted table is placed on the raft; sticks shift-clicked, as many as can be), drifts the raft into an island
+and checks it flows round, and logs and screenshots each step. Flotsam is off until its steps (`/adrifttest flotsam
+off`), so no stray piece takes the test's clicks. With `--pack`, every mod in the pack loads too (`tools/pack_mods.py`).
 
 ### Flotsam and the hook
 
@@ -351,13 +352,38 @@ Built in `mod/src/main/java/dev/adrift/flotsam/` (milestone 3):
 there rather than going round; a hook being reeled in passes through blocks; flotsam isn't drawn under the surface when
 seen from below.
 
+### The crafting picker
+
+Built in `craft/CraftPicker` (the crafting) and `client/CraftPickerScreen`, `client/CraftPickerClient` (the screen, and
+opening it with R or the crafting table button beside the inventory's recipe book button), milestone 3. John's call:
+players pick what they want to make until they've learned the recipes.
+
+- **What it shows:** every crafting recipe in the player's recipe book, as icons: Minecraft unlocks a recipe once one of
+  its ingredients is picked up, so the list starts nearly empty and grows with each new kind of flotsam. Green: it can
+  be made now; gold: the ingredients are there but it needs a crafting table near; dimmed: something's missing. A search
+  box, and a button to show only what can be made.
+- **The one picked:** its ingredients with how many the inventory holds and how many it needs, and where each goes in a
+  3×3 crafting grid, so the recipe can be learned for a crafting table. Craft makes one; shift-click makes as many as
+  can be (up to 64); double-clicking an icon crafts it too.
+- **The crafting** (on the server, for the `Craft` packet) is what a crafting table does when its result is taken,
+  without a table's menu (FastWorkbench, in the pack, changes how a table's menu works out its result): the ingredients
+  are chosen from the inventory as the recipe book chooses them (undamaged, unenchanted, unnamed), laid out, matched and
+  taken, and the result and leftovers (a milk bucket's bucket) go to the inventory; statistics, advancements and
+  NeoForge's crafting event happen as at a table. The recipe must be in the player's recipe book, and one that won't fit
+  the inventory's 2×2 grid needs a crafting table within 4 blocks, ashore or on a raft (vanilla+: the table stays worth
+  making).
+
+**Known gaps:** only crafting recipes (not furnaces or other mods' machines), and only those in the recipe book: a mod
+recipe with no unlock never shows there (JEI, in the pack, still lists every recipe). JEI binds R too, but only over a
+screen, so the two don't clash. Only Minecraft's crafting table counts as a table.
+
 ## Milestones
 
 1. **The sailing raft prototype.** Built: a raft that's always a ship, its blocks in the hold where machines work, which
    carries everyone on it and steers, with the 3×3 core everyone starts on.
 2. **Skeleton:** the packwiz pack around the companion mod. Started: the pack's files and its dressed menus.
 3. **Day one:** the ocean world, the starting raft, the hook and flotsam, raft planks. Built: the ocean world and its
-   islands, flotsam and the hook. Next: the crafting picker, the story book.
+   islands, flotsam and the hook, the crafting picker. Next: the story book.
 4. **Staying alive:** water, the still, food, thirst. Started: thirst, salt and fresh water, faster hunger, healing
    from rest, bandages and sleep.
 5. **The predator.**

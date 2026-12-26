@@ -40,6 +40,13 @@ craft it in the inventory's grid from scrap (top right), driftwood (bottom left)
 to throw it, and it catches whatever floats into it; right-click again to reel it in. Two driftwood make an oak plank,
 two and a plastic a raft plank, and scrap smelts into iron nuggets.
 
+## Crafting
+
+Press R (or the crafting table button beside the inventory's recipe book) for the crafting picker: everything you can
+make from what you've picked up so far. Pick one to see what it needs and where it goes in a crafting grid, then press
+Craft (shift-click for as many as you can). Anything bigger than the inventory's 2×2 grid needs a crafting table within
+reach, on the raft or ashore. Green means you can make it now, gold that it needs a crafting table near.
+
 ## Staying alive
 
 - **Thirst:** the droplets above the hunger bar. The sea is salt water: a bottle of it makes you thirstier. Boil it on a
