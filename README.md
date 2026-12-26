@@ -28,6 +28,7 @@ same version.
 
 | Version | Minecraft | NeoForge | What's new | Pack | Companion mod |
 |---|---|---|---|---|---|
+| 0.11.0 | 26.1.2 | 26.1.2.130 | A calm sea (no mobs in the water but the eel, no hostile mobs); iron ore off every island, and time to dive for it; lighthouse beams, voyage advancements and messages in bottles | [Adrift-0.11.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.11.0.zip) | [adrift-0.11.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.11.0.jar) |
 | 0.10.0 | 26.1.2 | 26.1.2.130 | The nine lighthouses with their puzzles; a hammer to take the raft apart; a cup; the hook's line from your hand; only the recipes a raft needs, and no boats; Macaw's mods and Croptopia removed | [Adrift-0.10.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.10.0.zip) | [adrift-0.10.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.10.0.jar) |
 | 0.9.0 | 26.1.2 | 26.1.2.130 | Sails: steering needs a sail, and each sail is faster; a campfire, a furnace and bottles can now be made at sea | [Adrift-0.9.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.9.0.zip) | [adrift-0.9.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.9.0.jar) |
 | 0.8.0 | 26.1.2 | 26.1.2.130 | The hammock: sleep on the raft at night, wherever it drifts; the night passes and sleep heals | [Adrift-0.8.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.8.0.zip) | [adrift-0.8.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.8.0.jar) |
