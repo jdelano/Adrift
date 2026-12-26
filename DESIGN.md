@@ -308,24 +308,30 @@ Built in `mod/src/main/java/dev/adrift/` (the prototype, milestone 1):
 - **Placing a block where someone stands** on the raft is refused (`RaftInteraction`), as Minecraft refuses a block
   placed into anyone: a raft's blocks are placed in the hold, where nobody stands, so the players on the ship are checked
   instead (a block placed into a player dropped them through the deck into the sea).
+- **The hammock** (`survival/HammockBlock`, `Hammock`; four driftwood and three plastic): somewhere to sleep at sea.
+  Right-click it at night and you sleep as in a bed (the same checks: night, no monsters near, the predator included),
+  but the hammock is in the hold and a sleeper is pinned where they lie, so: the click is taken up once the player's
+  back in the world, they lie down where the hammock is on the ocean, Minecraft's "is the bed still there?" is answered
+  yes (NeoForge's CanContinueSleepingEvent), where they lie follows the drifting raft, and on waking they're put back on
+  the hammock. The night passes once everyone sleeps, and sleep heals fully, as in a bed. It doesn't set a respawn
+  point.
 - **The helmsman** rides the ship, standing a block behind the helm; sneaking lets go.
 - **Drawing it** (`client/RaftRenderer`): each block is drawn as a falling block is, and each block entity through its
   own renderer, turned with the ship, lit from where it is on the ocean.
 
-**Known gaps:** beds on the raft are refused for now (sleeping in one would put the sleeper at its place in the hold,
-far out to sea), so sleeping heals only ashore until the hammock (and a new world turns phantoms off, since they come
-for players who haven't slept, and at sea nobody can: `/gamerule spawn_phantoms true` brings them back); blocks' own
-client-side effects (a furnace's crackle and smoke, a torch's flame) don't show on the ship; no outline or crack on the
-raft block being aimed at or broken; buckets do nothing when aimed at the raft (they can't yet fill or empty on it;
-aimed past its edge, they work on the sea as anywhere), and block items and buckets clicked at the deck are kept from
-acting on the sea under it, where a block, or stone from poured lava, would stop the raft for good; machines that need
-the world around them (pumps, fishing nets, rain collectors) see the hold's empty air; the ship doesn't bob or rock;
-only raft 0 exists; nothing stops two ships sailing into each other; now and then (one test run in four, with or without
-the pack) a block broken at the deck's edge leaves no drop the test can find, not yet explained. How it feels at a real
-frame rate, especially in multiplayer, needs the family to play it. How well the pack's own mods take to the hold needs
-trying with each: Iron Vault's network, Cooking for Blockheads' kitchen and Croptopia's crops have only been loaded, not
-built on the raft. Jade shows nothing for a raft block, since it looks at the world where the block appears to be, not
-into the hold.
+**Known gaps:** beds on the raft are refused (sleeping in one would put the sleeper at its place in the hold, far out to
+sea): sleep in a hammock (a new world also turns phantoms off, from before the hammock: `/gamerule spawn_phantoms true`
+brings them back); blocks' own client-side effects (a furnace's crackle and smoke, a torch's flame) don't show on the
+ship; no outline or crack on the raft block being aimed at or broken; buckets do nothing when aimed at the raft (they
+can't yet fill or empty on it; aimed past its edge, they work on the sea as anywhere), and block items and buckets
+clicked at the deck are kept from acting on the sea under it, where a block, or stone from poured lava, would stop the
+raft for good; machines that need the world around them (pumps, fishing nets, rain collectors) see the hold's empty air;
+the ship doesn't bob or rock; only raft 0 exists; nothing stops two ships sailing into each other; now and then (one
+test run in four, with or without the pack) a block broken at the deck's edge leaves no drop the test can find, not yet
+explained. How it feels at a real frame rate, especially in multiplayer, needs the family to play it. How well the
+pack's own mods take to the hold needs trying with each: Iron Vault's network, Cooking for Blockheads' kitchen and
+Croptopia's crops have only been loaded, not built on the raft. Jade shows nothing for a raft block, since it looks at
+the world where the block appears to be, not into the hold.
 
 **Testing:** `/adrift raft go <speed> <turn>` and `info` try it out. `tools/raft_test.sh` runs it in game: a dedicated
 server with a flat ocean, and a client whose test driver (`client/RaftTestDriver` in `mod/src/devtest`, a source set the
@@ -345,10 +351,11 @@ and respawns on the raft; a spear stab drives it off), sends the predator to the
 edge plank but not the core, lashes a plank where that one was and bolts it over with scrap and checks the next visit
 leaves it be, sets a flotsam net on it and checks it catches a piece floated beside it, checks a campfire aimed where
 the player stands is refused, fills a still over a campfire with a bucket of seawater, lets it boil and draws off a
-bottle of fresh water, drifts the raft into an island and checks it flows round (and a barrel set afloat before the
-island goes round or washes away, not sticking, and the island has its crate and food), and logs and screenshots each
-step. Flotsam is off until its steps (`/adrifttest flotsam off`), so no stray piece takes the test's clicks. With
-`--pack`, every mod in the pack loads too (`tools/pack_mods.py`).
+bottle of fresh water, sleeps in a hammock at night, hurt, and checks the night passes and the player wakes healed on
+the raft, drifts the raft into an island and checks it flows round (and a barrel set afloat before the island goes round
+or washes away, not sticking, and the island has its crate and food), and logs and screenshots each step. Flotsam is off
+until its steps (`/adrifttest flotsam off`), so no stray piece takes the test's clicks. With `--pack`, every mod in the
+pack loads too (`tools/pack_mods.py`).
 
 ### Flotsam and the hook
 

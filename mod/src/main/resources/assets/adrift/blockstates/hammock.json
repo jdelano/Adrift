@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "adrift:block/hammock", "y": 0}, "facing=east": {"model": "adrift:block/hammock", "y": 90}, "facing=south": {"model": "adrift:block/hammock", "y": 180}, "facing=west": {"model": "adrift:block/hammock", "y": 270}}}

@@ -22,13 +22,14 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   swimmer only after a while, stops when they climb out, eats one who stays in and is driven off by a spear stab, and
   chews through an edge plank but never the core, a plank bolted over with scrap isn't bitten, a flotsam net catches a
   piece floated beside it, a block aimed where the player stands is refused, a still over a campfire boils seawater
-  fresh, none of Adrift's models fails to bake, and the server logs no "moved wrongly" or kicks. The test turns flotsam
-  off at its start (`/adrifttest flotsam off`) so no stray piece takes its clicks. `ADRIFT_TEST_WORLD=normal
-  tools/raft_test.sh` runs it in the default world type, which is Adrift's ocean world (`ADRIFT_TEST_SEED` picks the
-  seed; with `--pack`, the world grows its plants and the grave test runs): run it after changing the world, how the
-  raft launches, or how players board. It also drifts the raft into an island (`/adrifttest island`, sped up by
-  `/adrifttest current`) and checks it flows round without stopping (a barrel set afloat before it goes round or washes
-  away, and it has its crate and food), and screenshots a real island.
+  fresh, a hammock at night puts the player to sleep and the night passes with them waking healed on the raft, none of
+  Adrift's models fails to bake, and the server logs no "moved wrongly" or kicks. The test turns flotsam off at its
+  start (`/adrifttest flotsam off`) so no stray piece takes its clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh`
+  runs it in the default world type, which is Adrift's ocean world (`ADRIFT_TEST_SEED` picks the seed; with `--pack`,
+  the world grows its plants and the grave test runs): run it after changing the world, how the raft launches, or how
+  players board. It also drifts the raft into an island (`/adrifttest island`, sped up by `/adrifttest current`) and
+  checks it flows round without stopping (a barrel set afloat before it goes round or washes away, and it has its crate
+  and food), and screenshots a real island.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.

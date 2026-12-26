@@ -67,8 +67,9 @@ Peaceful.
   own, with its own bucket.
 - **Hunger** runs down faster than in Minecraft.
 - **Healing:** eating doesn't heal. Health comes back slowly while you're fed and watered, a Kelp Bandage (two dried
-  kelp and a string) heals three hearts, and a night's sleep heals fully. Beds don't work on the raft yet, so new worlds
-  have no phantoms (`/gamerule spawn_phantoms false` turns them off in an older world).
+  kelp and a string) heals three hearts, and a night's sleep heals fully. Beds don't work on the raft: sleep in a
+  Hammock (four driftwood and three plastic), which works as a bed at night, wherever the raft drifts. New worlds have
+  no phantoms (`/gamerule spawn_phantoms false` turns them off in an older one).
 - **Dying:** you respawn on the raft, and your things wait in a grave on its deck, beside the core: right-click it.
 
 ## Installing

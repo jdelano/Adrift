@@ -1000,6 +1000,36 @@ public final class RaftTestDriver {
                     log("a bottle drawn off the still: fresh water bottles " + player.getInventory().countItem(net.minecraft.world.item.Items.POTION)
                             + ", the still now " + ship.blockAt(new BlockPos(2, 2, 0)));
                     stand(player, ship, 0, 0);
+                    predPhase = 11;
+                    phaseStart = tick;
+                }
+            }
+            // The hammock: at night, hurt, right-click it: asleep; the night passes, and the player wakes healed, on the raft.
+            case 11 -> {
+                if (since == 2) {
+                    BlockPos hammock = ship.origin().offset(1, 1, 1);
+                    command("execute in adrift:hold run setblock " + hammock.getX() + " " + hammock.getY() + " " + hammock.getZ() + " adrift:hammock");
+                    command("time set 18000");
+                    command("damage @s 6 minecraft:generic");
+                    command("item replace entity @s hotbar.8 with minecraft:air");
+                }
+                if (since == 8) {
+                    select(player, 8);
+                    // Beside it: from the middle, the plank built on the core at (1, 1, 0) is in the way.
+                    stand(player, ship, 0, 1);
+                }
+                if (since == 12) {
+                    health = player.getHealth();
+                    useAt(mc, player, ship, new Vec3(1, 1.3, 1));
+                }
+                if (since == 24) log(String.format("in the hammock at night: asleep %s, time %d, health %.1f", player.isSleeping(), mc.level.getOverworldClockTime() % 24000, player.getHealth()));
+                if (since == 26) shot("22_asleep_in_the_hammock");
+                if (since == 180) {
+                    log(String.format("after the night in the hammock: asleep %s, time %d, health %.1f (%.1f before), aboard %s, at local %s",
+                            player.isSleeping(), mc.level.getOverworldClockTime() % 24000, player.getHealth(), health,
+                            ship.isAboard(player.position(), ship.position(), ship.getYRot()), ship.worldToLocal(player.position())));
+                    command("time set noon");
+                    stand(player, ship, 0, 0);
                     predPhase = 0;
                 }
             }
