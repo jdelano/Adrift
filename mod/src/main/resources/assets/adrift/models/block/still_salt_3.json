@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/template_cauldron_full", "textures": {"particle": "minecraft:block/cut_copper", "top": "minecraft:block/cut_copper", "side": "minecraft:block/cut_copper", "bottom": "minecraft:block/copper_block", "inside": "minecraft:block/copper_block", "content": "adrift:block/still_water_salt"}}

@@ -92,6 +92,11 @@ public final class ModRegistry {
             .mapColor(MapColor.COLOR_GREEN).strength(0.8F).sound(SoundType.WOOL).noOcclusion().ignitedByLava());
     public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<FlotsamNetBlockEntity>> FLOTSAM_NET_ENTITY =
             BLOCK_ENTITY_TYPES.register("flotsam_net", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(FlotsamNetBlockEntity::new, FLOTSAM_NET.get()));
+    /** Boils salt water fresh over a fire (see {@link dev.adrift.survival.StillBlock}). */
+    public static final DeferredBlock<dev.adrift.survival.StillBlock> STILL = BLOCKS.registerBlock("still", dev.adrift.survival.StillBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(2.0F, 6.0F).sound(SoundType.COPPER).noOcclusion());
+    public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<dev.adrift.survival.StillBlockEntity>> STILL_ENTITY =
+            BLOCK_ENTITY_TYPES.register("still", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(dev.adrift.survival.StillBlockEntity::new, STILL.get()));
     /** Where a player takes the wheel and steers the raft. */
     public static final DeferredBlock<HelmBlock> HELM = BLOCKS.registerBlock("helm", HelmBlock::new, () -> BlockBehaviour.Properties.of()
             .mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava());
@@ -143,6 +148,9 @@ public final class ModRegistry {
     public static final DeferredItem<ScrapItem> SCRAP = ITEMS.registerItem("scrap", ScrapItem::new);
     public static final DeferredItem<BlockItem> REINFORCED_RAFT_PLANK_ITEM = ITEMS.registerSimpleBlockItem(REINFORCED_RAFT_PLANK);
     public static final DeferredItem<BlockItem> FLOTSAM_NET_ITEM = ITEMS.registerSimpleBlockItem(FLOTSAM_NET);
+    public static final DeferredItem<BlockItem> STILL_ITEM = ITEMS.registerSimpleBlockItem(STILL);
+    /** Raft blocks that take a drink (a bottle) when clicked with one, as a cauldron does, rather than it being drunk. */
+    public static final net.minecraft.tags.TagKey<Block> TAKES_BOTTLES = net.minecraft.tags.TagKey.create(Registries.BLOCK, Adrift.id("takes_bottles"));
     public static final DeferredItem<HookItem> HOOK_ITEM = ITEMS.registerItem("hook", HookItem::new, () -> new Item.Properties().durability(128));
 
     /** A player's thirst, 0 to {@link Survival#MAX_THIRST}, sent to their client for the thirst bar. */

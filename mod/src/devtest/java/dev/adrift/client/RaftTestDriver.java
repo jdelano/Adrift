@@ -625,7 +625,9 @@ public final class RaftTestDriver {
         if (tick > 0 && tick % 20 == 0 && tick < 5560 && ship != null) {
             Vec3 local = ship.worldToLocal(player.position());
             boolean aboard = ship.isAboard(player.position(), ship.position(), ship.getYRot());
-            boolean swimming = predPhase == 1 || predPhase == 3 || predPhase == 5 || predPhase == 4 && tick - phaseStart < 80;
+            // In the sea on purpose: swimming, respawning after being eaten, or just out by the server's teleport.
+            boolean swimming = predPhase == 1 || predPhase == 3 || predPhase == 5 || predPhase == 4 && tick - phaseStart < 80
+                    || predPhase > 0 && tick - phaseStart < 6;
             log(String.format("t=%d raft %.1f %.1f %.1f yaw %.1f, %d blocks | player on it at %.2f %.2f %.2f, aboard %s, onGround %s, inWater %s",
                     tick, ship.getX(), ship.getY(), ship.getZ(), ship.getYRot(), ship.grid().size(), local.x, local.y, local.z,
                     aboard || !swimming ? String.valueOf(aboard) : "no (swimming on purpose)", player.onGround(), player.isInWater()));
@@ -679,7 +681,7 @@ public final class RaftTestDriver {
     private static void useAt(Minecraft mc, LocalPlayer player, RaftEntity ship, Vec3 local) {
         aimAt(player, ship, local);
         RaftInput.Target target = RaftInput.aim(mc, player, player.getMainHandItem().is(dev.adrift.registry.ModRegistry.RAFT_PLANK_ITEM.get()));
-        log("right-click at local " + local + ": aiming at " + (target == null ? "nothing on the raft"
+        log("right-click at local " + local + " holding " + player.getMainHandItem() + ": aiming at " + (target == null ? "nothing on the raft"
                 : (target.water() ? "water beside " : "block ") + target.local().toShortString() + " face " + target.face()));
         KeyMapping.click(mc.options.keyUse.getKey());
     }
@@ -886,9 +888,10 @@ public final class RaftTestDriver {
                             + ", -1, 0, 2 is " + ship.blockAt(new BlockPos(-1, 0, 2)) + ", predators near " + near.size());
                     command("adrifttest predator off");
                     command("difficulty peaceful");
-                    holdItem(player, dev.adrift.registry.ModRegistry.FLOTSAM_NET_ITEM.get());
+                    // Set by command: placing blocks on the raft is tested already, and what's new here is the catching.
+                    BlockPos net = ship.origin().offset(-1, 1, 2);
+                    command("execute in adrift:hold run setblock " + net.getX() + " " + net.getY() + " " + net.getZ() + " adrift:flotsam_net");
                 }
-                if (since == 504) useAt(mc, player, ship, new Vec3(-1, 1, 2));
                 if (since == 512) {
                     log("flotsam net placed: " + ship.blockAt(new BlockPos(-1, 1, 2)));
                     summon("adrift:plastic", ship.localToWorld(new Vec3(-1, FlotsamEntity.AFLOAT, 2.95)));
@@ -918,6 +921,50 @@ public final class RaftTestDriver {
                 if (since == 550) {
                     if (mc.screen != null) player.closeContainer();
                     stand(player, ship, 0, 0);
+                    predPhase = 10;
+                    phaseStart = tick;
+                }
+            }
+            // The still: a campfire on the deck, the still on it, a bucket of seawater in; boiled, a bottle drawn off is fresh.
+            case 10 -> {
+                if (since == 2) {
+                    report(mc, player, "the raft before the still");
+                    command("adrifttest still 60");
+                    command("give @s minecraft:campfire");
+                    command("give @s minecraft:water_bucket");
+                    command("give @s minecraft:glass_bottle 2");
+                    // Off the east edge, clear of the deck's clutter: a plank, a lit campfire on it, the still on that.
+                    BlockPos plank = ship.origin().offset(2, 0, 0);
+                    command("execute in adrift:hold run setblock " + plank.getX() + " " + plank.getY() + " " + plank.getZ() + " adrift:raft_plank");
+                    command("execute in adrift:hold run setblock " + plank.getX() + " " + (plank.getY() + 1) + " " + plank.getZ() + " minecraft:campfire[lit=true]");
+                    command("execute in adrift:hold run setblock " + plank.getX() + " " + (plank.getY() + 2) + " " + plank.getZ() + " adrift:still");
+                }
+                // A campfire aimed at the helm's back, where the player stands: refused (it would drop them through the deck).
+                if (since == 6) holdItem(player, net.minecraft.world.item.Items.CAMPFIRE);
+                if (since == 10) useAt(mc, player, ship, new Vec3(0, 1.5, -0.5));
+                if (since == 20) log("a campfire aimed where the player stands: " + ship.blockAt(new BlockPos(0, 1, 0)) + ", player aboard "
+                        + ship.isAboard(player.position(), ship.position(), ship.getYRot()) + ", campfires in hand " + player.getInventory().countItem(net.minecraft.world.item.Items.CAMPFIRE));
+                if (since == 30) {
+                    log("campfire " + ship.blockAt(new BlockPos(2, 1, 0)) + ", still on it " + ship.blockAt(new BlockPos(2, 2, 0)));
+                    holdItem(player, net.minecraft.world.item.Items.WATER_BUCKET);
+                }
+                if (since == 34) useAt(mc, player, ship, new Vec3(2, 2.6, 0));
+                if (since == 44) {
+                    log("still filled with a bucket of seawater: " + ship.blockAt(new BlockPos(2, 2, 0)) + ", in hand " + player.getMainHandItem());
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                    aimAt(player, ship, new Vec3(2, 2, 0));
+                }
+                if (since == 47) shot("21_the_still");
+                if (since == 49) mc.options.setCameraType(CameraType.FIRST_PERSON);
+                if (since == 114) {
+                    log("the still after 70 ticks over the fire: " + ship.blockAt(new BlockPos(2, 2, 0)));
+                    holdItem(player, net.minecraft.world.item.Items.GLASS_BOTTLE);
+                }
+                if (since == 118) useAt(mc, player, ship, new Vec3(2, 2.6, 0));
+                if (since == 128) {
+                    log("a bottle drawn off the still: fresh water bottles " + player.getInventory().countItem(net.minecraft.world.item.Items.POTION)
+                            + ", the still now " + ship.blockAt(new BlockPos(2, 2, 0)));
+                    stand(player, ship, 0, 0);
                     predPhase = 0;
                 }
             }
@@ -931,7 +978,8 @@ public final class RaftTestDriver {
         if (slot >= 0 && slot < 9) {
             select(player, slot);
         } else {
-            command("item replace entity @s hotbar.8 with " + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item) + " 2");
+            command("item replace entity @s hotbar.8 with " + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item)
+                    + (new net.minecraft.world.item.ItemStack(item).getMaxStackSize() == 1 ? "" : " 2"));
             select(player, 8);
         }
     }

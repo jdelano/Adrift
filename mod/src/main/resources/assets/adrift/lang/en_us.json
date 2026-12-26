@@ -52,5 +52,6 @@
   "death.attack.adrift.eaten.item": "%1$s was eaten by %2$s",
   "block.adrift.reinforced_raft_plank": "Reinforced Raft Plank",
   "block.adrift.flotsam_net": "Flotsam Net",
-  "container.adrift.flotsam_net": "Flotsam Net"
+  "container.adrift.flotsam_net": "Flotsam Net",
+  "block.adrift.still": "Still"
 }

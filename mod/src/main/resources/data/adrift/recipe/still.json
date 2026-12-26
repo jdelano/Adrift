@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["S S", "S S", "SSS"], "key": {"S": "adrift:scrap"}, "result": {"id": "adrift:still"}}

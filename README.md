@@ -60,8 +60,10 @@ Peaceful.
 ## Staying alive
 
 - **Thirst:** the droplets above the hunger bar. The sea is salt water: a bottle of it makes you thirstier. Boil it on a
-  campfire or in a furnace for a bottle of fresh water, which quenches thirst. A cauldron holds fresh water (rain fills
-  it), and Fresh Water is a fluid of its own, with its own bucket.
+  campfire or in a furnace for a bottle of fresh water, which quenches thirst. A Still (seven scrap metal, shaped like a
+  cauldron) does it by the bucket: fill it with seawater, light a campfire under it, and in thirty seconds it's fresh;
+  take it out with bottles or a bucket. A cauldron holds fresh water (rain fills it), and Fresh Water is a fluid of its
+  own, with its own bucket.
 - **Hunger** runs down faster than in Minecraft.
 - **Healing:** eating doesn't heal. Health comes back slowly while you're fed and watered, a Kelp Bandage (two dried
   kelp and a string) heals three hearts, and a night's sleep heals fully. Beds don't work on the raft yet.

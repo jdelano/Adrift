@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
 
 /**
  * What players do to a raft's blocks, done to the real blocks in the hold: using them (opening a furnace, placing a
@@ -68,6 +70,7 @@ public final class RaftInteraction {
         BlockPos origin = ship.origin();
         BlockHitResult target = new BlockHitResult(new Vec3(origin.getX() + hit.x, origin.getY() + hit.y, origin.getZ() + hit.z), face, origin.offset(local), false);
         ItemStack stack = player.getItemInHand(hand);
+        if (stack.getItem() instanceof BlockItem && placesOnSomeone(ship, local, face, hold)) return;
         InteractionResult result = inHold(player, ship, () -> player.gameMode.useItemOn(player, hold, stack, hand, target));
         dev.adrift.Adrift.LOGGER.debug("{} used {} on raft block {} ({}): {}", player.getPlainTextName(), stack, local, ship.blockAt(local), result);
         if (result instanceof InteractionResult.Success success && success.swingSource() == InteractionResult.SwingSource.SERVER) {
@@ -99,6 +102,22 @@ public final class RaftInteraction {
     }
 
     /** Breaking one of the raft's blocks (the client times it, as for any block). The core can't be broken. */
+    /**
+     * Whether a block placed by clicking this face of a raft block would go where someone stands on the raft. Minecraft
+     * won't place a block into anyone, but a raft's blocks are placed in the hold, where nobody is, so it's checked here
+     * against the players on the ship (a block placed into a player would drop them through the deck into the sea).
+     */
+    private static boolean placesOnSomeone(RaftEntity ship, BlockPos local, Direction face, ServerLevel hold) {
+        BlockPos at = hold.getBlockState(ship.origin().offset(local)).canBeReplaced() ? local : local.relative(face);
+        AABB block = new AABB(at.getX() - 0.5, at.getY(), at.getZ() - 0.5, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5);
+        for (Player someone : ship.level().getEntitiesOfClass(Player.class, ship.cullingBox().inflate(2), p -> !p.isSpectator())) {
+            Vec3 feet = ship.worldToLocal(someone.position());
+            double half = someone.getBbWidth() / 2;
+            if (block.intersects(new AABB(feet.x - half, feet.y, feet.z - half, feet.x + half, feet.y + someone.getBbHeight(), feet.z + half))) return true;
+        }
+        return false;
+    }
+
     public static void breakBlock(ServerPlayer player, RaftEntity ship, BlockPos local) {
         if (!reaches(player, ship, local)) return;
         ServerLevel hold = hold(player);

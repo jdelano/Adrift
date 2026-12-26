@@ -53,9 +53,10 @@ public final class RaftInput {
         if (player == null || mc.level == null || player.isSpectator()) return;
         ItemStack stack = player.getItemInHand(event.getHand());
         if (event.isUseItem()) {
-            // Eating and drinking work as anywhere, whatever's in front of you.
-            if (stack.has(DataComponents.CONSUMABLE)) return;
+            // Eating and drinking work as anywhere, whatever's in front of you, but for a bottle into what takes one
+            // (a still, a cauldron).
             Target target = aim(mc, player, stack.is(ModRegistry.RAFT_PLANK_ITEM.get()));
+            if (stack.has(DataComponents.CONSUMABLE) && (target == null || target.water() || !target.ship().blockAt(target.local()).is(ModRegistry.TAKES_BOTTLES))) return;
             if (target == null) return;
             if (target.water()) {
                 ClientPacketDistributor.sendToServer(new RaftNet.Lash(target.ship().getId(), target.local(), event.getHand()));

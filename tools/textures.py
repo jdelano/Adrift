@@ -292,6 +292,21 @@ def net():
 
 save(net(), "block/flotsam_net.png")
 
+# ---------------------------------------------------------------- the still's water: pale and flecked while salt, clear blue once fresh
+
+def still_water(base, light, fleck):
+    import random
+    rng = random.Random(base)
+    image = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            r = rng.random()
+            image.putpixel((x, y), rgb(fleck if fleck and r < 0.07 else light if r < 0.25 else base))
+    return image
+
+save(still_water(0xa9c9dc, 0xc4dceb, 0xf4f8fa), "block/still_water_salt.png")
+save(still_water(0x3a6fd8, 0x5a8ae4, None), "block/still_water_fresh.png")
+
 # ---------------------------------------------------------------- the anchor: a winch drum on an iron-bound block
 
 WOOD = (0x5a3d22, 0x4a3019)

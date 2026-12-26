@@ -77,4 +77,5 @@ grep -h "Launched the first raft\|Found no open sea" "$LOGS/server-world.log" "$
 grep "\[adrift-test\]" "$LOGS/client.log" | sed 's/.*\[adrift-test\] //'
 grep "\[CHAT\].*block data" "$LOGS/client.log" | sed 's/.*\[CHAT\] /the furnace in the hold after the voyage: /'
 grep "\[CHAT\].*\(health \|natural_health\)" "$LOGS/client.log" | sed "s/.*\[CHAT\] /chat: /"
+echo "Adrift models that failed to bake: $(grep -c "Unable to bake.*adrift" "$LOGS/client.log")"
 echo "server warnings (moved wrongly, kicked): $(grep -ci 'moved wrongly\|kicked' "$LOGS/server.log")"

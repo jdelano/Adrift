@@ -141,8 +141,11 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
    crafting screen lets players pick what they want to make, until they've learned the recipes (John's call). Built:
    both (see "The crafting picker" below).
 4. **Grow the raft:** a mallet lashes new raft planks on the water, only next to planks you already have.
-5. **Water:** a rain catcher on deck fills in the rain; a **still** turns seawater into fresh water over a fire. Until
-   then, a bottle of seawater boiled on a campfire or in a furnace comes out fresh.
+5. **Water:** a rain catcher on deck fills in the rain; a **still** turns seawater into fresh water over a fire.
+   Until then, a bottle of seawater boiled on a campfire or in a furnace comes out fresh. Built: the still (seven scrap,
+   the shape of a cauldron): fill it with seawater (a bucket, or bottles), light a fire under it (a campfire, fire,
+   magma or lava), and in thirty seconds the batch is fresh; draw it off with bottles or, full, a bucket
+   (`survival/StillBlock`). A cauldron catches rain as the rain catcher, as in Minecraft.
 6. **Food:** a fishing line, then a grill. Seaweed and floating coconuts are the first snacks.
 7. **The first bite:** the predator shows up and chews an edge plank. A spear made from driftwood and scrap drives it
    off; reinforced planks keep it from biting through. Built: the predator (see "The predator" below), and the spear (a
@@ -299,6 +302,9 @@ Built in `mod/src/main/java/dev/adrift/` (the prototype, milestone 1):
   mixin), so menus stay open while the raft sails.
 - **What happens in the hold, at sea** (`raft/RaftEvents`, the `ServerLevel` mixin): sounds and level events (a block
   breaking) play where the raft is, and anything that appears in the hold (a broken block's drop) washes up on the deck.
+- **Placing a block where someone stands** on the raft is refused (`RaftInteraction`), as Minecraft refuses a block
+  placed into anyone: a raft's blocks are placed in the hold, where nobody stands, so the players on the ship are checked
+  instead (a block placed into a player dropped them through the deck into the sea).
 - **The helmsman** rides the ship, standing a block behind the helm; sneaking lets go.
 - **Drawing it** (`client/RaftRenderer`): each block is drawn as a falling block is, and each block entity through its
   own renderer, turned with the ship, lit from where it is on the ocean.
@@ -332,9 +338,11 @@ once the crafted table is placed on the raft; sticks shift-clicked, as many as c
 in the first seconds, then comes and bites; climbing back on the raft ends the hunt; staying in, the swimmer is eaten
 and respawns on the raft; a spear stab drives it off), sends the predator to the raft and checks it chews through an
 edge plank but not the core, lashes a plank where that one was and bolts it over with scrap and checks the next visit
-leaves it be, sets a flotsam net on it and checks it catches a piece floated beside it, drifts the raft into an island
-and checks it flows round, and logs and screenshots each step. Flotsam is off until its steps (`/adrifttest flotsam
-off`), so no stray piece takes the test's clicks. With `--pack`, every mod in the pack loads too (`tools/pack_mods.py`).
+leaves it be, sets a flotsam net on it and checks it catches a piece floated beside it, checks a campfire aimed where
+the player stands is refused, fills a still over a campfire with a bucket of seawater, lets it boil and draws off a
+bottle of fresh water, drifts the raft into an island and checks it flows round, and logs and screenshots each step.
+Flotsam is off until its steps (`/adrifttest flotsam off`), so no stray piece takes the test's clicks. With `--pack`,
+every mod in the pack loads too (`tools/pack_mods.py`).
 
 ### Flotsam and the hook
 
@@ -431,8 +439,8 @@ visit.
 2. **Skeleton:** the packwiz pack around the companion mod. Started: the pack's files and its dressed menus.
 3. **Day one:** the ocean world, the starting raft, the hook and flotsam, raft planks. Built: the ocean world and its
    islands, flotsam and the hook, the crafting picker, the story book (a draft).
-4. **Staying alive:** water, the still, food, thirst. Started: thirst, salt and fresh water, faster hunger, healing
-   from rest, bandages and sleep.
+4. **Staying alive:** water, the still, food, thirst. Built: thirst, salt and fresh water, the still, faster hunger,
+   healing from rest, bandages and sleep.
 5. **The predator.** Built: the Scarback hunts swimmers and chews edge planks; a hit drives it off. Reinforced planks
    it can't bite. Next: its own sounds.
 6. **Islands, reefs and wrecks.**

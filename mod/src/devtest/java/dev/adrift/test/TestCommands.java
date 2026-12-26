@@ -27,6 +27,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *   /adrifttest predator on|off           lets the predator come, or not (off also sends away any that's near)
  *   /adrifttest predator swim <ticks>     the next swim's hunt comes after this many ticks, not 15 to 45 seconds
  *   /adrifttest predator visit <ticks>    sends the nearest raft its visit now, chewing a plank through in this many ticks
+ *   /adrifttest still <ticks>             a still's batch boils fresh in this many ticks, not thirty seconds
  */
 @EventBusSubscriber(modid = Adrift.MODID)
 public final class TestCommands {
@@ -74,6 +75,11 @@ public final class TestCommands {
                             context.getSource().sendSuccess(() -> Component.literal("flotsam off, " + count + " cleared"), false);
                             return 1;
                         })))
+                .then(Commands.literal("still").then(Commands.argument("ticks", IntegerArgumentType.integer(1)).executes(context -> {
+                    dev.adrift.survival.StillBlock.testBoil = IntegerArgumentType.getInteger(context, "ticks");
+                    context.getSource().sendSuccess(() -> Component.literal("a still boils in " + dev.adrift.survival.StillBlock.testBoil + " ticks"), false);
+                    return 1;
+                })))
                 .then(Commands.literal("predator")
                         .then(Commands.literal("on").executes(context -> {
                             Predator.enabled = true;
