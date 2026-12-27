@@ -1813,7 +1813,67 @@ public final class RaftTestDriver {
             tp(ship.localToWorld(new Vec3(0, 1, 0)));
             command("effect clear @s minecraft:night_vision");
         }
+        // A fish trap lashed onto the water beside the raft catches fish; a paddle wheel fed a driftwood counts as two sails
+        // and burns only while the raft's driven forward.
         if (since == 1334) {
+            stand(player, ship, 1, -1);
+            command("item replace entity @s hotbar.0 with adrift:fish_trap");
+            command("item replace entity @s hotbar.1 with adrift:paddle_wheel");
+            command("item replace entity @s hotbar.2 with adrift:driftwood 4");
+            command("adrifttest fishtrap 20");
+            select(player, 0);
+        }
+        if (since == 1338) useAt(mc, player, ship, new Vec3(1, 1, -2));
+        if (since == 1342) log("a fish trap lashed onto the water beside the raft: " + ship.blockAt(new BlockPos(1, 0, -2)));
+        if (since == 1344 && free.size() == 2) {
+            stand(player, ship, standAt.getX(), standAt.getZ());
+            select(player, 1);
+            sailsBefore = ship.sailPower();
+        }
+        if (since == 1346 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)));
+        if (since == 1350 && free.size() == 2) {
+            log("a paddle wheel placed on the deck: " + ship.blockAt(free.get(0)) + ", the raft's sail " + sailsBefore + " -> " + ship.sailPower());
+            select(player, 2);
+        }
+        if (since == 1352 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)).add(0, 0.6, 0));
+        if (since == 1358 && free.size() == 2) {
+            log("the paddle wheel fed a driftwood: " + ship.blockAt(free.get(0)) + ", the raft's sail " + ship.sailPower() + ", top speed " + ship.topSpeed());
+            command("adrift raft go 0.2 0");
+        }
+        if (since == 1374 && free.size() == 2) {
+            aimAt(player, ship, Vec3.atLowerCornerOf(free.get(0)).add(0, 0.5, 0));
+            mc.gui.getChat().clearMessages(false);
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        }
+        if (since == 1377 && free.size() == 2) shot("27_a_paddle_wheel_driving_the_raft");
+        if (since == 1378) mc.options.setCameraType(CameraType.FIRST_PERSON);
+        if (since == 1380 && free.size() == 2) {
+            log("the raft driven forward: the paddle wheel " + ship.blockAt(free.get(0)));
+            command("adrift raft go 0 0");
+        }
+        if (since == 1400 && free.size() == 2) {
+            log("the raft stopped: the paddle wheel " + ship.blockAt(free.get(0)));
+            stand(player, ship, 1, -1);
+        }
+        if (since == 1404) useAt(mc, player, ship, new Vec3(1, 0.5, -2));
+        if (since == 1410) {
+            StringBuilder caught = new StringBuilder();
+            if (mc.player.containerMenu != mc.player.inventoryMenu) {
+                for (int i = 0; i < 9; i++) {
+                    var stack = mc.player.containerMenu.getSlot(i).getItem();
+                    if (!stack.isEmpty()) caught.append(' ').append(stack.getCount()).append(' ').append(stack.getItem());
+                }
+            }
+            log("the fish trap after 70 ticks on the water: screen " + screenName(mc) + ", holding" + caught);
+            mc.setScreen(null);
+            for (BlockPos cell : new BlockPos[] {new BlockPos(1, 0, -2), free.isEmpty() ? null : free.get(0)}) {
+                if (cell == null) continue;
+                BlockPos at = ship.origin().offset(cell);
+                command("execute in adrift:hold run setblock " + at.getX() + " " + at.getY() + " " + at.getZ() + " air");
+            }
+            command("clear @s");
+        }
+        if (since == 1414) {
             stand(player, ship, 0, 0);
             predPhase = 0;
         }

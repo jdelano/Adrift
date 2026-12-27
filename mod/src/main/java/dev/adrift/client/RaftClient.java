@@ -34,6 +34,7 @@ public final class RaftClient {
         event.registerEntityRenderer(ModRegistry.HOOK.get(), HookRenderer::new);
         event.registerBlockEntityRenderer(ModRegistry.LIGHTHOUSE_LAMP_ENTITY.get(), context -> new LampRenderer());
         event.registerBlockEntityRenderer(ModRegistry.FLOTSAM_NET_ENTITY.get(), FlotsamNetRenderer::new);
+        event.registerBlockEntityRenderer(ModRegistry.FISH_TRAP_ENTITY.get(), FlotsamNetRenderer::new);
         event.registerEntityRenderer(ModRegistry.SCARBACK.get(), ScarbackRenderer::new);
     }
 

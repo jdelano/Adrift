@@ -170,6 +170,9 @@ public final class Lights {
         if (n == 1) items.add(new ItemStack(ModRegistry.PLAN_CHART_TABLE.get()));
         // The third, a diving mask: for the drowned tower west of the Fifth.
         if (n == 2) items.add(new ItemStack(ModRegistry.PLAN_DIVING_MASK.get()));
+        // The fourth, a fish trap: food where land is far apart; the fifth, a paddle wheel for the long sails beyond.
+        if (n == 3) items.add(new ItemStack(ModRegistry.PLAN_FISH_TRAP.get()));
+        if (n == 4) items.add(new ItemStack(ModRegistry.PLAN_PADDLE_WHEEL.get()));
         items.add(new ItemStack(Items.BREAD, 3));
         items.add(new ItemStack(Items.IRON_INGOT, 2 + n % 3));
         return items;

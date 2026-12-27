@@ -170,6 +170,11 @@ public final class TestCommands {
                     context.getSource().sendSuccess(() -> Component.literal("a still boils in " + dev.adrift.survival.StillBlock.testBoil + " ticks"), false);
                     return 1;
                 })))
+                .then(Commands.literal("fishtrap").then(Commands.argument("ticks", IntegerArgumentType.integer(1)).executes(context -> {
+                    dev.adrift.survival.FishTrapBlockEntity.testCatch = IntegerArgumentType.getInteger(context, "ticks");
+                    context.getSource().sendSuccess(() -> Component.literal("a fish trap catches every " + dev.adrift.survival.FishTrapBlockEntity.testCatch + " ticks"), false);
+                    return 1;
+                })))
                 .then(Commands.literal("raincatcher").then(Commands.argument("ticks", IntegerArgumentType.integer(1)).executes(context -> {
                     dev.adrift.survival.RainCatcherBlock.testFill = IntegerArgumentType.getInteger(context, "ticks");
                     context.getSource().sendSuccess(() -> Component.literal("rain fills a third of a catcher in " + dev.adrift.survival.RainCatcherBlock.testFill + " ticks"), false);

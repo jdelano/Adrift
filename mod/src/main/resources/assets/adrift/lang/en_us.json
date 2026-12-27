@@ -58,7 +58,7 @@
   "block.adrift.sail": "Sail",
   "item.adrift.kelp_rope": "Kelp Rope",
   "item.adrift.sailcloth": "Sailcloth",
-  "message.adrift.no_sail": "The raft has no sail, so it can only drift. Put up a sail to steer.",
+  "message.adrift.no_sail": "The raft has no sail, so it can only drift. Put up a sail (or fuel a paddle wheel) to steer.",
   "block.adrift.lighthouse_lamp": "Lighthouse Lamp",
   "block.adrift.brazier": "Brazier",
   "block.adrift.signal_bell": "Signal Bell",
@@ -142,5 +142,13 @@
   "message.adrift.chart_lost": "The chart's no use without knowing where the raft is.",
   "item.adrift.diving_mask": "Diving Mask",
   "item.adrift.plan_diving_mask": "Plan: Diving Mask",
-  "item.adrift.diving_mask.how": "Worn under water, a breath lasts three times as long"
+  "item.adrift.diving_mask.how": "Worn under water, a breath lasts three times as long",
+  "block.adrift.fish_trap": "Fish Trap",
+  "block.adrift.paddle_wheel": "Paddle Wheel",
+  "container.adrift.fish_trap": "Fish Trap",
+  "item.adrift.plan_fish_trap": "Plan: Fish Trap",
+  "item.adrift.plan_paddle_wheel": "Plan: Paddle Wheel",
+  "message.adrift.paddle_wheel_fuel": "Fuel for %s seconds of sailing",
+  "message.adrift.paddle_wheel_empty": "No fuel: feed it driftwood, or anything a furnace burns",
+  "message.adrift.paddle_wheel_full": "It's full of fuel"
 }

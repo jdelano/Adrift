@@ -267,9 +267,10 @@ Gear comes in tiers, each opening up more of the sea:
 by a plan found on the voyage, studied (right-clicked) to learn it and used up; its tooltip says what it teaches. So
 far: the **Rain Catcher**'s plan, in the First Light keeper's chest and now and then in an island's crate (two in five),
 and the **Square Sail**'s, in the First Light's vault (for the long sail to the Second); the **Chart Table**'s, in the
-Second Light's vault; and the **Iron Hook**'s, most often, in wrecks' captain's chests (and now and then in their
-cargo). Next: a plan in each later vault for what helps reach the next light. Two players who each find half a plan can
-put it together (not built).
+Second Light's vault; the **Diving Mask**'s, in the Third's; the **Fish Trap**'s, in the Fourth's; the **Paddle
+Wheel**'s, in the Fifth's; and the **Iron Hook**'s, most often, in wrecks' captain's chests (and now and then in their
+cargo). Next: plans in the Sixth to Eighth vaults. Two players who each find half a plan can put it together (not
+built).
 
 - **The rain catcher** (`survival/RainCatcherBlock`): a water tank, two driftwood and three plastic make a wooden tub
   under a canvas funnel. In the rain, with open sky over it (on a raft, nothing of the raft over it, and rain where the
@@ -277,6 +278,16 @@ put it together (not built).
   full. No fire, no fuel, but only in the rain.
 - **The square sail:** three sailcloth, two sticks and two iron ingots: a wide square-rigged sail that counts as two
   sails (`RaftEntity.sailPower`) toward the raft's top speed.
+- **The fish trap** (`survival/FishTrapBlock`; four sticks and four kelp rope): a cage lashed onto the water beside the
+  raft as a net is (on the deck it catches nothing). Every minute or two something swims in: a cod (most often), a
+  salmon, a tropical fish, or a strand of kelp; nine slots, emptied by right-clicking it, and its catch shows on top as
+  a net's does. Food for the long sails, where land is far apart.
+- **The paddle wheel** (`raft/PaddleWheelBlock`; planks, two iron ingots and a furnace): a copper firebox turning a
+  wheel of paddles. Fed fuel through its side (a driftwood is twenty seconds' sailing; anything a furnace burns for as
+  long as it would burn there; six minutes' worth at most), it counts as two sails, past the four sails can count
+  (`RaftEntity.sailPower`): a raft with no sail can steer with it alone, and one with four goes faster still (0.29
+  blocks a tick, against 0.25). It burns fuel only while the helm drives the raft forward (`RaftEntity.driving`),
+  smoking and glowing as it does.
 - **The iron hook** (`IRON_HOOK`, a `flotsam/HookItem` of its own reach): an iron ingot, a stick and two kelp rope. Its
   line reaches 40 blocks (the driftwood hook's 24), it's thrown further, reeled in twice as fast, and catches what comes
   within two blocks of it (the driftwood hook's one and a quarter); 512 uses.
@@ -394,10 +405,10 @@ Built in `mod/src/main/java/dev/adrift/` (the prototype, milestone 1):
   set a respawn point.
 - **Sails** (`raft/SailBlock`; John's call: steering needs sails, and they're gated): a raft with no sail only drifts,
   whatever the helm says (the helmsman is told why). Each sail on it raises the helm's top speed (a square sail, learned
-  from its plan, counts as two): 0.12 blocks a tick with one, 0.18 with two, 0.22 with three, 0.25 with four or more
-  (`RaftEntity.SAIL_SPEEDS`). The gate is time at sea: a sail is four sailcloth on a three-stick mast with two scrap for
-  rigging; sailcloth is four plastic and two kelp rope; kelp rope is three dried kelp. Some 16 plastic and 24 kelp for
-  the first sail, half an hour or more of hooking.
+  from its plan, counts as two, and so does a paddle wheel with fuel, beyond four): 0.12 blocks a tick with one, 0.18
+  with two, 0.22 with three, 0.25 with four or more (`RaftEntity.SAIL_SPEEDS`). The gate is time at sea: a sail is four
+  sailcloth on a three-stick mast with two scrap for rigging; sailcloth is four plastic and two kelp rope; kelp rope is
+  three dried kelp. Some 16 plastic and 24 kelp for the first sail, half an hour or more of hooking.
 - **The helmsman** rides the ship, standing a block behind the helm; sneaking lets go, and they're left standing
   behind the helm (unless something took them elsewhere, a teleport say: then they stay where it put them).
 - **Drawing it** (`client/RaftRenderer`): each block is drawn as a falling block is, and each block entity through its
@@ -590,8 +601,9 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   before the tower door to be set up or down as the keeper left them.
 - **What a puzzle unlocks:** the vault, which holds the lamp lens for the next light, the keeper's chart (a book saying
   where the next light stands: the way, about how far, and near what coordinates), and a few supplies (in the first, the
-  square sail's plan; the second, the chart table's; the third, the diving mask's). A lens set in a lamp relights it
-  (light 15), and everyone is told "the Nth Light burns again (k of 9)". The ninth vault holds Maren's letter.
+  square sail's plan; the second, the chart table's; the third, the diving mask's; the fourth, the fish trap's; the
+  fifth, the paddle wheel's). A lens set in a lamp relights it (light 15), and everyone is told "the Nth Light burns
+  again (k of 9)". The ninth vault holds Maren's letter.
 - **The beams** (`client/LampRenderer`): a relit lamp sends a pillar of warm lamp light up into the sky, drawn as a
   beacon's is and widening with distance, so a lit light is seen from as far as the world is drawn.
 - **The voyage's advancements** (`story/StoryProgress`, `data/adrift/advancement/story/`): a tab of its own, "The Dark

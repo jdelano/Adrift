@@ -85,7 +85,7 @@ public final class RaftInteraction {
 
     /** What can be lashed onto the water beside a raft: a raft plank, or a flotsam net (to catch what drifts along the edge). */
     public static boolean lashable(ItemStack stack) {
-        return stack.is(ModRegistry.RAFT_PLANK_ITEM.get()) || stack.is(ModRegistry.FLOTSAM_NET_ITEM.get());
+        return stack.is(ModRegistry.RAFT_PLANK_ITEM.get()) || stack.is(ModRegistry.FLOTSAM_NET_ITEM.get()) || stack.is(ModRegistry.FISH_TRAP_ITEM.get());
     }
 
     /**

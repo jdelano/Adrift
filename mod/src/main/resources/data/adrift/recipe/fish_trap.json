@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["SRS", "R R", "SRS"], "key": {"S": "minecraft:stick", "R": "adrift:kelp_rope"}, "result": {"id": "adrift:fish_trap"}}

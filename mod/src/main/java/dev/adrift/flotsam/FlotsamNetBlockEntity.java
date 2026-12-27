@@ -12,6 +12,11 @@ public class FlotsamNetBlockEntity extends DispenserBlockEntity {
         super(ModRegistry.FLOTSAM_NET_ENTITY.get(), pos, state);
     }
 
+    /** For what works as a net does (the fish trap: survival/FishTrapBlockEntity). */
+    protected FlotsamNetBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
     @Override
     protected Component getDefaultName() {
         return Component.translatable("container.adrift.flotsam_net");

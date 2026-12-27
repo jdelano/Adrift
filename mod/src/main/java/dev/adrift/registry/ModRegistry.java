@@ -242,6 +242,23 @@ public final class ModRegistry {
     /** The iron hook, learned from its plan (found in wrecks): a longer line, reeled in twice as fast, catching wider. */
     public static final DeferredItem<HookItem> IRON_HOOK = ITEMS.registerItem("iron_hook", properties -> new HookItem(properties, 40, 0.8, 2.0, 1.2),
             () -> new Item.Properties().durability(512));
+    /** The fish trap, learned from its plan in the Fourth Light's vault (see {@link dev.adrift.survival.FishTrapBlock}). */
+    public static final DeferredBlock<dev.adrift.survival.FishTrapBlock> FISH_TRAP = BLOCKS.registerBlock("fish_trap", dev.adrift.survival.FishTrapBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.8F).sound(SoundType.BAMBOO_WOOD).noOcclusion());
+    public static final DeferredItem<BlockItem> FISH_TRAP_ITEM = ITEMS.registerSimpleBlockItem(FISH_TRAP);
+    public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<dev.adrift.survival.FishTrapBlockEntity>> FISH_TRAP_ENTITY =
+            BLOCK_ENTITY_TYPES.register("fish_trap", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(dev.adrift.survival.FishTrapBlockEntity::new, FISH_TRAP.get()));
+    public static final DeferredItem<dev.adrift.story.PlanItem> PLAN_FISH_TRAP = ITEMS.registerItem("plan_fish_trap",
+            properties -> new dev.adrift.story.PlanItem(properties.stacksTo(1), "block.adrift.fish_trap", "adrift:fish_trap"));
+    /** The paddle wheel, learned from its plan in the Fifth Light's vault (see {@link dev.adrift.raft.PaddleWheelBlock}). */
+    public static final DeferredBlock<dev.adrift.raft.PaddleWheelBlock> PADDLE_WHEEL = BLOCKS.registerBlock("paddle_wheel", dev.adrift.raft.PaddleWheelBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion()
+                    .lightLevel(state -> state.getValue(dev.adrift.raft.PaddleWheelBlock.LIT) ? 7 : 0));
+    public static final DeferredItem<BlockItem> PADDLE_WHEEL_ITEM = ITEMS.registerSimpleBlockItem(PADDLE_WHEEL);
+    public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<dev.adrift.raft.PaddleWheelBlockEntity>> PADDLE_WHEEL_ENTITY =
+            BLOCK_ENTITY_TYPES.register("paddle_wheel", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(dev.adrift.raft.PaddleWheelBlockEntity::new, PADDLE_WHEEL.get()));
+    public static final DeferredItem<dev.adrift.story.PlanItem> PLAN_PADDLE_WHEEL = ITEMS.registerItem("plan_paddle_wheel",
+            properties -> new dev.adrift.story.PlanItem(properties.stacksTo(1), "block.adrift.paddle_wheel", "adrift:paddle_wheel"));
     /** The diving mask, learned from its plan in the Third Light's vault: worn, a breath lasts three times as long. */
     public static final DeferredItem<Item> DIVING_MASK = ITEMS.registerSimpleItem("diving_mask", () -> new Item.Properties().stacksTo(1).durability(300)
             .component(DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD)

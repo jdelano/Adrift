@@ -1,0 +1,1 @@
+{"type": "minecraft:block", "pools": [{"rolls": 1.0, "entries": [{"type": "minecraft:item", "name": "adrift:fish_trap"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}], "random_sequence": "adrift:blocks/fish_trap"}

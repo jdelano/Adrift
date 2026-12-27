@@ -71,8 +71,11 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
     private static final double DECK_TOP = 1.0 - 1.0E-6;
     /** Top speed, in blocks a tick (5 blocks a second), and in reverse. */
     public static final double MAX_SPEED = 0.25;
-    /** The top speed with one sail, two, three, and four or more (a raft with none only drifts). */
-    public static final double[] SAIL_SPEEDS = {0, 0.12, 0.18, 0.22, MAX_SPEED};
+    /**
+     * The top speed with one sail, two, three, four, and beyond with a paddle wheel (a raft with none only drifts); the
+     * last two steps only a paddle wheel reaches, with four sails.
+     */
+    public static final double[] SAIL_SPEEDS = {0, 0.12, 0.18, 0.22, MAX_SPEED, 0.27, 0.29};
     public static final double MAX_REVERSE = 0.08;
     /** How much forward or back changes the speed each tick. */
     public static final double ACCEL = 0.004;
@@ -467,6 +470,7 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
             }
             return;
         }
+        driving = commanded ? commandSpeed > 0 : false;
         if (commanded) {
             speed = commandSpeed;
             turn = commandTurn;
@@ -481,6 +485,7 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
                 }
                 input = Input.EMPTY;
             }
+            driving = input.forward();
             if (input.forward()) speed = Math.min(top, speed + ACCEL);
             else if (speed > top) speed = Math.max(top, speed - ACCEL);
             else if (input.backward()) speed = Math.max(-MAX_REVERSE, speed - ACCEL);
@@ -513,14 +518,25 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
         return sailPower();
     }
 
-    /** How much sail the raft has: a sail counts one, a square sail two (up to four counts, at the helm's top speed). */
+    /**
+     * How much sail the raft has: a sail counts one, a square sail two, and a paddle wheel with fuel two (sails count up
+     * to four between them; the wheel goes past that: {@link #SAIL_SPEEDS}).
+     */
     public int sailPower() {
-        int power = 0;
+        int sail = 0, wheels = 0;
         for (BlockState state : grid.values()) {
-            if (state.is(dev.adrift.registry.ModRegistry.SAIL.get())) power++;
-            else if (state.is(dev.adrift.registry.ModRegistry.SQUARE_SAIL.get())) power += 2;
+            if (state.is(dev.adrift.registry.ModRegistry.SAIL.get())) sail++;
+            else if (state.is(dev.adrift.registry.ModRegistry.SQUARE_SAIL.get())) sail += 2;
+            else if (state.is(dev.adrift.registry.ModRegistry.PADDLE_WHEEL.get()) && state.getValue(PaddleWheelBlock.FUELED)) wheels += 2;
         }
-        return power;
+        return Math.min(sail, 4) + wheels;
+    }
+
+    /** Whether the helm is driving it forward now (a paddle wheel burns its fuel only then). */
+    private boolean driving;
+
+    public boolean driving() {
+        return driving && !anchored;
     }
 
     /** The fastest the helm can sail the raft, from how many sails it has ({@link #SAIL_SPEEDS}). */

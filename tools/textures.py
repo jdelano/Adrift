@@ -544,6 +544,45 @@ def diving_mask_overlay():
 save(diving_mask_worn(), "entity/equipment/humanoid/diving_mask.png")
 save(diving_mask_overlay(), "misc/diving_mask.png")
 
+# ---------------------------------------------------------------- the fish trap: a cage of sticks bound with kelp rope
+
+save(from_rows([
+    "kk...k....k...kk",
+    "kWRRRWRRRRWRRRWk",
+    ".W...W....W...W.",
+    ".W...W....W...W.",
+    ".WRRRWRRRRWRRRW.",
+    ".W...W....W...W.",
+    ".W...W....W...W.",
+    "kWRRRWRRRRWRRRWk",
+    ".W...W....W...W.",
+    ".W...W....W...W.",
+    ".WRRRWRRRRWRRRW.",
+    ".W...W....W...W.",
+    ".W...W....W...W.",
+    "kWRRRWRRRRWRRRWk",
+    "kWWWWWWWWWWWWWWk",
+    "kk............kk",
+], {"k": 0x4a3a25, "W": 0x8a6a42, "R": 0x56703a}), "block/fish_trap_side.png")
+save(from_rows([
+    "WWWWWWWWWWWWWWWW",
+    "W....R....R....W",
+    "W....R....R....W",
+    "W....R....R....W",
+    "WRRRRWRRRRWRRRRW",
+    "W....R....R....W",
+    "W....R....R....W",
+    "W....R....R....W",
+    "W....R....R....W",
+    "WRRRRWRRRRWRRRRW",
+    "W....R....R....W",
+    "W....R....R....W",
+    "W....R....R....W",
+    "W....R....R....W",
+    "W....R....R....W",
+    "WWWWWWWWWWWWWWWW",
+], {"W": 0x8a6a42, "R": 0x56703a}), "block/fish_trap_top.png")
+
 # ---------------------------------------------------------------- a message in a bottle: a corked bottle, a rolled letter inside
 
 save(from_rows([
