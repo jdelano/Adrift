@@ -28,6 +28,7 @@ same version.
 
 | Version | Minecraft | NeoForge | What's new | Pack | Companion mod |
 |---|---|---|---|---|---|
+| 0.17.0 | 26.1.2 | 26.1.2.130 | Sails are 2x3 sheets that steer and furl; paddle wheels give speed; the eel bites any edge plank and you can't build out over the water; iron-bolted planks it can't bite; a Planter and a Warding Lantern | [Adrift-0.17.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.17.0.zip) | [adrift-0.17.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.17.0.jar) |
 | 0.16.0 | 26.1.2 | 26.1.2.130 | A Fish Trap from the Fourth Light's vault, and a Paddle Wheel from the Fifth's that burns fuel to drive the raft | [Adrift-0.16.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.16.0.zip) | [adrift-0.16.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.16.0.jar) |
 | 0.15.0 | 26.1.2 | 26.1.2.130 | The drowned tower west of the Fifth Light: dive it floor by floor through its pockets of air to the kingdom's hall; a Diving Mask from the Third Light's vault | [Adrift-0.15.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.15.0.zip) | [adrift-0.15.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.15.0.jar) |
 | 0.14.0 | 26.1.2 | 26.1.2.130 | Wrecks on the rocks beside some islands, with ships' logs and plans; a Chart Table that points to the next dark light; an Iron Hook | [Adrift-0.14.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.14.0.zip) | [adrift-0.14.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.14.0.jar) |
