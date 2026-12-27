@@ -45,6 +45,9 @@ public final class SurvivalClient {
     /** What the diving mask does, in its tooltip. */
     @SubscribeEvent
     public static void onTooltip(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) {
+        if (event.getItemStack().is(ModRegistry.REINFORCED_RAFT_PLANK_ITEM.get())) {
+            event.getToolTip().add(net.minecraft.network.chat.Component.translatable("item.adrift.reinforced_raft_plank.how").withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
         if (event.getItemStack().is(ModRegistry.DIVING_MASK.get())) {
             event.getToolTip().add(net.minecraft.network.chat.Component.translatable("item.adrift.diving_mask.how").withStyle(net.minecraft.ChatFormatting.GRAY));
         }

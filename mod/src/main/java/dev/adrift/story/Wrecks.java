@@ -34,8 +34,7 @@ public final class Wrecks {
             items.add(Lights.book(log.title(), log.author(), log.pages()));
         }
         float plan = random.nextFloat();
-        items.add(new ItemStack(plan < 0.6F ? ModRegistry.PLAN_IRON_HOOK.get() : plan < 0.85F ? ModRegistry.PLAN_RAIN_CATCHER.get()
-                : ModRegistry.PLAN_SQUARE_SAIL.get()));
+        items.add(new ItemStack(plan < 0.65F ? ModRegistry.PLAN_IRON_HOOK.get() : ModRegistry.PLAN_RAIN_CATCHER.get()));
         items.add(new ItemStack(ModRegistry.SCRAP.get(), 3 + random.nextInt(4)));
         items.add(new ItemStack(Items.STRING, 1 + random.nextInt(3)));
         return items;

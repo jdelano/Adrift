@@ -32,17 +32,18 @@ the keeper's hut with their logbook and a locked vault, and a puzzle the logbook
 right order, signal bells to ring in the right tune, or levers to set the right way. Solving it opens the vault, which
 holds the lamp lens for the next light and the keeper's chart of where it stands. A lens relights a lamp (the first
 island's lens is in its hut), and the keepers left plans for things nothing else teaches you to make (a Rain Catcher's
-in the first hut, a Square Sail's in its vault, then a Chart Table, a Diving Mask, a Fish Trap that catches fish on the
-water beside the raft, and a Paddle Wheel that burns fuel to drive the raft, in the vaults after): right-click a plan to
-study it. A Chart Table says where the next dark light is from wherever the raft is. West of the Fifth Light, the top of
-a drowned tower lies just under the water: dive down it floor by floor, breathing in the pockets of air under each floor
-(a Diving Mask, from the Third Light's vault, makes a breath last three times as long), to the hall at the bottom and
-what the drowned kingdom left there. One island in three has a wreck on the rocks beside it, a dozen blocks down: dive
-for her cargo, and the captain's chest with her log and a plan (most often for an Iron Hook, whose line reaches much
-further). and a relit lamp sends a beam of light into the sky that's seen from far off. The advancements screen has a
-tab for the voyage, The Dark Lighthouses. Now and then a Message in a Bottle floats by: open it for a letter, and on its
-back, where the next dark light stands. Relight all nine and the road home shines (the ending is a placeholder for now).
-`/adrift lights` (operators) lists where all nine stand and which are lit.
+in the first hut, a Paddle Wheel's in its vault, the engine that burns fuel to drive the raft, then a Chart Table, a
+Diving Mask, a Fish Trap that catches fish on the water beside the raft, a Planter to grow food on the deck, and a
+Warding Lantern whose light the eel won't come near, in the vaults after): right-click a plan to study it. A Chart Table
+says where the next dark light is from wherever the raft is. West of the Fifth Light, the top of a drowned tower lies
+just under the water: dive down it floor by floor, breathing in the pockets of air under each floor (a Diving Mask, from
+the Third Light's vault, makes a breath last three times as long), to the hall at the bottom and what the drowned
+kingdom left there. One island in three has a wreck on the rocks beside it, a dozen blocks down: dive for her cargo, and
+the captain's chest with her log and a plan (most often for an Iron Hook, whose line reaches much further). and a relit
+lamp sends a beam of light into the sky that's seen from far off. The advancements screen has a tab for the voyage, The
+Dark Lighthouses. Now and then a Message in a Bottle floats by: open it for a letter, and on its back, where the next
+dark light stands. Relight all nine and the road home shines (the ending is a placeholder for now). `/adrift lights`
+(operators) lists where all nine stand and which are lit.
 
 ## The raft
 
@@ -50,9 +51,11 @@ You start on the raft with nothing but a book: read it to find out how you got t
 core, which nothing can break. Put Raft Planks on the water beside it to grow it, build anything on it, and put down a
 Helm facing the way to go: right-click the Helm to steer (forward and back for speed, left and right to turn, sneak to
 let go). The helm needs a Sail on the raft (four sailcloth on a three-stick mast, with two scrap for the rigging;
-sailcloth is four plastic and two kelp rope; kelp rope is three dried kelp): with none the raft only drifts, and each
-sail makes it faster, up to four (a Square Sail counts as two; a Paddle Wheel with fuel counts as two more, even past
-four). The raft's real blocks are kept in a dimension of their own, the hold, where they never move, so furnaces, pipes
+sailcloth is four plastic and two kelp rope; kelp rope is three dried kelp): with none the raft only drifts. A sail is a
+sheet two blocks wide and three tall: right-click it to set it full or half, or to furl it. Set, it lets you steer, and
+the raft sails the way it's headed at the current's speed; for more speed you need an engine, a Paddle Wheel (its plan
+is in the First Light's vault) fed driftwood, which gives the helm a throttle (faster with two, faster again with
+three). The raft's real blocks are kept in a dimension of their own, the hold, where they never move, so furnaces, pipes
 and machines keep working while it sails. The raft's planks come apart only with a Hammer (three scrap on a handle of
 two driftwood): everything else on it breaks by hand as usual.
 
@@ -93,8 +96,10 @@ with a stone pickaxe. Now and then it comes to bite a plank at the raft's edge (
 and the fourth breaks it off. Drive it off in time and right-click the bitten plank with a Hammer to mend it, a
 driftwood for each bite. Hit it, best with a spear (two driftwood and a scrap make a copper spear), and it backs off a
 few seconds; keep at it (five or six jabs) and it dies, leaving a good deal of raw eel to cook on a campfire. Another
-comes in time. Right-click a raft plank with scrap metal to bolt it over: it can't bite a reinforced plank. It doesn't
-come on Peaceful.
+comes in time. It bites any plank at the edge, whatever stands on it, and what stood there falls when the plank goes.
+Right-click a raft plank with an iron nugget to bolt it over (or craft a Reinforced Raft Plank and lash it on): it can't
+bite a reinforced plank. And you can't build out over the water past your planks: anything on the raft needs planks
+under it. It doesn't come on Peaceful.
 
 ## Staying alive
 

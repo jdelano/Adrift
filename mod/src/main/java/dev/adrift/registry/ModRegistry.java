@@ -94,7 +94,7 @@ public final class ModRegistry {
     /** The raft's 3x3 heart, which every raft starts as: nothing can break it, the predator included. */
     public static final DeferredBlock<Block> RAFT_CORE = BLOCKS.registerSimpleBlock("raft_core", () -> BlockBehaviour.Properties.of()
             .mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noLootTable());
-    /** A raft plank bolted over with scrap metal (see {@link ScrapItem}): the predator can't bite through it. Breaks back into its plank and scrap. */
+    /** A raft plank bolted over with iron (see {@link dev.adrift.raft.RaftPlankBlock}): the eel can't bite through it. Breaks back into its plank and the iron. */
     public static final DeferredBlock<Block> REINFORCED_RAFT_PLANK = BLOCKS.registerSimpleBlock("reinforced_raft_plank", () -> BlockBehaviour.Properties.of()
             .mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.5F, 6.0F).sound(SoundType.WOOD));
     /** Catches the flotsam drifting along the raft's edge (see {@link FlotsamNetBlock}). */
@@ -199,8 +199,8 @@ public final class ModRegistry {
     public static final DeferredItem<Item> WATER_TANK = ITEMS.registerSimpleItem("water_tank", () -> new Item.Properties().stacksTo(16));
     public static final DeferredItem<BlockItem> HAMMOCK_ITEM = ITEMS.registerSimpleBlockItem(HAMMOCK);
     public static final DeferredItem<BlockItem> SAIL_ITEM = ITEMS.registerSimpleBlockItem(SAIL);
-    /** A square sail: as much as two sails (see {@link dev.adrift.raft.RaftEntity#sailPower}), learned from its plan. */
-    public static final DeferredBlock<dev.adrift.raft.SailBlock> SQUARE_SAIL = BLOCKS.registerBlock("square_sail", dev.adrift.raft.SailBlock::new,
+    /** The square sail of 0.13 to 0.16 (see {@link dev.adrift.raft.SquareSailBlock}): a sail always set; its plan's no longer found. */
+    public static final DeferredBlock<dev.adrift.raft.SquareSailBlock> SQUARE_SAIL = BLOCKS.registerBlock("square_sail", dev.adrift.raft.SquareSailBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.8F).sound(SoundType.WOOL).noOcclusion().ignitedByLava());
     public static final DeferredItem<BlockItem> SQUARE_SAIL_ITEM = ITEMS.registerSimpleBlockItem(SQUARE_SAIL);
     /** Catches rainwater, fresh (see {@link dev.adrift.survival.RainCatcherBlock}), learned from its plan. */
@@ -259,6 +259,23 @@ public final class ModRegistry {
             BLOCK_ENTITY_TYPES.register("paddle_wheel", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(dev.adrift.raft.PaddleWheelBlockEntity::new, PADDLE_WHEEL.get()));
     public static final DeferredItem<dev.adrift.story.PlanItem> PLAN_PADDLE_WHEEL = ITEMS.registerItem("plan_paddle_wheel",
             properties -> new dev.adrift.story.PlanItem(properties.stacksTo(1), "block.adrift.paddle_wheel", "adrift:paddle_wheel"));
+    /** The planter, learned from its plan in the Sixth Light's vault (see {@link dev.adrift.survival.PlanterBlock}). */
+    public static final DeferredBlock<dev.adrift.survival.PlanterBlock> PLANTER = BLOCKS.registerBlock("planter", dev.adrift.survival.PlanterBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F).sound(SoundType.WOOD).noOcclusion());
+    public static final DeferredItem<BlockItem> PLANTER_ITEM = ITEMS.registerSimpleBlockItem(PLANTER);
+    public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<dev.adrift.survival.PlanterBlockEntity>> PLANTER_ENTITY =
+            BLOCK_ENTITY_TYPES.register("planter", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(dev.adrift.survival.PlanterBlockEntity::new, PLANTER.get()));
+    public static final DeferredItem<dev.adrift.story.PlanItem> PLAN_PLANTER = ITEMS.registerItem("plan_planter",
+            properties -> new dev.adrift.story.PlanItem(properties.stacksTo(1), "block.adrift.planter", "adrift:planter"));
+    /** The warding lantern, learned from its plan in the Seventh Light's vault (see {@link dev.adrift.story.WardLanternBlock}). */
+    public static final DeferredBlock<dev.adrift.story.WardLanternBlock> WARD_LANTERN = BLOCKS.registerBlock("ward_lantern", dev.adrift.story.WardLanternBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5F).sound(SoundType.LANTERN).noOcclusion()
+                    .lightLevel(state -> state.getValue(dev.adrift.story.WardLanternBlock.LIT) ? 15 : 0));
+    public static final DeferredItem<BlockItem> WARD_LANTERN_ITEM = ITEMS.registerSimpleBlockItem(WARD_LANTERN);
+    public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<dev.adrift.story.WardLanternBlockEntity>> WARD_LANTERN_ENTITY =
+            BLOCK_ENTITY_TYPES.register("ward_lantern", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(dev.adrift.story.WardLanternBlockEntity::new, WARD_LANTERN.get()));
+    public static final DeferredItem<dev.adrift.story.PlanItem> PLAN_WARD_LANTERN = ITEMS.registerItem("plan_ward_lantern",
+            properties -> new dev.adrift.story.PlanItem(properties.stacksTo(1), "block.adrift.ward_lantern", "adrift:ward_lantern"));
     /** The diving mask, learned from its plan in the Third Light's vault: worn, a breath lasts three times as long. */
     public static final DeferredItem<Item> DIVING_MASK = ITEMS.registerSimpleItem("diving_mask", () -> new Item.Properties().stacksTo(1).durability(300)
             .component(DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD)

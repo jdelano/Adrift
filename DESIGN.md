@@ -266,28 +266,38 @@ Gear comes in tiers, each opening up more of the sea:
 **Salvaged plans** (`story/PlanItem`; built: John's call, recipes learned with the story): some recipes are taught only
 by a plan found on the voyage, studied (right-clicked) to learn it and used up; its tooltip says what it teaches. So
 far: the **Rain Catcher**'s plan, in the First Light keeper's chest and now and then in an island's crate (two in five),
-and the **Square Sail**'s, in the First Light's vault (for the long sail to the Second); the **Chart Table**'s, in the
-Second Light's vault; the **Diving Mask**'s, in the Third's; the **Fish Trap**'s, in the Fourth's; the **Paddle
-Wheel**'s, in the Fifth's; and the **Iron Hook**'s, most often, in wrecks' captain's chests (and now and then in their
-cargo). Next: plans in the Sixth to Eighth vaults. Two players who each find half a plan can put it together (not
-built).
+and the **Paddle Wheel**'s, in the First Light's vault (the engine, for the long sail to the Second); the **Chart
+Table**'s, in the Second Light's vault; the **Diving Mask**'s, in the Third's; the **Fish Trap**'s, in the Fourth's; the
+**Planter**'s, in the Sixth's; the **Warding Lantern**'s, in the Seventh's; and the **Iron Hook**'s, most often, in
+wrecks' captain's chests (and now and then in their cargo). Next: plans in the Fifth and Eighth vaults. Two players who
+each find half a plan can put it together (not built).
 
 - **The rain catcher** (`survival/RainCatcherBlock`): a water tank, two driftwood and three plastic make a wooden tub
   under a canvas funnel. In the rain, with open sky over it (on a raft, nothing of the raft over it, and rain where the
   raft is), it fills with fresh water, a third every forty seconds; bottles and cups dip it out, and a bucket takes it
   full. No fire, no fuel, but only in the rain.
-- **The square sail:** three sailcloth, two sticks and two iron ingots: a wide square-rigged sail that counts as two
-  sails (`RaftEntity.sailPower`) toward the raft's top speed.
+- **The square sail** (0.13 to 0.16; `raft/SquareSailBlock`): a sail always set; its plan's no longer in the First
+  Light's vault or wrecks (sails steer now, and an engine gives speed), but one built or learned still works.
 - **The fish trap** (`survival/FishTrapBlock`; four sticks and four kelp rope): a cage lashed onto the water beside the
   raft as a net is (on the deck it catches nothing). Every minute or two something swims in: a cod (most often), a
   salmon, a tropical fish, or a strand of kelp; nine slots, emptied by right-clicking it, and its catch shows on top as
   a net's does. Food for the long sails, where land is far apart.
-- **The paddle wheel** (`raft/PaddleWheelBlock`; planks, two iron ingots and a furnace): a copper firebox turning a
-  wheel of paddles. Fed fuel through its side (a driftwood is twenty seconds' sailing; anything a furnace burns for as
-  long as it would burn there; six minutes' worth at most), it counts as two sails, past the four sails can count
-  (`RaftEntity.sailPower`): a raft with no sail can steer with it alone, and one with four goes faster still (0.29
-  blocks a tick, against 0.25). It burns fuel only while the helm drives the raft forward (`RaftEntity.driving`),
-  smoking and glowing as it does.
+- **The paddle wheel** (`raft/PaddleWheelBlock`; planks, two iron ingots and a furnace; its plan is in the First Light's
+  vault): the raft's engine, a copper firebox turning a wheel of paddles. Fed fuel through its side (a driftwood is
+  twenty seconds' sailing; anything a furnace burns for as long as it would burn there; six minutes' worth at most), it
+  gives the helm its throttle: forward drives the raft along its heading up to 0.15 blocks a tick, faster with two
+  wheels, faster again with three (`RaftEntity.ENGINE_SPEEDS`). It burns fuel only while the helm drives the raft
+  forward (`RaftEntity.driving`), smoking and glowing as it does. Steering still takes a sail.
+- **The planter** (`survival/PlanterBlock`; planks round a block of dirt): a box of soil for the deck. Wheat or beetroot
+  seeds, a potato or a carrot planted in it and watered with fresh water (a cup or a bottle; salt water is refused), it
+  grows a stage every thirty seconds (`PlanterBlockEntity`, its own timer, not Minecraft's random ticks, which a raft's
+  hold can't be counted on for), and one watering sees a whole crop through. Grown, right-click harvests it (wheat and
+  seeds back; two to four carrots or potatoes; a beetroot and seeds), and it's planted again by hand. The crop is drawn
+  standing in the soil, from Minecraft's crops' own textures, as part of the planter's models.
+- **The warding lantern** (`story/WardLanternBlock`; copper, iron, glass panes and a torch; the story's thread:
+  something under the sea hates the light): fed fuel (three times as long as a furnace burns it; a driftwood, a minute;
+  twenty minutes at most), it burns all the while, light 15. While it burns, the eel doesn't visit the raft it's on, nor
+  hunt a swimmer within sixteen blocks of it, and one already there leaves (`Predator.warded`, `nearWard`).
 - **The iron hook** (`IRON_HOOK`, a `flotsam/HookItem` of its own reach): an iron ingot, a stick and two kelp rope. Its
   line reaches 40 blocks (the driftwood hook's 24), it's thrown further, reeled in twice as fast, and catches what comes
   within two blocks of it (the driftwood hook's one and a quarter); 512 uses.
@@ -403,12 +413,18 @@ Built in `mod/src/main/java/dev/adrift/` (the prototype, milestone 1):
   the middle of that block, and they bobbed: John's report), lying on the sling's top, not sunk into it, and on waking
   they're put back on the hammock. The night passes once everyone sleeps, and sleep heals fully, as in a bed. It doesn't
   set a respawn point.
-- **Sails** (`raft/SailBlock`; John's call: steering needs sails, and they're gated): a raft with no sail only drifts,
-  whatever the helm says (the helmsman is told why). Each sail on it raises the helm's top speed (a square sail, learned
-  from its plan, counts as two, and so does a paddle wheel with fuel, beyond four): 0.12 blocks a tick with one, 0.18
-  with two, 0.22 with three, 0.25 with four or more (`RaftEntity.SAIL_SPEEDS`). The gate is time at sea: a sail is four
-  sailcloth on a three-stick mast with two scrap for rigging; sailcloth is four plastic and two kelp rope; kelp rope is
-  three dried kelp. Some 16 plastic and 24 kelp for the first sail, half an hour or more of hooking.
+- **Sails** (`raft/SailBlock`; John's calls: steering needs a sail; a sail is a sheet two blocks wide and three tall, it
+  can be furled, and it steers at the current's speed until there's an engine): a mast on the deck with two blocks above
+  it, a yard across its top and the sheet hung from it (put up where there's room for all three; it comes down whole,
+  broken at any part). Right-click any part to set it: full, half (the lower half rolled up) or furled (all of it rolled
+  under the yard). With a sail set and someone at the helm, the raft sails the way it's headed at the current's speed
+  (`RaftEntity.sailSet`: full takes the current's whole push and turns it that way; half, half of it, the other half
+  still the current's own way); furled, or with no one at the helm, it drifts with the current as ever (so a raft left
+  alone drifts down the lane), and the helm only turns it. A raft with no sail only drifts, whatever the helm says (the
+  helmsman is told why). Forward and back are an engine's throttle: with paddle wheels burning, the helm drives the raft
+  up to 0.15 blocks a tick with one, 0.22 with two, 0.25 with three (`RaftEntity.ENGINE_SPEEDS`), on top of what the
+  sail gives. The old square sail (0.13 to 0.16) is a sail always set; its plan is no longer found. A sail of before
+  0.17 (one block tall) stands as the foot of a mast: break it and put it up again.
 - **The helmsman** rides the ship, standing a block behind the helm; sneaking lets go, and they're left standing
   behind the helm (unless something took them elsewhere, a teleport say: then they stay where it put them).
 - **Drawing it** (`client/RaftRenderer`): each block is drawn as a falling block is, and each block entity through its
@@ -560,14 +576,16 @@ an eel's, and its texture is drawn by `tools/textures.py`). Not on Peaceful.
   (John's call: under water, mining is as quick as on land). Iron ore takes about a second with a stone pickaxe, so two
   from the coast, with the swim down and back, take ten seconds or so, well inside the eel's thirty.
 - **Rafts:** a raft with a player near is visited about 10 minutes in, then every 7 or so (give or take a third): it
-  swims to an edge raft plank with nothing on it and bites it every three seconds (John's call): three bites leave their
-  marks on it (`raft/RaftPlankBlock`'s damage, 1 to 3, drawn as tooth marks), and the fourth breaks it off (eaten, no
-  drop), while each hit drives it back a few seconds. Killed or gone, it leaves its bites behind, so the next visit
-  finishes the plank sooner; the hammer mends a bitten plank (see "How the raft sails"). The core can't be bitten
-  (John's call), so a raft that's only its core is circled a while and left. It passes under a raft, not through or
-  against it.
-- **Reinforced planks** (`flotsam/ScrapItem`): scrap metal used on a raft plank bolts it over (one scrap), into a
-  reinforced raft plank the predator can't bite; broken, it gives back its plank and the scrap.
+  swims to an edge raft plank (whatever's on it: John's call, covering the deck doesn't save it) and bites it every
+  three seconds (John's call): three bites leave their marks on it (`raft/RaftPlankBlock`'s damage, 1 to 3, drawn as
+  tooth marks), and the fourth breaks it off (eaten, no drop; what stood on it falls, broken where it stood), while each
+  hit drives it back a few seconds. Killed or gone, it leaves its bites behind, so the next visit finishes the plank
+  sooner; the hammer mends a bitten plank (see "How the raft sails"). The core can't be bitten (John's call), so a raft
+  that's only its core is circled a while and left. It passes under a raft, not through or against it.
+- **Reinforced planks** (John's call: upgraded planks the eel can't bite): a raft plank right-clicked with an iron
+  nugget is bolted over into a reinforced raft plank (`raft/RaftPlankBlock`), or one's crafted (a raft plank and an iron
+  nugget, taught once the player has a nugget) and lashed onto the water as a plank is. The eel can't bite one; broken,
+  it gives back its plank and the nugget. (Before 0.17, scrap bolted a plank over.)
 - **Fighting it** (John's call: it can be killed, and more come): a hit drives it back for three seconds
   (`Scarback.RECOIL`), not biting, then it comes on again; it has 16 health, five or six jabs of a copper spear. Killed,
   it drops five to eight raw eel (`RAW_EEL`), cooked on a campfire, in a furnace or a smoker into cooked eel (7 food, as
@@ -576,7 +594,11 @@ an eel's, and its texture is drawn by `tools/textures.py`). Not on Peaceful.
   and a scrap (`data/adrift/recipe/copper_spear_from_scrap.json`, the "spear made from driftwood and scrap"), the only
   weapon taught before the islands.
 
-**Known gaps:** it bites only a plank with nothing on it (so a plank under a chest is safe for now); it has no sounds of
+- **No building out over the sea** (`raft/RaftInteraction`, John's call: no cheesing the eel): a block above the raft's
+  floor needs a raft plank (or the core) under it, and on the water itself only what's lashed on goes (planks, nets,
+  fish traps); a floor plank with something on it can't be hammered out until that's taken off.
+
+**Known gaps:** it has no sounds of
 its own (Minecraft's guardian, evoker fangs and zombie door sounds stand in); one predator per swimmer and per raft
 visit.
 
@@ -601,9 +623,9 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   before the tower door to be set up or down as the keeper left them.
 - **What a puzzle unlocks:** the vault, which holds the lamp lens for the next light, the keeper's chart (a book saying
   where the next light stands: the way, about how far, and near what coordinates), and a few supplies (in the first, the
-  square sail's plan; the second, the chart table's; the third, the diving mask's; the fourth, the fish trap's; the
-  fifth, the paddle wheel's). A lens set in a lamp relights it (light 15), and everyone is told "the Nth Light burns
-  again (k of 9)". The ninth vault holds Maren's letter.
+  paddle wheel's plan; the second, the chart table's; the third, the diving mask's; the fourth, the fish trap's; the
+  sixth, the planter's; the seventh, the warding lantern's). A lens set in a lamp relights it (light 15), and everyone
+  is told "the Nth Light burns again (k of 9)". The ninth vault holds Maren's letter.
 - **The beams** (`client/LampRenderer`): a relit lamp sends a pillar of warm lamp light up into the sky, drawn as a
   beacon's is and widening with distance, so a lit light is seen from as far as the world is drawn.
 - **The voyage's advancements** (`story/StoryProgress`, `data/adrift/advancement/story/`): a tab of its own, "The Dark

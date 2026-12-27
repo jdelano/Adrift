@@ -99,7 +99,9 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().startsWith("1. the First Light")
                 || event.getMessage().getString().contains("lights burn") || event.getMessage().getString().startsWith("wreck at ")
                 || event.getMessage().getString().startsWith("no wreck") || event.getMessage().getString().startsWith("drowned tower at ")
-                || event.getMessage().getString().startsWith("the drowned tower's")) {
+                || event.getMessage().getString().startsWith("the drowned tower's") || event.getMessage().getString().startsWith("warding: ")
+                || event.getMessage().getString().startsWith("bites:") || event.getMessage().getString().startsWith("bitten through:")
+                || event.getMessage().getString().startsWith("placing oak planks")) {
             log("chat: " + event.getMessage().getString());
         }
         if (event.getMessage().getString().contains("was eaten by")) {
@@ -242,11 +244,20 @@ public final class RaftTestDriver {
             case 220 -> {
                 log(String.format("helm held forward 30 ticks with no sail: moved %.2f blocks (the current alone moves 0.90)", ship.position().distanceTo(mark)));
                 BlockPos sail = ship.origin().offset(1, 1, -1);
-                command("execute in adrift:hold run setblock " + sail.getX() + " " + sail.getY() + " " + sail.getZ() + " adrift:sail[facing=north]");
+                String[] parts = {"bottom", "middle", "top"};
+                for (int up = 0; up < 3; up++) {
+                    command("execute in adrift:hold run setblock " + sail.getX() + " " + (sail.getY() + up) + " " + sail.getZ() + " adrift:sail[facing=north,part="
+                            + parts[up] + ",set=full]");
+                }
             }
             case 230 -> mark = ship.position();
-            case 266 -> log(String.format("with a sail (%d on the raft), held forward 36 ticks: moved %.2f blocks", ship.sails(), ship.position().distanceTo(mark)));
-            case 270 -> hold(mc.options.keyRight, true);
+            case 266 -> log(String.format("with a sail set full (%d on the raft, no engine), held forward 36 ticks: moved %.2f blocks (sailing at the current's speed)",
+                    ship.sails(), ship.position().distanceTo(mark)));
+            case 270 -> {
+                yawMark = ship.getYRot();
+                hold(mc.options.keyRight, true);
+            }
+            case 309 -> log(String.format(java.util.Locale.ROOT, "steering right 39 ticks with the sail set: the raft turned %.1f degrees", ship.getYRot() - yawMark));
             case 310 -> {
                 hold(mc.options.keyRight, false);
                 hold(mc.options.keyUp, false);
@@ -949,6 +960,7 @@ public final class RaftTestDriver {
                     blocksBefore = ship.grid().size();
                     log("a raft plank it can bite: " + dev.adrift.predator.Predator.class.getSimpleName() + " should pick -1, 0, 2 (" + ship.blockAt(new BlockPos(-1, 0, 2))
                             + ", above it " + ship.blockAt(new BlockPos(-1, 1, 2)) + ")");
+                    command("adrifttest predator plank -1 2");
                     command("adrifttest predator visit 60");
                     predPhase = 7;
                     phaseStart = tick;
@@ -984,7 +996,7 @@ public final class RaftTestDriver {
                     stand(player, ship, 0, 0);
                     // Next: a plank lashed where the eaten one was, bolted over with scrap, which the next visit can't bite.
                     command("give @s adrift:raft_plank 2");
-                    command("give @s adrift:scrap 2");
+                    command("give @s minecraft:iron_nugget 2");
                     command("give @s adrift:flotsam_net 1");
                     predPhase = 8;
                     phaseStart = tick;
@@ -1000,7 +1012,7 @@ public final class RaftTestDriver {
                 if (since == 6) stand(player, ship, 0, 1);
                 if (since == 10) holdItem(player, dev.adrift.registry.ModRegistry.RAFT_PLANK_ITEM.get());
                 if (since == 14) useAt(mc, player, ship, new Vec3(-1, 0, 2));
-                if (since == 24) holdItem(player, dev.adrift.registry.ModRegistry.SCRAP.get());
+                if (since == 24) holdItem(player, net.minecraft.world.item.Items.IRON_NUGGET);
                 if (since == 28) useAt(mc, player, ship, new Vec3(-1, 1.0, 2));
                 if (since == 34) {
                     // The table back, so the reinforced plank is the only edge plank with nothing on it.
@@ -1008,17 +1020,27 @@ public final class RaftTestDriver {
                     command("execute in adrift:hold run setblock " + table.getX() + " " + table.getY() + " " + table.getZ() + " minecraft:crafting_table");
                 }
                 if (since == 40) {
-                    log("a plank lashed where the eaten one was, then bolted over with scrap: " + ship.blockAt(new BlockPos(-1, 0, 2))
-                            + ", scrap left " + player.getInventory().countItem(dev.adrift.registry.ModRegistry.SCRAP.get()));
+                    log("a plank lashed where the eaten one was, then bolted over with an iron nugget: " + ship.blockAt(new BlockPos(-1, 0, 2))
+                            + ", nuggets left " + player.getInventory().countItem(net.minecraft.world.item.Items.IRON_NUGGET));
                     blocksBefore = ship.grid().size();
-                    command("adrifttest predator visit 60");
+                    command("adrifttest predator bites");
                     predPhase = 9;
                     phaseStart = tick;
                 }
             }
             case 9 -> {
+                // An edge plank with something on it is bitten as any is (John's call), and what's on it falls when it goes.
+                if (since == 4) {
+                    BlockPos barrel = ship.origin().offset(1, 1, 2);
+                    command("execute in adrift:hold run setblock " + barrel.getX() + " " + barrel.getY() + " " + barrel.getZ() + " minecraft:barrel");
+                }
+                if (since == 8) command("adrifttest predator bitethrough 1 2");
+                if (since == 14) {
+                    BlockPos plank = ship.origin().offset(1, 0, 2);
+                    command("execute in adrift:hold run setblock " + plank.getX() + " " + plank.getY() + " " + plank.getZ() + " adrift:raft_plank");
+                }
                 if (since == 500) {
-                    log("a visit to a raft whose only free edge plank is reinforced, 500 ticks on: raft blocks " + blocksBefore + " -> " + ship.grid().size()
+                    log("after the bite checks: raft blocks " + blocksBefore + " -> " + ship.grid().size()
                             + ", -1, 0, 2 is " + ship.blockAt(new BlockPos(-1, 0, 2)) + ", predators near " + near.size());
                     command("adrifttest predator off");
                     command("difficulty peaceful");
@@ -1563,11 +1585,13 @@ public final class RaftTestDriver {
             command("give @s adrift:still");
             useAt(mc, player, ship, new Vec3(2, 1.42, 0));
         }
+        // To the deck's edge first by the server's teleport: moved there at once by the client, the server objected ("moved
+        // wrongly").
+        if (since == 826) tp(ship.localToWorld(new Vec3(1, 1, -1)));
         if (since == 830) {
             log("a still placed back on the campfire there: " + ship.blockAt(new BlockPos(2, 2, 0)) + " on " + ship.blockAt(new BlockPos(2, 1, 0)));
             // Sneaking to the deck's edge (its north side, with nothing beyond), then looking back down at its side, while the
             // raft drifts.
-            stand(player, ship, 1, -1);
             Vec3 from = ship.localToWorld(new Vec3(1, 1, -1)), to = ship.localToWorld(new Vec3(1, 1, -2));
             player.setYRot((float) Math.toDegrees(Math.atan2(-(to.x - from.x), to.z - from.z)));
             player.setXRot(0);
@@ -1634,7 +1658,7 @@ public final class RaftTestDriver {
             command("clear @s");
             command("item replace entity @s hotbar.0 with adrift:plan_rain_catcher");
             command("item replace entity @s hotbar.1 with adrift:rain_catcher");
-            command("item replace entity @s hotbar.2 with adrift:square_sail");
+            command("item replace entity @s hotbar.2 with adrift:sail");
             command("item replace entity @s hotbar.3 with adrift:cup");
             command("adrifttest raincatcher 20");
             command("weather rain");
@@ -1661,7 +1685,8 @@ public final class RaftTestDriver {
             java.util.List<BlockPos> open = new java.util.ArrayList<>();
             for (int x = -2; x <= 2; x++) {
                 for (int z = -2; z <= 3; z++) {
-                    if (!ship.blockAt(new BlockPos(x, 0, z)).isAir() && ship.blockAt(new BlockPos(x, 1, z)).isAir() && ship.blockAt(new BlockPos(x, 2, z)).isAir()) {
+                    if (!ship.blockAt(new BlockPos(x, 0, z)).isAir() && ship.blockAt(new BlockPos(x, 1, z)).isAir() && ship.blockAt(new BlockPos(x, 2, z)).isAir()
+                            && ship.blockAt(new BlockPos(x, 3, z)).isAir()) {
                         open.add(new BlockPos(x, 1, z));
                     }
                 }
@@ -1685,12 +1710,17 @@ public final class RaftTestDriver {
         if (since == 972 && free.size() == 2) {
             log("a rain catcher placed on the deck: " + ship.blockAt(free.get(0)));
             select(player, 2);
-            sailsBefore = ship.sailPower();
+            sailsBefore = ship.sails();
         }
         if (since == 973 && free.size() == 2) stand(player, ship, standAt.getX(), standAt.getZ());
         if (since == 974 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(1)));
         if (since == 980 && free.size() == 2) {
-            log("a square sail put up: " + ship.blockAt(free.get(1)) + ", the raft's sail " + sailsBefore + " -> " + ship.sailPower());
+            log("a sail put up: " + ship.blockAt(free.get(1)) + ", over it " + ship.blockAt(free.get(1).above()) + " and " + ship.blockAt(free.get(1).above(2))
+                    + "; sails " + sailsBefore + " -> " + ship.sails());
+        }
+        if (since == 983 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(1)).add(0, 1.5, 0));
+        if (since == 987 && free.size() == 2) {
+            log("the sail clicked: " + ship.blockAt(free.get(1).above(2)) + ", the raft's sails set " + ship.sailSet());
         }
         if (since == 1036 && free.size() == 2) {
             stand(player, ship, standAt.getX(), standAt.getZ());
@@ -1828,16 +1858,16 @@ public final class RaftTestDriver {
         if (since == 1344 && free.size() == 2) {
             stand(player, ship, standAt.getX(), standAt.getZ());
             select(player, 1);
-            sailsBefore = ship.sailPower();
+            sailsBefore = ship.engines();
         }
         if (since == 1346 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)));
         if (since == 1350 && free.size() == 2) {
-            log("a paddle wheel placed on the deck: " + ship.blockAt(free.get(0)) + ", the raft's sail " + sailsBefore + " -> " + ship.sailPower());
+            log("a paddle wheel placed on the deck: " + ship.blockAt(free.get(0)) + ", engines burning " + sailsBefore + " -> " + ship.engines());
             select(player, 2);
         }
         if (since == 1352 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)).add(0, 0.6, 0));
         if (since == 1358 && free.size() == 2) {
-            log("the paddle wheel fed a driftwood: " + ship.blockAt(free.get(0)) + ", the raft's sail " + ship.sailPower() + ", top speed " + ship.topSpeed());
+            log("the paddle wheel fed a driftwood: " + ship.blockAt(free.get(0)) + ", engines burning " + ship.engines() + ", the helm's top speed " + ship.topSpeed());
             command("adrift raft go 0.2 0");
         }
         if (since == 1374 && free.size() == 2) {
@@ -1873,10 +1903,74 @@ public final class RaftTestDriver {
             }
             command("clear @s");
         }
-        if (since == 1414) {
-            stand(player, ship, 0, 0);
-            predPhase = 0;
+        // A planter on the deck: wheat seeds planted, watered once with fresh water, grow to be harvested; a warding
+        // lantern lit keeps the eel off the raft and off a swimmer beside it.
+        if (since == 1414 && free.size() == 2) {
+            stand(player, ship, standAt.getX(), standAt.getZ());
+            command("item replace entity @s hotbar.0 with adrift:planter");
+            command("item replace entity @s hotbar.1 with minecraft:wheat_seeds 2");
+            command("item replace entity @s hotbar.2 with adrift:fresh_water_cup");
+            command("item replace entity @s hotbar.3 with adrift:ward_lantern");
+            command("item replace entity @s hotbar.4 with adrift:driftwood 2");
+            command("adrifttest planter 4");
+            select(player, 0);
         }
+        if (since == 1418 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)));
+        if (since == 1421 && free.size() == 2) select(player, 1);
+        if (since == 1423 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)).add(0, 0.7, 0));
+        if (since == 1426 && free.size() == 2) {
+            log("wheat planted in a planter: " + ship.blockAt(free.get(0)));
+            select(player, 2);
+        }
+        if (since == 1428 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)).add(0, 0.7, 0));
+        if (since == 1432 && free.size() == 2) {
+            log("the planter watered: " + ship.blockAt(free.get(0)) + ", holding " + player.getMainHandItem());
+            select(player, 3);
+        }
+        if (since == 1434 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(1)));
+        if (since == 1438 && free.size() == 2) select(player, 4);
+        if (since == 1440 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(1)).add(0, 0.5, 0));
+        if (since == 1444 && free.size() == 2) {
+            log("a warding lantern fed a driftwood: " + ship.blockAt(free.get(1)));
+            command("adrifttest ward");
+        }
+        if (since == 1448) {
+            // Into the sea beside the raft, within the lantern's light.
+            Vec3 side = ship.localToWorld(new Vec3(0, 0, 6));
+            command(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f", side.x, ship.getY() - 1.5, side.z));
+        }
+        if (since == 1452) command("adrifttest ward");
+        if (since == 1456) tp(ship.localToWorld(new Vec3(0, 1, 0)));
+        if (since == 1460 && free.size() == 2) {
+            stand(player, ship, standAt.getX(), standAt.getZ());
+            log("the planter after 80 ticks: " + ship.blockAt(free.get(0)));
+            wheatBefore = player.getInventory().countItem(net.minecraft.world.item.Items.WHEAT);
+            select(player, 5);
+        }
+        if (since == 1462 && free.size() == 2) {
+            mc.gui.getChat().clearMessages(false);
+            aimAt(player, ship, Vec3.atLowerCornerOf(free.get(0)).add(0, 1.2, 0));
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        }
+        if (since == 1465 && free.size() == 2) shot("28_a_planter_and_a_warding_lantern");
+        if (since == 1466) mc.options.setCameraType(CameraType.FIRST_PERSON);
+        if (since == 1468 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)).add(0, 0.7, 0));
+        if (since == 1472 && free.size() == 2) {
+            log("the wheat harvested: the planter " + ship.blockAt(free.get(0)) + ", wheat " + wheatBefore + " -> "
+                    + player.getInventory().countItem(net.minecraft.world.item.Items.WHEAT));
+            for (BlockPos cell : free) {
+                BlockPos at = ship.origin().offset(cell);
+                command("execute in adrift:hold run setblock " + at.getX() + " " + at.getY() + " " + at.getZ() + " air");
+            }
+            command("clear @s");
+        }
+        if (since == 1476) {
+            stand(player, ship, 0, 0);
+            command("adrifttest place 1 1 -2");
+            command("adrifttest place 1 0 -2");
+            command("adrifttest place -1 2 0");
+        }
+        if (since == 1482) predPhase = 0;
     }
 
     /** What the player has learned to make: the results of the recipes in their book. */
@@ -1896,7 +1990,8 @@ public final class RaftTestDriver {
     private static final java.util.List<BlockPos> free = new java.util.ArrayList<>();
     private static BlockPos standAt = BlockPos.ZERO;
     private static BlockPos wreck, wreckIsland = BlockPos.ZERO, pocket;
-    private static int airBefore;
+    private static int airBefore, wheatBefore;
+    private static float yawMark;
     private static Vec3 drift = Vec3.ZERO;
     private static Vec3 sleepLast;
     private static double sleepJump;

@@ -31,14 +31,15 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A paddle wheel, learned from its plan in the Fifth Light's vault (the story's recipes, John's call: for the long sails
- * to the far lights): a firebox turning a wheel of paddles. Fed fuel through its side (driftwood, or anything a furnace
- * burns), it counts as two sails ({@link RaftEntity#sailPower}: a raft with no sail can steer with it, and one with four
- * goes faster still), and burns its fuel only while the helm drives the raft forward ({@link PaddleWheelBlockEntity}).
+ * A paddle wheel, the raft's engine, learned from its plan in the First Light's vault (John's calls: a sail steers, at
+ * the current's speed; an engine gives speed): a firebox turning a wheel of paddles. Fed fuel through its side
+ * (driftwood, or anything a furnace burns), it gives the helm a throttle ({@link RaftEntity#ENGINE_SPEEDS}: faster with
+ * two, faster again with three), and burns its fuel only while the helm drives the raft forward
+ * ({@link PaddleWheelBlockEntity}). Steering still needs a sail.
  */
 public class PaddleWheelBlock extends BaseEntityBlock {
     public static final MapCodec<PaddleWheelBlock> CODEC = simpleCodec(PaddleWheelBlock::new);
-    /** It has fuel (and so counts as sail), and it's burning it now. */
+    /** It has fuel (and so counts as an engine, on clients too), and it's burning it now. */
     public static final BooleanProperty FUELED = BooleanProperty.create("fueled");
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     /** How much fuel it holds at most, in ticks of burning: six minutes' sailing. */

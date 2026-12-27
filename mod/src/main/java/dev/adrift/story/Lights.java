@@ -164,15 +164,17 @@ public final class Lights {
                     "If you're reading this, you came all this way, and lit what I couldn't.",
                     "When the last lamp turns, look along the beams. Where they meet, the road home begins.\n\n- M.")));
         }
-        // Each vault's plan: what helps reach the next light (the first, a square sail, for the long sail to the second).
-        if (n == 0) items.add(new ItemStack(ModRegistry.PLAN_SQUARE_SAIL.get()));
+        // Each vault's plan: what helps reach the next light (the first, an engine, for the long sail to the second).
+        if (n == 0) items.add(new ItemStack(ModRegistry.PLAN_PADDLE_WHEEL.get()));
         // The second, a chart table: the way to the next dark light from wherever the raft is.
         if (n == 1) items.add(new ItemStack(ModRegistry.PLAN_CHART_TABLE.get()));
         // The third, a diving mask: for the drowned tower west of the Fifth.
         if (n == 2) items.add(new ItemStack(ModRegistry.PLAN_DIVING_MASK.get()));
-        // The fourth, a fish trap: food where land is far apart; the fifth, a paddle wheel for the long sails beyond.
+        // The fourth, a fish trap: food where land is far apart.
         if (n == 3) items.add(new ItemStack(ModRegistry.PLAN_FISH_TRAP.get()));
-        if (n == 4) items.add(new ItemStack(ModRegistry.PLAN_PADDLE_WHEEL.get()));
+        // The sixth, a planter: food that sails with the raft; the seventh, a warding lantern, whose light the eel shuns.
+        if (n == 5) items.add(new ItemStack(ModRegistry.PLAN_PLANTER.get()));
+        if (n == 6) items.add(new ItemStack(ModRegistry.PLAN_WARD_LANTERN.get()));
         items.add(new ItemStack(Items.BREAD, 3));
         items.add(new ItemStack(Items.IRON_INGOT, 2 + n % 3));
         return items;

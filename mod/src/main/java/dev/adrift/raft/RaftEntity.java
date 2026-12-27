@@ -72,10 +72,10 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
     /** Top speed, in blocks a tick (5 blocks a second), and in reverse. */
     public static final double MAX_SPEED = 0.25;
     /**
-     * The top speed with one sail, two, three, four, and beyond with a paddle wheel (a raft with none only drifts); the
-     * last two steps only a paddle wheel reaches, with four sails.
+     * The helm's top speed with no engine, one paddle wheel with fuel, two, and three or more (John's call: a sail steers,
+     * at the current's speed; an engine gives speed).
      */
-    public static final double[] SAIL_SPEEDS = {0, 0.12, 0.18, 0.22, MAX_SPEED, 0.27, 0.29};
+    public static final double[] ENGINE_SPEEDS = {0, 0.15, 0.22, MAX_SPEED};
     public static final double MAX_REVERSE = 0.08;
     /** How much forward or back changes the speed each tick. */
     public static final double ACCEL = 0.004;
@@ -471,24 +471,30 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
             return;
         }
         driving = commanded ? commandSpeed > 0 : false;
+        double set = 0;
         if (commanded) {
             speed = commandSpeed;
             turn = commandTurn;
         } else {
             Input input = getFirstPassenger() instanceof ServerPlayer player ? player.getLastClientInput() : Input.EMPTY;
             double top = topSpeed();
-            if (top == 0) {
+            if (sails() == 0) {
                 // No sail: the helm does nothing, and the raft drifts (John's call: steering needs sails).
                 if ((input.forward() || input.backward() || input.left() || input.right()) && tickCount % 40 == 0
                         && getFirstPassenger() instanceof ServerPlayer player) {
                     player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.adrift.no_sail"));
                 }
                 input = Input.EMPTY;
+            } else if (getFirstPassenger() instanceof ServerPlayer) {
+                // A sail set takes the current's push and turns it the way the raft's headed (John's call: a sail steers,
+                // at the current's speed); only with someone at the helm, so a raft left alone drifts down the lane.
+                set = sailSet();
             }
-            driving = input.forward();
-            if (input.forward()) speed = Math.min(top, speed + ACCEL);
+            // The throttle is an engine's: forward and back do nothing without one burning.
+            driving = input.forward() && top > 0;
+            if (input.forward() && top > 0) speed = Math.min(top, speed + ACCEL);
             else if (speed > top) speed = Math.max(top, speed - ACCEL);
-            else if (input.backward()) speed = Math.max(-MAX_REVERSE, speed - ACCEL);
+            else if (input.backward() && top > 0) speed = Math.max(-MAX_REVERSE, speed - ACCEL);
             else speed *= 0.995;
             if (Math.abs(speed) < 1.0E-4) speed = 0;
             float rate = Mth.lerp((float) Math.min(1, Math.abs(speed) / MAX_SPEED), TURN_SLOW, TURN_FAST);
@@ -498,7 +504,8 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
         Vec3 drift = RaftWorld.current(level());
         float newYaw = getYRot() + turn;
         Vec3 ahead = toWorld(forward().getStepX(), 0, forward().getStepZ(), newYaw);
-        Vec3 newPos = position().add(ahead.scale(speed)).add(drift);
+        Vec3 sailed = drift.scale(1 - set).add(ahead.scale(drift.length() * set));
+        Vec3 newPos = position().add(ahead.scale(speed)).add(sailed);
         if (newPos.equals(position()) && turn == 0) return;
         if (fits(newPos, newYaw)) {
             setPos(newPos);
@@ -513,23 +520,35 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
         slide(drift);
     }
 
-    /** How many sails the raft carries. */
+    /** How many sails the raft carries (each sail's mast foot; a square sail of old is one too). */
     public int sails() {
-        return sailPower();
+        int sails = 0;
+        for (BlockState state : grid.values()) {
+            if (state.is(dev.adrift.registry.ModRegistry.SAIL.get()) && state.getValue(SailBlock.PART) == SailBlock.Part.BOTTOM
+                    || state.is(dev.adrift.registry.ModRegistry.SQUARE_SAIL.get())) {
+                sails++;
+            }
+        }
+        return sails;
     }
 
-    /**
-     * How much sail the raft has: a sail counts one, a square sail two, and a paddle wheel with fuel two (sails count up
-     * to four between them; the wheel goes past that: {@link #SAIL_SPEEDS}).
-     */
-    public int sailPower() {
-        int sail = 0, wheels = 0;
+    /** How far the raft's sails are set, its most set: 0 furled (or none), 0.5 half, 1 full (a square sail of old: full). */
+    public double sailSet() {
+        double set = 0;
         for (BlockState state : grid.values()) {
-            if (state.is(dev.adrift.registry.ModRegistry.SAIL.get())) sail++;
-            else if (state.is(dev.adrift.registry.ModRegistry.SQUARE_SAIL.get())) sail += 2;
-            else if (state.is(dev.adrift.registry.ModRegistry.PADDLE_WHEEL.get()) && state.getValue(PaddleWheelBlock.FUELED)) wheels += 2;
+            if (state.is(dev.adrift.registry.ModRegistry.SQUARE_SAIL.get())) set = 1;
+            else if (state.is(dev.adrift.registry.ModRegistry.SAIL.get())) set = Math.max(set, state.getValue(SailBlock.SET).ordinal() / 2.0);
         }
-        return Math.min(sail, 4) + wheels;
+        return set;
+    }
+
+    /** How many engines it has burning: paddle wheels with fuel. */
+    public int engines() {
+        int engines = 0;
+        for (BlockState state : grid.values()) {
+            if (state.is(dev.adrift.registry.ModRegistry.PADDLE_WHEEL.get()) && state.getValue(PaddleWheelBlock.FUELED)) engines++;
+        }
+        return engines;
     }
 
     /** Whether the helm is driving it forward now (a paddle wheel burns its fuel only then). */
@@ -539,9 +558,9 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
         return driving && !anchored;
     }
 
-    /** The fastest the helm can sail the raft, from how many sails it has ({@link #SAIL_SPEEDS}). */
+    /** The fastest the helm can drive the raft, from how many engines it has burning ({@link #ENGINE_SPEEDS}). */
     public double topSpeed() {
-        return SAIL_SPEEDS[Math.min(sails(), SAIL_SPEEDS.length - 1)];
+        return ENGINE_SPEEDS[Math.min(engines(), ENGINE_SPEEDS.length - 1)];
     }
 
     /** Which way the raft last slid along something, so it keeps on round it rather than dithering: 1 or -1. */

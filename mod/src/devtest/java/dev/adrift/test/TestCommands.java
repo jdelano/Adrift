@@ -175,6 +175,45 @@ public final class TestCommands {
                     context.getSource().sendSuccess(() -> Component.literal("a fish trap catches every " + dev.adrift.survival.FishTrapBlockEntity.testCatch + " ticks"), false);
                     return 1;
                 })))
+                .then(Commands.literal("planter").then(Commands.argument("ticks", IntegerArgumentType.integer(1)).executes(context -> {
+                    dev.adrift.survival.PlanterBlockEntity.testStage = IntegerArgumentType.getInteger(context, "ticks");
+                    context.getSource().sendSuccess(() -> Component.literal("a planter's crop grows a stage every " + dev.adrift.survival.PlanterBlockEntity.testStage + " ticks"), false);
+                    return 1;
+                })))
+                .then(Commands.literal("place").then(Commands.argument("x", IntegerArgumentType.integer()).then(Commands.argument("y", IntegerArgumentType.integer())
+                        .then(Commands.argument("z", IntegerArgumentType.integer()).executes(context -> {
+                            // Oak planks put on the nearest raft at x, y, z as a player would put them: is it refused?
+                            var player = context.getSource().getPlayerOrException();
+                            var rafts = player.level().getEntitiesOfClass(dev.adrift.raft.RaftEntity.class, player.getBoundingBox().inflate(32));
+                            if (rafts.isEmpty()) return 0;
+                            var raft = rafts.get(0);
+                            BlockPos local = new BlockPos(IntegerArgumentType.getInteger(context, "x"), IntegerArgumentType.getInteger(context, "y"), IntegerArgumentType.getInteger(context, "z"));
+                            var hold = context.getSource().getServer().getLevel(dev.adrift.hold.Hold.HOLD);
+                            BlockPos at = raft.origin().offset(local);
+                            if (!hold.getBlockState(at).isAir()) {
+                                context.getSource().sendFailure(Component.literal("placing oak planks at " + local + ": something's there"));
+                                return 0;
+                            }
+                            var snapshot = net.neoforged.neoforge.common.util.BlockSnapshot.create(hold.dimension(), hold, at);
+                            hold.setBlock(at, net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(), 2);
+                            var placing = net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent(snapshot,
+                                    net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), player));
+                            hold.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                            boolean refused = placing.isCanceled();
+                            context.getSource().sendSuccess(() -> Component.literal("placing oak planks at " + local.getX() + "," + local.getY() + "," + local.getZ()
+                                    + " (the floor under it " + raft.blockAt(local.atY(0)).getBlock().getDescriptionId() + "): refused " + refused), false);
+                            return 1;
+                        })))))
+                .then(Commands.literal("ward").executes(context -> {
+                    // Does the eel shun the nearest raft, and would it hunt the player where they are?
+                    var player = context.getSource().getPlayerOrException();
+                    var rafts = player.level().getEntitiesOfClass(dev.adrift.raft.RaftEntity.class, player.getBoundingBox().inflate(32));
+                    boolean warded = !rafts.isEmpty() && dev.adrift.predator.Predator.warded(rafts.get(0));
+                    boolean hunted = dev.adrift.predator.Predator.swimming(player);
+                    context.getSource().sendSuccess(() -> Component.literal("warding: the raft warded " + warded + "; the player in the water " + player.isInWater()
+                            + ", the eel would hunt them " + hunted), false);
+                    return 1;
+                }))
                 .then(Commands.literal("raincatcher").then(Commands.argument("ticks", IntegerArgumentType.integer(1)).executes(context -> {
                     dev.adrift.survival.RainCatcherBlock.testFill = IntegerArgumentType.getInteger(context, "ticks");
                     context.getSource().sendSuccess(() -> Component.literal("rain fills a third of a catcher in " + dev.adrift.survival.RainCatcherBlock.testFill + " ticks"), false);
@@ -229,6 +268,46 @@ public final class TestCommands {
                             context.getSource().sendSuccess(() -> Component.literal("next hunt after " + Predator.testSwimDelay + " ticks of swimming"), false);
                             return 1;
                         })))
+                        .then(Commands.literal("plank").then(Commands.argument("x", IntegerArgumentType.integer()).then(Commands.argument("z", IntegerArgumentType.integer())
+                                .executes(context -> {
+                                    // The plank the next visit goes for (any edge plank can be bitten now).
+                                    Predator.testPlank = new BlockPos(IntegerArgumentType.getInteger(context, "x"), 0, IntegerArgumentType.getInteger(context, "z"));
+                                    context.getSource().sendSuccess(() -> Component.literal("the next visit goes for " + Predator.testPlank), false);
+                                    return 1;
+                                }))))
+                        .then(Commands.literal("bites").executes(context -> {
+                            // Which of the nearest raft's floor planks can be bitten, and what's on them.
+                            var player = context.getSource().getPlayerOrException();
+                            var rafts = player.level().getEntitiesOfClass(dev.adrift.raft.RaftEntity.class, player.getBoundingBox().inflate(32));
+                            if (rafts.isEmpty()) return 0;
+                            var raft = rafts.get(0);
+                            StringBuilder said = new StringBuilder("bites:");
+                            for (BlockPos local : new BlockPos[] {new BlockPos(-1, 0, 2), new BlockPos(1, 0, 2), new BlockPos(0, 0, 0)}) {
+                                said.append(' ').append(local.getX()).append(',').append(local.getZ()).append(' ').append(raft.blockAt(local).getBlock().getDescriptionId())
+                                        .append(" (on it ").append(raft.blockAt(local.above()).getBlock().getDescriptionId()).append(") bitable ").append(Predator.bitable(raft, local)).append(';');
+                            }
+                            context.getSource().sendSuccess(() -> Component.literal(said.toString()), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("bitethrough").then(Commands.argument("x", IntegerArgumentType.integer()).then(Commands.argument("z", IntegerArgumentType.integer())
+                                .executes(context -> {
+                                    // Bites a floor plank of the nearest raft until it goes, and says what's left standing on its spot.
+                                    var player = context.getSource().getPlayerOrException();
+                                    var rafts = player.level().getEntitiesOfClass(dev.adrift.raft.RaftEntity.class, player.getBoundingBox().inflate(32));
+                                    if (rafts.isEmpty()) return 0;
+                                    var raft = rafts.get(0);
+                                    BlockPos local = new BlockPos(IntegerArgumentType.getInteger(context, "x"), 0, IntegerArgumentType.getInteger(context, "z"));
+                                    var hold = context.getSource().getServer().getLevel(dev.adrift.hold.Hold.HOLD);
+                                    var on = hold.getBlockState(raft.origin().offset(local.above())).getBlock().getDescriptionId();
+                                    int bites = 0;
+                                    while (bites < 8 && !Predator.biteForTest(context.getSource().getLevel(), raft, local)) bites++;
+                                    var after = hold.getBlockState(raft.origin().offset(local)).getBlock().getDescriptionId();
+                                    var above = hold.getBlockState(raft.origin().offset(local.above())).getBlock().getDescriptionId();
+                                    int b = bites + 1;
+                                    context.getSource().sendSuccess(() -> Component.literal("bitten through: " + b + " bites; the plank now " + after + "; on it before " + on
+                                            + ", now " + above), false);
+                                    return 1;
+                                }))))
                         .then(Commands.literal("visit").then(Commands.argument("ticks", IntegerArgumentType.integer(1)).executes(context -> {
                             Predator.testChew = IntegerArgumentType.getInteger(context, "ticks");
                             ServerLevel level = context.getSource().getLevel();

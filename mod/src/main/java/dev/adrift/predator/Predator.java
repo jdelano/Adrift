@@ -96,6 +96,8 @@ public final class Predator {
         }
         // Rafts with a player near.
         for (RaftEntity raft : rafts(level)) {
+            // A raft with a warding lantern lit isn't visited while it burns.
+            if (warded(raft)) continue;
             int key = raft.raft();
             Scarback visitor = visitors.get(key);
             if (visitor != null && visitor.isAlive()) continue;
@@ -151,12 +153,30 @@ public final class Predator {
         for (int down = 0; down < 64 && depth < DEEP && player.level().getFluidState(feet.below(down)).is(FluidTags.WATER); down++) depth++;
         for (int up = 1; up < 64 && depth < DEEP && player.level().getFluidState(feet.above(up)).is(FluidTags.WATER); up++) depth++;
         if (depth < DEEP) return false;
-        // Inside the drowned tower's walls, out of its reach.
+        // Near a warding lantern's light, or inside the drowned tower's walls, out of its reach.
+        if (nearWard(player)) return false;
         if (player.level() instanceof net.minecraft.server.level.ServerLevel server && dev.adrift.story.DrownedTower.inside(server.getSeed(), feet)) return false;
         for (RaftEntity raft : player.level().getEntitiesOfClass(RaftEntity.class, player.getBoundingBox().inflate(32))) {
             if (raft.isAboard(player.position(), raft.position(), raft.getYRot())) return false;
         }
         return true;
+    }
+
+    /** Whether the raft carries a warding lantern that's lit (story/WardLanternBlock). */
+    public static boolean warded(RaftEntity raft) {
+        for (var state : raft.grid().values()) {
+            if (state.is(dev.adrift.registry.ModRegistry.WARD_LANTERN.get()) && state.getValue(dev.adrift.story.WardLanternBlock.LIT)) return true;
+        }
+        return false;
+    }
+
+    /** Whether an entity is within a lit warding lantern's reach (one on a raft, its light where the raft is). */
+    public static boolean nearWard(net.minecraft.world.entity.Entity entity) {
+        double reach = dev.adrift.story.WardLanternBlock.REACH;
+        for (RaftEntity raft : entity.level().getEntitiesOfClass(RaftEntity.class, entity.getBoundingBox().inflate(reach + 8))) {
+            if (warded(raft) && raft.position().distanceTo(entity.position()) < reach) return true;
+        }
+        return false;
     }
 
     private static List<RaftEntity> rafts(ServerLevel level) {
@@ -191,9 +211,12 @@ public final class Predator {
         return null;
     }
 
-    /** Whether a block of a raft can be chewed: a raft plank in its floor, at its edge, with nothing on it. */
-    static boolean bitable(RaftEntity raft, BlockPos local) {
-        if (local.getY() != 0 || !raft.blockAt(local).is(ModRegistry.RAFT_PLANK.get()) || !raft.blockAt(local.above()).isAir()) return false;
+    /**
+     * Whether a block of a raft can be chewed: a raft plank (not a reinforced one) in its floor, at its edge, whatever
+     * stands on it (John's call: covering the deck doesn't save it; what stood on it falls when it goes: {@link #bite}).
+     */
+    public static boolean bitable(RaftEntity raft, BlockPos local) {
+        if (local.getY() != 0 || !raft.blockAt(local).is(ModRegistry.RAFT_PLANK.get())) return false;
         for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
             if (raft.blockAt(local.relative(side)).isAir()) return true;
         }
@@ -205,8 +228,12 @@ public final class Predator {
         for (BlockPos local : raft.grid().keySet()) {
             if (bitable(raft, local)) planks.add(local.immutable());
         }
+        if (testPlank != null && planks.contains(testPlank)) return testPlank;
         return planks.isEmpty() ? null : planks.get(random.nextInt(planks.size()));
     }
+
+    /** For the in-game test: the plank the next visit goes for, if it can be bitten. */
+    public static BlockPos testPlank;
 
     /**
      * A bite out of a plank: it's marked (its damage one more), or, bitten through, gone (eaten, with no drop). Whether it
@@ -222,7 +249,18 @@ public final class Predator {
             return false;
         }
         hold.removeBlock(at, false);
+        // What stood on it falls: broken where it was, its drops into the sea there (or onto the deck beside).
+        for (int up = 1; up <= Hold.ABOVE; up++) {
+            BlockPos above = at.above(up);
+            if (hold.getBlockState(above).isAir()) break;
+            hold.destroyBlock(above, true);
+        }
         return true;
+    }
+
+    /** A bite, for the in-game test. */
+    public static boolean biteForTest(ServerLevel level, RaftEntity raft, BlockPos local) {
+        return bite(level, raft, local);
     }
 
     /** The predators near a point (the in-game test). */

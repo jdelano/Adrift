@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["W W", "WDW", "WWW"], "key": {"W": "#minecraft:planks", "D": "minecraft:dirt"}, "result": {"id": "adrift:planter"}}

@@ -583,6 +583,27 @@ save(from_rows([
     "WWWWWWWWWWWWWWWW",
 ], {"W": 0x8a6a42, "R": 0x56703a}), "block/fish_trap_top.png")
 
+# ---------------------------------------------------------------- the sail's icon: a mast and yard, the sheet hung from it
+
+save(from_rows([
+    ".......kk.......",
+    ".wwwwwwwwwwwwww.",
+    "..SSSSSkkSSSSS..",
+    "..SssSSkkSSssS..",
+    "..SSSSSkkSSSSS..",
+    "..SsSSSkkSSSsS..",
+    "..SSSSSkkSSSSS..",
+    "..SSsSSkkSSsSS..",
+    "..SSSSSkkSSSSS..",
+    "..SSSSSkkSSSSS..",
+    "..SsSSSkkSSSsS..",
+    "..SSSSSkkSSSSS..",
+    ".......kk.......",
+    ".......kk.......",
+    "......kkkk......",
+    ".....kkkkkk.....",
+], {"k": 0x6b5a3a, "w": 0x8a7448, "S": 0xeeeae0, "s": 0xcfcabb}), "item/sail.png")
+
 # ---------------------------------------------------------------- a message in a bottle: a corked bottle, a rolled letter inside
 
 save(from_rows([

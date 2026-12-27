@@ -11,41 +11,45 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   `mod/build/raft-test/`, screenshots in `mod/run/screenshots/adrift_*.png`. A change to the raft should keep every step
   passing: the player joins onto the core carrying only the story book and stays aboard throughout, planks lash on, the
   furnace, chest and helm place, the furnace screen stays open while sailing and the furnace smelts, the helm steers
-  (only once a sail is up: without one the raft only drifts), the chest's drop lands on the deck, the core won't break,
-  a raft plank clicked on the deck is built there and none ends up in the sea, the raft drifts with the anchor up and
-  holds still with it down, salt water makes thirst worse and fresh water quenches it, a bottle dipped in the sea holds
-  salt water, a full stomach doesn't heal and a kelp bandage does, a player who dies finds their grave on the raft and
-  gets their things back from it (with `--pack`, which loads Corail Tombstone), a piece of flotsam in the drifting
-  raft's way slides past its edge without going in ("0 ticks inside the raft"), a piece right-clicked in reach is picked
-  up and a barrel gives its supplies, the hook catches a piece and brings it back when reeled in, flotsam is set afloat
-  round the raft, the crafting picker crafts what fits 2×2 from the inventory and refuses a chest until a crafting table
-  is near (then makes it), the predator comes for a swimmer only after a while, stops when they climb out, eats one who
-  stays in, is driven back by a spear stab and, killed, drops raw eel, and bites an edge plank (leaving its marks, the
-  fourth bite breaking it off) but never the core, a bitten plank is mended by the hammer only with a driftwood a bite,
-  a plank bolted over with scrap isn't bitten, a flotsam net catches a piece floated beside it, a block aimed where the
-  player stands is refused, a still filled with seawater and fed a driftwood boils it fresh (the client seeing its
-  progress partway), a two-block hammock at night puts the player to sleep lying along it, steady as the raft drifts,
-  and the night passes with them waking healed on the raft, a lighthouse built up the current from the raft gives its
-  logbook and lens from the keeper's chest, its lamp relights with the lens, its braziers lit out of order go out and
-  lit in order open the keeper's vault (the next lens and the chart), a raft plank on the deck won't break by hand but
-  does with the hammer and oak planks do by hand, the recipes learned hold no boat and no oak button but oak stairs, a
-  cup dipped in the sea holds seawater, tips out when sneaking, pours into the still and dips back out of it, and drunk
-  from is empty and makes thirst worse, and a cup of seawater right-clicked at the sea (not sneaking) is poured back,
-  the lighthouse's advancements (its island reached, its puzzle, its light) are awarded, a message in a bottle opens
-  into a letter saying where the next dark light is, a swimmer floating over iron ore mines it (in about 23 ticks with a
-  stone pickaxe, as on land), the test island has its iron ore under five or more blocks of water, no hostile or water
-  mob but the eel is near late in the run, the still broken on the raft drops onto the deck and is picked up when walked
-  onto, and placed again goes on the bare deck (it has its own fire), a player sneaking at the deck's edge, leaning past
-  it, stays aboard and steady, a flotsam net lashes onto the water beside the raft, flotsam alone teaches nothing that
-  waits for the islands (no furnace, iron, tools, smoker, lantern, bow or Minecraft's campfire) but raw iron teaches the
-  furnace and a log a wooden pickaxe, a plan studied teaches the rain catcher, which fills in the rain on the deck and a
-  cup dips it, a square sail counts as two sails, a chart table on the deck says where the next dark light is, an iron
-  hook is thrown further and drawn as itself, and an island built with a wreck beside it (`/adrifttest wreck`) has her
-  captain's chest holding the ship's log and a plan and her cargo chest its loot table, no block of her within eight of
-  the surface, the drowned tower built beside the raft's course (`/adrifttest tower`) keeps every pocket dry and its
-  hall's chest holds the tablets, the eel doesn't count a diver inside it as in deep water, the diving mask makes a
-  breath last three times as long, a fish trap lashed onto the water beside the raft catches fish, and a paddle wheel
-  fed a driftwood counts as two sails and burns only while the raft is driven forward, none of Adrift's models fails to
+  (only once a sail is up: without one the raft only drifts; with one set it turns and sails at the current's speed),
+  the chest's drop lands on the deck, the core won't break, a raft plank clicked on the deck is built there and none
+  ends up in the sea, the raft drifts with the anchor up and holds still with it down, salt water makes thirst worse and
+  fresh water quenches it, a bottle dipped in the sea holds salt water, a full stomach doesn't heal and a kelp bandage
+  does, a player who dies finds their grave on the raft and gets their things back from it (with `--pack`, which loads
+  Corail Tombstone), a piece of flotsam in the drifting raft's way slides past its edge without going in ("0 ticks
+  inside the raft"), a piece right-clicked in reach is picked up and a barrel gives its supplies, the hook catches a
+  piece and brings it back when reeled in, flotsam is set afloat round the raft, the crafting picker crafts what fits
+  2×2 from the inventory and refuses a chest until a crafting table is near (then makes it), the predator comes for a
+  swimmer only after a while, stops when they climb out, eats one who stays in, is driven back by a spear stab and,
+  killed, drops raw eel, and bites an edge plank (leaving its marks, the fourth bite breaking it off) but never the
+  core, a bitten plank is mended by the hammer only with a driftwood a bite, a plank bolted over with an iron nugget
+  can't be bitten while an edge plank with something on it can, and bitten through it drops what stood on it, a flotsam
+  net catches a piece floated beside it, a block aimed where the player stands is refused, a still filled with seawater
+  and fed a driftwood boils it fresh (the client seeing its progress partway), a two-block hammock at night puts the
+  player to sleep lying along it, steady as the raft drifts, and the night passes with them waking healed on the raft, a
+  lighthouse built up the current from the raft gives its logbook and lens from the keeper's chest, its lamp relights
+  with the lens, its braziers lit out of order go out and lit in order open the keeper's vault (the next lens and the
+  chart), a raft plank on the deck won't break by hand but does with the hammer and oak planks do by hand, the recipes
+  learned hold no boat and no oak button but oak stairs, a cup dipped in the sea holds seawater, tips out when sneaking,
+  pours into the still and dips back out of it, and drunk from is empty and makes thirst worse, and a cup of seawater
+  right-clicked at the sea (not sneaking) is poured back, the lighthouse's advancements (its island reached, its puzzle,
+  its light) are awarded, a message in a bottle opens into a letter saying where the next dark light is, a swimmer
+  floating over iron ore mines it (in about 23 ticks with a stone pickaxe, as on land), the test island has its iron ore
+  under five or more blocks of water, no hostile or water mob but the eel is near late in the run, the still broken on
+  the raft drops onto the deck and is picked up when walked onto, and placed again goes on the bare deck (it has its own
+  fire), a player sneaking at the deck's edge, leaning past it, stays aboard and steady, a flotsam net lashes onto the
+  water beside the raft, flotsam alone teaches nothing that waits for the islands (no furnace, iron, tools, smoker,
+  lantern, bow or Minecraft's campfire) but raw iron teaches the furnace and a log a wooden pickaxe, a plan studied
+  teaches the rain catcher, which fills in the rain on the deck and a cup dips it, a sail put up from the deck stands
+  three blocks tall and furls when clicked, a chart table on the deck says where the next dark light is, an iron hook is
+  thrown further and drawn as itself, and an island built with a wreck beside it (`/adrifttest wreck`) has her captain's
+  chest holding the ship's log and a plan and her cargo chest its loot table, no block of her within eight of the
+  surface, the drowned tower built beside the raft's course (`/adrifttest tower`) keeps every pocket dry and its hall's
+  chest holds the tablets, the eel doesn't count a diver inside it as in deep water, the diving mask makes a breath last
+  three times as long, a fish trap lashed onto the water beside the raft catches fish, and a paddle wheel fed a
+  driftwood gives the helm a throttle and burns only while the raft is driven forward, wheat planted in a planter and
+  watered once grows to be harvested, a lit warding lantern keeps the eel off the raft and off a swimmer beside it, and
+  blocks put over the water beside the raft are refused while one on the deck isn't, none of Adrift's models fails to
   bake, and the server logs no "moved wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest flotsam
   off`) so no stray piece takes its clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default world
   type, which is Adrift's ocean world (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its plants and

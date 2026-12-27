@@ -29,6 +29,7 @@ import net.minecraft.world.phys.AABB;
  * placed goes there, and a block broken there drops its items there, which then wash up on the raft, see RaftEvents),
  * and turned into the raft's frame, so a block placed faces the way the player faces on the deck.
  */
+@net.neoforged.fml.common.EventBusSubscriber(modid = dev.adrift.Adrift.MODID)
 public final class RaftInteraction {
     /** How far beyond their normal reach players can still get at a raft's block (the ship moves between ticks). */
     private static final double SLACK = 1.5;
@@ -83,9 +84,38 @@ public final class RaftInteraction {
         }
     }
 
+    /** Whether a raft's floor block has something standing on it (so it can't be taken out from under it). */
+    public static boolean loaded(RaftEntity ship, BlockPos local) {
+        return local.getY() == 0 && ship.blockAt(local).is(dev.adrift.registry.ModRegistry.RAFT_FRAME) && !ship.blockAt(local.above()).isAir();
+    }
+
+    /**
+     * Building on a raft (John's call: no building out over the sea, where the eel can't get at it): a block above the
+     * floor needs the raft's floor under it, and on the water itself only what's lashed on goes (planks, nets, traps).
+     */
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void onPlace(net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel hold) || hold.dimension() != dev.adrift.hold.Hold.HOLD) return;
+        RaftEntity ship = dev.adrift.hold.RaftWorld.get(hold.getServer()).shipFor(event.getPos());
+        if (ship == null) return;
+        BlockPos local = event.getPos().subtract(ship.origin());
+        BlockState placed = event.getPlacedBlock();
+        boolean ok = local.getY() == 0 ? placed.is(dev.adrift.registry.ModRegistry.RAFT_FRAME) || placed.is(dev.adrift.registry.ModRegistry.FLOTSAM_NET.get())
+                || placed.is(dev.adrift.registry.ModRegistry.FISH_TRAP.get())
+                : local.getY() < 0 || ship.blockAt(new BlockPos(local.getX(), 0, local.getZ())).is(dev.adrift.registry.ModRegistry.RAFT_FRAME)
+                || ship.blockAt(new BlockPos(local.getX(), 0, local.getZ())).is(dev.adrift.registry.ModRegistry.RAFT_CORE.get());
+        if (!ok) {
+            event.setCanceled(true);
+            if (event.getEntity() instanceof ServerPlayer player) {
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.adrift.needs_deck"));
+            }
+        }
+    }
+
     /** What can be lashed onto the water beside a raft: a raft plank, or a flotsam net (to catch what drifts along the edge). */
     public static boolean lashable(ItemStack stack) {
-        return stack.is(ModRegistry.RAFT_PLANK_ITEM.get()) || stack.is(ModRegistry.FLOTSAM_NET_ITEM.get()) || stack.is(ModRegistry.FISH_TRAP_ITEM.get());
+        return stack.is(ModRegistry.RAFT_PLANK_ITEM.get()) || stack.is(ModRegistry.REINFORCED_RAFT_PLANK_ITEM.get()) || stack.is(ModRegistry.FLOTSAM_NET_ITEM.get())
+                || stack.is(ModRegistry.FISH_TRAP_ITEM.get());
     }
 
     /**
@@ -135,6 +165,11 @@ public final class RaftInteraction {
         // The raft's frame comes apart only with a hammer (John's call).
         if (state.is(dev.adrift.registry.ModRegistry.RAFT_FRAME) && !player.getMainHandItem().is(dev.adrift.registry.ModRegistry.HAMMER.get())
                 && !player.isCreative()) return;
+        // A plank of the floor with something on it stays until that's taken off (nothing's left standing over the sea).
+        if (loaded(ship, local)) {
+            player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.adrift.plank_loaded"));
+            return;
+        }
         inHold(player, ship, () -> player.gameMode.destroyBlock(at));
         if (!hold.getBlockState(at).isAir()) hold.playSound(null, at, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.5F, 1.0F);
     }

@@ -99,6 +99,13 @@ public final class RaftInput {
             progress = 0;
         }
         BlockState state = now.ship().blockAt(now.local());
+        if (dev.adrift.raft.RaftInteraction.loaded(now.ship(), now.local()) && state.is(ModRegistry.RAFT_FRAME)
+                && player.getMainHandItem().is(ModRegistry.HAMMER.get())) {
+            // A floor plank with something on it stays until that's taken off.
+            if (player.tickCount % 20 == 0) player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.adrift.plank_loaded"));
+            if (player.tickCount % 4 == 0) player.swing(InteractionHand.MAIN_HAND);
+            return;
+        }
         if (needsHammer(player, state)) {
             // The raft's frame comes apart only with a hammer (John's call): say so, once a swing or so.
             if (player.tickCount % 20 == 0) player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.adrift.needs_hammer"));

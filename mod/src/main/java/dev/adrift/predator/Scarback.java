@@ -216,6 +216,10 @@ public class Scarback extends Monster {
     }
 
     private void huntStep(ServerLevel level) {
+        if (target != null && (Predator.nearWard(target) || Predator.nearWard(this))) {
+            leave("a warding lantern's light");
+            return;
+        }
         if (target == null || !target.isAlive() || target.isRemoved() || target.level() != level() || modeTicks > 20 * 120) {
             leave(target == null ? "no one to hunt" : !target.isAlive() || target.isRemoved() ? "its prey is gone" : "hunted long enough");
             return;
@@ -258,6 +262,10 @@ public class Scarback extends Monster {
     }
 
     private void raftStep(ServerLevel level) {
+        if (raft != null && Predator.warded(raft)) {
+            leave("a warding lantern's light");
+            return;
+        }
         if (raft == null || raft.isRemoved() || modeTicks > 20 * 90) {
             leave(raft == null || raft.isRemoved() ? "the raft is gone" : "couldn't get at a plank");
             return;
