@@ -170,8 +170,10 @@ public final class Lights {
         if (n == 1) items.add(new ItemStack(ModRegistry.PLAN_CHART_TABLE.get()));
         // The third, a diving mask: for the drowned tower west of the Fifth.
         if (n == 2) items.add(new ItemStack(ModRegistry.PLAN_DIVING_MASK.get()));
-        // The fourth, a fish trap: food where land is far apart.
+        // The fourth, a fish trap: food where land is far apart; the fifth, the infuser, for carbon-infused planks the eel
+        // can't bite and carbon alloy tools that never wear out.
         if (n == 3) items.add(new ItemStack(ModRegistry.PLAN_FISH_TRAP.get()));
+        if (n == 4) items.add(new ItemStack(ModRegistry.PLAN_INFUSER.get()));
         // The sixth, a planter: food that sails with the raft; the seventh, a warding lantern, whose light the eel shuns.
         if (n == 5) items.add(new ItemStack(ModRegistry.PLAN_PLANTER.get()));
         if (n == 6) items.add(new ItemStack(ModRegistry.PLAN_WARD_LANTERN.get()));

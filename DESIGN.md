@@ -41,8 +41,9 @@ The raft is always a ship; it never turns back into ordinary blocks in the world
   sails, sounds play where the raft is, and drops land on its deck.
 - **At the helm,** a player steers: forward and back for speed, left and right to turn. Others walk about the deck,
   work the machines, fish off the side.
-- **The core:** every raft starts as a 3×3 of planks that nothing can break, the predator included (John's call), and
-  everyone spawns, and respawns, on it.
+- **The core:** every raft starts as a 3×3 of planks that nothing can break, the predator included (John's call): the
+  lab's carbon polymer panels the survivor escaped on (the Polymer Deck, John's call: light, and nothing can scratch
+  it), and everyone spawns, and respawns, on it.
 - **The hammer** (John's call: the raft is altered with a hammer, not by hand): the raft's planks (raft planks and
   reinforced planks, the `adrift:raft_frame` tag) come apart only with a hammer, three scrap on a two-driftwood handle;
   hit by hand, the player is told so. With it they come apart in a moment and drop as themselves. What's built on the
@@ -73,7 +74,15 @@ Three original premises to choose from (or mix):
 **Recommendation:** the Dark Lighthouses. It gives every island a reason to visit, a goal you can see from far off, and
 room for the other two as side stories (a drowned tower here, a bottled letter there). The story book players start with
 is a draft of it (`data/adrift/story/book.txt`): the keeper of the last light put you on the raft as the sea rose;
-relight the nine lights and their beams show the road home. Built (John's call): see "The lighthouses".
+relight the nine lights and their beams show the road home. Built (John's call): see "The lighthouses". **The premise
+now (John's call):** the player is the only survivor of the day the coast sank. They worked at a coastal research
+institute whose instruments had shown the plates moving faster than ever; when the coast fell, they lashed nine panels
+of the lab's prototype carbon polymer (light, and nothing could scratch it) into a raft, the core, and floated off the
+roof as the sea came over the city. The story book is their own journal of that day (`book.txt`, "What I Remember", a
+draft), bringing the player up to speed, and it points them at the institute's nine beacon stations on the old outer
+islands, built to lead ships to safe water if the coast went (the lighthouses). Next, with John: the keepers' logbooks,
+bottles, ships' logs and the drowned tower's tablets were written for the old premise (Maren putting a child on the
+raft; something in a trench that hates the light) and want rewriting to match; and the ending.
 
 **Decide:** the premise, and the ending: home, a new home, or something stranger.
 
@@ -268,9 +277,9 @@ by a plan found on the voyage, studied (right-clicked) to learn it and used up; 
 far: the **Rain Catcher**'s plan, in the First Light keeper's chest and now and then in an island's crate (two in five),
 and the **Paddle Wheel**'s, in the First Light's vault (the engine, for the long sail to the Second); the **Chart
 Table**'s, in the Second Light's vault; the **Diving Mask**'s, in the Third's; the **Fish Trap**'s, in the Fourth's; the
-**Planter**'s, in the Sixth's; the **Warding Lantern**'s, in the Seventh's; and the **Iron Hook**'s, most often, in
-wrecks' captain's chests (and now and then in their cargo). Next: plans in the Fifth and Eighth vaults. Two players who
-each find half a plan can put it together (not built).
+**Infuser**'s, in the Fifth's; the **Planter**'s, in the Sixth's; the **Warding Lantern**'s, in the Seventh's; and the
+**Iron Hook**'s, most often, in wrecks' captain's chests (and now and then in their cargo). Next: a plan in the Eighth
+vault. Two players who each find half a plan can put it together (not built).
 
 - **The rain catcher** (`survival/RainCatcherBlock`): a water tank, two driftwood and three plastic make a wooden tub
   under a canvas funnel. In the rain, with open sky over it (on a raft, nothing of the raft over it, and rain where the
@@ -298,6 +307,14 @@ each find half a plan can put it together (not built).
   something under the sea hates the light): fed fuel (three times as long as a furnace burns it; a driftwood, a minute;
   twenty minutes at most), it burns all the while, light 15. While it burns, the eel doesn't visit the raft it's on, nor
   hunt a swimmer within sixteen blocks of it, and one already there leaves (`Predator.warded`, `nearWard`).
+- **The infuser** (`survival/InfuserBlock`; iron, copper and a furnace; its plan is in the Fifth Light's vault; John's
+  call: a machine the survivor invents to make carbon alloys that last): it drives carbon into a material a piece at a
+  time, like the still, without a screen. Right-click it with what's to be infused to load it (up to sixteen of one
+  kind: raft planks come out carbon-infused planks; iron ingots, carbon alloy ingots), with coal or charcoal to give it
+  carbon (one piece infuses one thing; sixteen at most), and with an empty hand to take out what it's made, or to hear
+  how it's getting on. Ten seconds a piece, glowing and smoking as it works; broken, it gives back what's in it. Carbon
+  alloy ingots make the **Carbon Hammer** (three on two sticks) and the **Carbon Hook** (as the iron hook, with an
+  ingot), which never wear out (Minecraft's unbreakable).
 - **The iron hook** (`IRON_HOOK`, a `flotsam/HookItem` of its own reach): an iron ingot, a stick and two kelp rope. Its
   line reaches 40 blocks (the driftwood hook's 24), it's thrown further, reeled in twice as fast, and catches what comes
   within two blocks of it (the driftwood hook's one and a quarter); 512 uses.
@@ -582,10 +599,10 @@ an eel's, and its texture is drawn by `tools/textures.py`). Not on Peaceful.
   hit drives it back a few seconds. Killed or gone, it leaves its bites behind, so the next visit finishes the plank
   sooner; the hammer mends a bitten plank (see "How the raft sails"). The core can't be bitten (John's call), so a raft
   that's only its core is circled a while and left. It passes under a raft, not through or against it.
-- **Reinforced planks** (John's call: upgraded planks the eel can't bite): a raft plank right-clicked with an iron
-  nugget is bolted over into a reinforced raft plank (`raft/RaftPlankBlock`), or one's crafted (a raft plank and an iron
-  nugget, taught once the player has a nugget) and lashed onto the water as a plank is. The eel can't bite one; broken,
-  it gives back its plank and the nugget. (Before 0.17, scrap bolted a plank over.)
+- **Carbon-infused planks** (`REINFORCED_RAFT_PLANK`; John's calls: upgraded planks the eel can't bite, and they come
+  later, from the infuser): a raft plank infused with carbon, the survivor's own take on the core's polymer. The eel
+  can't bite one; it's lashed onto the water as a plank is; broken, it gives back a raft plank and an iron nugget. (In
+  0.17 an iron nugget bolted a plank over, and before that scrap.)
 - **Fighting it** (John's call: it can be killed, and more come): a hit drives it back for three seconds
   (`Scarback.RECOIL`), not biting, then it comes on again; it has 16 health, five or six jabs of a copper spear. Killed,
   it drops five to eight raw eel (`RAW_EEL`), cooked on a campfire, in a furnace or a smoker into cooked eel (7 food, as
@@ -624,8 +641,8 @@ needs). Nine lighthouses stand on islands of their own, all dark.
 - **What a puzzle unlocks:** the vault, which holds the lamp lens for the next light, the keeper's chart (a book saying
   where the next light stands: the way, about how far, and near what coordinates), and a few supplies (in the first, the
   paddle wheel's plan; the second, the chart table's; the third, the diving mask's; the fourth, the fish trap's; the
-  sixth, the planter's; the seventh, the warding lantern's). A lens set in a lamp relights it (light 15), and everyone
-  is told "the Nth Light burns again (k of 9)". The ninth vault holds Maren's letter.
+  fifth, the infuser's; the sixth, the planter's; the seventh, the warding lantern's). A lens set in a lamp relights it
+  (light 15), and everyone is told "the Nth Light burns again (k of 9)". The ninth vault holds Maren's letter.
 - **The beams** (`client/LampRenderer`): a relit lamp sends a pillar of warm lamp light up into the sky, drawn as a
   beacon's is and widening with distance, so a lit light is seen from as far as the world is drawn.
 - **The voyage's advancements** (`story/StoryProgress`, `data/adrift/advancement/story/`): a tab of its own, "The Dark

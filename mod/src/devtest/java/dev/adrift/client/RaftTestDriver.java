@@ -994,9 +994,8 @@ public final class RaftTestDriver {
                     log("raft visit: raft blocks " + blocksBefore + " -> " + ship.grid().size() + " after " + since + " ticks; -1, 0, 2 is now "
                             + ship.blockAt(new BlockPos(-1, 0, 2)) + "; core blocks " + cores + "; player aboard " + ship.isAboard(player.position(), ship.position(), ship.getYRot()));
                     stand(player, ship, 0, 0);
-                    // Next: a plank lashed where the eaten one was, bolted over with scrap, which the next visit can't bite.
-                    command("give @s adrift:raft_plank 2");
-                    command("give @s minecraft:iron_nugget 2");
+                    // Next: a carbon-infused plank (the infuser's) lashed where the eaten one was, which can't be bitten.
+                    command("give @s adrift:reinforced_raft_plank 1");
                     command("give @s adrift:flotsam_net 1");
                     predPhase = 8;
                     phaseStart = tick;
@@ -1010,18 +1009,15 @@ public final class RaftTestDriver {
                     command("execute in adrift:hold run setblock " + table.getX() + " " + table.getY() + " " + table.getZ() + " air");
                 }
                 if (since == 6) stand(player, ship, 0, 1);
-                if (since == 10) holdItem(player, dev.adrift.registry.ModRegistry.RAFT_PLANK_ITEM.get());
+                if (since == 10) holdItem(player, dev.adrift.registry.ModRegistry.REINFORCED_RAFT_PLANK_ITEM.get());
                 if (since == 14) useAt(mc, player, ship, new Vec3(-1, 0, 2));
-                if (since == 24) holdItem(player, net.minecraft.world.item.Items.IRON_NUGGET);
-                if (since == 28) useAt(mc, player, ship, new Vec3(-1, 1.0, 2));
                 if (since == 34) {
                     // The table back, so the reinforced plank is the only edge plank with nothing on it.
                     BlockPos table = ship.origin().offset(0, 1, 2);
                     command("execute in adrift:hold run setblock " + table.getX() + " " + table.getY() + " " + table.getZ() + " minecraft:crafting_table");
                 }
                 if (since == 40) {
-                    log("a plank lashed where the eaten one was, then bolted over with an iron nugget: " + ship.blockAt(new BlockPos(-1, 0, 2))
-                            + ", nuggets left " + player.getInventory().countItem(net.minecraft.world.item.Items.IRON_NUGGET));
+                    log("a carbon-infused plank lashed where the eaten one was: " + ship.blockAt(new BlockPos(-1, 0, 2)));
                     blocksBefore = ship.grid().size();
                     command("adrifttest predator bites");
                     predPhase = 9;
@@ -1970,7 +1966,32 @@ public final class RaftTestDriver {
             command("adrifttest place 1 0 -2");
             command("adrifttest place -1 2 0");
         }
-        if (since == 1482) predPhase = 0;
+        // An infuser on the deck, loaded with raft planks and given charcoal, makes carbon-infused planks.
+        if (since == 1482 && free.size() == 2) {
+            stand(player, ship, standAt.getX(), standAt.getZ());
+            command("item replace entity @s hotbar.0 with adrift:infuser");
+            command("item replace entity @s hotbar.1 with adrift:raft_plank 2");
+            command("item replace entity @s hotbar.2 with minecraft:charcoal 2");
+            command("item replace entity @s hotbar.3 with air");
+            command("adrifttest infuser 8");
+            select(player, 0);
+        }
+        if (since == 1486 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)));
+        if (since == 1489 && free.size() == 2) select(player, 1);
+        if (since == 1491 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)).add(0, 0.6, 0));
+        if (since == 1494 && free.size() == 2) select(player, 2);
+        if (since == 1496 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)).add(0, 0.6, 0));
+        if (since == 1500 && free.size() == 2) log("an infuser loaded with two raft planks and given charcoal: " + ship.blockAt(free.get(0)));
+        if (since == 1524 && free.size() == 2) select(player, 3);
+        if (since == 1526 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)).add(0, 0.6, 0));
+        if (since == 1530 && free.size() == 2) {
+            log("what the infuser made, taken out: carbon-infused planks carried "
+                    + player.getInventory().countItem(dev.adrift.registry.ModRegistry.REINFORCED_RAFT_PLANK_ITEM.get()) + ", the infuser " + ship.blockAt(free.get(0)));
+            BlockPos at = ship.origin().offset(free.get(0));
+            command("execute in adrift:hold run setblock " + at.getX() + " " + at.getY() + " " + at.getZ() + " air");
+            command("clear @s");
+        }
+        if (since == 1534) predPhase = 0;
     }
 
     /** What the player has learned to make: the results of the recipes in their book. */

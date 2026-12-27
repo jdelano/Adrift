@@ -100,7 +100,7 @@ public final class RaftInput {
         }
         BlockState state = now.ship().blockAt(now.local());
         if (dev.adrift.raft.RaftInteraction.loaded(now.ship(), now.local()) && state.is(ModRegistry.RAFT_FRAME)
-                && player.getMainHandItem().is(ModRegistry.HAMMER.get())) {
+                && player.getMainHandItem().getItem() instanceof dev.adrift.raft.HammerItem) {
             // A floor plank with something on it stays until that's taken off.
             if (player.tickCount % 20 == 0) player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.adrift.plank_loaded"));
             if (player.tickCount % 4 == 0) player.swing(InteractionHand.MAIN_HAND);
@@ -136,7 +136,7 @@ public final class RaftInput {
 
     /** Whether a raft block is part of the raft's frame, which only a hammer takes apart, and the player has none in hand. */
     public static boolean needsHammer(net.minecraft.world.entity.player.Player player, BlockState state) {
-        return state.is(ModRegistry.RAFT_FRAME) && !player.getMainHandItem().is(ModRegistry.HAMMER.get()) && !player.isCreative();
+        return state.is(ModRegistry.RAFT_FRAME) && !(player.getMainHandItem().getItem() instanceof dev.adrift.raft.HammerItem) && !player.isCreative();
     }
 
     /** The raft block the player is breaking, if any (for its cracks: RaftRenderer). */

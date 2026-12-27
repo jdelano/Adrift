@@ -22,11 +22,11 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   2×2 from the inventory and refuses a chest until a crafting table is near (then makes it), the predator comes for a
   swimmer only after a while, stops when they climb out, eats one who stays in, is driven back by a spear stab and,
   killed, drops raw eel, and bites an edge plank (leaving its marks, the fourth bite breaking it off) but never the
-  core, a bitten plank is mended by the hammer only with a driftwood a bite, a plank bolted over with an iron nugget
-  can't be bitten while an edge plank with something on it can, and bitten through it drops what stood on it, a flotsam
-  net catches a piece floated beside it, a block aimed where the player stands is refused, a still filled with seawater
-  and fed a driftwood boils it fresh (the client seeing its progress partway), a two-block hammock at night puts the
-  player to sleep lying along it, steady as the raft drifts, and the night passes with them waking healed on the raft, a
+  core, a bitten plank is mended by the hammer only with a driftwood a bite, a carbon-infused plank lashed on can't be
+  bitten while an edge plank with something on it can, and bitten through it drops what stood on it, a flotsam net
+  catches a piece floated beside it, a block aimed where the player stands is refused, a still filled with seawater and
+  fed a driftwood boils it fresh (the client seeing its progress partway), a two-block hammock at night puts the player
+  to sleep lying along it, steady as the raft drifts, and the night passes with them waking healed on the raft, a
   lighthouse built up the current from the raft gives its logbook and lens from the keeper's chest, its lamp relights
   with the lens, its braziers lit out of order go out and lit in order open the keeper's vault (the next lens and the
   chart), a raft plank on the deck won't break by hand but does with the hammer and oak planks do by hand, the recipes
@@ -48,15 +48,15 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   chest holds the tablets, the eel doesn't count a diver inside it as in deep water, the diving mask makes a breath last
   three times as long, a fish trap lashed onto the water beside the raft catches fish, and a paddle wheel fed a
   driftwood gives the helm a throttle and burns only while the raft is driven forward, wheat planted in a planter and
-  watered once grows to be harvested, a lit warding lantern keeps the eel off the raft and off a swimmer beside it, and
-  blocks put over the water beside the raft are refused while one on the deck isn't, none of Adrift's models fails to
-  bake, and the server logs no "moved wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest flotsam
-  off`) so no stray piece takes its clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default world
-  type, which is Adrift's ocean world (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its plants and
-  the grave test runs): run it after changing the world, how the raft launches, or how players board. It also drifts the
-  raft into an island (`/adrifttest island`, sped up by `/adrifttest current`) and checks it flows round without
-  stopping (a barrel set afloat before it goes round or washes away, and it has its crate and food), and screenshots a
-  real island.
+  watered once grows to be harvested, a lit warding lantern keeps the eel off the raft and off a swimmer beside it,
+  blocks put over the water beside the raft are refused while one on the deck isn't, and an infuser loaded with raft
+  planks and given charcoal makes carbon-infused planks, none of Adrift's models fails to bake, and the server logs no
+  "moved wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest flotsam off`) so no stray piece takes
+  its clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default world type, which is Adrift's ocean
+  world (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its plants and the grave test runs): run it
+  after changing the world, how the raft launches, or how players board. It also drifts the raft into an island
+  (`/adrifttest island`, sped up by `/adrifttest current`) and checks it flows round without stopping (a barrel set
+  afloat before it goes round or washes away, and it has its crate and food), and screenshots a real island.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.

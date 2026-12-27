@@ -163,7 +163,7 @@ public final class RaftInteraction {
         BlockState state = hold.getBlockState(at);
         if (state.isAir() || state.getDestroySpeed(hold, at) < 0) return;
         // The raft's frame comes apart only with a hammer (John's call).
-        if (state.is(dev.adrift.registry.ModRegistry.RAFT_FRAME) && !player.getMainHandItem().is(dev.adrift.registry.ModRegistry.HAMMER.get())
+        if (state.is(dev.adrift.registry.ModRegistry.RAFT_FRAME) && !(player.getMainHandItem().getItem() instanceof HammerItem)
                 && !player.isCreative()) return;
         // A plank of the floor with something on it stays until that's taken off (nothing's left standing over the sea).
         if (loaded(ship, local)) {

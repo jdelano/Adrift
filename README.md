@@ -47,17 +47,17 @@ dark light stands. Relight all nine and the road home shines (the ending is a pl
 
 ## The raft
 
-You start on the raft with nothing but a book: read it to find out how you got there. Everyone starts on the raft's 3×3
-core, which nothing can break. Put Raft Planks on the water beside it to grow it, build anything on it, and put down a
-Helm facing the way to go: right-click the Helm to steer (forward and back for speed, left and right to turn, sneak to
-let go). The helm needs a Sail on the raft (four sailcloth on a three-stick mast, with two scrap for the rigging;
-sailcloth is four plastic and two kelp rope; kelp rope is three dried kelp): with none the raft only drifts. A sail is a
-sheet two blocks wide and three tall: right-click it to set it full or half, or to furl it. Set, it lets you steer, and
-the raft sails the way it's headed at the current's speed; for more speed you need an engine, a Paddle Wheel (its plan
-is in the First Light's vault) fed driftwood, which gives the helm a throttle (faster with two, faster again with
-three). The raft's real blocks are kept in a dimension of their own, the hold, where they never move, so furnaces, pipes
-and machines keep working while it sails. The raft's planks come apart only with a Hammer (three scrap on a handle of
-two driftwood): everything else on it breaks by hand as usual.
+You start on the raft with nothing but a book, your own journal: read it to find out how you got there. Everyone starts
+on the raft's 3×3 core, the Polymer Deck, panels of a carbon polymer nothing can break. Put Raft Planks on the water
+beside it to grow it, build anything on it, and put down a Helm facing the way to go: right-click the Helm to steer
+(forward and back for speed, left and right to turn, sneak to let go). The helm needs a Sail on the raft (four sailcloth
+on a three-stick mast, with two scrap for the rigging; sailcloth is four plastic and two kelp rope; kelp rope is three
+dried kelp): with none the raft only drifts. A sail is a sheet two blocks wide and three tall: right-click it to set it
+full or half, or to furl it. Set, it lets you steer, and the raft sails the way it's headed at the current's speed; for
+more speed you need an engine, a Paddle Wheel (its plan is in the First Light's vault) fed driftwood, which gives the
+helm a throttle (faster with two, faster again with three). The raft's real blocks are kept in a dimension of their own,
+the hold, where they never move, so furnaces, pipes and machines keep working while it sails. The raft's planks come
+apart only with a Hammer (three scrap on a handle of two driftwood): everything else on it breaks by hand as usual.
 
 Left alone, the raft drifts with the current. Right-click an Anchor on it to drop it, and the raft stays where it is
 until you raise it again: go ashore and it'll be waiting.
@@ -97,9 +97,9 @@ and the fourth breaks it off. Drive it off in time and right-click the bitten pl
 driftwood for each bite. Hit it, best with a spear (two driftwood and a scrap make a copper spear), and it backs off a
 few seconds; keep at it (five or six jabs) and it dies, leaving a good deal of raw eel to cook on a campfire. Another
 comes in time. It bites any plank at the edge, whatever stands on it, and what stood there falls when the plank goes.
-Right-click a raft plank with an iron nugget to bolt it over (or craft a Reinforced Raft Plank and lash it on): it can't
-bite a reinforced plank. And you can't build out over the water past your planks: anything on the raft needs planks
-under it. It doesn't come on Peaceful.
+Later, an Infuser (its plan is in the Fifth Light's vault) turns raft planks and coal or charcoal into Carbon-Infused
+Planks it can't bite, and iron into carbon alloy for a hammer and a hook that never wear out. And you can't build out
+over the water past your planks: anything on the raft needs planks under it. It doesn't come on Peaceful.
 
 ## Staying alive
 

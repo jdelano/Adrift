@@ -239,6 +239,21 @@ public final class ModRegistry {
     public static final DeferredItem<dev.adrift.raft.HammerItem> HAMMER = ITEMS.registerItem("hammer", dev.adrift.raft.HammerItem::new,
             () -> new Item.Properties().tool(HAMMER_MATERIAL, MINEABLE_WITH_HAMMER, 3.0F, -3.0F, 0));
     public static final DeferredItem<HookItem> HOOK_ITEM = ITEMS.registerItem("hook", HookItem::new, () -> new Item.Properties().durability(128));
+    /** The infuser, learned from its plan in the Fifth Light's vault (see {@link dev.adrift.survival.InfuserBlock}). */
+    public static final DeferredBlock<dev.adrift.survival.InfuserBlock> INFUSER = BLOCKS.registerBlock("infuser", dev.adrift.survival.InfuserBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F).sound(SoundType.COPPER).noOcclusion()
+                    .lightLevel(state -> state.getValue(dev.adrift.survival.InfuserBlock.LIT) ? 9 : 0));
+    public static final DeferredItem<BlockItem> INFUSER_ITEM = ITEMS.registerSimpleBlockItem(INFUSER);
+    public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<dev.adrift.survival.InfuserBlockEntity>> INFUSER_ENTITY =
+            BLOCK_ENTITY_TYPES.register("infuser", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(dev.adrift.survival.InfuserBlockEntity::new, INFUSER.get()));
+    public static final DeferredItem<dev.adrift.story.PlanItem> PLAN_INFUSER = ITEMS.registerItem("plan_infuser",
+            properties -> new dev.adrift.story.PlanItem(properties.stacksTo(1), "block.adrift.infuser", "adrift:infuser"));
+    /** Carbon alloy, from the infuser: tools of it never wear out (John's call). */
+    public static final DeferredItem<Item> CARBON_ALLOY_INGOT = ITEMS.registerSimpleItem("carbon_alloy_ingot");
+    public static final DeferredItem<dev.adrift.raft.HammerItem> CARBON_HAMMER = ITEMS.registerItem("carbon_hammer", dev.adrift.raft.HammerItem::new,
+            () -> new Item.Properties().tool(HAMMER_MATERIAL, MINEABLE_WITH_HAMMER, 3.0F, -3.0F, 0).component(DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE));
+    public static final DeferredItem<HookItem> CARBON_HOOK = ITEMS.registerItem("carbon_hook", properties -> new HookItem(properties, 40, 0.8, 2.0, 1.2),
+            () -> new Item.Properties().stacksTo(1).component(DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE));
     /** The iron hook, learned from its plan (found in wrecks): a longer line, reeled in twice as fast, catching wider. */
     public static final DeferredItem<HookItem> IRON_HOOK = ITEMS.registerItem("iron_hook", properties -> new HookItem(properties, 40, 0.8, 2.0, 1.2),
             () -> new Item.Properties().durability(512));

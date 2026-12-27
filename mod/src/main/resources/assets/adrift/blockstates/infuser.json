@@ -1,0 +1,1 @@
+{"variants": {"lit=false": {"model": "adrift:block/infuser"}, "lit=true": {"model": "adrift:block/infuser_lit"}}}

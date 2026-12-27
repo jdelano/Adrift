@@ -1,41 +1,38 @@
-# The book every player starts with (story/StoryBook gives it on their first join).
-# A draft of DESIGN's recommended premise, the Dark Lighthouses: John's to rewrite.
+# The book every player starts with (story/StoryBook gives it on their first join): the survivor's own journal (John's
+# call: the only one who got off the coast when it sank, on a raft of the lab's carbon polymer; the book is their own
+# account of that day, to bring the player up to speed). A draft: John's to rewrite.
 # Lines starting with # are notes. "title:" and "author:" name the book; "---" starts a page.
 # A page holds about 220 characters. {first_light} becomes where the First Light stands from the world's spawn
 # ("about 700 blocks to the north-east, near 1234, -567"), worked out for each world.
-title: The Last Light
-author: Maren, the Ninth Keeper
+title: What I Remember
+author: my own hand
 ---
-If you're reading this, you're on the raft, and you're safe for now. The middle of it is the strongest thing I ever built. Nothing can break it.
+I'm writing down everything I remember about that day, while I still can, and while my hands still stop shaking long enough to write.
 
-Keep this book dry. It's all I could give you.
+Keep this book dry. It's all I have left of before.
 ---
-For a hundred years, nine lighthouses watched over these waters. Their beams crossed above the sea and made a road of light that any ship could follow, from the far islands all the way home.
+I worked at the coastal institute, on the deep-earth instruments. For a year they'd shown the plates under the coast moving faster than anything on record. Every report we sent came back marked "noted".
 ---
-Then, one by one, the lights went dark. The other keepers stopped answering. Fog came in, the sea rose, and the islands began to slip beneath the waves.
+Then the ground dropped. Not a quake: a fall. The whole coast went down at once, like a lift with its cable cut, and the sea came in over the hills behind the city.
+---
+I was in the materials lab when the walls went. All I could carry was the prototype: nine panels of the carbon polymer we'd been growing. Light as cork, and nothing in the lab could even scratch it.
+---
+I lashed the panels together on the roof while the water came up the stairs, and when it reached the roof I let it lift me off.
 
-Mine was the last light still burning.
+That's the square under my feet now. The city is somewhere under it.
 ---
-Last night the water reached the lamp room. There was only time to put you on the raft and cut the rope.
-
-The current here always runs the same way. It will carry you, but it won't take you anywhere.
+I haven't seen anyone since. No boats, no lights, no smoke. I think I may be the only one who got off the coast.
 ---
-So take what the sea gives you. Driftwood, plastic, scraps of metal and kelp float by all the time. Grab what you can reach, and make a hook for what you can't. Lash on planks. Make the raft bigger.
+The sea gives back some of what it took. Driftwood, plastic, scrap, kelp: grab what you can reach and make a hook for the rest. Lash on more planks. They aren't the polymer, but they float.
 ---
-Never drink the sea: boil it first. Eat what you find, rest when you can, and bind your cuts with kelp.
+Don't drink the sea: boil it. Eat what you find, rest when you can, bind cuts with kelp.
 
-And don't swim far from the raft. Something lives down there, and it is always hungry.
+And stay out of the water. Something long and pale has circled the raft since the first night.
 ---
-In time you'll learn to steer. Then leave the current behind and look for land.
-
-Every keeper left a logbook in their lighthouse, and each log tells where the next light stands.
+Before the fall, the institute built nine beacon stations on the old islands out to sea, where the rock is oldest and stands highest: lights to lead ships out to safe water if the coast ever went.
 ---
-The nearest is the First Light. It stands {first_light} of where the raft began.
-
-Tomas keeps it. Find his log, and his lens, and start there.
+They're dark now, as far as I can see. But if anyone else got out, that's where they'd go, and the stations had stores, tools, plans. The nearest stands {first_light} of where I started.
 ---
-Light them again. When all nine burn, their beams will meet, and the road home will shine across the water.
+I'll learn to steer this thing, find the First Light, and light it again. Then the next.
 
-I'll be watching for it.
-
-- M.
+If someone finds this and I don't make it: do the same. Somebody has to keep the way lit.

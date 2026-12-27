@@ -47,16 +47,7 @@ public class RaftPlankBlock extends Block {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         int damage = state.getValue(DAMAGE);
-        // An iron nugget bolts it over into a reinforced raft plank the eel can't bite (John's call: upgraded planks).
-        if (stack.is(net.minecraft.world.item.Items.IRON_NUGGET)) {
-            if (!level.isClientSide()) {
-                level.setBlock(pos, ModRegistry.REINFORCED_RAFT_PLANK.get().defaultBlockState(), Block.UPDATE_ALL);
-                level.playSound(null, pos, net.minecraft.sounds.SoundEvents.CHAIN_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.8F);
-                stack.consume(1, player);
-            }
-            return InteractionResult.SUCCESS;
-        }
-        if (!stack.is(ModRegistry.HAMMER.get()) || damage == 0) return InteractionResult.TRY_WITH_EMPTY_HAND;
+        if (!(stack.getItem() instanceof HammerItem) || damage == 0) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (!player.hasInfiniteMaterials()) {
             if (player.getInventory().countItem(ModRegistry.DRIFTWOOD.get()) < damage) {

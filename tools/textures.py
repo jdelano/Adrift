@@ -677,6 +677,47 @@ def hammer():
 
 save(from_rows(hammer(), {**WOOD, "M": 0x8a8f94, "h": 0xc4c9cc, "r": 0x9a5a32}), "item/hammer.png")
 
+# ---------------------------------------------------------------- carbon alloy: the infuser's, black with a blue sheen
+
+CARBON = {"k": 0x111316, "M": 0x2a2f36, "h": 0x5a7a9a, "r": 0x3a4a5a}
+save(from_rows([
+    "................",
+    "................",
+    "................",
+    "................",
+    "....kkkkkkkk....",
+    "...kMhhhhhhMk...",
+    "..kMhMMMMMMMMk..",
+    ".kMMMMMrMMMMMMk.",
+    ".kMMMMMMMMMrMMk.",
+    ".kkMMMMMMMMMMkk.",
+    "..kkkkkkkkkkkk..",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+], CARBON), "item/carbon_alloy_ingot.png")
+save(from_rows(hammer(), {**WOOD, "M": 0x2a2f36, "h": 0x5a7a9a, "r": 0x3a4a5a}), "item/carbon_hammer.png")
+save(from_rows([
+    "................",
+    "...........mm...",
+    "..........mMMm.m",
+    "...........mMmmM",
+    "......mm...mMMMm",
+    ".....mMMm.mMMMm.",
+    "......mMMmMMMm..",
+    ".......mmGgMm...",
+    "........gGgm....",
+    ".......kLgGk....",
+    "......kLlDk.....",
+    ".....kLlDk......",
+    "....kLlDk.......",
+    "...kLlDk........",
+    "..kLlDk.........",
+    "...kk...........",
+], {**WOOD, "m": 0x111316, "M": 0x5a7a9a, "G": 0xc8ad7a, "g": 0x8e7448}), "item/carbon_hook.png")
+
 # ---------------------------------------------------------------- a lamp lens: a round glass lens in a brass ring
 
 save(from_rows([
