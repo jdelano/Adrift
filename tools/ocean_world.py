@@ -8,7 +8,8 @@ not the JSON, then run it: python3 tools/ocean_world.py
     data/minecraft/worldgen/world_preset/normal.json    Minecraft's default world type, replaced by the ocean world, so
                                                         new worlds and servers get it; "Ocean" on the world type button
     data/adrift/worldgen/structure*/                    the islands' spread, and the story's nine lighthouses (each where
-                                                        world/Lighthouses puts it: every chunk is looked at)
+                                                        world/Lighthouses puts it: every chunk is looked at) and drowned
+                                                        tower (story/DrownedTower)
     data/adrift/worldgen/placed_feature/island_*.json,  what grows on the islands
     data/adrift/neoforge/biome_modifier/island_plants.json
     data/adrift/neoforge/biome_modifier/no_drowned.json no drowned in the ocean world: the sea's danger is Adrift's own
@@ -105,6 +106,14 @@ w('adrift/worldgen/structure/island.json', {"type": "adrift:island", "biomes": "
 w('adrift/worldgen/structure_set/islands.json', {"placement": {"type": "minecraft:random_spread", "salt": 731942,
                                                                "separation": 8, "spacing": 20},
                                                  "structures": [{"structure": "adrift:island", "weight": 1}]})
+
+# The drowned tower west of the Fifth Light (world/DrownedTowerStructure, story/DrownedTower): every chunk is looked at,
+# as the lights' are, and the one it stands in builds it.
+w('adrift/worldgen/structure/drowned_tower.json', {"type": "adrift:drowned_tower", "biomes": "#adrift:ocean_world", "spawn_overrides": {},
+                                                    "step": "surface_structures", "terrain_adaptation": "none"})
+w('adrift/worldgen/structure_set/drowned_tower.json', {"placement": {"type": "minecraft:random_spread", "salt": 5309114,
+                                                                    "separation": 0, "spacing": 1},
+                                                      "structures": [{"structure": "adrift:drowned_tower", "weight": 1}]})
 
 # What grows on them. Each has a placed feature of Adrift's own: Minecraft wants every feature several biomes share in
 # the same order in each, and vanilla's grass, flower and sugar cane patches are already in other biomes' lists. Off the

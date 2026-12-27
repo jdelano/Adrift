@@ -139,5 +139,8 @@
   "item.adrift.plan_chart_table": "Plan: Chart Table",
   "message.adrift.chart_next": "%s of the nine lights burn. %s is dark: it stands %s.",
   "message.adrift.chart_all_lit": "All nine lights burn. The road home is lit.",
-  "message.adrift.chart_lost": "The chart's no use without knowing where the raft is."
+  "message.adrift.chart_lost": "The chart's no use without knowing where the raft is.",
+  "item.adrift.diving_mask": "Diving Mask",
+  "item.adrift.plan_diving_mask": "Plan: Diving Mask",
+  "item.adrift.diving_mask.how": "Worn under water, a breath lasts three times as long"
 }

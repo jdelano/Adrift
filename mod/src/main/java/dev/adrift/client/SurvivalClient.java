@@ -42,6 +42,14 @@ public final class SurvivalClient {
      * sleeper along their body's turn, wherever their sleeping place is; so each client keeps a hammock sleeper on its
      * sling's middle, following the raft, turned the hammock's way, the raft's turn included (see survival/Hammock).
      */
+    /** What the diving mask does, in its tooltip. */
+    @SubscribeEvent
+    public static void onTooltip(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) {
+        if (event.getItemStack().is(ModRegistry.DIVING_MASK.get())) {
+            event.getToolTip().add(net.minecraft.network.chat.Component.translatable("item.adrift.diving_mask.how").withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+    }
+
     @SubscribeEvent
     public static void onClientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();

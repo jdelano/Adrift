@@ -89,6 +89,8 @@ public final class RaftTestDriver {
         }
         var wreckAt = java.util.regex.Pattern.compile("^wreck at (-?\\d+), (-?\\d+), (-?\\d+)").matcher(event.getMessage().getString());
         if (wreckAt.find()) wreck = new BlockPos(Integer.parseInt(wreckAt.group(1)), Integer.parseInt(wreckAt.group(2)), Integer.parseInt(wreckAt.group(3)));
+        var pocketAt = java.util.regex.Pattern.compile("a pocket at (-?\\d+) (-?\\d+) (-?\\d+)").matcher(event.getMessage().getString());
+        if (pocketAt.find()) pocket = new BlockPos(Integer.parseInt(pocketAt.group(1)), Integer.parseInt(pocketAt.group(2)), Integer.parseInt(pocketAt.group(3)));
         var located = java.util.regex.Pattern.compile("adrift:lighthouse is at \\[(-?\\d+), ~, (-?\\d+)\\]").matcher(event.getMessage().getString());
         if (located.find()) lighthouseFound = new int[] {Integer.parseInt(located.group(1)), Integer.parseInt(located.group(2))};
         if (event.getMessage().getString().contains("burns again") || event.getMessage().getString().contains("lock clicks open")
@@ -96,7 +98,8 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().contains("story: ")
                 || event.getMessage().getString().startsWith("1. the First Light")
                 || event.getMessage().getString().contains("lights burn") || event.getMessage().getString().startsWith("wreck at ")
-                || event.getMessage().getString().startsWith("no wreck")) {
+                || event.getMessage().getString().startsWith("no wreck") || event.getMessage().getString().startsWith("drowned tower at ")
+                || event.getMessage().getString().startsWith("the drowned tower's")) {
             log("chat: " + event.getMessage().getString());
         }
         if (event.getMessage().getString().contains("was eaten by")) {
@@ -1768,6 +1771,50 @@ public final class RaftTestDriver {
                 command("execute in adrift:hold run setblock " + at.getX() + " " + at.getY() + " " + at.getZ() + " air");
             }
             command("clear @s");
+        }
+        // The drowned tower, built beside the raft's course: its pockets stay dry (water can't rise into them), its hall's
+        // chest holds the tablets; a diver in it wearing the diving mask loses breath a third as fast, and the eel stays out.
+        if (since == 1166) {
+            Vec3 away = drift.subtract(ship.position()).multiply(1, 0, 1);
+            away = away.lengthSqr() > 1.0E-4 ? away.normalize() : new Vec3(1, 0, 0);
+            BlockPos at = BlockPos.containing(ship.position().add(new Vec3(away.z, 0, -away.x).scale(45)));
+            command("adrifttest tower " + at.getX() + " " + at.getZ());
+        }
+        if (since == 1240) command("adrifttest tower check");
+        if (since == 1246 && pocket != null) {
+            command("item replace entity @s armor.head with adrift:diving_mask");
+            command("effect give @s minecraft:night_vision 60 0 true");
+            // Into the water under the pocket, a floor down.
+            command("tp @s " + (pocket.getX() + 0.5) + " " + (pocket.getY() - 5) + " " + (pocket.getZ() + 0.5) + " 0 0");
+        }
+        if (since == 1252 && pocket != null) {
+            airBefore = player.getAirSupply();
+            command("adrifttest tower check");
+        }
+        if (since == 1312 && pocket != null) {
+            log(String.format("in the drowned tower's water for 60 ticks wearing the diving mask: air %d -> %d", airBefore, player.getAirSupply()));
+            // The faceplate's overlay is drawn with the HUD, so it stays; the chat goes.
+            mc.gui.getChat().clearMessages(false);
+        }
+        if (since == 1314 && pocket != null) shot("26a_through_the_diving_mask");
+        if (since == 1316 && pocket != null) {
+            command("tp @s " + (pocket.getX() + 0.5) + " " + (pocket.getY() - 2.2) + " " + (pocket.getZ() + 0.5) + " 180 -10");
+        }
+        if (since == 1322 && pocket != null) {
+            log("up into the pocket: head in water " + player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER) + ", air " + player.getAirSupply());
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        }
+        if (since == 1326 && pocket != null) shot("26b_in_a_pocket_of_the_drowned_tower");
+        if (since == 1328) {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            command("item replace entity @s armor.head with air");
+            mc.options.hideGui = false;
+            tp(ship.localToWorld(new Vec3(0, 1, 0)));
+            command("effect clear @s minecraft:night_vision");
+        }
+        if (since == 1334) {
+            stand(player, ship, 0, 0);
             predPhase = 0;
         }
     }
@@ -1788,7 +1835,8 @@ public final class RaftTestDriver {
     private static int planks, meatBefore, sailsBefore;
     private static final java.util.List<BlockPos> free = new java.util.ArrayList<>();
     private static BlockPos standAt = BlockPos.ZERO;
-    private static BlockPos wreck, wreckIsland = BlockPos.ZERO;
+    private static BlockPos wreck, wreckIsland = BlockPos.ZERO, pocket;
+    private static int airBefore;
     private static Vec3 drift = Vec3.ZERO;
     private static Vec3 sleepLast;
     private static double sleepJump;

@@ -168,6 +168,8 @@ public final class Lights {
         if (n == 0) items.add(new ItemStack(ModRegistry.PLAN_SQUARE_SAIL.get()));
         // The second, a chart table: the way to the next dark light from wherever the raft is.
         if (n == 1) items.add(new ItemStack(ModRegistry.PLAN_CHART_TABLE.get()));
+        // The third, a diving mask: for the drowned tower west of the Fifth.
+        if (n == 2) items.add(new ItemStack(ModRegistry.PLAN_DIVING_MASK.get()));
         items.add(new ItemStack(Items.BREAD, 3));
         items.add(new ItemStack(Items.IRON_INGOT, 2 + n % 3));
         return items;

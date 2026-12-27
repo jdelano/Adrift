@@ -479,6 +479,71 @@ save(from_rows([
     "wwwwwwwwwwwwwwww",
 ], {"w": 0x6b4f2e, "P": 0xe6dcc0, "c": 0x8a7a55, "G": 0x7a9a4a, "b": 0x3d5a8a, "r": 0xa03a2a, "R": 0xd8a03a}), "block/chart_table_top.png")
 
+# ---------------------------------------------------------------- the diving mask: a copper hood with a round glass faceplate
+
+save(from_rows([
+    "................",
+    ".....kkkkkk.....",
+    "...kkCCCCCCkk...",
+    "..kCCcccccCCCk..",
+    "..kCcGGGGGGcCk..",
+    ".kCcGgGGGGGGcCk.",
+    ".kCcGGgGGGGGcCk.",
+    ".kCcGGGGGGGGcCk.",
+    ".kCcGGGGGGGGcCk.",
+    ".kCcGGGGGGGGcCk.",
+    "..kCcGGGGGGcCk..",
+    "..kCCcccccCCCk..",
+    "...kCCrCCrCCk...",
+    "....kkkkkkkk....",
+    "......RRRR......",
+    ".....R....R.....",
+], {"k": 0x5a3418, "C": 0xc87b4a, "c": 0x8f4f2c, "G": 0x9cc8d8, "g": 0xe8f4f8, "r": 0xe0b070, "R": 0x56703a}), "item/diving_mask.png")
+
+
+def diving_mask_worn():
+    """The mask as worn (the armour layer's head, 64 by 32): copper all round, the faceplate's glass in front."""
+    image = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
+    copper, dark, glass, shine, rivet = rgb(0xc87b4a), rgb(0x8f4f2c), rgb(0x9cc8d8, 200), rgb(0xe8f4f8, 220), rgb(0xe0b070)
+    # The head's faces: top (8,0), bottom (16,0), right (0,8), front (8,8), left (16,8), back (24,8), each 8 by 8.
+    for ox, oy in ((8, 0), (16, 0), (0, 8), (8, 8), (16, 8), (24, 8)):
+        for x in range(8):
+            for y in range(8):
+                image.putpixel((ox + x, oy + y), dark if x in (0, 7) or y in (0, 7) else copper)
+    for x in range(2, 6):
+        for y in range(2, 6):
+            image.putpixel((8 + x, 8 + y), shine if (x, y) == (2, 2) else glass)
+    for x, y in ((1, 1), (6, 1), (1, 6), (6, 6)):
+        image.putpixel((8 + x, 8 + y), rivet)
+    return image
+
+
+def diving_mask_overlay():
+    """What the wearer sees: the faceplate's round rim, copper, with its rivets; clear glass inside."""
+    size = 256
+    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    for x in range(size):
+        for y in range(size):
+            dx, dy = (x - size / 2) / (size * 0.48), (y - size / 2) / (size * 0.44)
+            d = (dx * dx + dy * dy) ** 0.5
+            if d > 1.0:
+                image.putpixel((x, y), rgb(0x5a3418, 255) if d > 1.08 else rgb(0xc87b4a, 255))
+            elif d > 0.9:
+                image.putpixel((x, y), rgb(0x9cc8d8, int((d - 0.9) * 600)))
+    import math
+    for i in range(12):
+        a = i * math.pi / 6
+        cx, cy = size / 2 + math.cos(a) * size * 0.5, size / 2 + math.sin(a) * size * 0.46
+        for x in range(int(cx) - 3, int(cx) + 4):
+            for y in range(int(cy) - 3, int(cy) + 4):
+                if 0 <= x < size and 0 <= y < size and (x - cx) ** 2 + (y - cy) ** 2 <= 9:
+                    image.putpixel((x, y), rgb(0xe0b070))
+    return image
+
+
+save(diving_mask_worn(), "entity/equipment/humanoid/diving_mask.png")
+save(diving_mask_overlay(), "misc/diving_mask.png")
+
 # ---------------------------------------------------------------- a message in a bottle: a corked bottle, a rolled letter inside
 
 save(from_rows([

@@ -78,6 +78,10 @@ public final class ModRegistry {
             () -> (StructurePieceType.ContextlessType) IslandPiece::new);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> LIGHTHOUSE_PIECE = STRUCTURE_PIECES.register("lighthouse",
             () -> (StructurePieceType.ContextlessType) dev.adrift.world.LighthousePiece::new);
+    public static final DeferredHolder<StructureType<?>, StructureType<dev.adrift.world.DrownedTowerStructure>> DROWNED_TOWER = STRUCTURE_TYPES.register("drowned_tower",
+            () -> () -> dev.adrift.world.DrownedTowerStructure.CODEC);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> DROWNED_TOWER_PIECE = STRUCTURE_PIECES.register("drowned_tower",
+            () -> (StructurePieceType.ContextlessType) dev.adrift.world.DrownedTowerPiece::new);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> WRECK_PIECE = STRUCTURE_PIECES.register("wreck",
             () -> (StructurePieceType.ContextlessType) dev.adrift.world.WreckPiece::new);
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Adrift.MODID);
@@ -238,6 +242,14 @@ public final class ModRegistry {
     /** The iron hook, learned from its plan (found in wrecks): a longer line, reeled in twice as fast, catching wider. */
     public static final DeferredItem<HookItem> IRON_HOOK = ITEMS.registerItem("iron_hook", properties -> new HookItem(properties, 40, 0.8, 2.0, 1.2),
             () -> new Item.Properties().durability(512));
+    /** The diving mask, learned from its plan in the Third Light's vault: worn, a breath lasts three times as long. */
+    public static final DeferredItem<Item> DIVING_MASK = ITEMS.registerSimpleItem("diving_mask", () -> new Item.Properties().stacksTo(1).durability(300)
+            .component(DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD)
+                    .setEquipSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON)
+                    .setAsset(net.minecraft.resources.ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, Adrift.id("diving_mask")))
+                    .setCameraOverlay(Adrift.id("misc/diving_mask")).build()));
+    public static final DeferredItem<dev.adrift.story.PlanItem> PLAN_DIVING_MASK = ITEMS.registerItem("plan_diving_mask",
+            properties -> new dev.adrift.story.PlanItem(properties.stacksTo(1), "item.adrift.diving_mask", "adrift:diving_mask"));
     public static final DeferredItem<dev.adrift.story.PlanItem> PLAN_IRON_HOOK = ITEMS.registerItem("plan_iron_hook",
             properties -> new dev.adrift.story.PlanItem(properties.stacksTo(1), "item.adrift.iron_hook", "adrift:iron_hook"));
     /** The chart table: where the next dark light is from the raft (see {@link dev.adrift.story.ChartTableBlock}). */

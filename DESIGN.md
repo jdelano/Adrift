@@ -227,7 +227,10 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
 
 ## Exploring
 
-- **Diving:** holding your breath, then a snorkel, then air bottles, then a diving helmet with an air hose from the raft.
+- **Diving:** holding your breath, then a snorkel, then air bottles, then a diving helmet with an air hose from the
+  raft. Built so far: the **diving mask** (`DIVING_MASK`, from its plan in the Third Light's vault: five copper ingots,
+  a glass pane and two kelp rope), worn on the head: under water a breath lasts three times as long (`survival/Diving`),
+  and the wearer sees through its round copper faceplate (a camera overlay, as a carved pumpkin's).
 - **Islands:** land, gather what the sea doesn't have, and find each island's landmark (a lighthouse, a ruin, a camp).
 - **Wrecks** (`world/WreckPiece`, built): loot, story notes, salvaged plans. One island in three has a boat the fog put
   on its rocks: the seafloor is far too deep to dive to (around y -20), so she lies on a shelf of rock jutting from the
@@ -587,8 +590,8 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   before the tower door to be set up or down as the keeper left them.
 - **What a puzzle unlocks:** the vault, which holds the lamp lens for the next light, the keeper's chart (a book saying
   where the next light stands: the way, about how far, and near what coordinates), and a few supplies (in the first, the
-  square sail's plan). A lens set in a lamp relights it (light 15), and everyone is told "the Nth Light burns again (k
-  of 9)". The ninth vault holds Maren's letter.
+  square sail's plan; the second, the chart table's; the third, the diving mask's). A lens set in a lamp relights it
+  (light 15), and everyone is told "the Nth Light burns again (k of 9)". The ninth vault holds Maren's letter.
 - **The beams** (`client/LampRenderer`): a relit lamp sends a pillar of warm lamp light up into the sky, drawn as a
   beacon's is and widening with distance, so a lit light is seen from as far as the world is drawn.
 - **The voyage's advancements** (`story/StoryProgress`, `data/adrift/advancement/story/`): a tab of its own, "The Dark
@@ -598,6 +601,19 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   rewrite): one piece of flotsam in fifty is a message in a bottle. Opened, it gives a letter from someone else the
   rising sea caught (a ship's cook, a keeper, Maren's child) and the bottle; on the letter's back, in another hand, is
   where the next dark light stands from there, so a crew that's lost its chart still finds the way.
+- **The drowned tower** (`story/DrownedTower`, `world/DrownedTowerPiece`; the Fifth Light's log: "a drowned tower out to
+  the west, its top just under the surface. On calm nights you can see a glow down there"; the Second's: "bells under
+  the water"): the Bell Tower of the kingdom the sea took, 120 blocks west of the Fifth Light (from the seed, as the
+  lights are). Round, of old stone, from the seafloor up to three blocks under the surface, its broken top ringed with
+  sea lanterns. A floor every nine blocks, and under each a pocket of air three blocks deep: a diver goes down floor by
+  floor, through a walled tube in each floor (its walls keep its water out of the pocket below; water can't rise, so a
+  pocket open only beneath stays dry) and up into the pocket to breathe. Some rooms hold a barrel of cargo. The hall at
+  the bottom has three bells hanging in its pocket, a sealed door, and a chest with the kingdom's tablets
+  (`data/adrift/story/drowned.txt`, drafts for John: the tower's nine bells and the tune of coming home, the land going
+  down as if pulled from below, the keepers sent out to keep a road of light, and something in the trench that hates the
+  light, behind the sealed door) and its gold (six ingots: enough for Cooking for Blockheads' oven), iron and a golden
+  apple. On calm nights its bells toll for anyone within a hundred blocks. The eel doesn't hunt inside its walls. Next:
+  what's behind the door (the ending's, John's call).
 - **The ending** (a placeholder until John chooses it): when all nine burn, everyone sees "The road home" and is told
   the beams meet over the sea.
 - **The logbooks** (`data/adrift/story/lighthouses.txt`, a draft for John to rewrite, like the story book): nine

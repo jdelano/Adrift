@@ -37,6 +37,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 public final class TestCommands {
     private TestCommands() {}
 
+    private static dev.adrift.world.DrownedTowerPiece builtTower;
+
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("adrifttest").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -55,6 +57,51 @@ public final class TestCommands {
                                     context.getSource().sendSuccess(() -> Component.literal("island at " + x + ", " + z + ", water " + water + ", floor " + floor), false);
                                     return 1;
                                 })))))
+                .then(Commands.literal("tower").then(Commands.argument("x", IntegerArgumentType.integer())
+                        .then(Commands.argument("z", IntegerArgumentType.integer()).executes(context -> {
+                            // The drowned tower, built there, and made its place.
+                            ServerLevel level = context.getSource().getLevel();
+                            int x = IntegerArgumentType.getInteger(context, "x");
+                            int z = IntegerArgumentType.getInteger(context, "z");
+                            level.getChunk(x >> 4, z >> 4);
+                            int water = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+                            int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+                            var tower = new dev.adrift.world.DrownedTowerPiece(x, z, water, floor);
+                            dev.adrift.story.DrownedTower.testAt = new BlockPos(x, 0, z);
+                            builtTower = tower;
+                            tower.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                                    tower.getBoundingBox(), new net.minecraft.world.level.ChunkPos(x >> 4, z >> 4), new BlockPos(x, water, z));
+                            BlockPos chest = tower.hallChest();
+                            context.getSource().sendSuccess(() -> Component.literal("drowned tower at " + x + ", " + z + ", water " + water + ", floor " + floor + ": "
+                                    + tower.floors() + " floors, the top at " + tower.getBoundingBox().maxY() + ", the hall's chest at " + chest.getX() + " "
+                                    + chest.getY() + " " + chest.getZ()), false);
+                            return 1;
+                        })))
+                        .then(Commands.literal("check").executes(context -> {
+                            // Are its pockets still dry (water can't rise into them), and what's in its hall?
+                            ServerLevel level = context.getSource().getLevel();
+                            var tower = builtTower;
+                            if (tower == null) return 0;
+                            int dry = 0;
+                            for (int k = 0; k < tower.floors(); k++) if (level.getBlockState(tower.pocket(k)).isAir()) dry++;
+                            StringBuilder held = new StringBuilder();
+                            if (level.getBlockEntity(tower.hallChest()) instanceof net.minecraft.world.Container chest) {
+                                for (int i = 0; i < chest.getContainerSize(); i++) {
+                                    var stack = chest.getItem(i);
+                                    if (stack.isEmpty()) continue;
+                                    var book = stack.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                                    held.append(' ').append(stack.getCount()).append(' ').append(stack.getItem()).append(book == null ? "" : " \"" + book.title().raw() + "\"");
+                                }
+                            }
+                            int pockets = dry;
+                            BlockPos pocket = tower.pocket(1);
+                            String swimming = context.getSource().getEntity() instanceof net.minecraft.world.entity.player.Player player
+                                    ? "" + dev.adrift.predator.Predator.swimming(player) : "?";
+                            context.getSource().sendSuccess(() -> Component.literal("the drowned tower's pockets dry: " + pockets + " of " + tower.floors()
+                                    + "; its hall's chest holds" + held + "; a pocket at " + pocket.getX() + " " + pocket.getY() + " " + pocket.getZ()
+                                    + "; the eel counts the player swimming in deep water: " + swimming), false);
+                            return 1;
+                        })))
                 .then(Commands.literal("wreck").then(Commands.argument("x", IntegerArgumentType.integer())
                         .then(Commands.argument("z", IntegerArgumentType.integer()).executes(context -> {
                             // An island with a wreck beside it, as one in three of the world's islands has.

@@ -1,0 +1,7 @@
+{
+  "type": "adrift:drowned_tower",
+  "biomes": "#adrift:ocean_world",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

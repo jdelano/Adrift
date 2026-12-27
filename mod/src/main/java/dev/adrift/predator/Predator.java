@@ -151,6 +151,8 @@ public final class Predator {
         for (int down = 0; down < 64 && depth < DEEP && player.level().getFluidState(feet.below(down)).is(FluidTags.WATER); down++) depth++;
         for (int up = 1; up < 64 && depth < DEEP && player.level().getFluidState(feet.above(up)).is(FluidTags.WATER); up++) depth++;
         if (depth < DEEP) return false;
+        // Inside the drowned tower's walls, out of its reach.
+        if (player.level() instanceof net.minecraft.server.level.ServerLevel server && dev.adrift.story.DrownedTower.inside(server.getSeed(), feet)) return false;
         for (RaftEntity raft : player.level().getEntitiesOfClass(RaftEntity.class, player.getBoundingBox().inflate(32))) {
             if (raft.isAboard(player.position(), raft.position(), raft.getYRot())) return false;
         }
