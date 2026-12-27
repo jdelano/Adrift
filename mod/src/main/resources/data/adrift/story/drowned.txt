@@ -1,27 +1,28 @@
-# The tablets in the drowned tower's hall, west of the Fifth Light (story/DrownedTower reads them): drafts for John to
-# rewrite, as the logbooks, letters and ships' logs are. They deepen the mystery; they don't settle the ending.
-# "== " begins a tablet with its title; then "author:"; "---" starts a page (about 220 characters).
-== The First Tablet
-author: carved in an old hand
+# The records in the drowned tower's hall, west of the Fifth Light (story/DrownedTower reads them): drafts for John to
+# rewrite, as the logbooks, letters and ships' logs are. The tower is the institute's deep-sea observatory, flooded
+# when the coast fell; its records say what happened. The sealed door is its lower lab (what's behind it: John's call).
+# "== " begins a record with its title; then "author:"; "---" starts a page (about 220 characters).
+== The Observatory's Last Report
+author: Dr. Ilse Varga, Observatory Lead
 ---
-We raised the Bell Tower at the edge of the kingdom, where the land ran down to the sea. When the fog came in, the bells called our ships home.
+The shelf sensors show the coastal block sinking, not sliding: four centimetres a day, then nine, then twenty. I've sent the readings to the institute three times. Each time: "noted".
 ---
-There were nine bells, for the nine families of the coast. Every evening they rang the tune of coming home, and every ship knew it.
+The deep line under the coast is the old fault the whole block rests on. If the clay along it gives way, the block goes down all at once, and the sea comes in over it.
 ---
-The tune is lost now. If you have found this, the sea has taken the land, and the tower stands in the water.
-== The Second Tablet
-author: carved in an old hand
+We've told them to clear the coast. If you're reading this, they didn't, or they couldn't, in time.
+== Night Log, the Day After
+author: Teodor Ames, Night Technician
 ---
-The sea did not rise. The land went down, a little every year, as if something below were pulling at it.
+Every sensor on the coastal block screamed at once at 06:12. The tower shook for nine minutes. When it stopped, the readings showed the coast eight hundred metres lower.
 ---
-Our lamp-keepers went out to the far isles, where the rock was older, to keep a road of light lit for whoever came after us.
+The sea came up the stairs by noon. We've moved everyone to the top and sealed the lower lab to keep the instruments dry. The warning bells are ringing on the swell. I can't bring myself to stop them.
 ---
-Follow the lamps. While they burn, the way home can't be lost, however high the water comes.
-== The Third Tablet
-author: carved in a hurried hand
+A boat's coming for us from the Fifth Light at first light. We're taking only what we can carry.
+== A Note on the Lower Lab Door
+author: Dr. Ilse Varga
 ---
-Under the kingdom there is a trench, and in the trench something that hates the light. Our lamps hurt it. It has waited a long time.
+Behind this door are the cores and the readings: everything that shows how it happened, and what the ground is doing now.
 ---
-It takes the light first, then the land. When the last lamp goes out, it will come up out of the deep.
+The sea hasn't finished. The seabed is still settling, and the low islands will go with it. But the old rock is rising, slowly, in places. The data says where.
 ---
-The door below the hall is sealed. Do not open it. Light the lamps.
+Whoever comes after: don't let this be lost. Get it to the Ninth, to Maren. She'll know who needs it.

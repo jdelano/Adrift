@@ -24,13 +24,13 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
 /**
- * The drowned Bell Tower ({@link DrownedTower}): round, of old stone, from the seafloor up to {@link #TOP_DEPTH} blocks
- * under the surface, its broken top ringed with sea lanterns (the glow the Fifth Light's keeper saw). Inside, a floor
+ * The drowned observatory ({@link DrownedTower}): round, of stone, from the seafloor up to {@link #TOP_DEPTH} blocks
+ * under the surface, its broken top ringed with sea lanterns (its emergency lights, the glow the Fifth Light's keeper saw). Inside, a floor
  * every {@link #STOREY} blocks; under each the room holds a pocket of air ({@link #POCKET} blocks), so a diver goes down
  * floor by floor, breathing at each: down a walled tube through the floor (the walls keep the water in it out of the
  * pocket), into the water under the pocket, and up into it. Water can't rise, so a pocket open only below stays dry. At
- * the bottom, the hall: its bells, the tablets and the kingdom's gold in a chest, and a sealed door. Some rooms on the
- * way hold a barrel of cargo, sunk with the kingdom.
+ * the bottom, the hall: its warning bells, its records and stores in a chest, and the sealed door of its lower lab. Some
+ * rooms on the way hold a barrel of stores.
  */
 public class DrownedTowerPiece extends StructurePiece {
     public static final int TOP_DEPTH = 3, STOREY = 9, POCKET = 3;

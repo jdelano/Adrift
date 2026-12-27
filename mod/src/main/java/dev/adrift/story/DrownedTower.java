@@ -21,10 +21,11 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * The drowned tower west of the Fifth Light (its keeper's log: "a drowned tower out to the west, its top just under the
- * surface. On calm nights you can see a glow down there"; the Second's: "bells under the water"): the Bell Tower of the
- * kingdom the sea took, built by {@code world/DrownedTowerPiece}. Its hall holds the kingdom's tablets
- * ({@code data/adrift/story/drowned.txt}, drafts for John), and on calm nights its bells toll for anyone near.
+ * The drowned tower west of the Fifth Light (its keeper's log: "the institute's old deep-sea observatory ... its top just
+ * under the surface now. On calm nights its emergency lights still glow down there, and the swell rings its warning
+ * bells"): the observatory, flooded when the coast fell, built by {@code world/DrownedTowerPiece}. Its hall holds its
+ * last records ({@code data/adrift/story/drowned.txt}, drafts for John: what happened, and the sealed lower lab with
+ * the data), and on calm nights its bells toll for anyone near.
  */
 @EventBusSubscriber(modid = Adrift.MODID)
 public final class DrownedTower {
@@ -51,7 +52,7 @@ public final class DrownedTower {
         return dx * dx + dz * dz <= OUTER * OUTER;
     }
 
-    /** What's in the chest in its hall: the tablets, and the kingdom's gold. */
+    /** What's in the chest in its hall: the records, and the observatory's stores (gold for its instruments). */
     public static List<ItemStack> hall() {
         List<ItemStack> items = new ArrayList<>();
         for (ItemStack tablet : tablets()) items.add(tablet.copy());
@@ -80,7 +81,7 @@ public final class DrownedTower {
         }
     }
 
-    /** The tablets as books, read once: "== " begins one (its title), then "author:", and "---" pages. */
+    /** The records as books, read once: "== " begins one (its title), then "author:", and "---" pages. */
     static synchronized List<ItemStack> tablets() {
         if (tablets != null) return tablets;
         List<ItemStack> read = new ArrayList<>();

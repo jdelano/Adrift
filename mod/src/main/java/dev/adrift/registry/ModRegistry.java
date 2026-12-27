@@ -246,6 +246,9 @@ public final class ModRegistry {
     public static final DeferredItem<BlockItem> INFUSER_ITEM = ITEMS.registerSimpleBlockItem(INFUSER);
     public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<dev.adrift.survival.InfuserBlockEntity>> INFUSER_ENTITY =
             BLOCK_ENTITY_TYPES.register("infuser", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(dev.adrift.survival.InfuserBlockEntity::new, INFUSER.get()));
+    public static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, Adrift.MODID);
+    public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<dev.adrift.survival.InfuserMenu>> INFUSER_MENU =
+            MENUS.register("infuser", () -> new net.minecraft.world.inventory.MenuType<>(dev.adrift.survival.InfuserMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
     public static final DeferredItem<dev.adrift.story.PlanItem> PLAN_INFUSER = ITEMS.registerItem("plan_infuser",
             properties -> new dev.adrift.story.PlanItem(properties.stacksTo(1), "block.adrift.infuser", "adrift:infuser"));
     /** Carbon alloy, from the infuser: tools of it never wear out (John's call). */
@@ -369,6 +372,7 @@ public final class ModRegistry {
         BIOME_MODIFIERS.register(modBus);
         LOOT_MODIFIERS.register(modBus);
         STRUCTURE_TYPES.register(modBus);
+        MENUS.register(modBus);
         STRUCTURE_PIECES.register(modBus);
     }
 }

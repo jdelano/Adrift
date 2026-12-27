@@ -162,7 +162,7 @@ public final class Lights {
         } else {
             items.add(book("A Letter", author, List.of(
                     "If you're reading this, you came all this way, and lit what I couldn't.",
-                    "When the last lamp turns, look along the beams. Where they meet, the road home begins.\n\n- M.")));
+                    "When the last lamp turns, look along the beams. Where they meet is where we've gone.\n\nCome and find us.\n\n- M.")));
         }
         // Each vault's plan: what helps reach the next light (the first, an engine, for the long sail to the second).
         if (n == 0) items.add(new ItemStack(ModRegistry.PLAN_PADDLE_WHEEL.get()));

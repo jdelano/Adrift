@@ -1,4 +1,5 @@
-# Letters in bottles (story/MessageBottleItem reads them): drafts for John to rewrite, as the logbooks are.
+# Letters in bottles (story/MessageBottleItem reads them): drafts for John to rewrite, as the logbooks are. Written as the
+# sea rose after the coast fell, by people on the islands and the boats.
 # "== " begins a letter with its title; then "author:"; "---" starts a page (about 220 characters). Whoever opens one also
 # finds, on its back, where the next dark light stands from there (worked out when it's opened).
 == A Letter from the Gull
@@ -23,12 +24,12 @@ author: Unknown
 Water: four bottles. Kelp: plenty. Planks: eleven, and one cracked. Days since the last light: six.
 ---
 The current sets the same way every day. It goes somewhere. Everything that floats goes somewhere.
-== Found on the Third Morning
+== From the Boats
 author: A child's hand
 ---
-There was a light on the water last night. Not a lighthouse. Lower, and green, and it went under when I looked at it.
+We're on the boats now, going to the Ninth Light. Mum says the lights are how the boats find each other at night, so we can't get lost.
 ---
-Aunt Maren says not to look at it. She says it wants us to stop looking at the real lights.
+I'm putting this in my water bottle so whoever finds it knows where we went. Follow the lights. Aunt Maren will be there.
 == The Keepers' Rule
 author: Oren Sallow
 ---

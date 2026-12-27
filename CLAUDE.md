@@ -45,18 +45,19 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   thrown further and drawn as itself, and an island built with a wreck beside it (`/adrifttest wreck`) has her captain's
   chest holding the ship's log and a plan and her cargo chest its loot table, no block of her within eight of the
   surface, the drowned tower built beside the raft's course (`/adrifttest tower`) keeps every pocket dry and its hall's
-  chest holds the tablets, the eel doesn't count a diver inside it as in deep water, the diving mask makes a breath last
+  chest holds its records, the eel doesn't count a diver inside it as in deep water, the diving mask makes a breath last
   three times as long, a fish trap lashed onto the water beside the raft catches fish, and a paddle wheel fed a
   driftwood gives the helm a throttle and burns only while the raft is driven forward, wheat planted in a planter and
   watered once grows to be harvested, a lit warding lantern keeps the eel off the raft and off a swimmer beside it,
-  blocks put over the water beside the raft are refused while one on the deck isn't, and an infuser loaded with raft
-  planks and given charcoal makes carbon-infused planks, none of Adrift's models fails to bake, and the server logs no
-  "moved wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest flotsam off`) so no stray piece takes
-  its clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default world type, which is Adrift's ocean
-  world (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its plants and the grave test runs): run it
-  after changing the world, how the raft launches, or how players board. It also drifts the raft into an island
-  (`/adrifttest island`, sped up by `/adrifttest current`) and checks it flows round without stopping (a barrel set
-  afloat before it goes round or washes away, and it has its crate and food), and screenshots a real island.
+  blocks put over the water beside the raft are refused while one on the deck isn't, and an infuser's screen takes raft
+  planks and charcoal shift-clicked in and makes carbon-infused planks, and a hook a carbon hook, none of Adrift's
+  models fails to bake, and the server logs no "moved wrongly" or kicks. The test turns flotsam off at its start
+  (`/adrifttest flotsam off`) so no stray piece takes its clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it
+  in the default world type, which is Adrift's ocean world (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world
+  grows its plants and the grave test runs): run it after changing the world, how the raft launches, or how players
+  board. It also drifts the raft into an island (`/adrifttest island`, sped up by `/adrifttest current`) and checks it
+  flows round without stopping (a barrel set afloat before it goes round or washes away, and it has its crate and food),
+  and screenshots a real island.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.
@@ -64,7 +65,7 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   "Surviving".
 - The story book's text is `mod/src/main/resources/data/adrift/story/book.txt`, a draft that's John's to rewrite: don't
   reword it unasked. The same goes for the keepers' logbooks, `data/adrift/story/lighthouses.txt`, the letters in
-  bottles, `bottles.txt`, the wrecks' logs, `wrecks.txt`, and the drowned tower's tablets, `drowned.txt`. Where the nine
+  bottles, `bottles.txt`, the wrecks' logs, `wrecks.txt`, and the drowned tower's records, `drowned.txt`. Where the nine
   lighthouses stand, and their puzzles' answers, come from the world's seed (`world/Lighthouses`); keep them outside the
   drift lane.
 - The mod's own textures are drawn by `tools/textures.py`: change the script, not the PNGs, then run it. Which of

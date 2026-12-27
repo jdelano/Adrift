@@ -80,9 +80,13 @@ institute whose instruments had shown the plates moving faster than ever; when t
 of the lab's prototype carbon polymer (light, and nothing could scratch it) into a raft, the core, and floated off the
 roof as the sea came over the city. The story book is their own journal of that day (`book.txt`, "What I Remember", a
 draft), bringing the player up to speed, and it points them at the institute's nine beacon stations on the old outer
-islands, built to lead ships to safe water if the coast went (the lighthouses). Next, with John: the keepers' logbooks,
-bottles, ships' logs and the drowned tower's tablets were written for the old premise (Maren putting a child on the
-raft; something in a trench that hates the light) and want rewriting to match; and the ending.
+islands, built to lead ships to safe water if the coast went (the lighthouses). The keepers' logbooks, letters, ships'
+logs and the drowned tower's records are redrafted to match (drafts for John): the keepers were the institute's, each
+holding the next station's spare lens; they watched the coast fall from the islands, and left one by one for the Ninth,
+where Maren gathered everyone who was left before they set out for where the road was meant to end; the drowned tower is
+the institute's flooded deep-sea observatory, whose records say how the coast fell, and whose sealed lower lab holds the
+data on what the ground is doing now. Maren's letter in the Ninth vault: "Where [the beams] meet is where we've gone.
+Come and find us." Next, with John: the ending.
 
 **Decide:** the premise, and the ending: home, a new home, or something stranger.
 
@@ -307,13 +311,15 @@ vault. Two players who each find half a plan can put it together (not built).
   something under the sea hates the light): fed fuel (three times as long as a furnace burns it; a driftwood, a minute;
   twenty minutes at most), it burns all the while, light 15. While it burns, the eel doesn't visit the raft it's on, nor
   hunt a swimmer within sixteen blocks of it, and one already there leaves (`Predator.warded`, `nearWard`).
-- **The infuser** (`survival/InfuserBlock`; iron, copper and a furnace; its plan is in the Fifth Light's vault; John's
-  call: a machine the survivor invents to make carbon alloys that last): it drives carbon into a material a piece at a
-  time, like the still, without a screen. Right-click it with what's to be infused to load it (up to sixteen of one
-  kind: raft planks come out carbon-infused planks; iron ingots, carbon alloy ingots), with coal or charcoal to give it
-  carbon (one piece infuses one thing; sixteen at most), and with an empty hand to take out what it's made, or to hear
-  how it's getting on. Ten seconds a piece, glowing and smoking as it works; broken, it gives back what's in it. Carbon
-  alloy ingots make the **Carbon Hammer** (three on two sticks) and the **Carbon Hook** (as the iron hook, with an
+- **The infuser** (`survival/InfuserBlock`, `InfuserMenu`, `client/InfuserScreen`; iron, copper and a furnace; its plan
+  is in the Fifth Light's vault; John's calls: a machine the survivor invents to make carbon alloys that last, with a
+  screen like a compressor's): it drives carbon into a material a piece at a time. Its screen is laid out as a furnace's
+  (Minecraft's own background): what's to be infused in the upper slot (a raft plank comes out a carbon-infused plank;
+  an iron ingot, a carbon alloy ingot; a driftwood or iron hook, a Carbon Hook; a hammer, a Carbon Hammer), coal or
+  charcoal in the lower (each fills the carbon gauge, drawn as the furnace's flame, for four pieces; thirty-two at
+  most), and what it's made on the right; the arrow is the piece's progress, ten seconds a piece, and it glows and
+  smokes as it works. Shift-click sends carbon below and what infuses above; broken, it gives back what's in its slots.
+  Carbon alloy ingots also make the Carbon Hammer (three on two sticks) and the Carbon Hook (as the iron hook, with an
   ingot), which never wear out (Minecraft's unbreakable).
 - **The iron hook** (`IRON_HOOK`, a `flotsam/HookItem` of its own reach): an iron ingot, a stick and two kelp rope. Its
   line reaches 40 blocks (the driftwood hook's 24), it's thrown further, reeled in twice as fast, and catches what comes
@@ -642,7 +648,8 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   where the next light stands: the way, about how far, and near what coordinates), and a few supplies (in the first, the
   paddle wheel's plan; the second, the chart table's; the third, the diving mask's; the fourth, the fish trap's; the
   fifth, the infuser's; the sixth, the planter's; the seventh, the warding lantern's). A lens set in a lamp relights it
-  (light 15), and everyone is told "the Nth Light burns again (k of 9)". The ninth vault holds Maren's letter.
+  (light 15), and everyone is told "the Nth Light burns again (k of 9)". The ninth vault holds Maren's letter: the
+  survivors have gone on to where the beams meet.
 - **The beams** (`client/LampRenderer`): a relit lamp sends a pillar of warm lamp light up into the sky, drawn as a
   beacon's is and widening with distance, so a lit light is seen from as far as the world is drawn.
 - **The voyage's advancements** (`story/StoryProgress`, `data/adrift/advancement/story/`): a tab of its own, "The Dark
@@ -650,26 +657,27 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   turn, and all nine (the road home). A light relit counts for the whole crew, those away included.
 - **Messages in bottles** (`story/MessageBottleItem`, letters in `data/adrift/story/bottles.txt`, drafts for John to
   rewrite): one piece of flotsam in fifty is a message in a bottle. Opened, it gives a letter from someone else the
-  rising sea caught (a ship's cook, a keeper, Maren's child) and the bottle; on the letter's back, in another hand, is
-  where the next dark light stands from there, so a crew that's lost its chart still finds the way.
-- **The drowned tower** (`story/DrownedTower`, `world/DrownedTowerPiece`; the Fifth Light's log: "a drowned tower out to
-  the west, its top just under the surface. On calm nights you can see a glow down there"; the Second's: "bells under
-  the water"): the Bell Tower of the kingdom the sea took, 120 blocks west of the Fifth Light (from the seed, as the
-  lights are). Round, of old stone, from the seafloor up to three blocks under the surface, its broken top ringed with
-  sea lanterns. A floor every nine blocks, and under each a pocket of air three blocks deep: a diver goes down floor by
-  floor, through a walled tube in each floor (its walls keep its water out of the pocket below; water can't rise, so a
-  pocket open only beneath stays dry) and up into the pocket to breathe. Some rooms hold a barrel of cargo. The hall at
-  the bottom has three bells hanging in its pocket, a sealed door, and a chest with the kingdom's tablets
-  (`data/adrift/story/drowned.txt`, drafts for John: the tower's nine bells and the tune of coming home, the land going
-  down as if pulled from below, the keepers sent out to keep a road of light, and something in the trench that hates the
-  light, behind the sealed door) and its gold (six ingots: enough for Cooking for Blockheads' oven), iron and a golden
-  apple. On calm nights its bells toll for anyone within a hundred blocks. The eel doesn't hunt inside its walls. Next:
-  what's behind the door (the ending's, John's call).
+  rising sea caught (a ship's cook, a keeper, a child on the boats to the Ninth) and the bottle; on the letter's back,
+  in another hand, is where the next dark light stands from there, so a crew that's lost its chart still finds the way.
+- **The drowned tower** (`story/DrownedTower`, `world/DrownedTowerPiece`; the Fifth Light's log: the institute's old
+  deep-sea observatory, "its top just under the surface now. On calm nights its emergency lights still glow down there,
+  and the swell rings its warning bells"): the observatory, flooded when the coast fell, 120 blocks west of the Fifth
+  Light (from the seed, as the lights are). Round, of old stone, from the seafloor up to three blocks under the surface,
+  its broken top ringed with sea lanterns. A floor every nine blocks, and under each a pocket of air three blocks deep:
+  a diver goes down floor by floor, through a walled tube in each floor (its walls keep its water out of the pocket
+  below; water can't rise, so a pocket open only beneath stays dry) and up into the pocket to breathe. Some rooms hold a
+  barrel of cargo. The hall at the bottom has three bells hanging in its pocket, the sealed door of its lower lab, and a
+  chest with its last records (`data/adrift/story/drowned.txt`, drafts for John: the readings the institute "noted", the
+  morning the coastal block fell off its fault, and the lower lab sealed with the cores and readings on what the ground
+  is doing now, which the Ninth should have) and its stores' gold (six ingots: enough for Cooking for Blockheads' oven),
+  iron and a golden apple. On calm nights its bells toll for anyone within a hundred blocks. The eel doesn't hunt inside
+  its walls. Next: what's behind the door (the ending's, John's call).
 - **The ending** (a placeholder until John chooses it): when all nine burn, everyone sees "The road home" and is told
   the beams meet over the sea.
 - **The logbooks** (`data/adrift/story/lighthouses.txt`, a draft for John to rewrite, like the story book): nine
-  keepers' logs telling how the lights went out one by one as the sea rose, ending with Maren putting the child on the
-  raft. `{clue}` in them becomes that island's puzzle hint, and `{next}` the next light's name.
+  keepers' logs: the coast falling, seen from the islands; the sea rising round them; the lights failing one by one as
+  the keepers leave for the Ninth, where Maren gathers everyone before they set out for where the road was meant to end.
+  `{clue}` in them becomes that island's puzzle hint, and `{next}` the next light's name.
 
 **Known gaps:** the puzzles' progress (braziers lit, bells rung so far) is forgotten when the server restarts, though a
 solved puzzle isn't; and the ending is a message.

@@ -37,13 +37,13 @@ Diving Mask, a Fish Trap that catches fish on the water beside the raft, a Plant
 Warding Lantern whose light the eel won't come near, in the vaults after): right-click a plan to study it. A Chart Table
 says where the next dark light is from wherever the raft is. West of the Fifth Light, the top of a drowned tower lies
 just under the water: dive down it floor by floor, breathing in the pockets of air under each floor (a Diving Mask, from
-the Third Light's vault, makes a breath last three times as long), to the hall at the bottom and what the drowned
-kingdom left there. One island in three has a wreck on the rocks beside it, a dozen blocks down: dive for her cargo, and
-the captain's chest with her log and a plan (most often for an Iron Hook, whose line reaches much further). and a relit
-lamp sends a beam of light into the sky that's seen from far off. The advancements screen has a tab for the voyage, The
-Dark Lighthouses. Now and then a Message in a Bottle floats by: open it for a letter, and on its back, where the next
-dark light stands. Relight all nine and the road home shines (the ending is a placeholder for now). `/adrift lights`
-(operators) lists where all nine stand and which are lit.
+the Third Light's vault, makes a breath last three times as long), to the hall at the bottom and the observatory's last
+records of how the coast fell. One island in three has a wreck on the rocks beside it, a dozen blocks down: dive for her
+cargo, and the captain's chest with her log and a plan (most often for an Iron Hook, whose line reaches much further).
+and a relit lamp sends a beam of light into the sky that's seen from far off. The advancements screen has a tab for the
+voyage, The Dark Lighthouses. Now and then a Message in a Bottle floats by: open it for a letter, and on its back, where
+the next dark light stands. Relight all nine and the road home shines (the ending is a placeholder for now). `/adrift
+lights` (operators) lists where all nine stand and which are lit.
 
 ## The raft
 
@@ -97,9 +97,10 @@ and the fourth breaks it off. Drive it off in time and right-click the bitten pl
 driftwood for each bite. Hit it, best with a spear (two driftwood and a scrap make a copper spear), and it backs off a
 few seconds; keep at it (five or six jabs) and it dies, leaving a good deal of raw eel to cook on a campfire. Another
 comes in time. It bites any plank at the edge, whatever stands on it, and what stood there falls when the plank goes.
-Later, an Infuser (its plan is in the Fifth Light's vault) turns raft planks and coal or charcoal into Carbon-Infused
-Planks it can't bite, and iron into carbon alloy for a hammer and a hook that never wear out. And you can't build out
-over the water past your planks: anything on the raft needs planks under it. It doesn't come on Peaceful.
+Later, an Infuser (its plan is in the Fifth Light's vault; put what's to be infused in its upper slot and coal or
+charcoal in the lower) turns raft planks into Carbon-Infused Planks it can't bite, iron into carbon alloy, and a hook or
+hammer into one that never wears out. And you can't build out over the water past your planks: anything on the raft
+needs planks under it. It doesn't come on Peaceful.
 
 ## Staying alive
 

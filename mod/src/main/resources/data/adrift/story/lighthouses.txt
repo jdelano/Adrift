@@ -1,52 +1,55 @@
 # The keepers' logbooks, one in each lighthouse's hut (story/Lights reads them). A draft for John to rewrite.
+# The premise (John's call): the institute's nine beacon stations on the old outer islands, built to lead ships out to safe
+# water if the coast ever went; each keeper holds the next station's spare lens. The coast fell; the keepers left, one by
+# one, for the Ninth.
 # "== n" begins light n's; then "title:" and "author:"; "---" starts a page (about 220 characters each).
 # {clue} is replaced by the hint to that island's puzzle, worked out for each world; {next} by the next light's name.
 == 1
 title: Logbook of the First Light
 author: Tomas Reed, First Keeper
 ---
-The fog came in on the ninth of the month and hasn't lifted since. The lamp still turns, but nobody answers my signals. Not the Second Light, not anyone.
+The ground shook at dawn, long and slow. By noon the mainland was gone from the horizon. Not hidden in haze: gone. Where the coast was, there's open sea and a brown stain spreading.
 ---
-The sea is higher every morning. The jetty went under today, and the gulls have all gone. I don't like how quiet it is.
+Nothing on any institute channel. The wave came through at dusk and took the jetty and the boathouse. The tower stood. They built the stations on the old rock for exactly this.
 ---
-As we agreed, I've locked the spare lens for {next} in my vault, with my chart to find her. The vault opens for whoever keeps my fires as I kept them.
+As the protocol says, I've locked the spare lens for {next} in my vault, with my chart to find her. The vault opens for a keeper who knows my fires.
 ---
 {clue}
 ---
-If the Second Light goes dark, take her lens to her. A light is only dark until somebody comes.
+If the lights go out one by one, take each lens on to the next. A light is only dark until somebody comes.
 == 2
 title: Logbook of the Second Light
 author: Ida Vell, Second Keeper
 ---
 Tomas's light went out three nights ago. I rang the bells for him every evening, the way we always have, and heard nothing back.
 ---
-Last night I heard bells under the water. Not mine. Slow and deep, a long way down. I told myself it was the wind in the rocks.
+The sea's still rising, a hand's width a day. The institute said the old islands would stand. It didn't say how much of them.
 ---
-My lamp is failing. The oil burns, but the light won't carry through this fog. I've put the lens for {next} in my vault, with my chart.
+My lamp is failing: the generator's salted up and the spare cells flooded. I've put the lens for {next} in my vault, with my chart.
 ---
 {clue}
 ---
-Whoever you are: don't swim. Something has been following the supply boats out here, and it's getting bolder.
+Whoever you are: don't swim. Something big followed the supply boat out from the shallows, and it's getting bolder.
 == 3
 title: Logbook of the Third Light
 author: Oren Sallow, Third Keeper
 ---
-The fog smells of struck matches. My lamp burns half as bright as it should, as if the dark were drinking it.
+The fog since the fall smells of struck matches: smoke from whatever's still burning on the high ground, the last forecast said. There are no forecasts now.
 ---
-I counted the islands from the gallery today. Two more are gone under the sea. Each one went quietly, between one tide and the next.
+I counted the islands from the gallery today. Two more gone. The seabed's still settling, and the low islands go down with it, one tide at a time.
 ---
-I'm leaving. I've locked the lens for {next} in my vault with my chart, and set the levers so only a keeper would know them.
+The supply boat came for me. I'm going on to the Ninth, where Maren's gathering everyone. I've locked the lens for {next} in my vault with my chart, and set the levers so only a keeper would know them.
 ---
 {clue}
 == 4
 title: Logbook of the Fourth Light
 author: Bea Lund, Fourth Keeper
 ---
-My sister keeps the Fifth Light. We used to signal each other goodnight across the water. Tonight I signalled and signalled, and nothing.
+My sister keeps the Fifth Light. We signal each other goodnight across the water. Tonight I signalled and signalled, and nothing.
 ---
-The old maps say there was a road of light once: nine lamps, their beams crossing, so a ship could sail from the far isles all the way home without ever losing her way.
+The chain was the institute's idea, years ago: nine lights across the old islands, each beam crossing the next, so a ship could follow them out to safe water if the coast ever went. We called it the road.
 ---
-Nobody's sailed it in a hundred years. Nobody remembers where home was. But the lights remember, I think.
+Nobody believed we'd need it. Now it's the only map left.
 ---
 {clue}
 ---
@@ -55,22 +58,22 @@ My vault keeps the lens for {next}, and my chart. Light her for me.
 title: Logbook of the Fifth Light
 author: Kasimir Hale, Fifth Keeper
 ---
-Bea's light went out last week. I saw it go, from the gallery: not all at once, but slowly, like an eye closing.
+Bea's light went out last week. I saw it go from the gallery: not all at once, but slowly, like a battery dying.
 ---
-The bells under the water are louder here. There's a drowned tower out to the west, its top just under the surface. On calm nights you can see a glow down there.
+The institute's old deep-sea observatory is out to the west, its top just under the surface now. On calm nights its emergency lights still glow down there, and the swell rings its warning bells.
 ---
-I won't go and look. I've locked away the lens for {next} with my chart. Someone braver than me can carry it.
+I won't dive for it. I've locked away the lens for {next} with my chart. Someone braver than me can carry it.
 ---
 {clue}
 == 6
 title: Logbook of the Sixth Light
 author: Nell Penhallow, Sixth Keeper
 ---
-A child washed up on a raft today, half-drowned, and wouldn't say where they came from. I fed them and let them sleep by the lamp.
+Boats came past today, three of them lashed together: people from the islands to the south. They didn't stop. They're going to the Ninth.
 ---
-They say the lights aren't going out on their own: something under the sea wants the dark, because in the dark nobody can find the way home.
+They say the coast didn't sink so much as fall: the whole of it slid off the shelf in one morning, cities and all. Anyone who was on it is under the sea now.
 ---
-In the morning they were gone, raft and all, toward the Ninth Light. I've put the lens for {next} in my vault with my chart.
+I'm going with the next boat. I've put the lens for {next} in my vault with my chart.
 ---
 {clue}
 == 7
@@ -79,7 +82,7 @@ author: Arlo Finch, Seventh Keeper
 ---
 The sea took my hut's lower room last night. I've moved my things up the tower, and I sleep on the gallery now, with the lamp at my back.
 ---
-I keep thinking about the road of light. If all nine burned at once, the beams would meet, and you could follow them out of this fog. Out of all of it.
+I keep thinking about the road. If all nine burned at once, the beams would cross, and anyone still out there could follow them in.
 ---
 My vault holds the lens for {next}, and my chart.
 ---
@@ -88,23 +91,23 @@ My vault holds the lens for {next}, and my chart.
 title: Logbook of the Eighth Light
 author: Sefa Moor, Eighth Keeper
 ---
-Maren signals me from the Ninth every night: three long, three short. She's the last of us still burning, besides me.
+Maren signals me from the Ninth every night: three long, three short. Everyone who's left is with her now, or on the way.
 ---
-She says the child from the raft reached her too. Family, she says, and she'll keep them safe whatever happens to the lights.
+She says when the stores run low they'll go on, past the Ninth, to wherever the road was meant to lead.
 ---
 My lamp went out tonight. I've locked the lens for {next} in my vault with my chart. If you're reading this, go to Maren.
 ---
 {clue}
 == 9
 title: Logbook of the Ninth Light
-author: Maren, the Ninth Keeper
+author: Maren Tal, Ninth Keeper
 ---
-The others are all dark now. Mine is the last, and the sea is at the second floor of the tower.
+The others are all dark now, and the sea is at the second floor of the tower. Forty-one of us here, and the stores won't last the month.
 ---
-I've built a raft from the hut's planks and the spare timber, and lashed the strongest of it at the middle, where nothing can break it.
+We leave on the boats tomorrow, by the old charts, for where the road was meant to end. We can't keep the lamp lit with no one here.
 ---
-If the water reaches the lamp room, I'll put the child on the raft and cut the rope. The current will carry them. It always runs the same way here.
+If anyone else got out, they'll come looking, and the chain will bring them, if somebody lights it again.
 ---
 {clue}
 ---
-My vault holds a letter, for whoever lights the last lamp. I hope it's them.
+My vault holds a letter, for whoever lights the last lamp.

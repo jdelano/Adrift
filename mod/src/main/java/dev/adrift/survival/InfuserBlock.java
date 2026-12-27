@@ -31,12 +31,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The infuser (John's call: the survivor works out how to make more of the raft's carbon polymer, in a machine of their
- * own; its plan is in the Fifth Light's vault): it drives carbon into a material, a piece at a time. Right-click it with
- * what's to be infused to load it (a raft plank, which comes out a carbon-infused plank the eel can't bite; an iron
- * ingot, which comes out a carbon alloy ingot, for tools that never wear out), with coal or charcoal to give it carbon
- * (one piece infuses one thing), and with an empty hand to take out what it's made (or hear how it's getting on). It
- * works while it has both, {@link InfuserBlockEntity#INFUSE} ticks a piece.
+ * The infuser (John's calls: the survivor works out how to make more of the raft's carbon polymer, in a machine of their
+ * own, with a screen like a compressor's; its plan is in the Fifth Light's vault): it drives carbon into a material, a
+ * piece at a time. Its screen ({@link InfuserMenu}) takes what's to be infused in the upper slot (a raft plank comes out
+ * a carbon-infused plank the eel can't bite; an iron ingot a carbon alloy ingot; a hook or a hammer its carbon one,
+ * which never wears out), coal or charcoal in the lower (each fills the carbon gauge for {@link
+ * InfuserBlockEntity#PER_COAL} pieces), and gives what it's made on the right, {@link InfuserBlockEntity#INFUSE} ticks a
+ * piece.
  */
 public class InfuserBlock extends BaseEntityBlock {
     public static final MapCodec<InfuserBlock> CODEC = simpleCodec(InfuserBlock::new);
@@ -73,10 +74,12 @@ public class InfuserBlock extends BaseEntityBlock {
         return level.isClientSide() ? null : createTickerHelper(type, ModRegistry.INFUSER_ENTITY.get(), InfuserBlockEntity::tick);
     }
 
-    /** What an item comes out as, infused, or null if it can't be. */
+    /** What an item comes out as, infused, or null if it can't be (John's call: wood, a hook, whatever goes in on top). */
     public static @Nullable Item infused(ItemStack stack) {
         if (stack.is(ModRegistry.RAFT_PLANK_ITEM.get())) return ModRegistry.REINFORCED_RAFT_PLANK_ITEM.get();
         if (stack.is(Items.IRON_INGOT)) return ModRegistry.CARBON_ALLOY_INGOT.get();
+        if (stack.is(ModRegistry.HOOK_ITEM.get()) || stack.is(ModRegistry.IRON_HOOK.get())) return ModRegistry.CARBON_HOOK.get();
+        if (stack.is(ModRegistry.HAMMER.get())) return ModRegistry.CARBON_HAMMER.get();
         return null;
     }
 
@@ -86,34 +89,14 @@ public class InfuserBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!(level.getBlockEntity(pos) instanceof InfuserBlockEntity infuser)) return InteractionResult.TRY_WITH_EMPTY_HAND;
-        boolean isCarbon = carbon(stack);
-        if (!isCarbon && infused(stack) == null) return InteractionResult.TRY_WITH_EMPTY_HAND;
-        if (!level.isClientSide()) {
-            int taken = isCarbon ? infuser.addCarbon(stack.getCount()) : infuser.load(stack);
-            if (taken > 0) {
-                stack.consume(taken, player);
-                level.playSound(null, pos, isCarbon ? SoundEvents.GRAVEL_PLACE : SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.7F, 1.2F);
-            } else {
-                player.sendOverlayMessage(Component.translatable(isCarbon ? "message.adrift.infuser_carbon_full" : "message.adrift.infuser_busy"));
-            }
-        }
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof InfuserBlockEntity infuser) player.openMenu(infuser);
         return InteractionResult.SUCCESS;
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof InfuserBlockEntity infuser) {
-            ItemStack made = infuser.takeOutput();
-            if (!made.isEmpty()) {
-                if (!player.getInventory().add(made)) player.drop(made, false);
-                level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5F, 1.0F);
-            } else {
-                player.sendOverlayMessage(infuser.status());
-            }
-        }
-        return InteractionResult.SUCCESS;
+    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        net.minecraft.world.Containers.updateNeighboursAfterDestroy(state, level, pos);
     }
 
     @Override

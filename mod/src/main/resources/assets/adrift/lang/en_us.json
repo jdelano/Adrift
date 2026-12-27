@@ -172,10 +172,5 @@
   "item.adrift.carbon_alloy_ingot": "Carbon Alloy Ingot",
   "item.adrift.carbon_hammer": "Carbon Hammer",
   "item.adrift.carbon_hook": "Carbon Hook",
-  "item.adrift.reinforced_raft_plank.how": "The eel can't bite it. Made in an infuser, from a raft plank and carbon",
-  "message.adrift.infuser_empty": "Load it with raft planks or iron ingots, and give it coal or charcoal",
-  "message.adrift.infuser_no_carbon": "%s waiting: it needs coal or charcoal",
-  "message.adrift.infuser_working": "Infusing: %s to go, carbon for %s",
-  "message.adrift.infuser_busy": "It's busy with something else: take out what it's made first",
-  "message.adrift.infuser_carbon_full": "It's full of carbon"
+  "item.adrift.reinforced_raft_plank.how": "The eel can't bite it. Made in an infuser, from a raft plank and carbon"
 }

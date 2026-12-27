@@ -28,6 +28,11 @@ public final class RaftClient {
     private RaftClient() {}
 
     @SubscribeEvent
+    public static void onRegisterScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
+        event.register(ModRegistry.INFUSER_MENU.get(), InfuserScreen::new);
+    }
+
+    @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModRegistry.RAFT.get(), RaftRenderer::new);
         event.registerEntityRenderer(ModRegistry.FLOTSAM.get(), FlotsamRenderer::new);
