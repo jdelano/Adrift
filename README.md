@@ -97,10 +97,11 @@ and the fourth breaks it off. Drive it off in time and right-click the bitten pl
 driftwood for each bite. Hit it, best with a spear (two driftwood and a scrap make a copper spear), and it backs off a
 few seconds; keep at it (five or six jabs) and it dies, leaving a good deal of raw eel to cook on a campfire. Another
 comes in time. It bites any plank at the edge, whatever stands on it, and what stood there falls when the plank goes.
-Later, an Infuser (its plan is in the Fifth Light's vault; put what's to be infused in its upper slot and coal or
-charcoal in the lower) turns raft planks into Carbon-Infused Planks it can't bite, iron into carbon alloy, and a hook or
-hammer into one that never wears out. And you can't build out over the water past your planks: anything on the raft
-needs planks under it. It doesn't come on Peaceful.
+Later, an Infuser (its plan is in the Fifth Light's vault; it runs on a campfire under it, fed driftwood through its
+side, like the still) does it in two steps: iron nuggets above and coal or charcoal below make Carbon Steel Nuggets;
+then those below and raft planks above make Carbon-Infused Planks it can't bite (and a hook or a hammer above makes one
+that never wears out). And you can't build out over the water past your planks: anything on the raft needs planks under
+it. It doesn't come on Peaceful.
 
 ## Staying alive
 

@@ -718,6 +718,85 @@ save(from_rows([
     "...kk...........",
 ], {**WOOD, "m": 0x111316, "M": 0x5a7a9a, "G": 0xc8ad7a, "g": 0x8e7448}), "item/carbon_hook.png")
 
+# ---------------------------------------------------------------- carbon steel: the infuser's first step's nugget
+
+save(from_rows([
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "......kkkk......",
+    ".....kMhhMk.....",
+    "....kMhMMMMk....",
+    "....kMMMrMMk....",
+    "....kkMMMMkk....",
+    ".....kkkkkk.....",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+], {"k": 0x1c2026, "M": 0x5e6a78, "h": 0xb4c4d4, "r": 0x46525e}), "item/carbon_steel_nugget.png")
+
+
+def infuser_screen():
+    """The infuser's screen (176 by 166 of 256 by 256), drawn as Minecraft's are: the panel, its slots, the bar's frame
+    between the upper slot and the lower, the arrow, the output's big slot, and the inventory's slots."""
+    image = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    W, H = 176, 166
+    panel, light, shadow, edge = rgb(0xC6C6C6), rgb(0xFFFFFF), rgb(0x555555), rgb(0x000000)
+    for x in range(W):
+        for y in range(H):
+            corner = (x in (0, W - 1) and y in (0, 1, H - 2, H - 1)) or (y in (0, H - 1) and x in (0, 1, W - 2, W - 1))
+            if corner:
+                continue
+            if x == 0 or y == 0 or x == W - 1 or y == H - 1:
+                c = edge
+            elif x <= 2 and y <= H - 4 or y <= 2 and x <= W - 4:
+                c = light
+            elif x >= W - 3 or y >= H - 3:
+                c = shadow
+            else:
+                c = panel
+            image.putpixel((x, y), c)
+
+    def frame(x0, y0, w, h, inner=rgb(0x8B8B8B)):
+        for x in range(x0, x0 + w):
+            for y in range(y0, y0 + h):
+                top_left = x == x0 or y == y0
+                bottom_right = x == x0 + w - 1 or y == y0 + h - 1
+                image.putpixel((x, y), rgb(0x373737) if top_left and not (x == x0 + w - 1 and y == y0) and not (y == y0 + h - 1 and x == x0)
+                               else light if bottom_right else inner)
+
+    frame(55, 16, 18, 18)   # what's to be infused
+    frame(55, 52, 18, 18)   # what to infuse it with
+    frame(111, 30, 26, 26)  # what it's made
+    frame(59, 35, 10, 16, rgb(0x6E6E6E))  # the bar's frame, empty grey: it fills from below as a piece infuses
+    for row in range(3):
+        for col in range(9):
+            frame(7 + col * 18, 83 + row * 18, 18, 18)
+    for col in range(9):
+        frame(7 + col * 18, 141, 18, 18)
+    # The bar's fills, beside the screen (176 across): carbon, dark, and carbon steel, steel-blue; each 8 by 14, lit at
+    # the top.
+    for x in range(8):
+        for y in range(14):
+            image.putpixel((176 + x, y), rgb(0x4A4A4A) if y == 0 else rgb(0x1C1C1C))
+            image.putpixel((184 + x, y), rgb(0xC9D6E3) if y == 0 else rgb(0x7F9BB8) if x not in (0, 7) else rgb(0x6A86A3))
+    # The arrow: a shaft and a head, grey.
+    arrow = rgb(0x8B8B8B)
+    for x in range(80, 95):
+        for y in range(40, 46):
+            image.putpixel((x, y), arrow)
+    for i in range(8):
+        for y in range(43 - i, 43 + i):
+            image.putpixel((102 - i, y), arrow)
+    return image
+
+
+save(infuser_screen(), "gui/infuser.png")
+
 # ---------------------------------------------------------------- a lamp lens: a round glass lens in a brass ring
 
 save(from_rows([

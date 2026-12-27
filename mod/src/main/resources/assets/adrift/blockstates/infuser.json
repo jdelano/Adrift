@@ -1,1 +1,1 @@
-{"variants": {"lit=false": {"model": "adrift:block/infuser"}, "lit=true": {"model": "adrift:block/infuser_lit"}}}
+{"multipart": [{"when": {"lit": "false"}, "apply": {"model": "adrift:block/infuser"}}, {"when": {"lit": "true"}, "apply": {"model": "adrift:block/infuser_lit"}}, {"when": {"lit": "true"}, "apply": {"model": "adrift:block/still_fire"}}]}

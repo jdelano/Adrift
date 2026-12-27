@@ -169,8 +169,15 @@
   "message.adrift.needs_deck": "That needs the raft's planks under it: lash planks onto the water first",
   "block.adrift.infuser": "Infuser",
   "item.adrift.plan_infuser": "Plan: Infuser",
-  "item.adrift.carbon_alloy_ingot": "Carbon Alloy Ingot",
+  "item.adrift.carbon_alloy_ingot": "Carbon Steel Ingot",
   "item.adrift.carbon_hammer": "Carbon Hammer",
   "item.adrift.carbon_hook": "Carbon Hook",
-  "item.adrift.reinforced_raft_plank.how": "The eel can't bite it. Made in an infuser, from a raft plank and carbon"
+  "item.adrift.reinforced_raft_plank.how": "The eel can't bite it. Made in an infuser: a raft plank, infused with carbon steel",
+  "item.adrift.carbon_steel_nugget": "Carbon Steel Nugget",
+  "gui.adrift.infuser.carbon": "Carbon: %s (infuses iron nuggets into carbon steel)",
+  "gui.adrift.infuser.steel": "Carbon steel: %s (infuses raft planks, hooks and hammers)",
+  "gui.adrift.infuser.empty": "Empty: put coal, charcoal or carbon steel nuggets in the lower slot",
+  "gui.adrift.infuser.fire": "Its campfire: fuel for %s seconds of work",
+  "gui.adrift.infuser.no_fire": "Its campfire is out: right-click the infuser with driftwood to feed it",
+  "message.adrift.infuser_fuel_full": "Its campfire has all the fuel it can take"
 }

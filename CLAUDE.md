@@ -49,15 +49,15 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   three times as long, a fish trap lashed onto the water beside the raft catches fish, and a paddle wheel fed a
   driftwood gives the helm a throttle and burns only while the raft is driven forward, wheat planted in a planter and
   watered once grows to be harvested, a lit warding lantern keeps the eel off the raft and off a swimmer beside it,
-  blocks put over the water beside the raft are refused while one on the deck isn't, and an infuser's screen takes raft
-  planks and charcoal shift-clicked in and makes carbon-infused planks, and a hook a carbon hook, none of Adrift's
-  models fails to bake, and the server logs no "moved wrongly" or kicks. The test turns flotsam off at its start
-  (`/adrifttest flotsam off`) so no stray piece takes its clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it
-  in the default world type, which is Adrift's ocean world (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world
-  grows its plants and the grave test runs): run it after changing the world, how the raft launches, or how players
-  board. It also drifts the raft into an island (`/adrifttest island`, sped up by `/adrifttest current`) and checks it
-  flows round without stopping (a barrel set afloat before it goes round or washes away, and it has its crate and food),
-  and screenshots a real island.
+  blocks put over the water beside the raft are refused while one on the deck isn't, and an infuser's screen takes iron
+  nuggets and charcoal shift-clicked in and makes carbon steel nuggets, then those below and raft planks above make
+  carbon-infused planks, and a hook a carbon hook, none of Adrift's models fails to bake, and the server logs no "moved
+  wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest flotsam off`) so no stray piece takes its
+  clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default world type, which is Adrift's ocean world
+  (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its plants and the grave test runs): run it after
+  changing the world, how the raft launches, or how players board. It also drifts the raft into an island (`/adrifttest
+  island`, sped up by `/adrifttest current`) and checks it flows round without stopping (a barrel set afloat before it
+  goes round or washes away, and it has its crate and food), and screenshots a real island.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.

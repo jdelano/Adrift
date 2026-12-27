@@ -263,6 +263,10 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
 
 ## Getting better gear
 
+**Power** (John's call): until batteries, everything powered runs on a campfire under it, fed driftwood or another fuel
+through its side: the still, the infuser and the paddle wheel, each with a campfire in its recipe and its fire showing
+while it burns.
+
 Gear comes in tiers, each opening up more of the sea:
 
 | Tier | What it adds |
@@ -295,12 +299,13 @@ vault. Two players who each find half a plan can put it together (not built).
   raft as a net is (on the deck it catches nothing). Every minute or two something swims in: a cod (most often), a
   salmon, a tropical fish, or a strand of kelp; nine slots, emptied by right-clicking it, and its catch shows on top as
   a net's does. Food for the long sails, where land is far apart.
-- **The paddle wheel** (`raft/PaddleWheelBlock`; planks, two iron ingots and a furnace; its plan is in the First Light's
-  vault): the raft's engine, a copper firebox turning a wheel of paddles. Fed fuel through its side (a driftwood is
-  twenty seconds' sailing; anything a furnace burns for as long as it would burn there; six minutes' worth at most), it
-  gives the helm its throttle: forward drives the raft along its heading up to 0.15 blocks a tick, faster with two
-  wheels, faster again with three (`RaftEntity.ENGINE_SPEEDS`). It burns fuel only while the helm drives the raft
-  forward (`RaftEntity.driving`), smoking and glowing as it does. Steering still takes a sail.
+- **The paddle wheel** (`raft/PaddleWheelBlock`; planks, two iron ingots and a campfire; its plan is in the First
+  Light's vault): the raft's engine, a copper firebox over a campfire (John's call: what's powered runs on campfires)
+  turning a wheel of paddles. Fed fuel through its side (a driftwood is twenty seconds' sailing; anything a furnace
+  burns for as long as it would burn there; six minutes' worth at most), it gives the helm its throttle: forward drives
+  the raft along its heading up to 0.15 blocks a tick, faster with two wheels, faster again with three
+  (`RaftEntity.ENGINE_SPEEDS`). It burns fuel only while the helm drives the raft forward (`RaftEntity.driving`),
+  smoking and glowing as it does. Steering still takes a sail.
 - **The planter** (`survival/PlanterBlock`; planks round a block of dirt): a box of soil for the deck. Wheat or beetroot
   seeds, a potato or a carrot planted in it and watered with fresh water (a cup or a bottle; salt water is refused), it
   grows a stage every thirty seconds (`PlanterBlockEntity`, its own timer, not Minecraft's random ticks, which a raft's
@@ -311,16 +316,22 @@ vault. Two players who each find half a plan can put it together (not built).
   something under the sea hates the light): fed fuel (three times as long as a furnace burns it; a driftwood, a minute;
   twenty minutes at most), it burns all the while, light 15. While it burns, the eel doesn't visit the raft it's on, nor
   hunt a swimmer within sixteen blocks of it, and one already there leaves (`Predator.warded`, `nearWard`).
-- **The infuser** (`survival/InfuserBlock`, `InfuserMenu`, `client/InfuserScreen`; iron, copper and a furnace; its plan
-  is in the Fifth Light's vault; John's calls: a machine the survivor invents to make carbon alloys that last, with a
-  screen like a compressor's): it drives carbon into a material a piece at a time. Its screen is laid out as a furnace's
-  (Minecraft's own background): what's to be infused in the upper slot (a raft plank comes out a carbon-infused plank;
-  an iron ingot, a carbon alloy ingot; a driftwood or iron hook, a Carbon Hook; a hammer, a Carbon Hammer), coal or
-  charcoal in the lower (each fills the carbon gauge, drawn as the furnace's flame, for four pieces; thirty-two at
-  most), and what it's made on the right; the arrow is the piece's progress, ten seconds a piece, and it glows and
-  smokes as it works. Shift-click sends carbon below and what infuses above; broken, it gives back what's in its slots.
-  Carbon alloy ingots also make the Carbon Hammer (three on two sticks) and the Carbon Hook (as the iron hook, with an
-  ingot), which never wear out (Minecraft's unbreakable).
+- **The infuser** (`survival/InfuserBlock`, `InfuserMenu`, `client/InfuserScreen`; iron, copper, a glass pane and a
+  campfire; its plan is in the Fifth Light's vault; John's calls: a machine the survivor invents to make carbon alloys
+  that last, with a screen like a compressor's, in two steps). Its screen (its own, drawn by `tools/textures.py`):
+  what's to be infused in the upper slot, what to infuse it with in the lower, between them a bar that fills as each
+  piece infuses (dark for carbon, steel-blue for carbon steel; over it, what the infuser has stored), an arrow, and what
+  it's made on the right. What goes in below fills the infuser's store of that material (each up to thirty-two pieces'
+  worth): coal or charcoal is carbon, four pieces each; a carbon steel nugget is carbon steel, a piece each. What's
+  above draws on the store it needs: **first step**, iron nuggets infused with carbon make carbon steel nuggets (nine
+  make a Carbon Steel Ingot, and back); **second step**, a raft plank infused with carbon steel makes a carbon-infused
+  plank the eel can't bite, a driftwood or iron hook a **Carbon Hook**, and a hammer a **Carbon Hammer**, which never
+  wear out (Minecraft's unbreakable; the two can also be crafted from carbon steel ingots, as the iron hook and hammer
+  are). It stands on legs over a campfire, as the still does (John's call: everything powered runs on campfires, until
+  batteries): fed driftwood (twenty seconds' work, two pieces) or another fuel that isn't one of its materials through
+  its side by right-clicking it, it burns only while it works, its fire showing under it. Ten seconds a piece; it glows
+  and smokes as it works; shift-click sends materials below and what's infused above; broken, it gives back its slots
+  (its stores are lost).
 - **The iron hook** (`IRON_HOOK`, a `flotsam/HookItem` of its own reach): an iron ingot, a stick and two kelp rope. Its
   line reaches 40 blocks (the driftwood hook's 24), it's thrown further, reeled in twice as fast, and catches what comes
   within two blocks of it (the driftwood hook's one and a quarter); 512 uses.

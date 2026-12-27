@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["NNN", "NNN", "NNN"], "key": {"N": "adrift:carbon_steel_nugget"}, "result": {"id": "adrift:carbon_alloy_ingot"}}

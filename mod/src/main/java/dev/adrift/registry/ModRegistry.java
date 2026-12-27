@@ -251,7 +251,9 @@ public final class ModRegistry {
             MENUS.register("infuser", () -> new net.minecraft.world.inventory.MenuType<>(dev.adrift.survival.InfuserMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
     public static final DeferredItem<dev.adrift.story.PlanItem> PLAN_INFUSER = ITEMS.registerItem("plan_infuser",
             properties -> new dev.adrift.story.PlanItem(properties.stacksTo(1), "block.adrift.infuser", "adrift:infuser"));
-    /** Carbon alloy, from the infuser: tools of it never wear out (John's call). */
+    /** Carbon steel, the infuser's first step (coal into iron nuggets): the second step's material (John's calls). */
+    public static final DeferredItem<Item> CARBON_STEEL_NUGGET = ITEMS.registerSimpleItem("carbon_steel_nugget");
+    /** A carbon steel ingot (the id from when it was carbon alloy): nine nuggets; tools of it never wear out. */
     public static final DeferredItem<Item> CARBON_ALLOY_INGOT = ITEMS.registerSimpleItem("carbon_alloy_ingot");
     public static final DeferredItem<dev.adrift.raft.HammerItem> CARBON_HAMMER = ITEMS.registerItem("carbon_hammer", dev.adrift.raft.HammerItem::new,
             () -> new Item.Properties().tool(HAMMER_MATERIAL, MINEABLE_WITH_HAMMER, 3.0F, -3.0F, 0).component(DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE));

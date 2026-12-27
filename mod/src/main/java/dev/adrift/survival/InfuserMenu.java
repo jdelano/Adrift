@@ -12,8 +12,8 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The infuser's screen (John's call: like a compressor's, what's to be infused in the upper slot and the carbon in the
- * lower one): laid out as a furnace's, its arrow the piece's progress and its flame the carbon gauge.
+ * The infuser's screen (John's calls: like a compressor's, what's to be infused in the upper slot and what to infuse it
+ * with in the lower, and between them a bar that fills as each piece infuses).
  */
 public class InfuserMenu extends AbstractContainerMenu {
     private final Container container;
@@ -21,26 +21,26 @@ public class InfuserMenu extends AbstractContainerMenu {
 
     /** On the client. */
     public InfuserMenu(int containerId, Inventory inventory) {
-        this(containerId, inventory, new SimpleContainer(3), new SimpleContainerData(4));
+        this(containerId, inventory, new SimpleContainer(3), new SimpleContainerData(6));
     }
 
     public InfuserMenu(int containerId, Inventory inventory, Container container, ContainerData data) {
         super(ModRegistry.INFUSER_MENU.get(), containerId);
         checkContainerSize(container, 3);
-        checkContainerDataCount(data, 4);
+        checkContainerDataCount(data, 6);
         this.container = container;
         this.data = data;
         container.startOpen(inventory.player);
         addSlot(new Slot(container, InfuserBlockEntity.INPUT, 56, 17) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return InfuserBlock.infused(stack) != null;
+                return InfuserBlock.infusable(stack);
             }
         });
-        addSlot(new Slot(container, InfuserBlockEntity.CARBON, 56, 53) {
+        addSlot(new Slot(container, InfuserBlockEntity.MATERIAL, 56, 53) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return InfuserBlock.carbon(stack);
+                return InfuserBlock.Material.of(stack) != InfuserBlock.Material.NONE;
             }
         });
         addSlot(new Slot(container, InfuserBlockEntity.OUTPUT, 116, 35) {
@@ -59,10 +59,23 @@ public class InfuserMenu extends AbstractContainerMenu {
         return total <= 0 ? 0 : Math.min(1, data.get(0) / (float) total);
     }
 
-    /** How full its carbon gauge is, 0 to 1. */
-    public float carbon() {
-        int max = data.get(3);
-        return max <= 0 ? 0 : Math.min(1, data.get(2) / (float) max);
+    /** How many pieces' worth its stores hold, of carbon and of carbon steel. */
+    public int carbon() {
+        return data.get(2);
+    }
+
+    public int steel() {
+        return data.get(3);
+    }
+
+    /** How long its campfire has fuel for, in ticks of working. */
+    public int fuel() {
+        return data.get(5);
+    }
+
+    /** What the piece in hand is infused with. */
+    public InfuserBlock.Material using() {
+        return InfuserBlock.Material.values()[Math.floorMod(data.get(4), 3)];
     }
 
     @Override
@@ -70,7 +83,7 @@ public class InfuserMenu extends AbstractContainerMenu {
         return container.stillValid(player);
     }
 
-    /** Shift-click: carbon to the lower slot, what infuses to the upper; out of the infuser, back to the inventory. */
+    /** Shift-click: what infuses with to the lower slot, what's infused to the upper; out of the infuser, back to the inventory. */
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = slots.get(index);
@@ -79,9 +92,9 @@ public class InfuserMenu extends AbstractContainerMenu {
         if (index < 3) {
             if (!moveItemStackTo(stack, 3, slots.size(), true)) return ItemStack.EMPTY;
             slot.onQuickCraft(stack, copy);
-        } else if (InfuserBlock.carbon(stack)) {
-            if (!moveItemStackTo(stack, InfuserBlockEntity.CARBON, InfuserBlockEntity.CARBON + 1, false)) return ItemStack.EMPTY;
-        } else if (InfuserBlock.infused(stack) != null) {
+        } else if (InfuserBlock.Material.of(stack) != InfuserBlock.Material.NONE) {
+            if (!moveItemStackTo(stack, InfuserBlockEntity.MATERIAL, InfuserBlockEntity.MATERIAL + 1, false)) return ItemStack.EMPTY;
+        } else if (InfuserBlock.infusable(stack)) {
             if (!moveItemStackTo(stack, InfuserBlockEntity.INPUT, InfuserBlockEntity.INPUT + 1, false)) return ItemStack.EMPTY;
         } else {
             return ItemStack.EMPTY;

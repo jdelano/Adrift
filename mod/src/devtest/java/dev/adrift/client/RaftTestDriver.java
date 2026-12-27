@@ -1966,20 +1966,26 @@ public final class RaftTestDriver {
             command("adrifttest place 1 0 -2");
             command("adrifttest place -1 2 0");
         }
-        // An infuser on the deck, through its screen (John's call: what's to be infused in the upper slot, carbon in the lower):
-        // raft planks and charcoal shift-clicked in come out carbon-infused planks, and a hook a carbon hook.
+        // An infuser on the deck, through its screen (John's calls: what's to be infused above, what with below; two steps):
+        // iron nuggets and charcoal make carbon steel nuggets; those below and raft planks above make carbon-infused planks,
+        // and a hook a carbon hook.
         if (since == 1482 && free.size() == 2) {
             stand(player, ship, standAt.getX(), standAt.getZ());
             command("item replace entity @s hotbar.0 with adrift:infuser");
-            command("item replace entity @s hotbar.1 with adrift:raft_plank 2");
+            command("item replace entity @s hotbar.1 with minecraft:iron_nugget 3");
             command("item replace entity @s hotbar.2 with minecraft:charcoal 1");
-            command("item replace entity @s hotbar.3 with adrift:hook");
+            command("item replace entity @s hotbar.3 with adrift:raft_plank 2");
             command("item replace entity @s hotbar.4 with air");
-            command("adrifttest infuser 8");
+            command("item replace entity @s hotbar.5 with adrift:hook");
+            command("item replace entity @s hotbar.6 with adrift:driftwood 2");
+            command("adrifttest infuser 6");
             select(player, 0);
         }
         if (since == 1486 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)));
-        if (since == 1489 && free.size() == 2) select(player, 4);
+        // Its campfire fed a driftwood through its side, as the still's is (John's call: what's powered runs on campfires).
+        if (since == 1488 && free.size() == 2) select(player, 6);
+        if (since == 1489 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)).add(0, 0.6, 0));
+        if (since == 1490 && free.size() == 2) select(player, 4);
         if (since == 1491 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)).add(0, 0.6, 0));
         if (since == 1495 && mc.player.containerMenu instanceof dev.adrift.survival.InfuserMenu menu) {
             // The hotbar's slots follow the infuser's three and the inventory's twenty-seven.
@@ -1987,28 +1993,42 @@ public final class RaftTestDriver {
             mc.gameMode.handleContainerInput(menu.containerId, 32, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
         }
         if (since == 1499) {
-            String in = mc.player.containerMenu instanceof dev.adrift.survival.InfuserMenu menu
-                    ? menu.getSlot(0).getItem() + " above, " + menu.getSlot(1).getItem() + " below" : "no infuser screen";
-            log("the infuser's screen (" + screenName(mc) + "), raft planks and charcoal shift-clicked in: " + in + "; the infuser " + (free.isEmpty() ? "" : ship.blockAt(free.get(0))));
+            log("the infuser's screen (" + screenName(mc) + "), iron nuggets and charcoal shift-clicked in: "
+                    + (mc.player.containerMenu instanceof dev.adrift.survival.InfuserMenu menu ? menu.getSlot(0).getItem() + " above, carbon stored " + menu.carbon()
+                    + ", its campfire's fuel " + menu.fuel() + " ticks" : "no infuser screen") + "; driftwood left " + player.getInventory().countItem(dev.adrift.registry.ModRegistry.DRIFTWOOD.get()));
         }
-        if (since == 1506) shot("29_the_infusers_screen");
+        // The screen as a piece is about halfway through, its bar half filled.
+        if (since >= 1497 && since <= 1522 && !infuserShot && mc.player.containerMenu instanceof dev.adrift.survival.InfuserMenu menu
+                && menu.progress() >= 0.4F && menu.progress() <= 0.8F) {
+            infuserShot = true;
+            log("the infuser's bar at " + Math.round(menu.progress() * 100) + "%");
+            shot("29_the_infusers_screen");
+        }
         if (since == 1524 && mc.player.containerMenu instanceof dev.adrift.survival.InfuserMenu menu) {
-            log("after 25 ticks: made " + menu.getSlot(2).getItem() + ", the carbon gauge " + Math.round(menu.carbon() * 100) + "% full");
+            log("the first step: made " + menu.getSlot(2).getItem() + ", carbon left " + menu.carbon());
             mc.gameMode.handleContainerInput(menu.containerId, 2, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+            for (int i = 3; i < menu.slots.size(); i++) {
+                if (menu.getSlot(i).getItem().is(dev.adrift.registry.ModRegistry.CARBON_STEEL_NUGGET.get())) {
+                    mc.gameMode.handleContainerInput(menu.containerId, i, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+                    break;
+                }
+            }
             mc.gameMode.handleContainerInput(menu.containerId, 33, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
         }
-        if (since == 1528) {
-            log("what the infuser made, taken out: carbon-infused planks carried "
-                    + player.getInventory().countItem(dev.adrift.registry.ModRegistry.REINFORCED_RAFT_PLANK_ITEM.get()));
+        if (since == 1546 && mc.player.containerMenu instanceof dev.adrift.survival.InfuserMenu menu) {
+            log("the second step: made " + menu.getSlot(2).getItem() + ", carbon steel left " + menu.steel());
+            mc.gameMode.handleContainerInput(menu.containerId, 2, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+            mc.gameMode.handleContainerInput(menu.containerId, 35, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
         }
-        if (since == 1542 && mc.player.containerMenu instanceof dev.adrift.survival.InfuserMenu menu) {
-            log("a hook infused: made " + menu.getSlot(2).getItem());
+        if (since == 1558 && mc.player.containerMenu instanceof dev.adrift.survival.InfuserMenu menu) {
+            log("a hook infused with carbon steel: made " + menu.getSlot(2).getItem() + "; carbon-infused planks carried "
+                    + player.getInventory().countItem(dev.adrift.registry.ModRegistry.REINFORCED_RAFT_PLANK_ITEM.get()));
             mc.setScreen(null);
             BlockPos at = ship.origin().offset(free.get(0));
             command("execute in adrift:hold run setblock " + at.getX() + " " + at.getY() + " " + at.getZ() + " air");
             command("clear @s");
         }
-        if (since == 1546) predPhase = 0;
+        if (since == 1562) predPhase = 0;
     }
 
     /** What the player has learned to make: the results of the recipes in their book. */
@@ -2029,6 +2049,7 @@ public final class RaftTestDriver {
     private static BlockPos standAt = BlockPos.ZERO;
     private static BlockPos wreck, wreckIsland = BlockPos.ZERO, pocket;
     private static int airBefore, wheatBefore;
+    private static boolean infuserShot;
     private static float yawMark;
     private static Vec3 drift = Vec3.ZERO;
     private static Vec3 sleepLast;
