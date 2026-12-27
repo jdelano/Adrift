@@ -179,5 +179,6 @@
   "gui.adrift.infuser.empty": "Empty: put coal, charcoal or carbon steel nuggets in the lower slot",
   "gui.adrift.infuser.fire": "Its campfire: fuel for %s seconds of work",
   "gui.adrift.infuser.no_fire": "Its campfire is out: right-click the infuser with driftwood to feed it",
-  "message.adrift.infuser_fuel_full": "Its campfire has all the fuel it can take"
+  "message.adrift.infuser_fuel_full": "Its campfire has all the fuel it can take",
+  "message.adrift.journal_written": "You write in your journal"
 }

@@ -26,24 +26,25 @@ the water but the Scarback, and no hostile mob walks the islands, even at night.
 
 ## The lighthouses
 
-The story: nine lighthouses stand on islands of their own, all dark, off to either side of the current and further along
-it each time. The story book says where the First Light is. Each island has a striped tower with its lamp at the top,
-the keeper's hut with their logbook and a locked vault, and a puzzle the logbook hints at: braziers to light in the
-right order, signal bells to ring in the right tune, or levers to set the right way. Solving it opens the vault, which
-holds the lamp lens for the next light and the keeper's chart of where it stands. A lens relights a lamp (the first
-island's lens is in its hut), and the keepers left plans for things nothing else teaches you to make (a Rain Catcher's
-in the first hut, a Paddle Wheel's in its vault, the engine that burns fuel to drive the raft, then a Chart Table, a
-Diving Mask, a Fish Trap that catches fish on the water beside the raft, a Planter to grow food on the deck, and a
-Warding Lantern whose light the eel won't come near, in the vaults after): right-click a plan to study it. A Chart Table
-says where the next dark light is from wherever the raft is. West of the Fifth Light, the top of a drowned tower lies
-just under the water: dive down it floor by floor, breathing in the pockets of air under each floor (a Diving Mask, from
-the Third Light's vault, makes a breath last three times as long), to the hall at the bottom and the observatory's last
-records of how the coast fell. One island in three has a wreck on the rocks beside it, a dozen blocks down: dive for her
-cargo, and the captain's chest with her log and a plan (most often for an Iron Hook, whose line reaches much further).
-and a relit lamp sends a beam of light into the sky that's seen from far off. The advancements screen has a tab for the
-voyage, The Dark Lighthouses. Now and then a Message in a Bottle floats by: open it for a letter, and on its back, where
-the next dark light stands. Relight all nine and the road home shines (the ending is a placeholder for now). `/adrift
-lights` (operators) lists where all nine stand and which are lit.
+The story: your journal (the book you start with) tells how you got here, and as you go you write more in it, at each
+light and each thing you find. Nine lighthouses stand on islands of their own, all dark, off to either side of the
+current and further along it each time. The story book says where the First Light is. Each island has a striped tower
+with its lamp at the top, the keeper's hut with their logbook and a locked vault, and a puzzle the logbook hints at:
+braziers to light in the right order, signal bells to ring in the right tune, or levers to set the right way. Solving it
+opens the vault, which holds the lamp lens for the next light and the keeper's chart of where it stands. A lens relights
+a lamp (the first island's lens is in its hut), and the keepers left plans for things nothing else teaches you to make
+(a Rain Catcher's in the first hut, a Paddle Wheel's in its vault, the engine that burns fuel to drive the raft, then a
+Chart Table, a Diving Mask, a Fish Trap that catches fish on the water beside the raft, a Planter to grow food on the
+deck, and a Warding Lantern whose light the eel won't come near, in the vaults after): right-click a plan to study it. A
+Chart Table says where the next dark light is from wherever the raft is. West of the Fifth Light, the top of a drowned
+tower lies just under the water: dive down it floor by floor, breathing in the pockets of air under each floor (a Diving
+Mask, from the Third Light's vault, makes a breath last three times as long), to the hall at the bottom and the
+observatory's last records of how the coast fell. One island in three has a wreck on the rocks beside it, a dozen blocks
+down: dive for her cargo, and the captain's chest with her log and a plan (most often for an Iron Hook, whose line
+reaches much further). and a relit lamp sends a beam of light into the sky that's seen from far off. The advancements
+screen has a tab for the voyage, The Dark Lighthouses. Now and then a Message in a Bottle floats by: open it for a
+letter, and on its back, where the next dark light stands. Relight all nine and the road home shines (the ending is a
+placeholder for now). `/adrift lights` (operators) lists where all nine stand and which are lit.
 
 ## The raft
 

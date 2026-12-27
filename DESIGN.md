@@ -683,6 +683,12 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   is doing now, which the Ninth should have) and its stores' gold (six ingots: enough for Cooking for Blockheads' oven),
   iron and a golden apple. On calm nights its bells toll for anyone within a hundred blocks. The eel doesn't hunt inside
   its walls. Next: what's behind the door (the ending's, John's call).
+- **The journal goes on** (`story/Journal`, entries in `data/adrift/story/journal.txt`, drafts for John; John's call:
+  the story book is the survivor's own thoughts): as the voyage goes on, each of its milestones writes an entry into the
+  story book, once: the voyage's advancements (a sail up, a light's island reached, a keeper's puzzle solved, each light
+  relit, all nine) and what's found (a wreck's log, the observatory's records, Maren's letter, noticed when they're in
+  the inventory). An entry earned while the book isn't on the player waits until it is (`JOURNAL_EARNED`,
+  `JOURNAL_WRITTEN`, kept through death); "You write in your journal", and a page turns.
 - **The ending** (a placeholder until John chooses it): when all nine burn, everyone sees "The road home" and is told
   the beams meet over the sea.
 - **The logbooks** (`data/adrift/story/lighthouses.txt`, a draft for John to rewrite, like the story book): nine

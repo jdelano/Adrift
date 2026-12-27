@@ -1,0 +1,56 @@
+# What the survivor writes in their journal as the voyage goes on (story/Journal adds each to the story book once,
+# when it happens: John's call, the book is their own thoughts). Drafts for John to rewrite, as the book is.
+# "== key" begins an entry: an advancement of the voyage (under_sail, landfall, keepers_secret, light_1 ... light_9,
+# road_home), or something found (wreck_log, observatory, maren_letter); "---" starts a page (about 220 characters).
+== under_sail
+---
+Got a sail up today. I can steer now, after a fashion: no faster than the current, but my own way, for the first time since the fall.
+== landfall
+---
+Land. Real rock under my feet. The beacon station stands just as it did in the institute's photographs, striped red and white, and dark. Nobody answered when I called.
+== keepers_secret
+---
+The keeper's vault opened. They each locked the next station's lens away, behind a code only a keeper would know. So that's how the chain was meant to be mended: one station at a time.
+== light_1
+---
+The First Light is burning again. I sat on the gallery and watched the beam go out over the water, and for the first time since the fall I didn't feel like the only one left.
+== light_2
+---
+The Second Light. Ida's bells still hang by the door. I rang them once, for her, and listened. Only the sea answered, but I rang them anyway.
+== light_3
+---
+The Third burns. Oren left for the Ninth on the last boat. If he made it, there are others out there still. I keep telling myself that.
+== light_4
+---
+The Fourth. Bea's light, signalling goodnight across the water to her sister's. I've lit hers. Now to light her sister's.
+== light_5
+---
+The Fifth Light. I can see the observatory's glow from the gallery here, down under the water to the west. The readings we sent from there, and the word that came back: noted.
+== light_6
+---
+Six lights. Standing on the gallery at night now I can see three beams at once, crossing over the water. The road's coming back.
+== light_7
+---
+The Seventh. Arlo slept on this gallery with the lamp at his back. I did the same tonight. It's the first good sleep I've had.
+== light_8
+---
+The Eighth. Sefa's log says Maren signalled every night, three long, three short. I flashed the lamp the same way tonight, toward the Ninth. Nothing yet.
+== light_9
+---
+The Ninth Light burns. All nine. From the gallery I can see every beam, crossing out over the water, meeting far off where the dark is.
+== road_home
+---
+The road is lit again, the whole of it, the way the institute built it. If anyone's still out there, they can see it now. And so can I.
+== wreck_log
+---
+Found a boat on the rocks today, a dozen blocks down. Her log's in my pack, still dry in its chest. The fog took more than the coast. I'm not the only one it caught out here.
+== observatory
+---
+The institute's observatory. I've read their last report. They saw it coming, every centimetre of it, and sent it to the institute, and the institute wrote back: noted.
+---
+They sealed the lower lab with the readings inside: what the ground's doing now. Somebody should have those. Maybe that's me.
+== maren_letter
+---
+Maren's letter. They didn't stay. Forty-one of them, gone on past the Ninth to wherever the road was meant to end. "Come and find us."
+---
+I'm going.

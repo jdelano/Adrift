@@ -325,6 +325,11 @@ public final class ModRegistry {
     /** Which version of Adrift's list of Minecraft recipes a player has had trimmed to (see {@link dev.adrift.craft.Learned}). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> RECIPES_TRIMMED = ATTACHMENTS.register("recipes_trimmed", () -> AttachmentType
             .builder(() -> 0).serialize(Codec.INT.fieldOf("version")).copyOnDeath().build());
+    /** The journal's milestones reached, in order, and how many of them are written in the book (see {@link dev.adrift.story.Journal}). */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<java.util.List<String>>> JOURNAL_EARNED = ATTACHMENTS.register("journal_earned",
+            () -> AttachmentType.<java.util.List<String>>builder(() -> java.util.List.of()).serialize(Codec.STRING.listOf().fieldOf("earned")).copyOnDeath().build());
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> JOURNAL_WRITTEN = ATTACHMENTS.register("journal_written",
+            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("written")).copyOnDeath().build());
     /** Eaten by the predator (see {@link dev.adrift.predator.Scarback}). Bypasses armour: no armour makes a long swim safe. */
     public static final ResourceKey<DamageType> EATEN = ResourceKey.create(Registries.DAMAGE_TYPE, Adrift.id("eaten"));
     /** Dying of thirst. */

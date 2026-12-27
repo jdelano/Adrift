@@ -209,6 +209,19 @@ public final class TestCommands {
                                     + " (the floor under it " + raft.blockAt(local.atY(0)).getBlock().getDescriptionId() + "): refused " + refused), false);
                             return 1;
                         })))))
+                .then(Commands.literal("journal").executes(context -> {
+                    // The journal: the story book given back if it's gone, the entries waiting written, and what it holds.
+                    var player = context.getSource().getPlayerOrException();
+                    if (dev.adrift.story.Journal.storyBook(player) == null) player.getInventory().add(dev.adrift.story.StoryBook.forWorld(context.getSource().getServer()));
+                    dev.adrift.story.Journal.write(player);
+                    var book = dev.adrift.story.Journal.storyBook(player);
+                    var content = book == null ? null : book.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                    String last = content == null || content.pages().isEmpty() ? "" : content.pages().get(content.pages().size() - 1).raw().getString();
+                    context.getSource().sendSuccess(() -> Component.literal("journal: earned " + player.getData(dev.adrift.registry.ModRegistry.JOURNAL_EARNED)
+                            + ", written " + player.getData(dev.adrift.registry.ModRegistry.JOURNAL_WRITTEN) + "; the story book has " + (content == null ? 0 : content.pages().size())
+                            + " pages; the last: " + (last.length() > 90 ? last.substring(0, 90) : last)), false);
+                    return 1;
+                }))
                 .then(Commands.literal("ward").executes(context -> {
                     // Does the eel shun the nearest raft, and would it hunt the player where they are?
                     var player = context.getSource().getPlayerOrException();

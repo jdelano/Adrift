@@ -101,7 +101,7 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().startsWith("no wreck") || event.getMessage().getString().startsWith("drowned tower at ")
                 || event.getMessage().getString().startsWith("the drowned tower's") || event.getMessage().getString().startsWith("warding: ")
                 || event.getMessage().getString().startsWith("bites:") || event.getMessage().getString().startsWith("bitten through:")
-                || event.getMessage().getString().startsWith("placing oak planks")) {
+                || event.getMessage().getString().startsWith("placing oak planks") || event.getMessage().getString().startsWith("journal: ")) {
             log("chat: " + event.getMessage().getString());
         }
         if (event.getMessage().getString().contains("was eaten by")) {
@@ -1336,6 +1336,8 @@ public final class RaftTestDriver {
             for (String name : new String[] {"landfall", "keepers_secret", "light_1", "light_2"}) {
                 command("execute if entity @s[advancements={adrift:story/" + name + "=true}] run tellraw @s \"story: " + name + " done\"");
             }
+            // The journal's entries for them, written into the story book (John's call: the book is the survivor's own).
+            command("adrifttest journal");
         }
         if (since == 150) {
             player.closeContainer();
