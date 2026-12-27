@@ -28,6 +28,7 @@ same version.
 
 | Version | Minecraft | NeoForge | What's new | Pack | Companion mod |
 |---|---|---|---|---|---|
+| 0.15.0 | 26.1.2 | 26.1.2.130 | The drowned tower west of the Fifth Light: dive it floor by floor through its pockets of air to the kingdom's hall; a Diving Mask from the Third Light's vault | [Adrift-0.15.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.15.0.zip) | [adrift-0.15.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.15.0.jar) |
 | 0.14.0 | 26.1.2 | 26.1.2.130 | Wrecks on the rocks beside some islands, with ships' logs and plans; a Chart Table that points to the next dark light; an Iron Hook | [Adrift-0.14.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.14.0.zip) | [adrift-0.14.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.14.0.jar) |
 | 0.13.0 | 26.1.2 | 26.1.2.130 | Recipes learned along the way (tools on islands, the furnace after iron ore); a killable eel with meat to cook; salvaged plans, a rain catcher and a square sail; cracks when breaking raft blocks; no more bobbing in the hammock | [Adrift-0.13.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.13.0.zip) | [adrift-0.13.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.13.0.jar) |
 | 0.12.1 | 26.1.2 | 26.1.2.130 | Right-click the sea or the ground with a cup of seawater to pour it out | [Adrift-0.12.1.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.12.1.zip) | [adrift-0.12.1.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.12.1.jar) |
