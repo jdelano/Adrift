@@ -28,6 +28,7 @@ same version.
 
 | Version | Minecraft | NeoForge | What's new | Pack | Companion mod |
 |---|---|---|---|---|---|
+| 0.23.1 | 26.1.2 | 26.1.2.130 | The closing cutscene's camera glides smoothly | [Adrift-0.23.1.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.23.1.zip) | [adrift-0.23.1.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.23.1.jar) |
 | 0.23.0 | 26.1.2 | 26.1.2.130 | GuideME added to the pack (Iron Vault 0.8.0 needs it); /adrift epilogue shows the closing cutscene | [Adrift-0.23.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.23.0.zip) | [adrift-0.23.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.23.0.jar) |
 | 0.22.0 | 26.1.2 | 26.1.2.130 | The ending: the observatory's lower lab, the Fault Resonator's nine parts, the survivors at the Rise, and the closing cutscene of the sea going down | [Adrift-0.22.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.22.0.zip) | [adrift-0.22.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.22.0.jar) |
 | 0.21.0 | 26.1.2 | 26.1.2.130 | Your journal goes on: you write in it at each light, each puzzle, and each thing you find on the voyage | [Adrift-0.21.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.21.0.zip) | [adrift-0.21.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.21.0.jar) |
