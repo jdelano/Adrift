@@ -387,7 +387,8 @@ public final class ModRegistry {
             dev.adrift.predator.Scarback::new, MobCategory.MONSTER, builder -> builder.sized(1.4F, 0.9F).clientTrackingRange(10));
     /** The epilogue's camera, which the players watch from (see {@link dev.adrift.story.Epilogue}). */
     public static final DeferredHolder<EntityType<?>, EntityType<dev.adrift.story.SceneCamera>> SCENE_CAMERA = ENTITIES.registerEntityType("scene_camera",
-            dev.adrift.story.SceneCamera::new, MobCategory.MISC, builder -> builder.sized(0.1F, 0.1F).clientTrackingRange(32).updateInterval(1).noSave().noSummon());
+            dev.adrift.story.SceneCamera::new, MobCategory.MISC, builder -> builder.sized(0.1F, 0.1F).eyeHeight(dev.adrift.story.SceneCamera.EYE)
+                    .clientTrackingRange(32).updateInterval(1).noSave().noSummon());
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.adrift"))

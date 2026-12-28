@@ -14,6 +14,9 @@ import net.minecraft.world.level.storage.ValueOutput;
  * through (a spectator's camera, as when spectating a mob). It isn't saved; the epilogue removes it when it ends.
  */
 public class SceneCamera extends Entity {
+    /** Its eye's height above its feet: a player's, so the view doesn't glide up or down when it switches to it. */
+    public static final float EYE = 1.62F;
+
     public SceneCamera(EntityType<? extends SceneCamera> type, Level level) {
         super(type, level);
         noPhysics = true;

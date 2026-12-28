@@ -728,12 +728,16 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   the scene's camera, and sees the survivors and themselves (mannequins with their skins) in a row on the Rise; the sea
   drains away a layer at a time round them as the camera pulls back; then it pans along the valley while the sun goes
   over toward evening, and the old seabed greens, trees grow, and three villages and a town with a bell tower rise along
-  a river with bridges, villagers in the streets. Captions under the picture (`survivors.txt`, "== epilogue"), a title
-  ("The Rise"), a fade, and everyone is back where they stood, in their own game mode, given the last advancement and
-  its journal entry. A fired resonator shows it again to whoever right-clicks it, and `/adrift epilogue [players]`
-  (operators) shows it anywhere; both are replays, which end nothing and award nothing. Each showing is built afresh,
-  further along its dimension; leaving mid-showing puts a player back at once, and one who joins in that dimension is
-  sent to the Rise.
+  a river with bridges, villagers in the streets. The camera's path (`story/EpilogueCamera`) is one smooth curve through
+  its key shots, easing in only at its start and out only at its end; each player's game films it itself every frame, by
+  its own clock eased toward the server's, as the camera is set up, so the shot glides however the server or the
+  connection is doing (John: "smooth as silk"); the server's copy of the camera only keeps the right chunks loaded. The
+  sea drains a slice of a layer a tick and the villages go up a part at a time, so no tick or frame has a burst of work.
+  Captions under the picture (`survivors.txt`, "== epilogue"), a title ("The Rise"), a fade, and everyone is back where
+  they stood, in their own game mode, given the last advancement and its journal entry. A fired resonator shows it again
+  to whoever right-clicks it, and `/adrift epilogue [players]` (operators) shows it anywhere; both are replays, which
+  end nothing and award nothing. Each showing is built afresh, further along its dimension; leaving mid-showing puts a
+  player back at once, and one who joins in that dimension is sent to the Rise.
 - **The ending's advancements**: What the Ground Is Doing (the lower lab), The Last Resort (the resonator made), Where
   the Road Ends (reaching the Rise) and The Rise (the resonator fired), each with its journal entry. When all nine
   lights burn, everyone sees "The road is lit", and the chart table points to the Rise.

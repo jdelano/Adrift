@@ -166,8 +166,8 @@ public final class Epilogue {
             if (sceneTick < 0) {
                 quake();
                 if (camera != null) {
-                    Shot shot = shot(0);
-                    camera.snapTo(shot.pos().x, shot.pos().y, shot.pos().z, shot.yaw(), shot.pitch());
+                    EpilogueCamera.Pose shot = shot(0);
+                    camera.snapTo(shot.x(), shot.y() - SceneCamera.EYE, shot.z(), shot.yaw(), shot.pitch());
                 }
             } else {
                 play();
@@ -216,9 +216,9 @@ public final class Epilogue {
             Holder<WorldClock> clock = server.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK).getOrThrow(CLOCK);
             server.clockManager().setTotalTicks(clock, 9000);
             server.clockManager().setPaused(clock, true);
-            Shot shot = shot(0);
+            EpilogueCamera.Pose shot = shot(0);
             camera = new SceneCamera(dev.adrift.registry.ModRegistry.SCENE_CAMERA.get(), level);
-            camera.snapTo(shot.pos().x, shot.pos().y, shot.pos().z, shot.yaw(), shot.pitch());
+            camera.snapTo(shot.x(), shot.y() - SceneCamera.EYE, shot.z(), shot.yaw(), shot.pitch());
             level.addFreshEntity(camera);
             // The row on the Rise's top: half the survivors, the players beside Maren, and the rest.
             List<Object> row = new ArrayList<>(Survivors.ALL.subList(Survivors.ALL.size() / 2, Survivors.ALL.size()));
@@ -234,7 +234,7 @@ public final class Epilogue {
                 saved.put(player.getUUID(), new Saved(player.level().dimension(), player.position(), player.getYRot(), player.getXRot(),
                         player.gameMode.getGameModeForPlayer()));
                 player.setGameMode(GameType.SPECTATOR);
-                player.teleportTo(level, shot.pos().x, shot.pos().y, shot.pos().z, Set.of(), shot.yaw(), shot.pitch(), false);
+                player.teleportTo(level, shot.x(), shot.y(), shot.z(), Set.of(), shot.yaw(), shot.pitch(), false);
                 player.setCamera(camera);
             }
         }
@@ -242,26 +242,33 @@ public final class Epilogue {
         /** Everyone's game has the scene: through the camera (told again, now their game has it), it fades in. */
         private void start() {
             sceneTick = 0;
-            Shot shot = shot(0);
+            EpilogueCamera.Pose shot = shot(0);
             for (ServerPlayer player : players) {
                 player.setCamera(camera);
                 player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCameraPacket(camera));
                 player.connection.send(new Cutscene(true));
+                player.connection.send(new Path(origin.getX(), origin.getY(), origin.getZ(), 0));
                 player.connection.send(new Fade(0.0F, 50));
-                sound(player, SoundEvents.MUSIC_BIOME_MEADOW.value(), shot.pos(), 1.0F, 1.0F);
+                sound(player, SoundEvents.MUSIC_BIOME_MEADOW.value(), new Vec3(shot.x(), shot.y(), shot.z()), 1.0F, 1.0F);
             }
         }
 
         private void play() {
-            Shot shot = shot(sceneTick);
-            camera.snapTo(shot.pos().x, shot.pos().y, shot.pos().z, shot.yaw(), shot.pitch());
+            // The server's camera, which the players' loaded chunks follow; each player's game films its own, smoothly.
+            EpilogueCamera.Pose shot = shot(sceneTick);
+            camera.snapTo(shot.x(), shot.y() - SceneCamera.EYE, shot.z(), shot.yaw(), shot.pitch());
             camera.setYHeadRot(shot.yaw());
             for (ServerPlayer player : players) {
-                // Spectators who sneak stop watching: put them back. And once a second, the camera said again (cheap).
+                // Spectators who sneak stop watching: put them back. Now and then, the camera and the scene's clock said
+                // again (cheap): a game that fell behind or ahead eases back in step.
                 if (player.getCamera() != camera && player.level() == level) player.setCamera(camera);
                 if (sceneTick % 20 == 10) player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCameraPacket(camera));
+                if (sceneTick % 10 == 0) player.connection.send(new Path(origin.getX(), origin.getY(), origin.getZ(), sceneTick));
             }
-            if (sceneTick >= DRAIN && (sceneTick - DRAIN) % DRAIN_EVERY == 0) scene.drain();
+            // The sea goes down a slice of a layer a tick (a layer every DRAIN_EVERY ticks), so no tick, and no frame, has
+            // the whole of a layer to do; the villages' houses are built one at a time.
+            if (sceneTick >= DRAIN) scene.drainStep(DRAIN_EVERY);
+            scene.work();
             if (sceneTick >= PAN && sceneTick <= PAN_END) {
                 if (sceneTick == PAN) {
                     // The years: the sun goes over, toward evening, as the valley grows.
@@ -293,26 +300,9 @@ public final class Epilogue {
             sceneTick++;
         }
 
-        /** Where the camera is, and where it looks, at a tick of the scene. */
-        private Shot shot(int t) {
-            int ix = EpilogueScene.ISLAND_X, iz = EpilogueScene.ISLAND_Z, top = EpilogueScene.ISLAND_TOP;
-            Vec3 group = new Vec3(ix + 0.5, top + 2.4, iz + 1.5);
-            Vec3[][] keys = {
-                    {new Vec3(ix + 0.5, top + 2.6, iz + 9.5), group},
-                    {new Vec3(ix - 4, top + 7, iz + 21), group.add(0, -0.6, 0)},
-                    {new Vec3(ix + 8, 100, 62), new Vec3(ix + 30, 46, -10)},
-                    {new Vec3(200, 90, 62), new Vec3(210, 44, -6)},
-                    {new Vec3(204, 82, 50), new Vec3(206, 47, -10)}};
-            int[] marks = {0, 220, PAN, PAN_END, END};
-            int k = 0;
-            while (k < marks.length - 2 && t >= marks[k + 1]) k++;
-            double f = Math.min(1, Math.max(0, (t - marks[k]) / (double) (marks[k + 1] - marks[k])));
-            double ease = f * f * (3 - 2 * f);
-            Vec3 pos = keys[k][0].lerp(keys[k + 1][0], ease), look = keys[k][1].lerp(keys[k + 1][1], ease);
-            Vec3 to = look.subtract(pos);
-            float yaw = (float) (Math.toDegrees(Math.atan2(-to.x, to.z)));
-            float pitch = (float) (-Math.toDegrees(Math.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z))));
-            return new Shot(pos.add(origin.getX(), origin.getY(), origin.getZ()), yaw, pitch);
+        /** Where the camera is at a tick of the scene (see {@link EpilogueCamera}, which each player's game follows itself). */
+        private EpilogueCamera.Pose shot(int t) {
+            return EpilogueCamera.at(origin.getX(), origin.getY(), origin.getZ(), t);
         }
 
         /** The showing over: everyone back where they stood, the scene cleared, and the story's ending theirs. */
@@ -343,8 +333,6 @@ public final class Epilogue {
             }
         }
     }
-
-    private record Shot(Vec3 pos, float yaw, float pitch) {}
 
     private static void sound(ServerPlayer player, net.minecraft.sounds.SoundEvent sound, Vec3 at, float volume, float pitch) {
         player.connection.send(new ClientboundSoundPacket(Holder.direct(sound), SoundSource.MASTER, at.x, at.y, at.z, volume, pitch, player.getRandom().nextLong()));
@@ -402,6 +390,18 @@ public final class Epilogue {
         }
     }
 
+    /** The camera's path from the scene's origin, and where the scene's clock is: each game films the shot itself. */
+    public record Path(int x, int y, int z, int tick) implements CustomPacketPayload {
+        public static final Type<Path> TYPE = new Type<>(Adrift.id("cutscene_path"));
+        public static final StreamCodec<ByteBuf, Path> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Path::x, ByteBufCodecs.VAR_INT, Path::y,
+                ByteBufCodecs.VAR_INT, Path::z, ByteBufCodecs.VAR_INT, Path::tick, Path::new);
+
+        @Override
+        public Type<Path> type() {
+            return TYPE;
+        }
+    }
+
     /** The camera shaking, for some ticks, dying away. */
     public record Shake(int ticks, float strength) implements CustomPacketPayload {
         public static final Type<Shake> TYPE = new Type<>(Adrift.id("cutscene_shake"));
@@ -422,5 +422,6 @@ public final class Epilogue {
         registrar.playToClient(Caption.TYPE, Caption.STREAM_CODEC);
         registrar.playToClient(Shake.TYPE, Shake.STREAM_CODEC);
         registrar.playToClient(Title.TYPE, Title.STREAM_CODEC);
+        registrar.playToClient(Path.TYPE, Path.STREAM_CODEC);
     }
 }

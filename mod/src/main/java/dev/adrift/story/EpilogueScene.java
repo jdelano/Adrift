@@ -51,8 +51,11 @@ final class EpilogueScene {
     private final BlockPos origin;
     /** Where building has got to: the next column, counted along x then z. */
     private int nextColumn;
-    /** The next layer of water to drain, from the sea's top down. */
+    /** The next layer of water to drain, from the sea's top down, and the slice of it next. */
     int drainLayer = SEA;
+    private int drainSlice;
+    /** What's waiting to be built, a part a tick (see {@link #work}). */
+    private final java.util.ArrayDeque<Runnable> pending = new java.util.ArrayDeque<>();
     private final int[] greenX = new int[Z1 - Z0 + 1];
     private int treeX = X0;
     private final List<BlockPos> trees = new ArrayList<>();
@@ -228,16 +231,34 @@ final class EpilogueScene {
 
     // ---------------------------------------------------------------- the sea going down
 
-    /** Takes away one layer of the sea (all but the river's), from the top down; whether any is left to drain. */
-    boolean drain() {
+    /**
+     * Takes away one slice of a layer of the sea (all but the river's), from the top down: a layer in {@code slices}
+     * calls, a band across the valley at a time, so the work (and the games' redrawing) is spread evenly; whether any is
+     * left to drain.
+     */
+    boolean drainStep(int slices) {
         if (drainLayer <= RIVER) return false;
-        int y = drainLayer--;
-        for (int x = X0; x <= X1; x++) {
+        int y = drainLayer, width = (X1 - X0 + slices) / slices;
+        for (int x = X0 + drainSlice * width; x < Math.min(X1 + 1, X0 + (drainSlice + 1) * width); x++) {
             for (int z = Z0; z <= Z1; z++) {
                 if (ground(x, z) < y && get(x, y, z).is(Blocks.WATER)) set(x, y, z, AIR);
             }
         }
+        if (++drainSlice >= slices) {
+            drainSlice = 0;
+            drainLayer--;
+        }
         return drainLayer > RIVER;
+    }
+
+    /** Does what's waiting to be built (the villages, a part at a time), for up to a few milliseconds a tick. */
+    void work() {
+        long end = System.nanoTime() + 4_000_000L;
+        do {
+            Runnable next = pending.poll();
+            if (next == null) return;
+            next.run();
+        } while (System.nanoTime() < end);
     }
 
     // ---------------------------------------------------------------- years passing
@@ -291,7 +312,7 @@ final class EpilogueScene {
 
     // ---------------------------------------------------------------- villages and the town
 
-    /** Builds the villages the trees have passed: whether another was built. */
+    /** Starts building the villages the trees have passed (built a part at a time by {@link #work}): whether another was. */
     boolean build(int toX) {
         boolean built = false;
         while (sitesBuilt < SITES.length && SITES[sitesBuilt] + 10 < toX) {
@@ -306,18 +327,20 @@ final class EpilogueScene {
     private void village(int site, boolean town) {
         int x = SITES[site];
         RandomSource random = RandomSource.create(site * 977L + 31);
-        bridge(x);
+        pending.add(() -> bridge(x));
         for (boolean north : new boolean[] {true, false}) {
             int z = siteZ(site, north);
             int g = ground(x, z);
             // The square: a path, a lamp, and on the town's north bank, its bell tower.
-            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) flatten(x + dx, z + dz, g, Blocks.DIRT_PATH.defaultBlockState());
-            path(x, z, x, (int) Math.round(riverZ(x) + (north ? -4 : 4)), g);
-            if (town && north) {
-                tower(x, z, g);
-            } else {
-                lamp(x + 2, g + 1, z + 2);
-            }
+            pending.add(() -> {
+                for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) flatten(x + dx, z + dz, g, Blocks.DIRT_PATH.defaultBlockState());
+                path(x, z, x, (int) Math.round(riverZ(x) + (north ? -4 : 4)), g);
+                if (town && north) {
+                    tower(x, z, g);
+                } else {
+                    lamp(x + 2, g + 1, z + 2);
+                }
+            });
             int houses = town ? 6 : 3;
             for (int i = 0; i < houses; i++) {
                 double angle = (i + 0.5) / houses * Math.PI * (town ? 2 : 1) + (north ? Math.PI : 0) + random.nextFloat() * 0.3;
@@ -325,23 +348,31 @@ final class EpilogueScene {
                 int hx = x + (int) Math.round(Math.cos(angle) * distance), hz = z - (int) Math.round(Math.sin(angle) * distance * (north ? 1 : -1));
                 if (fromRiver(hx, hz) < 9 || Math.abs(hz) > 54) continue;
                 Direction door = Math.abs(hx - x) > Math.abs(hz - z) ? (hx > x ? Direction.WEST : Direction.EAST) : (hz > z ? Direction.NORTH : Direction.SOUTH);
-                house(hx, hz, ground(hx, hz), door, random, town && i % 3 == 0);
-                path(x, z, hx, hz, g);
+                boolean big = town && i % 3 == 0;
+                long seed = random.nextLong();
+                pending.add(() -> {
+                    house(hx, hz, ground(hx, hz), door, RandomSource.create(seed), big);
+                    path(x, z, hx, hz, g);
+                });
             }
             // A field beside it.
             int fx = x + (north ? -14 : 13), fz = z + (north ? 2 : -3);
-            if (fromRiver(fx, fz) > 8) field(fx, fz, ground(fx, fz));
+            if (fromRiver(fx, fz) > 8) pending.add(() -> field(fx, fz, ground(fx, fz)));
         }
         // People in it.
-        for (int i = 0; i < (town ? 6 : 3); i++) {
-            var villager = net.minecraft.world.entity.EntityType.VILLAGER.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
-            if (villager == null) continue;
-            int vz = siteZ(site, i % 2 == 0);
-            villager.snapTo(origin.getX() + x + 0.5 + random.nextInt(5) - 2, origin.getY() + ground(x, vz) + 1, origin.getZ() + vz + 0.5, random.nextFloat() * 360, 0);
-            villager.addTag(Epilogue.TAG);
-            villager.setPersistenceRequired();
-            level.addFreshEntity(villager);
-        }
+        long people = random.nextLong();
+        pending.add(() -> {
+            RandomSource placed = RandomSource.create(people);
+            for (int i = 0; i < (town ? 6 : 3); i++) {
+                var villager = net.minecraft.world.entity.EntityType.VILLAGER.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+                if (villager == null) continue;
+                int vz = siteZ(site, i % 2 == 0);
+                villager.snapTo(origin.getX() + x + 0.5 + placed.nextInt(5) - 2, origin.getY() + ground(x, vz) + 1, origin.getZ() + vz + 0.5, placed.nextFloat() * 360, 0);
+                villager.addTag(Epilogue.TAG);
+                villager.setPersistenceRequired();
+                level.addFreshEntity(villager);
+            }
+        });
     }
 
     /** Levels a column to height g, its top the given block, cleared above. */

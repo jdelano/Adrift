@@ -790,6 +790,48 @@ public final class RaftTestDriver {
                 .min(Comparator.comparingDouble(r -> r.distanceToSqr(player))).orElse(null);
     }
 
+    /** The epilogue's camera, frame by frame: when (nanoseconds) and where, and how far from where its path says. */
+    private static final java.util.List<double[]> cameraFrames = new java.util.ArrayList<>();
+    private static double cameraOff, cameraOffAt;
+    private static int framesOff;
+
+    /** Each frame of the epilogue (the first showing): where the camera was drawn from, to see it glides. */
+    @SubscribeEvent
+    public static void onFrame(net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) {
+        if (!ENABLED || replayAt >= 0) return;
+        Minecraft mc = Minecraft.getInstance();
+        double[] frame = EpilogueClient.lastFrame();
+        if (frame == null || mc.level == null || mc.level.dimension() != dev.adrift.story.Epilogue.LEVEL || frame[4] < 30 || frame[4] > dev.adrift.story.Epilogue.END - 30) return;
+        // Where the frame was drawn from, against where the path put the camera's eye.
+        var drawn = mc.gameRenderer.getMainCamera().position();
+        double off = Math.sqrt((drawn.x - frame[1]) * (drawn.x - frame[1]) + (drawn.y - frame[2]) * (drawn.y - frame[2]) + (drawn.z - frame[3]) * (drawn.z - frame[3]));
+        if (off > 0.05) framesOff++;
+        if (off > cameraOff) {
+            cameraOff = off;
+            cameraOffAt = frame[4];
+        }
+        if (cameraFrames.isEmpty() || cameraFrames.getLast()[0] != frame[0]) cameraFrames.add(frame);
+    }
+
+    /** How the epilogue's camera moved: frames, stalls (a frame where it didn't move though it was gliding), jumps (a
+     * frame whose speed was more than twice or less than half the last's), and its fastest. */
+    private static String cameraReport() {
+        int stalls = 0, jumps = 0;
+        double fastest = 0, last = -1;
+        for (int i = 1; i < cameraFrames.size(); i++) {
+            double[] a = cameraFrames.get(i - 1), b = cameraFrames.get(i);
+            double seconds = (b[0] - a[0]) / 1e9, moved = Math.sqrt((b[1] - a[1]) * (b[1] - a[1]) + (b[2] - a[2]) * (b[2] - a[2]) + (b[3] - a[3]) * (b[3] - a[3]));
+            if (seconds <= 0) continue;
+            double speed = moved / seconds;
+            fastest = Math.max(fastest, speed);
+            if (last > 0.5 && speed < 0.01) stalls++;
+            else if (last > 0.5 && (speed > last * 2 || speed < last / 2)) jumps++;
+            last = speed;
+        }
+        return String.format("the epilogue's camera: %d frames, %d stalls, %d jumps in speed, fastest %.1f blocks a second, drawn at most %.3f blocks from its path (%.0f ticks in), %d frames more than 0.05 off it",
+                cameraFrames.size(), stalls, jumps, fastest, cameraOff, cameraOffAt, framesOff);
+    }
+
     private static int endingAt = -1, endedAt = -1;
     private static boolean wasRunning;
     private static java.util.Set<Integer> endingShots = new java.util.HashSet<>();
@@ -856,6 +898,7 @@ public final class RaftTestDriver {
             }
         } else if (wasRunning && endedAt < 0 && replayAt < 0) {
             endedAt = tick;
+            log(cameraReport());
             command("adrifttest ending");
             command("adrifttest journal");
         }
