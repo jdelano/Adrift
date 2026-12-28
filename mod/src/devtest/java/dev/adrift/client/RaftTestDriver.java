@@ -117,7 +117,7 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().startsWith("said: ") || event.getMessage().getString().startsWith("the Fault Resonator")
                 || event.getMessage().getString().startsWith("the resonator fired") || event.getMessage().getString().startsWith("the ending:")
                 || event.getMessage().getString().contains("adrift:rise") || event.getMessage().getString().startsWith("the real Rise")
-                || event.getMessage().getString().startsWith("the world's Rise")
+                || event.getMessage().getString().startsWith("the world's Rise") || event.getMessage().getString().startsWith("Showing the epilogue")
                 || event.getMessage().getString().startsWith("<Maren Tal>") || event.getMessage().getString().startsWith("It's untuned")
                 || event.getMessage().getString().startsWith("The resonator takes") || event.getMessage().getString().startsWith("The Fault Resonator is charged")) {
             log("chat: " + event.getMessage().getString());
@@ -854,7 +854,7 @@ public final class RaftTestDriver {
                     shot(names[i]);
                 }
             }
-        } else if (wasRunning && endedAt < 0) {
+        } else if (wasRunning && endedAt < 0 && replayAt < 0) {
             endedAt = tick;
             command("adrifttest ending");
             command("adrifttest journal");
@@ -873,7 +873,27 @@ public final class RaftTestDriver {
             mc.gui.getChat().clearMessages(false);
             shot("39_the_worlds_rise");
         }
+        // And /adrift epilogue (operators): the cutscene shown again as a replay, wherever the player is.
         if (realAt >= 0 && tick == realAt + 430) {
+            replayAt = tick;
+            command("adrift epilogue");
+        }
+        if (replayAt >= 0 && replaySeen < 0 && inEpilogue) {
+            replaySeen = tick;
+            log("/adrift epilogue: in the epilogue's scene again, " + (tick - replayAt) + " ticks after the command; the screen " + screenName(mc));
+        }
+        if (replaySeen >= 0 && tick == replaySeen + 200) shot("40_the_epilogue_again");
+        if (replaySeen >= 0 && replayBack < 0 && !inEpilogue) {
+            replayBack = tick;
+            command("adrifttest ending");
+        }
+        if (replayBack >= 0 && tick == replayBack + 30) {
+            log("after /adrift epilogue: back in " + mc.level.dimension().identifier() + ", the screen " + screenName(mc) + ", the HUD hidden " + mc.options.hideGui);
+            report(mc, player, "done");
+            mc.stop();
+        }
+        if (replayAt >= 0 && tick > replayAt + 3600 && replayBack < 0) {
+            log("/adrift epilogue: never came back (seen " + (replaySeen >= 0) + ")");
             report(mc, player, "done");
             mc.stop();
         }
@@ -887,6 +907,7 @@ public final class RaftTestDriver {
     private static int[] riseAt;
     private static int riseWater = 62, chargedAt = -1, riseSeenAt = -1, sceneSeenAt = -1, serverScene = -1, realAt = -1;
     private static int[] realRise;
+    private static int replayAt = -1, replaySeen = -1, replayBack = -1;
     private static BlockPos resonatorAt;
 
     private static void report(Minecraft mc, LocalPlayer player, String when) {

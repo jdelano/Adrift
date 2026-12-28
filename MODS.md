@@ -121,6 +121,7 @@ in-game test with every mod in the pack loaded.
 | Sophisticated Core | Library for Sophisticated Backpacks |
 | Konkrete | Library for FancyMenu, Drippy and Just Zoom |
 | Melody | Library for FancyMenu |
+| GuideME | Required by Iron Vault from 0.8.0, for its in-game guide (26.1.11-beta, the version Iron Vault is built against) |
 
 ## Left out
 
@@ -195,6 +196,7 @@ grave, which keeps their things (Tombstone's default keeps 5% of their experienc
 - FTB Quests
 - FTB Teams
 - FTB XMod Compat
+- GuideME
 - Hide Experimental Warning
 - ImmediatelyFast
 - Inventory Essentials

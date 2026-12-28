@@ -1,6 +1,7 @@
 # Puts the newest Iron Vault, Storms and Adrift jars into the pack on a Windows PC, straight from the "downloads" branch
-# of each one's GitHub repository, and the pack's settings and pictures (its config folder) from this repository's main
-# branch. For players' PCs: it needs no git, Java or GitHub account.
+# of each one's GitHub repository, the mods those need that an older install of the pack lacks (GuideME, which Iron Vault
+# needs from 0.8.0), as the pack lists them, and the pack's settings and pictures (its config folder) from this
+# repository's main branch. For players' PCs: it needs no git, Java or GitHub account.
 #
 # The first time, paste this into PowerShell:
 #
@@ -29,6 +30,12 @@
         @{ Repo = 'storms'; Prefix = 'storms-'; Name = 'Storms' },
         @{ Repo = 'adrift'; Prefix = 'adrift-'; Name = 'Adrift' }
     )
+    # Mods of the pack that the jars above need, which an install of the pack from before it had them lacks: each with its
+    # .pw.toml in the pack's mods folder (which says which file, where on CurseForge, and its hash), what its jars' names
+    # start with, and what to call it.
+    $needs = @(
+        @{ Toml = 'guideme.pw.toml'; Prefix = 'guideme-'; Name = 'GuideME' }
+    )
     # The pack's folder of settings and pictures: the loading screen and its art, the menus' layouts, the graves' settings.
     $configFolder = 'config'
     $source = "https://raw.githubusercontent.com/$owner/adrift/main/tools"
@@ -47,6 +54,20 @@
         [void]$sha.TransformBlock($head, 0, $head.Length, $head, 0)
         [void]$sha.TransformFinalBlock($bytes, 0, $bytes.Length)
         return -join ($sha.Hash | ForEach-Object { $_.ToString('x2') })
+    }
+
+    # A file's SHA-1, as a .pw.toml gives it.
+    function Get-Sha1([string]$path) {
+        $sha = [Security.Cryptography.SHA1]::Create()
+        $stream = [IO.File]::OpenRead($path)
+        try { return -join ($sha.ComputeHash($stream) | ForEach-Object { $_.ToString('x2') }) } finally { $stream.Dispose() }
+    }
+
+    # The value of `key = "value"` (or `key = 123`) in a .pw.toml file's text.
+    function Get-TomlValue([string]$text, [string]$key) {
+        $found = [regex]::Match($text, '(?m)^\s*' + [regex]::Escape($key) + '\s*=\s*"?([^"\r\n]*)"?\s*$')
+        if (-not $found.Success) { throw "The pack's list of mods has no $key, so nothing was changed. Try again later." }
+        return $found.Groups[1].Value.Trim()
     }
 
     # Text that sorts versions in order: numbers compare as numbers, and 0.5.0 comes after 0.5.0-beta.13.
@@ -190,6 +211,31 @@
                 Save-File $mod.Repo 'downloads' $jar.path $jar.sha $new
                 $changes += @{ What = $mod.Name; Name = $jar.path; New = $new; Old = $old; Folder = $modsFolder }
             }
+            foreach ($need in $needs) {
+                try {
+                    $meta = [string](Invoke-RestMethod -UseBasicParsing -Uri "https://raw.githubusercontent.com/$owner/adrift/main/mods/$($need.Toml)")
+                } catch {
+                    throw "Couldn't get the pack's list of mods from GitHub, so nothing was changed. Try again in an hour. ($($_.Exception.Message))"
+                }
+                $file = Get-TomlValue $meta 'filename'
+                $hash = Get-TomlValue $meta 'hash'
+                $id = [long](Get-TomlValue $meta 'file-id')
+                $old = @(Get-Installed $modsFolder $need)
+                if ($old.Count -eq 1 -and $old[0].Name -eq $file -and (Get-Sha1 $old[0].FullName) -eq $hash) {
+                    Write-Host "  $($need.Name) is up to date ($file)"
+                    continue
+                }
+                Write-Host "  Downloading $file..."
+                $new = [IO.Path]::Combine($temp, $file)
+                $url = 'https://edge.forgecdn.net/files/{0}/{1}/{2}' -f [math]::Floor($id / 1000), ($id % 1000), [Uri]::EscapeDataString($file)
+                try {
+                    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $new
+                } catch {
+                    throw "Couldn't download $file from CurseForge, so nothing was changed. Try again in a few minutes. ($($_.Exception.Message))"
+                }
+                if ((Get-Sha1 $new) -ne $hash) { throw "$file didn't download properly, so nothing was changed. Try again in a few minutes." }
+                $changes += @{ What = $need.Name; Name = $file; New = $new; Old = $old; Folder = $modsFolder }
+            }
             $current = $true
             foreach ($file in Get-ConfigFiles) {
                 $relative = $file.path.Replace('/', [string][IO.Path]::DirectorySeparatorChar)
@@ -247,7 +293,7 @@
         $link.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$script`""
         $link.IconLocation = "$icon,0"
         $link.WorkingDirectory = $appFolder
-        $link.Description = 'Gets the newest Iron Vault, Storms and Adrift jars, and the pack''s settings and pictures'
+        $link.Description = 'Gets the newest Iron Vault, Storms and Adrift jars, the mods they need, and the pack''s settings and pictures'
         $link.Save()
         Write-Host 'From now on, double-click "Update Adrift" on the desktop to do this again.'
     }

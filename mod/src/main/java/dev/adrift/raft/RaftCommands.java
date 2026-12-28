@@ -14,11 +14,14 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * /adrift raft: commands for trying the raft out (operators only).
+ * /adrift: commands for operators.
  * <ul>
- *     <li>{@code go <speed> <turn>}: sails the nearest raft at a speed (blocks a tick) and turn (degrees a tick), with no
- *     one steering; {@code go 0 0} stops it.</li>
- *     <li>{@code info}: where the nearest raft is, where its hold is, and where you are on it.</li>
+ *     <li>{@code raft go <speed> <turn>}: sails the nearest raft at a speed (blocks a tick) and turn (degrees a tick), with
+ *     no one steering; {@code go 0 0} stops it.</li>
+ *     <li>{@code raft info}: where the nearest raft is, where its hold is, and where you are on it.</li>
+ *     <li>{@code lights}: where the story's nine lights stand, and which are solved and lit (a spoiler).</li>
+ *     <li>{@code epilogue [players]}: shows the ending's cutscene (to you, or to those players) as a replay: the story
+ *     isn't ended by it and nothing is awarded.</li>
  * </ul>
  */
 public final class RaftCommands {
@@ -31,6 +34,10 @@ public final class RaftCommands {
                                 .then(Commands.argument("speed", DoubleArgumentType.doubleArg(-RaftEntity.MAX_REVERSE, 1))
                                         .then(Commands.argument("turn", FloatArgumentType.floatArg(-10, 10)).executes(RaftCommands::go))))
                         .then(Commands.literal("info").executes(RaftCommands::info)))
+                .then(Commands.literal("epilogue")
+                        .executes(context -> epilogue(context, List.of(context.getSource().getPlayerOrException())))
+                        .then(Commands.argument("players", net.minecraft.commands.arguments.EntityArgument.players())
+                                .executes(context -> epilogue(context, List.copyOf(net.minecraft.commands.arguments.EntityArgument.getPlayers(context, "players"))))))
                 .then(Commands.literal("lights").executes(context -> {
                     // Where the story's nine lights stand, and how each is getting on (for an operator; a spoiler).
                     var level = context.getSource().getServer().overworld();
@@ -44,6 +51,18 @@ public final class RaftCommands {
                     }
                     return 1;
                 })));
+    }
+
+    /** The ending's cutscene shown to some players, as a replay (it doesn't end the story or award anything). */
+    private static int epilogue(CommandContext<CommandSourceStack> context, List<net.minecraft.server.level.ServerPlayer> players) {
+        if (dev.adrift.story.Epilogue.running() != null) {
+            context.getSource().sendFailure(Component.translatable("message.adrift.epilogue_busy"));
+            return 0;
+        }
+        var level = context.getSource().getLevel();
+        dev.adrift.story.Epilogue.begin(level, net.minecraft.core.BlockPos.containing(context.getSource().getPosition()), players, true);
+        context.getSource().sendSuccess(() -> Component.literal("Showing the epilogue to " + players.size() + (players.size() == 1 ? " player" : " players")), true);
+        return players.size();
     }
 
     private static RaftEntity nearest(CommandSourceStack source) {

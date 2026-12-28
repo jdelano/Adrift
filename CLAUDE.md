@@ -57,15 +57,15 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   there is tuned with the data, fed and charged, two clicks fire it, the epilogue runs through (its scene built in its
   own dimension, the sea drained round the Rise, the valley greened with villages, the title) and everyone ends back
   where they stood with "The Rise" awarded, its journal entry written and the camp's signal fires lit (and in the ocean
-  world, the world's own Rise, far past the Ninth, has generated with its camp and survivors), none of Adrift's models
-  fails to bake, and the server logs no "moved wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest
-  flotsam off`) so no stray piece takes its clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default
-  world type, which is Adrift's ocean world (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its
-  plants and the grave test runs): run it after changing the world, how the raft launches, or how players board. It also
-  drifts the raft into an island (`/adrifttest island`, sped up by `/adrifttest current`) and checks it flows round
-  without stopping (a barrel set afloat before it goes round or washes away, and it has its crate and food), and
-  screenshots a real island. `ADRIFT_TEST_ENDING=1` skips straight to the ending (the Rise, the resonator and the
-  epilogue), for working on it; the full run checks it too.
+  world, the world's own Rise, far past the Ninth, has generated with its camp and survivors), `/adrift epilogue` shows
+  the cutscene again and brings the player back, none of Adrift's models fails to bake, and the server logs no "moved
+  wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest flotsam off`) so no stray piece takes its
+  clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default world type, which is Adrift's ocean world
+  (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its plants and the grave test runs): run it after
+  changing the world, how the raft launches, or how players board. It also drifts the raft into an island (`/adrifttest
+  island`, sped up by `/adrifttest current`) and checks it flows round without stopping (a barrel set afloat before it
+  goes round or washes away, and it has its crate and food), and screenshots a real island. `ADRIFT_TEST_ENDING=1` skips
+  straight to the ending (the Rise, the resonator and the epilogue), for working on it; the full run checks it too.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.

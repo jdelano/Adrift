@@ -2,7 +2,7 @@ hash-format = "sha256"
 
 [[files]]
 file = "config/bcc-common.json"
-hash = "e2968e97f7df41f7977a73dc304870c2a8f52a9c7ad2d5154a33e9e207414b2e"
+hash = "949b25c84e576120bd0cf79450dcae66925cf412d57b57341cb403923d0d0fbe"
 
 [[files]]
 file = "config/fancymenu/customizablemenus.txt"
@@ -50,7 +50,7 @@ hash = "4983a1d0be2d86896f416ff7ce3d303e884ca2f0cf1fd818536c622943537ac4"
 
 [[files]]
 file = "config/fancymenu/customization/adrift_title_screen.txt"
-hash = "e3b028fcfb757d7b516b5f613dafca26e19c6136fdae005ab97c0e9134bf1868"
+hash = "0201475e65b104853f17f5c61189f3f5f6c92d52b9c90b1953ca480fa2e0270e"
 
 [[files]]
 file = "config/fancymenu/options.txt"
@@ -199,6 +199,11 @@ metafile = true
 [[files]]
 file = "mods/ftb-xmod-compat.pw.toml"
 hash = "9fb4cabba74541ed6a7965dbfc517b30577638c9e40d8b810e6d05e3d9612141"
+metafile = true
+
+[[files]]
+file = "mods/guideme.pw.toml"
+hash = "f05c632e051a13ef30bf51ea4e63c90f7bb1e17ca45798a8fbd36bcb62c81c59"
 metafile = true
 
 [[files]]

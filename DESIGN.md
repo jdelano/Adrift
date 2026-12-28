@@ -730,8 +730,10 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   over toward evening, and the old seabed greens, trees grow, and three villages and a town with a bell tower rise along
   a river with bridges, villagers in the streets. Captions under the picture (`survivors.txt`, "== epilogue"), a title
   ("The Rise"), a fade, and everyone is back where they stood, in their own game mode, given the last advancement and
-  its journal entry. Each showing is built afresh, further along its dimension; leaving mid-showing puts a player back
-  at once, and one who joins in that dimension is sent to the Rise.
+  its journal entry. A fired resonator shows it again to whoever right-clicks it, and `/adrift epilogue [players]`
+  (operators) shows it anywhere; both are replays, which end nothing and award nothing. Each showing is built afresh,
+  further along its dimension; leaving mid-showing puts a player back at once, and one who joins in that dimension is
+  sent to the Rise.
 - **The ending's advancements**: What the Ground Is Doing (the lower lab), The Last Resort (the resonator made), Where
   the Road Ends (reaching the Rise) and The Rise (the resonator fired), each with its journal entry. When all nine
   lights burn, everyone sees "The road is lit", and the chart table points to the Rise.

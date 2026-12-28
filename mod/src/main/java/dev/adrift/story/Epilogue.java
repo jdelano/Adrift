@@ -337,8 +337,10 @@ public final class Epilogue {
             if (back == null) back = server.overworld();
             player.teleportTo(back, where.pos().x, where.pos().y, where.pos().z, Set.of(), where.yRot(), where.xRot(), false);
             player.setGameMode(where.mode());
-            if (!replay) player.sendSystemMessage(Component.translatable("message.adrift.epilogue_done"));
-            StoryProgress.award(player, "the_rise");
+            if (!replay) {
+                player.sendSystemMessage(Component.translatable("message.adrift.epilogue_done"));
+                StoryProgress.award(player, "the_rise");
+            }
         }
     }
 
