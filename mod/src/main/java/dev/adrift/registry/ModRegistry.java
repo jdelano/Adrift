@@ -82,6 +82,10 @@ public final class ModRegistry {
             () -> () -> dev.adrift.world.DrownedTowerStructure.CODEC);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> DROWNED_TOWER_PIECE = STRUCTURE_PIECES.register("drowned_tower",
             () -> (StructurePieceType.ContextlessType) dev.adrift.world.DrownedTowerPiece::new);
+    public static final DeferredHolder<StructureType<?>, StructureType<dev.adrift.world.RiseStructure>> RISE = STRUCTURE_TYPES.register("rise",
+            () -> () -> dev.adrift.world.RiseStructure.CODEC);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> RISE_PIECE = STRUCTURE_PIECES.register("rise",
+            () -> (StructurePieceType.ContextlessType) dev.adrift.world.RisePiece::new);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> WRECK_PIECE = STRUCTURE_PIECES.register("wreck",
             () -> (StructurePieceType.ContextlessType) dev.adrift.world.WreckPiece::new);
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Adrift.MODID);
@@ -251,6 +255,35 @@ public final class ModRegistry {
             MENUS.register("infuser", () -> new net.minecraft.world.inventory.MenuType<>(dev.adrift.survival.InfuserMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
     public static final DeferredItem<dev.adrift.story.PlanItem> PLAN_INFUSER = ITEMS.registerItem("plan_infuser",
             properties -> new dev.adrift.story.PlanItem(properties.stacksTo(1), "block.adrift.infuser", "adrift:infuser"));
+    // ---------------------------------------------------------------- the ending (John's calls)
+    /** Dr. Varga's pass, in the drowned observatory's hall: it opens the lower lab's bulkhead. */
+    public static final DeferredItem<Item> OBSERVATORY_PASS = ITEMS.registerSimpleItem("observatory_pass",
+            () -> new Item.Properties().stacksTo(1).component(net.minecraft.core.component.DataComponents.LORE, lore("item.adrift.observatory_pass.desc")));
+    /** The lower lab's readings: they tune the Fault Resonator to the fault under the Rise. */
+    public static final DeferredItem<Item> OBSERVATORY_DATA = ITEMS.registerSimpleItem("observatory_data", () -> new Item.Properties().stacksTo(1)
+            .rarity(net.minecraft.world.item.Rarity.RARE).component(net.minecraft.core.component.DataComponents.LORE, lore("item.adrift.observatory_data.desc")));
+    /** The Fault Resonator's nine parts, one in each keeper's vault. */
+    public static final java.util.List<DeferredItem<Item>> RESONATOR_PARTS = java.util.stream.IntStream.rangeClosed(1, 9).mapToObj(n -> ITEMS.registerSimpleItem("resonator_part_" + n,
+            () -> new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON).component(net.minecraft.core.component.DataComponents.LORE,
+                    lore("item.adrift.resonator_part.desc", n)))).toList();
+    /** The lower lab's bulkhead, in the drowned observatory's hall. */
+    public static final DeferredBlock<dev.adrift.story.LabBulkheadBlock> LAB_BULKHEAD = BLOCKS.registerBlock("lab_bulkhead", dev.adrift.story.LabBulkheadBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).sound(SoundType.NETHERITE_BLOCK).noLootTable());
+    /** The Fault Resonator: the nine parts made one, over a campfire; tuned, charged and fired on the Rise, it lifts the sea. */
+    public static final DeferredBlock<dev.adrift.story.FaultResonatorBlock> FAULT_RESONATOR = BLOCKS.registerBlock("fault_resonator",
+            dev.adrift.story.FaultResonatorBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, 1200.0F)
+                    .sound(SoundType.NETHERITE_BLOCK).noOcclusion().lightLevel(state -> state.getValue(dev.adrift.story.FaultResonatorBlock.CHARGED) ? 13
+                            : state.getValue(dev.adrift.story.FaultResonatorBlock.LIT) ? 9 : 0));
+    public static final DeferredItem<BlockItem> FAULT_RESONATOR_ITEM = ITEMS.registerSimpleBlockItem(FAULT_RESONATOR,
+            () -> new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC));
+    public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<dev.adrift.story.FaultResonatorBlockEntity>> FAULT_RESONATOR_ENTITY =
+            BLOCK_ENTITY_TYPES.register("fault_resonator", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(dev.adrift.story.FaultResonatorBlockEntity::new, FAULT_RESONATOR.get()));
+
+    private static net.minecraft.world.item.component.ItemLore lore(String key, Object... args) {
+        return new net.minecraft.world.item.component.ItemLore(java.util.List.of(Component.translatable(key, args)
+                .withStyle(style -> style.withItalic(false).withColor(net.minecraft.ChatFormatting.GRAY))));
+    }
+
     /** Carbon steel, the infuser's first step (coal into iron nuggets): the second step's material (John's calls). */
     public static final DeferredItem<Item> CARBON_STEEL_NUGGET = ITEMS.registerSimpleItem("carbon_steel_nugget");
     /** A carbon steel ingot (the id from when it was carbon alloy): nine nuggets; tools of it never wear out. */
@@ -352,6 +385,9 @@ public final class ModRegistry {
     /** The predator (see {@link dev.adrift.predator.Scarback}). Never spawned by the world: {@link dev.adrift.predator.Predator} sends it. */
     public static final DeferredHolder<EntityType<?>, EntityType<dev.adrift.predator.Scarback>> SCARBACK = ENTITIES.registerEntityType("scarback",
             dev.adrift.predator.Scarback::new, MobCategory.MONSTER, builder -> builder.sized(1.4F, 0.9F).clientTrackingRange(10));
+    /** The epilogue's camera, which the players watch from (see {@link dev.adrift.story.Epilogue}). */
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.adrift.story.SceneCamera>> SCENE_CAMERA = ENTITIES.registerEntityType("scene_camera",
+            dev.adrift.story.SceneCamera::new, MobCategory.MISC, builder -> builder.sized(0.1F, 0.1F).clientTrackingRange(32).updateInterval(1).noSave().noSummon());
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.adrift"))

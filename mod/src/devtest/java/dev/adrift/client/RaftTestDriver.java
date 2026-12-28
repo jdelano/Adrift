@@ -91,6 +91,17 @@ public final class RaftTestDriver {
         if (wreckAt.find()) wreck = new BlockPos(Integer.parseInt(wreckAt.group(1)), Integer.parseInt(wreckAt.group(2)), Integer.parseInt(wreckAt.group(3)));
         var pocketAt = java.util.regex.Pattern.compile("a pocket at (-?\\d+) (-?\\d+) (-?\\d+)").matcher(event.getMessage().getString());
         if (pocketAt.find()) pocket = new BlockPos(Integer.parseInt(pocketAt.group(1)), Integer.parseInt(pocketAt.group(2)), Integer.parseInt(pocketAt.group(3)));
+        var rise = java.util.regex.Pattern.compile("the Rise at (-?\\d+), (-?\\d+) \\(water (-?\\d+)\\)").matcher(event.getMessage().getString());
+        if (rise.find()) {
+            riseWater = Integer.parseInt(rise.group(3));
+            riseSeenAt = tick;
+        }
+        var real = java.util.regex.Pattern.compile("the real Rise at (-?\\d+), (-?\\d+)").matcher(event.getMessage().getString());
+        if (real.find()) realRise = new int[] {Integer.parseInt(real.group(1)), Integer.parseInt(real.group(2))};
+        var sceneAt = java.util.regex.Pattern.compile("the epilogue: scene tick (-?\\d+)").matcher(event.getMessage().getString());
+        if (sceneAt.find()) serverScene = Integer.parseInt(sceneAt.group(1));
+        var resonator = java.util.regex.Pattern.compile("the Fault Resonator on the Rise at (-?\\d+) (-?\\d+) (-?\\d+)").matcher(event.getMessage().getString());
+        if (resonator.find()) resonatorAt = new BlockPos(Integer.parseInt(resonator.group(1)), Integer.parseInt(resonator.group(2)), Integer.parseInt(resonator.group(3)));
         var located = java.util.regex.Pattern.compile("adrift:lighthouse is at \\[(-?\\d+), ~, (-?\\d+)\\]").matcher(event.getMessage().getString());
         if (located.find()) lighthouseFound = new int[] {Integer.parseInt(located.group(1)), Integer.parseInt(located.group(2))};
         if (event.getMessage().getString().contains("burns again") || event.getMessage().getString().contains("lock clicks open")
@@ -101,7 +112,14 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().startsWith("no wreck") || event.getMessage().getString().startsWith("drowned tower at ")
                 || event.getMessage().getString().startsWith("the drowned tower's") || event.getMessage().getString().startsWith("warding: ")
                 || event.getMessage().getString().startsWith("bites:") || event.getMessage().getString().startsWith("bitten through:")
-                || event.getMessage().getString().startsWith("placing oak planks") || event.getMessage().getString().startsWith("journal: ")) {
+                || event.getMessage().getString().startsWith("placing oak planks") || event.getMessage().getString().startsWith("journal: ")
+                || event.getMessage().getString().startsWith("the lower lab") || event.getMessage().getString().startsWith("the Rise at")
+                || event.getMessage().getString().startsWith("said: ") || event.getMessage().getString().startsWith("the Fault Resonator")
+                || event.getMessage().getString().startsWith("the resonator fired") || event.getMessage().getString().startsWith("the ending:")
+                || event.getMessage().getString().contains("adrift:rise") || event.getMessage().getString().startsWith("the real Rise")
+                || event.getMessage().getString().startsWith("the world's Rise")
+                || event.getMessage().getString().startsWith("<Maren Tal>") || event.getMessage().getString().startsWith("It's untuned")
+                || event.getMessage().getString().startsWith("The resonator takes") || event.getMessage().getString().startsWith("The Fault Resonator is charged")) {
             log("chat: " + event.getMessage().getString());
         }
         if (event.getMessage().getString().contains("was eaten by")) {
@@ -128,6 +146,11 @@ public final class RaftTestDriver {
             return;
         }
         tick++;
+        // ADRIFT_TEST_ENDING=1: straight to the ending, skipping the rest (for working on it; the full run checks it too).
+        if (tick == 40 && System.getenv("ADRIFT_TEST_ENDING") != null) {
+            command("adrifttest flotsam off");
+            tick = 6250;
+        }
         RaftEntity ship = raft(mc, player);
         switch (tick) {
             case 0 -> {
@@ -732,12 +755,9 @@ public final class RaftTestDriver {
             case 6240 -> {
                 if (located != null) shot("11_an_island");
             }
-            case 6250 -> {
-                report(mc, player, "done");
-                mc.stop();
-            }
             default -> {}
         }
+        if (tick >= 6250) ending(mc, player);
         if (tick > 5872 && tick <= 6152 && tick % 20 == 12 && ship != null) {
             slowest = Math.min(slowest, ship.position().distanceTo(mark));
             mark = ship.position();
@@ -769,6 +789,105 @@ public final class RaftTestDriver {
         return mc.level.getEntitiesOfClass(RaftEntity.class, player.getBoundingBox().inflate(96)).stream()
                 .min(Comparator.comparingDouble(r -> r.distanceToSqr(player))).orElse(null);
     }
+
+    private static int endingAt = -1, endedAt = -1;
+    private static boolean wasRunning;
+    private static java.util.Set<Integer> endingShots = new java.util.HashSet<>();
+
+    /**
+     * The ending (John's calls): the Rise built off the raft's course with the survivors' camp, Maren talked to, the Fault
+     * Resonator set down there, tuned with the observatory's data, fed and fired; then the epilogue watched through, its
+     * shots taken, and everyone back where they stood with the story's last advancement and its journal entry.
+     */
+    private static void ending(Minecraft mc, LocalPlayer player) {
+        int t = tick - 6250;
+        if (t == 0) {
+            command("locate structure adrift:rise");
+            command("gamemode spectator");
+            Vec3 at = mc.player.position();
+            riseAt = new int[] {(int) at.x + 160, (int) at.z + 40};
+            command("adrifttest rise " + riseAt[0] + " " + riseAt[1]);
+        }
+        if (riseSeenAt >= 0 && tick == riseSeenAt + 5) command("tp @s " + (riseAt[0] - 12) + " " + (riseWater + 16) + " " + (riseAt[1] + 26) + " 205 32");
+        if (riseSeenAt >= 0 && tick == riseSeenAt + 60) {
+            mc.gui.getChat().clearMessages(false);
+            shot("30_the_rise");
+        }
+        if (t == 62) {
+            command("adrifttest rise talk maren");
+            command("adrifttest rise talk teodor");
+        }
+        if (t == 64) command("adrifttest rise resonator");
+        if (t == 66) command("adrifttest rise talk maren");
+        // Fired only once the client sees it charged (the server, busy building the island, may run behind).
+        if (resonatorAt != null && chargedAt < 0 && t > 66) {
+            var state = mc.level.getBlockState(resonatorAt);
+            if (state.getBlock() instanceof dev.adrift.story.FaultResonatorBlock && state.getValue(dev.adrift.story.FaultResonatorBlock.CHARGED)) {
+                chargedAt = tick;
+                log("the resonator charged, " + (tick - 6250 - 64) + " ticks after it was fed");
+                mc.gui.getChat().clearMessages(false);
+                command("tp @s " + (resonatorAt.getX() + 3.5) + " " + (resonatorAt.getY() + 1.5) + " " + (resonatorAt.getZ() + 3.5) + " 135 25");
+            }
+        }
+        if (chargedAt >= 0 && tick == chargedAt + 30) shot("31_the_resonator_charged");
+        if (chargedAt >= 0 && tick == chargedAt + 32) command("adrifttest rise fire");
+        if (chargedAt >= 0 && tick == chargedAt + 60) shot("32_the_quake");
+        // The epilogue, watched from here: in its own dimension, its shots taken at times from the scene's start.
+        boolean inEpilogue = mc.level.dimension() == dev.adrift.story.Epilogue.LEVEL;
+        if (inEpilogue) {
+            if (!wasRunning) {
+                wasRunning = true;
+                sceneSeenAt = tick;
+                log("the epilogue's scene: the client moved into it, " + (tick - chargedAt - 32) + " ticks after the resonator was fired; the screen " + screenName(mc));
+            }
+            // Timed by the server's scene (this game's ticks fall behind when drawing the big scene is slow).
+            if ((tick - sceneSeenAt) % 8 == 0) command("adrifttest epilogue");
+            int s = serverScene;
+            int[] shots = {40, 330, 630, 920, 1240, 1450};
+            String[] names = {"33_on_the_rise", "34_the_sea_going_down", "35_the_land_back", "36_the_valley_greening", "37_villages_by_the_river", "38_the_title"};
+            for (int i = 0; i < shots.length; i++) {
+                if (s >= shots[i] && s < shots[i] + (i == 0 ? 280 : 120) && endingShots.add(i)) {
+                    var camera = mc.gameRenderer.getMainCamera().position();
+                    log("the epilogue, " + s + " ticks into the server's scene: the camera at " + String.format("%.1f %.1f %.1f", camera.x, camera.y, camera.z)
+                            + ", looking through " + (mc.getCameraEntity() == null ? "nothing" : mc.getCameraEntity().getType().toShortString())
+                            + ", the screen " + screenName(mc) + ", the HUD hidden " + mc.options.hideGui);
+                    shot(names[i]);
+                }
+            }
+        } else if (wasRunning && endedAt < 0) {
+            endedAt = tick;
+            command("adrifttest ending");
+            command("adrifttest journal");
+        }
+        if (endedAt >= 0 && tick == endedAt + 30) {
+            log("after the epilogue: the screen " + screenName(mc) + ", the HUD hidden " + mc.options.hideGui + ", in " + mc.level.dimension().identifier());
+            // Then out to the world's own Rise, past the Ninth, to see it generated with its camp and survivors.
+            command("adrifttest rise real");
+        }
+        if (realRise != null && realAt < 0) {
+            realAt = tick;
+            command("tp @s " + (realRise[0] - 14) + " 92 " + (realRise[1] + 30) + " 205 38");
+        }
+        if (realAt >= 0 && tick == realAt + 400) command("adrifttest rise look");
+        if (realAt >= 0 && tick == realAt + 420) {
+            mc.gui.getChat().clearMessages(false);
+            shot("39_the_worlds_rise");
+        }
+        if (realAt >= 0 && tick == realAt + 430) {
+            report(mc, player, "done");
+            mc.stop();
+        }
+        if (t > 3200 && endedAt < 0) {
+            log("the epilogue never ended (seen " + wasRunning + ")");
+            report(mc, player, "done");
+            mc.stop();
+        }
+    }
+
+    private static int[] riseAt;
+    private static int riseWater = 62, chargedAt = -1, riseSeenAt = -1, sceneSeenAt = -1, serverScene = -1, realAt = -1;
+    private static int[] realRise;
+    private static BlockPos resonatorAt;
 
     private static void report(Minecraft mc, LocalPlayer player, String when) {
         RaftEntity ship = raft(mc, player);
@@ -1809,6 +1928,8 @@ public final class RaftTestDriver {
             command("adrifttest tower " + at.getX() + " " + at.getZ());
         }
         if (since == 1240) command("adrifttest tower check");
+        // The lower lab: Dr. Varga's pass from the hall's chest opens its bulkhead, and the observatory's data is the player's.
+        if (since == 1242) command("adrifttest lab");
         if (since == 1246 && pocket != null) {
             command("item replace entity @s armor.head with adrift:diving_mask");
             command("effect give @s minecraft:night_vision 60 0 true");

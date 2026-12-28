@@ -41,6 +41,11 @@ public final class Lighthouses {
     public static BlockPos at(long seed, int n) {
         BlockPos test = TEST_AT.get(n);
         if (test != null) return test;
+        return place(seed, n);
+    }
+
+    /** Where the road's n-th place is: a light's, for n under {@link #COUNT}; past the Ninth, where the road ends (the Rise). */
+    public static BlockPos place(long seed, int n) {
         double angle = Current.baseAngle(seed);
         double along = FIRST_ALONG + STEP_ALONG * n;
         double across = (n % 2 == 0 ? 1 : -1) * (FIRST_ACROSS + STEP_ACROSS * n);
@@ -66,7 +71,10 @@ public final class Lighthouses {
             double dx = x - at.getX(), dz = z - at.getZ();
             if (dx * dx + dz * dz < 160 * 160) return true;
         }
-        return false;
+        // And the Rise, where the road ends, which is bigger.
+        BlockPos rise = dev.adrift.story.Survivors.at(seed);
+        double dx = x - rise.getX(), dz = z - rise.getZ();
+        return dx * dx + dz * dz < 200 * 200;
     }
 
     public static String name(int n) {

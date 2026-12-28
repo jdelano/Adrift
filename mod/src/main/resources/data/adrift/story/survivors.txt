@@ -1,0 +1,98 @@
+# What the survivors say at their camp on the Rise, where the road ends, and the observatory's lower lab readings
+# (story/Survivors reads it). Drafts for John to rewrite, as the other story texts are.
+# "== who" begins what someone says, a line a click, in turn: "== who" before the sea goes down, "== who after" once it
+# has; Maren's "== maren data" is for someone carrying the observatory's data, and "== maren parts" for someone who has
+# built the resonator. "== book key" begins a book, with "title:" and "author:". "== epilogue" holds the closing
+# cutscene's captions, in order. "---" starts each line, or page.
+== maren
+---
+You lit them. All nine. We saw the beams cross from here on the third night, and I didn't believe it until the fourth.
+---
+Forty-one of us made it. This is the Rise, where the road ends: the institute built the chain to lead ships to this rock. They said it would stay above the water.
+---
+It's staying above the water. Only just. The sea's still settling, and the Rise with it.
+---
+The keepers each held a part of the institute's last resort, along with the next station's lens: the Fault Resonator. If you've opened our vaults, you've got our parts. All nine make the machine.
+---
+But a resonator's no use without knowing where to strike. Ilse Varga sealed her readings in the observatory's lower lab, west of the Fifth Light. Bring them here.
+== maren data
+---
+Ilse's readings. She sealed them in so they'd outlast her. Let me see... The old fault runs right under the Rise. That's why the road ends here.
+---
+Build the resonator here, on the Rise. Tune it with the readings, then feed its fire. When it's charged it drives one pulse down into the fault.
+---
+One push, the readings say, and the old rock comes back up. And the sea runs off it, the way it came in.
+== maren parts
+---
+That's it, isn't it. The institute's machine, whole. We used to joke about it: the button nobody wanted to press.
+---
+Set it on the Rise and tune it with Ilse's readings. Then feed its fire, and when it's charged, it's yours to fire. We'll be right here.
+== maren after
+---
+Look at it. Fields where the sea was. The children have never seen a river.
+---
+We'll build down there, in the valley. You'll have a place with us, if you want it. You always will.
+== teodor
+---
+Teodor Ames. I was the observatory's night technician. A boat came for us from the Fifth Light, and Ilse stayed to seal the lower lab.
+---
+She said she'd take the next boat. There wasn't one.
+---
+If you get down to that lab, her pass will be in the hall's chest. She always left it there. I used to tell her off for it.
+== teodor after
+---
+She was right about all of it, every centimetre. I wish she could have seen this.
+== ida
+---
+You rang my bells? I heard someone was out on the water ringing them back. Tomas never answered them, at the end.
+---
+I left the Second when the generator salted up. The supply boat took me on to the Ninth, and Maren's boats brought us all here.
+== ida after
+---
+Tomas would have loved this. He always said the old rock would outlast us all. Turns out it was waiting for us.
+== oren
+---
+Oren Sallow, the Third. I set my levers so only a keeper would know them. And here you are.
+---
+There were forty boats the day we left the Ninth. Thirty-six came in. Watch the water; something big follows boats out here.
+== oren after
+---
+I'll miss the sea, I think. Not much. A little.
+== sefa
+---
+Sefa Moor. I kept the Eighth. Maren signalled me every night: three long, three short. I still look for it.
+---
+The Rise was the last thing on the institute's charts. Past it, they hadn't bothered to map. They thought there'd be nothing left to.
+== sefa after
+---
+Three long, three short. I'll keep signalling, out of habit. Somebody else might still be out there.
+== arlo
+---
+Arlo Finch, the Seventh. Did you sleep on my gallery? Everyone does, eventually. Best sleep on the whole road.
+---
+We've got fish, rain and the field. It's enough for now. It won't be enough for long.
+== arlo after
+---
+Room to walk. I'd forgotten what that was like.
+== book lab_readings
+title: The Lower Lab's Readings
+author: Dr. Ilse Varga
+---
+The cores show the coastal block didn't break: it bent. The clay under it gave way, and it sank on the old fault like a door on a hinge.
+---
+The hinge is still there, out under the outer islands, at the place the institute's charts call the Rise. The rock there is under strain, pushing up.
+---
+One pulse at the right frequency, driven down at the Rise, would release it. The block would come back up, and the sea would run off it.
+---
+The institute designed a machine to do it, the Fault Resonator, and left its nine parts with the beacon keepers. Nobody wanted to be the one to use it.
+---
+The settings are on this drive: a resonator tuned with it will find the fault by itself. Get it to Maren, at the Ninth, or wherever the road took her.
+== epilogue
+---
+The ground shook for nine minutes. Then the sea began to fall.
+---
+Season by season, green came up where the seabed had been.
+---
+The river found its old way down the valley.
+---
+And down in the valley, we built again.

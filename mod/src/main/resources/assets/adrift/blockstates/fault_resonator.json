@@ -1,0 +1,1 @@
+{"multipart": [{"when": {"charged": "false"}, "apply": {"model": "adrift:block/fault_resonator"}}, {"when": {"charged": "true"}, "apply": {"model": "adrift:block/fault_resonator_charged"}}, {"when": {"lit": "true"}, "apply": {"model": "adrift:block/still_fire"}}]}

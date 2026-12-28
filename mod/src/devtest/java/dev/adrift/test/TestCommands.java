@@ -38,6 +38,8 @@ public final class TestCommands {
     private TestCommands() {}
 
     private static dev.adrift.world.DrownedTowerPiece builtTower;
+    private static int[] builtRise;
+    private static BlockPos builtResonator;
 
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
@@ -209,6 +211,175 @@ public final class TestCommands {
                                     + " (the floor under it " + raft.blockAt(local.atY(0)).getBlock().getDescriptionId() + "): refused " + refused), false);
                             return 1;
                         })))))
+                .then(Commands.literal("lab").executes(context -> {
+                    // The lower lab: Dr. Varga's pass taken from the drowned tower's hall chest and swiped at its bulkhead.
+                    ServerLevel level = context.getSource().getLevel();
+                    var player = context.getSource().getPlayerOrException();
+                    var tower = builtTower;
+                    if (tower == null) return 0;
+                    var pass = net.minecraft.world.item.ItemStack.EMPTY;
+                    if (level.getBlockEntity(tower.hallChest()) instanceof net.minecraft.world.Container chest) {
+                        for (int i = 0; i < chest.getContainerSize(); i++) {
+                            if (chest.getItem(i).is(ModRegistry.OBSERVATORY_PASS.get())) {
+                                pass = chest.removeItemNoUpdate(i);
+                                break;
+                            }
+                        }
+                    }
+                    String found = pass.isEmpty() ? "no pass in the hall's chest" : "the pass taken from the hall's chest";
+                    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pass);
+                    BlockPos door = tower.bulkhead();
+                    var before = level.getBlockState(door);
+                    var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(door), net.minecraft.core.Direction.EAST, door, false);
+                    before.useItemOn(pass, level, player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+                    var after = level.getBlockState(door);
+                    int data = player.getInventory().countItem(ModRegistry.OBSERVATORY_DATA.get());
+                    String readings = "";
+                    for (var stack : player.getInventory().getNonEquipmentItems()) {
+                        var book = stack.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                        if (book != null && !book.title().raw().startsWith("What")) readings += " \"" + book.title().raw() + "\" (" + book.pages().size() + " pages)";
+                    }
+                    String says = readings;
+                    context.getSource().sendSuccess(() -> Component.literal("the lower lab: " + found + "; the bulkhead " + before + " -> " + after
+                            + "; the observatory's data held " + data + ";" + says), false);
+                    return 1;
+                }))
+                .then(Commands.literal("rise").then(Commands.argument("x", IntegerArgumentType.integer())
+                        .then(Commands.argument("z", IntegerArgumentType.integer()).executes(context -> {
+                            // The Rise, where the road ends: its island and the survivors' camp, built there.
+                            ServerLevel level = context.getSource().getLevel();
+                            int x = IntegerArgumentType.getInteger(context, "x");
+                            int z = IntegerArgumentType.getInteger(context, "z");
+                            level.getChunk(x >> 4, z >> 4);
+                            int water = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+                            int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+                            dev.adrift.story.Survivors.testAt = new BlockPos(x, 0, z);
+                            builtRise = new int[] {x, z, water};
+                            IslandPiece island = new IslandPiece(x, z, water, floor, dev.adrift.story.Survivors.A, dev.adrift.story.Survivors.B, 0,
+                                    dev.adrift.story.Survivors.PEAK, 99L);
+                            var camp = new dev.adrift.world.RisePiece(x, z, water);
+                            for (var piece : java.util.List.<net.minecraft.world.level.levelgen.structure.StructurePiece>of(island, camp)) {
+                                piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                                        piece.getBoundingBox(), new net.minecraft.world.level.ChunkPos(x >> 4, z >> 4), new BlockPos(x, water, z));
+                            }
+                            var survivors = level.getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(x - 16, water - 4, z - 16, x + 16, water + 20, z + 16),
+                                    entity -> entity.entityTags().contains(dev.adrift.story.Survivors.TAG));
+                            int unlit = 0;
+                            int y = dev.adrift.world.RisePiece.ground(water) + 3;
+                            for (int[] at : new int[][] {{-7, -7}, {7, -7}, {-7, 7}, {7, 7}}) {
+                                var fire = level.getBlockState(new BlockPos(x + at[0], y, z + at[1]));
+                                if (fire.is(net.minecraft.world.level.block.Blocks.CAMPFIRE) && !fire.getValue(net.minecraft.world.level.block.CampfireBlock.LIT)) unlit++;
+                            }
+                            int fires = unlit;
+                            String names = survivors.stream().map(entity -> entity.getName().getString()).sorted().toList().toString();
+                            context.getSource().sendSuccess(() -> Component.literal("the Rise at " + x + ", " + z + " (water " + water + "): survivors "
+                                    + survivors.size() + " " + names + ", the camp's ground at " + dev.adrift.world.RisePiece.ground(water) + ", signal fires unlit " + fires), false);
+                            return 1;
+                        })))
+                        .then(Commands.literal("real").executes(context -> {
+                            // Where the world itself puts the Rise (the test's own, built nearer, forgotten).
+                            dev.adrift.story.Survivors.testAt = null;
+                            BlockPos at = dev.adrift.story.Survivors.at(context.getSource().getLevel().getSeed());
+                            context.getSource().sendSuccess(() -> Component.literal("the real Rise at " + at.getX() + ", " + at.getZ()), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("look").executes(context -> {
+                            // The world's own Rise, as it generated: its survivors, signal fires and survey marker.
+                            ServerLevel level = context.getSource().getLevel();
+                            BlockPos at = dev.adrift.story.Survivors.at(level.getSeed());
+                            var survivors = level.getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(at.getX() - 24, level.getMinY(), at.getZ() - 24,
+                                    at.getX() + 24, level.getMaxY(), at.getZ() + 24), entity -> entity.entityTags().contains(dev.adrift.story.Survivors.TAG));
+                            int fires = 0, markers = 0;
+                            for (BlockPos pos : BlockPos.betweenClosed(at.getX() - 12, 40, at.getZ() - 12, at.getX() + 12, 100, at.getZ() + 12)) {
+                                var state = level.getBlockState(pos);
+                                if (state.is(net.minecraft.world.level.block.Blocks.CAMPFIRE) && state.getValue(net.minecraft.world.level.block.CampfireBlock.SIGNAL_FIRE)) fires++;
+                                if (state.is(net.minecraft.world.level.block.Blocks.LODESTONE)) markers++;
+                            }
+                            int signals = fires, marked = markers;
+                            String names = survivors.stream().map(entity -> entity.getName().getString()).sorted().toList().toString();
+                            context.getSource().sendSuccess(() -> Component.literal("the world's Rise: survivors " + survivors.size() + " " + names + ", signal fires "
+                                    + signals + ", survey markers " + marked), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("talk").then(Commands.argument("who", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(context -> {
+                            var line = dev.adrift.story.Survivors.talk(context.getSource().getPlayerOrException(),
+                                    com.mojang.brigadier.arguments.StringArgumentType.getString(context, "who"));
+                            context.getSource().sendSuccess(() -> Component.literal("said: " + line.getString()), false);
+                            return 1;
+                        })))
+                        .then(Commands.literal("resonator").executes(context -> {
+                            // The Fault Resonator set down on the Rise's camp, its status read, tuned with the data, fed driftwood.
+                            ServerLevel level = context.getSource().getLevel();
+                            var player = context.getSource().getPlayerOrException();
+                            if (builtRise == null) return 0;
+                            BlockPos at = new BlockPos(builtRise[0] + 3, dev.adrift.world.RisePiece.ground(builtRise[2]) + 1, builtRise[1] + 5);
+                            builtResonator = at;
+                            dev.adrift.story.FaultResonatorBlockEntity.testCharge = 40;
+                            level.setBlock(at, ModRegistry.FAULT_RESONATOR.get().defaultBlockState(), 3);
+                            var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at), net.minecraft.core.Direction.UP, at, false);
+                            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                            level.getBlockState(at).useWithoutItem(level, player, hit);
+                            var data = new net.minecraft.world.item.ItemStack(ModRegistry.OBSERVATORY_DATA.get());
+                            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, data);
+                            level.getBlockState(at).useItemOn(data, level, player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+                            var wood = new net.minecraft.world.item.ItemStack(ModRegistry.DRIFTWOOD.get(), 2);
+                            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, wood);
+                            level.getBlockState(at).useItemOn(wood, level, player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+                            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                            var resonator = level.getBlockEntity(at) instanceof dev.adrift.story.FaultResonatorBlockEntity entity ? entity : null;
+                            context.getSource().sendSuccess(() -> Component.literal("the Fault Resonator on the Rise at " + at.getX() + " " + at.getY() + " " + at.getZ()
+                                    + ": tuned " + (resonator != null && resonator.tuned()) + ", the data used " + data.isEmpty() + ", fuel " + (resonator == null ? 0 : resonator.fuel())
+                                    + ", driftwood left " + wood.getCount()), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("fire").executes(context -> {
+                            // Charged by now: two right-clicks fire it.
+                            ServerLevel level = context.getSource().getLevel();
+                            var player = context.getSource().getPlayerOrException();
+                            if (builtResonator == null) return 0;
+                            var state = level.getBlockState(builtResonator);
+                            var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(builtResonator), net.minecraft.core.Direction.UP, builtResonator, false);
+                            boolean charged = state.getValue(dev.adrift.story.FaultResonatorBlock.CHARGED);
+                            state.useWithoutItem(level, player, hit);
+                            boolean afterOne = dev.adrift.story.Epilogue.running() != null;
+                            level.getBlockState(builtResonator).useWithoutItem(level, player, hit);
+                            boolean afterTwo = dev.adrift.story.Epilogue.running() != null;
+                            context.getSource().sendSuccess(() -> Component.literal("the resonator fired: charged " + charged + ", the epilogue running after one click "
+                                    + afterOne + ", after two " + afterTwo), false);
+                            return 1;
+                        })))
+                .then(Commands.literal("epilogue").executes(context -> {
+                    // How far the epilogue showing has got.
+                    var run = dev.adrift.story.Epilogue.running();
+                    String said = run == null ? "the epilogue: not running" : "the epilogue: scene tick " + run.sceneTick() + ", drained to " + run.drainedTo()
+                            + ", its scene at " + run.origin().getX() + " " + run.origin().getZ();
+                    context.getSource().sendSuccess(() -> Component.literal(said), false);
+                    return 1;
+                }))
+                .then(Commands.literal("ending").executes(context -> {
+                    // After the epilogue: the story ended, the player back where they stood, the last advancement theirs.
+                    var player = context.getSource().getPlayerOrException();
+                    var server = context.getSource().getServer();
+                    var holder = server.getAdvancements().get(Adrift.id("story/the_rise"));
+                    boolean done = holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
+                    var level = server.getLevel(dev.adrift.story.Epilogue.LEVEL);
+                    int left = level == null ? -1 : level.getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(-1e6, 0, -1e6, 1e6, 256, 1e6),
+                            entity -> !(entity instanceof net.minecraft.world.entity.player.Player)).size();
+                    int lit = 0;
+                    if (builtRise != null) {
+                        var world = server.overworld();
+                        int y = dev.adrift.world.RisePiece.ground(builtRise[2]) + 3;
+                        for (int[] at : new int[][] {{-7, -7}, {7, -7}, {-7, 7}, {7, 7}}) {
+                            var fire = world.getBlockState(new BlockPos(builtRise[0] + at[0], y, builtRise[1] + at[1]));
+                            if (fire.is(net.minecraft.world.level.block.Blocks.CAMPFIRE) && fire.getValue(net.minecraft.world.level.block.CampfireBlock.LIT)) lit++;
+                        }
+                    }
+                    int signals = lit;
+                    context.getSource().sendSuccess(() -> Component.literal("the ending: the Rise's signal fires lit " + signals + ", ended " + dev.adrift.story.LightsState.get(server).ended() + ", the player in "
+                            + player.level().dimension().identifier() + " as " + player.gameMode.getGameModeForPlayer() + ", the camera theirs " + (player.getCamera() == player)
+                            + ", \"The Rise\" awarded " + done + ", entities left in the epilogue " + left), false);
+                    return 1;
+                }))
                 .then(Commands.literal("journal").executes(context -> {
                     // The journal: the story book given back if it's gone, the entries waiting written, and what it holds.
                     var player = context.getSource().getPlayerOrException();

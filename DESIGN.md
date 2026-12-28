@@ -86,9 +86,17 @@ holding the next station's spare lens; they watched the coast fall from the isla
 where Maren gathered everyone who was left before they set out for where the road was meant to end; the drowned tower is
 the institute's flooded deep-sea observatory, whose records say how the coast fell, and whose sealed lower lab holds the
 data on what the ground is doing now. Maren's letter in the Ninth vault: "Where [the beams] meet is where we've gone.
-Come and find us." Next, with John: the ending.
+Come and find us."
 
-**Decide:** the premise, and the ending: home, a new home, or something stranger.
+**The ending** (John's calls, from his wife's idea: the survivors and the observatory's data, combined with the nine
+parts of a machine that sets off a quake under the sea so the sea drains away; the machine Adrift's own; the closing
+cutscene made in Minecraft): the keepers each held a part of the institute's last resort, the Fault Resonator, and the
+nine vaults give the nine parts. The observatory's lower lab holds Dr. Varga's readings: the coastal block bent on the
+old fault like a door on a hinge, and the hinge is under the Rise, where the road ends, past the Ninth. There the forty-
+one survivors are camped. The resonator, made from the nine parts, tuned with the readings, set on the Rise and fed its
+campfire, drives one pulse into the fault: the old rock comes back up and the sea runs off it. The epilogue shows the
+sea going down round the Rise, the survivors and the player watching, and the years after: green, trees, villages and a
+town by a river in the valley where the sea was.
 
 ### 3. The predator
 
@@ -682,22 +690,58 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   morning the coastal block fell off its fault, and the lower lab sealed with the cores and readings on what the ground
   is doing now, which the Ninth should have) and its stores' gold (six ingots: enough for Cooking for Blockheads' oven),
   iron and a golden apple. On calm nights its bells toll for anyone within a hundred blocks. The eel doesn't hunt inside
-  its walls. Next: what's behind the door (the ending's, John's call).
+  its walls. Its lower lab's bulkhead opens with Dr. Varga's pass, in the hall's chest (see the ending, below).
 - **The journal goes on** (`story/Journal`, entries in `data/adrift/story/journal.txt`, drafts for John; John's call:
   the story book is the survivor's own thoughts): as the voyage goes on, each of its milestones writes an entry into the
   story book, once: the voyage's advancements (a sail up, a light's island reached, a keeper's puzzle solved, each light
   relit, all nine) and what's found (a wreck's log, the observatory's records, Maren's letter, noticed when they're in
   the inventory). An entry earned while the book isn't on the player waits until it is (`JOURNAL_EARNED`,
   `JOURNAL_WRITTEN`, kept through death); "You write in your journal", and a page turns.
-- **The ending** (a placeholder until John chooses it): when all nine burn, everyone sees "The road home" and is told
-  the beams meet over the sea.
+- **The lower lab** (`story/LabBulkheadBlock`): the bulkhead in the drowned tower's hall, sealed, its card reader
+  blinking red. Dr. Varga's pass, left in the hall's chest (Teodor: "She always left it there"), opens it: inside, the
+  observatory's data (which tunes the resonator) and her account of the readings (`survivors.txt`, "== book
+  lab_readings", a draft for John). Once it's open, anyone who has lost the data before the ending finds another copy on
+  the lab's backup drive.
+- **The Fault Resonator** (`story/FaultResonatorBlock`; John's calls: nine parts, one on each island, make a machine of
+  Adrift's own; what's powered runs on a campfire): each keeper's vault holds one part (Baseplate, Ground Spike, Driver
+  Coil, Tuning Fork, Pulse Regulator, Capacitor Bank, Hammer Piston, Signal Mast, Firing Key), and the nine in a
+  crafting table's grid make it (its recipe learned with the first part). It stands on legs over a campfire like the
+  still. Right-clicked with the observatory's data it's tuned; right-clicked empty-handed it says what it still needs:
+  the readings, to be on the Rise (with the way there), its fire fed (driftwood through its side), or how far it's
+  charged. On the Rise, tuned and burning, it charges in thirty seconds of fire, then two right-clicks fire it. It works
+  on a raft at the Rise too. Fired, it shows the epilogue again to whoever right-clicks it.
+- **The Rise and the survivors** (`world/RiseStructure`, `world/RisePiece`, `story/Survivors`): where the road ends, the
+  next place along it past the Ninth (from the seed, out of the drift lane; islands keep clear of it). A bigger island
+  than a light's, its top a camp: trodden paths, a fence with gates north and south, a fire with log benches, two tents,
+  a field of wheat, a chest of stores, four signal fires on hay (lit when the resonator fires), and the institute's
+  survey marker (a lodestone). Six survivors stand round the fire, mannequins wearing their own skins (drawn by
+  `tools/textures.py`), named, who can't be hurt or pushed: Maren Tal, Teodor Ames (the observatory's night technician),
+  and the keepers Ida Vell, Oren Sallow, Sefa Moor and Arlo Finch. Right-clicked, each says their next line
+  (`data/adrift/story/survivors.txt`, drafts for John): Maren tells what the Rise is and what the resonator needs, and
+  has more to say to someone carrying the data or the resonator; after the ending they all say so. Maren's letter (the
+  Ninth's vault) and the chart table, once all nine burn, give the way to the Rise.
+- **The epilogue** (`story/Epilogue`, `story/EpilogueScene`, `client/CutsceneScreen`; John's call: made in Minecraft):
+  the resonator fired, the ground shakes for five seconds (the camera jolts, the deep rumble), the screen fades to black
+  between cinema bars, and while it's dark the scene is built in the epilogue's own dimension (`adrift:epilogue`,
+  plains, on a clock of its own held in the late afternoon): a valley the sea drowned to sea level, the Rise above it
+  with the survivors' camp, highlands to either side. Everyone watching is moved there as a spectator looking through
+  the scene's camera, and sees the survivors and themselves (mannequins with their skins) in a row on the Rise; the sea
+  drains away a layer at a time round them as the camera pulls back; then it pans along the valley while the sun goes
+  over toward evening, and the old seabed greens, trees grow, and three villages and a town with a bell tower rise along
+  a river with bridges, villagers in the streets. Captions under the picture (`survivors.txt`, "== epilogue"), a title
+  ("The Rise"), a fade, and everyone is back where they stood, in their own game mode, given the last advancement and
+  its journal entry. Each showing is built afresh, further along its dimension; leaving mid-showing puts a player back
+  at once, and one who joins in that dimension is sent to the Rise.
+- **The ending's advancements**: What the Ground Is Doing (the lower lab), The Last Resort (the resonator made), Where
+  the Road Ends (reaching the Rise) and The Rise (the resonator fired), each with its journal entry. When all nine
+  lights burn, everyone sees "The road is lit", and the chart table points to the Rise.
 - **The logbooks** (`data/adrift/story/lighthouses.txt`, a draft for John to rewrite, like the story book): nine
   keepers' logs: the coast falling, seen from the islands; the sea rising round them; the lights failing one by one as
   the keepers leave for the Ninth, where Maren gathers everyone before they set out for where the road was meant to end.
   `{clue}` in them becomes that island's puzzle hint, and `{next}` the next light's name.
 
 **Known gaps:** the puzzles' progress (braziers lit, bells rung so far) is forgotten when the server restarts, though a
-solved puzzle isn't; and the ending is a message.
+solved puzzle isn't.
 
 ## Milestones
 
@@ -715,14 +759,15 @@ solved puzzle isn't; and the ending is a message.
    rafts that rock in a storm, and the hold copying the ocean around the raft (water under the floor) for pumps and
    nets.
 8. **The story:** notes, logbooks, quests, the ending. Built: the nine lighthouses on their islands, with their logbooks,
-   puzzles, vaults, lenses and charts, and a placeholder ending. Next: the lamps' beams, and the real ending.
+   puzzles, vaults, lenses and charts; the observatory's lab; the Rise and its survivors; the Fault Resonator and the
+   epilogue. Next: the lamps' beams.
 9. **Polish:** art, sounds, music, a title screen.
 
 Each milestone is playable on its own, so the family can try it and steer the next one.
 
 ## Everything to decide
 
-1. The story's premise and its ending.
+1. The story's premise and its ending (decided: the survivors, the data and the Fault Resonator; the epilogue).
 2. The predator, and its name.
 3. How hard: how punishing dying is.
 4. Whether crewmates can revive each other.

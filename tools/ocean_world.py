@@ -115,6 +115,14 @@ w('adrift/worldgen/structure_set/drowned_tower.json', {"placement": {"type": "mi
                                                                     "separation": 0, "spacing": 1},
                                                       "structures": [{"structure": "adrift:drowned_tower", "weight": 1}]})
 
+# The Rise, past the Ninth Light, where the road ends and the survivors camp (world/RiseStructure, story/Survivors): every
+# chunk is looked at, as the lights' are, and the one its middle is in builds it.
+w('adrift/worldgen/structure/rise.json', {"type": "adrift:rise", "biomes": "#adrift:ocean_world", "spawn_overrides": {},
+                                          "step": "surface_structures", "terrain_adaptation": "none"})
+w('adrift/worldgen/structure_set/rise.json', {"placement": {"type": "minecraft:random_spread", "salt": 8817023,
+                                                            "separation": 0, "spacing": 1},
+                                              "structures": [{"structure": "adrift:rise", "weight": 1}]})
+
 # What grows on them. Each has a placed feature of Adrift's own: Minecraft wants every feature several biomes share in
 # the same order in each, and vanilla's grass, flower and sugar cane patches are already in other biomes' lists. Off the
 # islands these oceans are water, so the features fail at once there.

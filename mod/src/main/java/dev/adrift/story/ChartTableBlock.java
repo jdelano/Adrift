@@ -83,6 +83,14 @@ public class ChartTableBlock extends HorizontalDirectionalBlock {
             return Component.translatable("message.adrift.chart_next", lit, Character.toUpperCase(name.charAt(0)) + name.substring(1),
                     Lighthouses.bearing(at, Lighthouses.at(seed, n)));
         }
-        return Component.translatable("message.adrift.chart_all_lit");
+        // All nine burn: the road's end, where their beams meet (John's call: the survivors are there).
+        return Component.translatable("message.adrift.chart_all_lit", Lighthouses.bearing(at, Survivors.at(seed)));
+    }
+
+    /** Where a block is on the ocean: itself, or on a raft, the raft (null if it's on a raft that can't be found). */
+    public static BlockPos onOcean(ServerLevel level, BlockPos pos) {
+        if (level.dimension() != Hold.HOLD) return pos;
+        RaftEntity ship = RaftWorld.get(level.getServer()).shipFor(pos);
+        return ship == null ? null : ship.blockPosition();
     }
 }

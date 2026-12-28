@@ -41,6 +41,7 @@ public final class RaftClient {
         event.registerBlockEntityRenderer(ModRegistry.FLOTSAM_NET_ENTITY.get(), FlotsamNetRenderer::new);
         event.registerBlockEntityRenderer(ModRegistry.FISH_TRAP_ENTITY.get(), FlotsamNetRenderer::new);
         event.registerEntityRenderer(ModRegistry.SCARBACK.get(), ScarbackRenderer::new);
+        event.registerEntityRenderer(ModRegistry.SCENE_CAMERA.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
     }
 
     /** Each hand's height as it's drawn, for the hook's line (HookRenderer). */

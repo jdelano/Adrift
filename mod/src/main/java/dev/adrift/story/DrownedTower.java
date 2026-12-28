@@ -56,6 +56,8 @@ public final class DrownedTower {
     public static List<ItemStack> hall() {
         List<ItemStack> items = new ArrayList<>();
         for (ItemStack tablet : tablets()) items.add(tablet.copy());
+        // Dr. Varga's pass, which opens the lower lab (Teodor: "She always left it there").
+        items.add(new ItemStack(dev.adrift.registry.ModRegistry.OBSERVATORY_PASS.get()));
         items.add(new ItemStack(Items.GOLD_INGOT, 6));
         items.add(new ItemStack(Items.IRON_INGOT, 3));
         items.add(new ItemStack(Items.GOLDEN_APPLE));

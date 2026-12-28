@@ -39,12 +39,17 @@ deck, and a Warding Lantern whose light the eel won't come near, in the vaults a
 Chart Table says where the next dark light is from wherever the raft is. West of the Fifth Light, the top of a drowned
 tower lies just under the water: dive down it floor by floor, breathing in the pockets of air under each floor (a Diving
 Mask, from the Third Light's vault, makes a breath last three times as long), to the hall at the bottom and the
-observatory's last records of how the coast fell. One island in three has a wreck on the rocks beside it, a dozen blocks
-down: dive for her cargo, and the captain's chest with her log and a plan (most often for an Iron Hook, whose line
-reaches much further). and a relit lamp sends a beam of light into the sky that's seen from far off. The advancements
-screen has a tab for the voyage, The Dark Lighthouses. Now and then a Message in a Bottle floats by: open it for a
-letter, and on its back, where the next dark light stands. Relight all nine and the road home shines (the ending is a
-placeholder for now). `/adrift lights` (operators) lists where all nine stand and which are lit.
+observatory's last records of how the coast fell, and the sealed lower lab behind its bulkhead (Dr. Varga's pass is in
+the hall's chest). One island in three has a wreck on the rocks beside it, a dozen blocks down: dive for her cargo, and
+the captain's chest with her log and a plan (most often for an Iron Hook, whose line reaches much further). and a relit
+lamp sends a beam of light into the sky that's seen from far off. The advancements screen has a tab for the voyage, The
+Dark Lighthouses. Now and then a Message in a Bottle floats by: open it for a letter, and on its back, where the next
+dark light stands. Relight all nine and the road is lit: it ends at the Rise, past the Ninth, where the survivors are
+camped (Maren's letter, in the Ninth's vault, and the Chart Table give the way). Each keeper's vault also holds a part
+of the institute's last resort, the Fault Resonator: the nine parts in a crafting grid make it. Tune it with the
+observatory's data (right-click it with the data), set it on the Rise, feed its campfire driftwood, and when it's
+charged, right-click it twice: the ending, a cutscene of the sea going down. Right-click the survivors to talk to them.
+`/adrift lights` (operators) lists where all nine stand and which are lit.
 
 ## The raft
 

@@ -1,7 +1,8 @@
 # What the survivor writes in their journal as the voyage goes on (story/Journal adds each to the story book once,
 # when it happens: John's call, the book is their own thoughts). Drafts for John to rewrite, as the book is.
 # "== key" begins an entry: an advancement of the voyage (under_sail, landfall, keepers_secret, light_1 ... light_9,
-# road_home), or something found (wreck_log, observatory, maren_letter); "---" starts a page (about 220 characters).
+# road_home, lower_lab, resonator, found_them, the_rise), or something found (wreck_log, observatory, maren_letter);
+# "---" starts a page (about 220 characters).
 == under_sail
 ---
 Got a sail up today. I can steer now, after a fashion: no faster than the current, but my own way, for the first time since the fall.
@@ -54,3 +55,19 @@ They sealed the lower lab with the readings inside: what the ground's doing now.
 Maren's letter. They didn't stay. Forty-one of them, gone on past the Ninth to wherever the road was meant to end. "Come and find us."
 ---
 I'm going.
+== lower_lab
+---
+Ilse Varga's lab was dry, after all this time. Her readings were on a sealed drive, with a note for Maren. The old fault isn't finished with us. It's waiting.
+== resonator
+---
+Nine parts from nine keepers, and they went together as if they wanted to. The institute's last resort. I don't know if it works. Maren will.
+== found_them
+---
+They're here. Forty-one of them, at the end of the road, on the Rise. Maren knew me before I'd said a word. "You lit them."
+== the_rise
+---
+The ground shook for nine minutes, and then the sea began to fall. We stood on the Rise and watched it go, all of us, and nobody said a word.
+---
+I came out here with a raft and a gap where my memory should be. I'm staying with something better: a valley to build in, and people to build it with.
+---
+Home.

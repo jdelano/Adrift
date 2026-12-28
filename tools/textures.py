@@ -884,4 +884,198 @@ save(anchor_face([
     "..iiiiii..",
     "..........",
 ], top=True), "block/anchor_top_dropped.png")
+# ---------------------------------------------------------------- the ending: the observatory's pass and data, the
+# Fault Resonator's nine parts, the lower lab's bulkhead, and the survivors' skins
+
+save(from_rows([
+    "................",
+    "................",
+    "................",
+    ".kkkkkkkkkkkkkk.",
+    ".kBBBBBBBBBBBBk.",
+    ".kBBBBBBBBBBBBk.",
+    ".kWWWWWWWWWWWWk.",
+    ".kWppWWlllllWWk.",
+    ".kWppWWWWWWWWWk.",
+    ".kWppWWlllWWWWk.",
+    ".kWWWWWWWWWWWWk.",
+    ".kWWWWWWWWggWWk.",
+    ".kWWWWWWWWggWWk.",
+    ".kkkkkkkkkkkkkk.",
+    "................",
+    "................",
+], {"k": 0x2a2a2a, "B": 0x2f5d9a, "W": 0xeeeeea, "p": 0x9a7a62, "l": 0x8a8a8a, "g": 0xd4af37}), "item/observatory_pass.png")
+save(from_rows([
+    "................",
+    "................",
+    "......kkkk......",
+    ".....k....k.....",
+    ".kkkkkkkkkkkkkk.",
+    ".kOOOOOOOOOOOOk.",
+    ".kOoOOOOOOOOoOk.",
+    ".kOOWWWWWWWWOOk.",
+    ".kOOWllllllWOOk.",
+    ".kOOWWWWWWWWOOk.",
+    ".kOOOOOOOOOOGOk.",
+    ".kOoOOOOOOOOoOk.",
+    ".kOOOOOOOOOOOOk.",
+    ".kkkkkkkkkkkkkk.",
+    "................",
+    "................",
+], {"k": 0x2a2018, "O": 0xd9822b, "o": 0x9a5a1c, "W": 0xeeeeea, "l": 0x555555, "G": 0x4cff6a}), "item/observatory_data.png")
+PARTS = {"k": 0x1c1c20, "I": 0xc8ccd2, "i": 0x7a7e86, "C": 0xd88540, "c": 0x8a4a22, "R": 0xc0392b, "W": 0xeeeeea,
+         "Y": 0xd4af37, "G": 0x4cff6a, "B": 0x2f5d9a}
+PART_ROWS = [
+    ["................", "................", "..kkkkkkkkkkkk..", "..kiiiiiiiiiik..", "..kiYiiiiiiYik..", "..kiiIIIIIIiik..",
+     "..kiiIiiiiIiik..", "..kiiIikkiIiik..", "..kiiIikkiIiik..", "..kiiIiiiiIiik..", "..kiiIIIIIIiik..", "..kiYiiiiiiYik..",
+     "..kiiiiiiiiiik..", "..kkkkkkkkkkkk..", "................", "................"],
+    ["......kkkk......", ".....kYYYYk.....", ".....kYccYk.....", "......kIIk......", "......kIik......", "......kIik......",
+     "......kIik......", "......kIik......", "......kIik......", "......kIik......", "......kIik......", ".......kik......",
+     ".......kik......", ".......kk.......", "........k.......", "................"],
+    ["................", "......kkkk......", "....kkiIIikk....", "...kCCCCCCCCk...", "...kcccccccck...", "...kCCCCCCCCk...",
+     "...kcccccccck...", "...kCCCCCCCCk...", "...kcccccccck...", "...kCCCCCCCCk...", "...kcccccccck...", "...kCCCCCCCCk...",
+     "....kkiIIikk....", "......kkkk......", "................", "................"],
+    ["................", "....kk....kk....", "....kIk..kIk....", "....kIk..kIk....", "....kIk..kIk....", "....kIk..kIk....",
+     "....kIk..kIk....", "....kIkkkkIk....", ".....kIIIIk.....", "......kIIk......", "......kIik......", "......kIik......",
+     "......kIik......", ".....kYYYYk.....", ".....kkkkkk.....", "................"],
+    ["................", "................", "..kkkkkkkkkkkk..", "..kiiiiiiiiiik..", "..kiikkkkkkiik..", "..kikWWWWWWkik..",
+     "..kikWWWWRWkik..", "..kikWWWRWWkik..", "..kikWWkWWWkik..", "..kikWWWWWWkik..", "..kiikkkkkkiik..", "..kiiiiiiGiRik..",
+     "..kiiiiiiiiiik..", "..kkkkkkkkkkkk..", "................", "................"],
+    ["................", "................", "..kkk.kkk.kkk...", ".kIIIkIIIkIIIk..", ".kiBikiBikiBik..", ".kiBikiBikiBik..",
+     ".kiiikiiikiiik..", ".kiiikiiikiiik..", ".kiiikiiikiiik..", ".kiiikiiikiiik..", ".kiiikiiikiiik..", ".kkkkkkkkkkkkk..",
+     ".kCCCCCCCCCCCk..", ".kkkkkkkkkkkkk..", "................", "................"],
+    ["................", "....kkkkkkkk....", "....kYYYYYYk....", "....kkkkkkkk....", "......kIIk......", "......kIIk......",
+     "......kIIk......", "..kkkkkkkkkkkk..", "..kiiiiiiiiiik..", "..kiCCCCCCCCik..", "..kiiiiiiiiiik..", "..kiCCCCCCCCik..",
+     "..kiiiiiiiiiik..", "..kkkkkkkkkkkk..", "................", "................"],
+    ["......kRRk......", "......kRRk......", ".......kk.......", "..kkkkkIikkkkk..", "..kIIIIIiIIIIk..", "..kkkkkIikkkkk..",
+     ".......Ii.......", "....kkkIikkk....", "....kIIIiIIk....", "....kkkIikkk....", ".......Ii.......", ".......Ii.......",
+     ".......Ii.......", ".....kkkkkkk....", ".....kiiiiik....", ".....kkkkkkk...."],
+    ["................", "..kkkk..........", ".kYYYYk.........", ".kYkkYk.........", ".kYkkYkkkkkkkk..", ".kYYYYYYYYYYYYk.",
+     "..kkkkkkkkYkYk..", "......kRk.kkkk..", ".....kRRRk......", ".....kRWRk......", ".....kRRRk......", "......kkk.......",
+     "................", "................", "................", "................"],
+]
+for n, rows in enumerate(PART_ROWS, 1):
+    save(from_rows(rows, PARTS), f"item/resonator_part_{n}.png")
+BULKHEAD = {"k": 0x1a1c1f, "H": 0xb0b6bc, "s": 0x5a6066, "S": 0x8a9096, "W": 0x3a3e44, "r": 0xd0d4d8, "R": 0xff3030,
+            "Y": 0xe0b020, "K": 0x202020, "d": 0x15181c, "B": 0x3a7ab8, "b": 0x8fd0ff, "l": 0x4a3a2a, "j": 0x6a8a6a}
+save(from_rows([
+    "kkkkkkkkkkkkkkkk", "kHHHHHHHHHHHHHsk", "kHrSSSSSSSSSSrsk", "kHSSSSWWWWSSSSsk", "kHSSSWsSSsWSSSsk", "kHSSWsSSSSsWSRsk",
+    "kHSSWSSWWSSWSSsk", "kHSWWWWWWWWWWSsk", "kHSSWSSWWSSWSSsk", "kHSSWsSSSSsWSSsk", "kHSSSWsSSsWSSSsk", "kHSSSSWWWWSSSSsk",
+    "kHrSSSSSSSSSSrsk", "kHYKYKYKYKYKYKsk", "kHKYKYKYKYKYKYsk", "kkkkkkkkkkkkkkkk",
+], BULKHEAD), "block/lab_bulkhead.png")
+save(from_rows([
+    "kkkkkkkkkkkkkkkk", "kHHHHHHHHHHHHHsk", "kHddddddddddddsk", "kHdBBBBdddddddsk", "kHdBbbBdddjdjdsk", "kHdBBBBdllllllsk",
+    "kHddddddddddddsk", "kHdjdjddddjdjdsk", "kHllllllllllllsk", "kHddddddddddddsk", "kHddjddjddjdddsk", "kHllllllllllllsk",
+    "kHddddddddddddsk", "kHddddddddddddsk", "kssssssssssssssk", "kkkkkkkkkkkkkkkk",
+], BULKHEAD), "block/lab_bulkhead_open.png")
+
+
+def survivor_skin(slim, tone, hair, shirt, accent, trousers, shoes, style="short", beard=None, glasses=False):
+    """A survivor's skin, in Minecraft's 64 by 64 player layout (its second layer left clear): a face (eyes, brows, a
+    mouth, maybe a beard or glasses), hair, a shirt or coat with an accent down its front, trousers and boots."""
+    image = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    shade = lambda c, f: tuple(max(0, min(255, int(v * f))) for v in rgb(c)[:3]) + (255,)
+
+    def box(x, y, w, h, d, colour):
+        # A box's six faces in the layout: top and bottom above, then right, front, left, back.
+        for (fx, fy, fw, fh, f) in ((x + d, y, w, d, 1.08), (x + d + w, y, w, d, 0.8), (x, y + d, d, h, 0.9), (x + d, y + d, w, h, 1.0),
+                                    (x + d + w, y + d, d, h, 0.9), (x + d + w + d, y + d, w, h, 0.85)):
+            for px in range(fx, fx + fw):
+                for py in range(fy, fy + fh):
+                    image.putpixel((px, py), shade(colour, f))
+
+    def put(px, py, colour):
+        image.putpixel((px, py), rgb(colour))
+
+    arm = 3 if slim else 4
+    box(0, 0, 8, 8, 8, tone)
+    box(16, 16, 8, 12, 4, shirt)
+    box(40, 16, arm, 12, 4, shirt)
+    box(32, 48, arm, 12, 4, shirt)
+    box(0, 16, 4, 12, 4, trousers)
+    box(16, 48, 4, 12, 4, trousers)
+    # Hands, and boots.
+    for (x, y) in ((40, 16), (32, 48)):
+        for px in range(x, x + 2 * arm + 8):
+            for py in range(y + 4 + 10, y + 16):
+                image.putpixel((px, py), rgb(tone))
+    for (x, y) in ((0, 16), (16, 48)):
+        for px in range(x, x + 16):
+            for py in range(y + 4 + 10, y + 16):
+                image.putpixel((px, py), rgb(shoes))
+    # The coat's accent down the front, and a belt.
+    for py in range(20, 32):
+        put(23, py, accent)
+        put(24, py, accent)
+    for px in range(20, 28):
+        put(px, 30, shade(trousers, 0.6)[:3][0] << 16 | shade(trousers, 0.6)[1] << 8 | shade(trousers, 0.6)[2])
+    # Hair: the top, the sides' and back's upper rows (long hair further down the back), a fringe on the face.
+    for px in range(8, 16):
+        for py in range(0, 8):
+            put(px, py, hair)
+    long = style == "long" or style == "bun"
+    for (fx, rows) in ((0, 3), (16, 3), (24, 7 if long else 4)):
+        for px in range(fx, fx + 8):
+            for py in range(8, 8 + rows):
+                put(px, py, hair)
+    for px in range(8, 16):
+        put(px, 8, hair)
+    if style in ("short", "long"):
+        for px in (8, 9, 14, 15):
+            put(px, 9, hair)
+    if style == "curly":
+        for px in range(8, 16, 2):
+            put(px, 9, hair)
+        for fx in (0, 16, 24):
+            for px in range(fx, fx + 8):
+                put(px, 11, hair)
+    if style == "bun":
+        for px in range(26, 30):
+            for py in range(8, 11):
+                put(px, py, shade(hair, 0.85)[0] << 16 | shade(hair, 0.85)[1] << 8 | shade(hair, 0.85)[2])
+    # The face: brows, eyes (white and iris), a mouth.
+    for px in (9, 10, 13, 14):
+        put(px, 11, shade(hair, 0.7)[0] << 16 | shade(hair, 0.7)[1] << 8 | shade(hair, 0.7)[2])
+    put(9, 12, 0xF4F4F4)
+    put(10, 12, 0x3A4A6A)
+    put(13, 12, 0x3A4A6A)
+    put(14, 12, 0xF4F4F4)
+    for px in (11, 12):
+        put(px, 14, shade(tone, 0.7)[0] << 16 | shade(tone, 0.7)[1] << 8 | shade(tone, 0.7)[2])
+    if beard is not None:
+        for px in range(8, 16):
+            put(px, 15, beard)
+        for px in (8, 9, 10, 13, 14, 15):
+            put(px, 14, beard)
+        for px in range(0, 8):
+            put(px, 15, beard)
+        for px in range(16, 24):
+            put(px, 15, beard)
+    if glasses:
+        for px in (8, 9, 10, 11, 12, 13, 14, 15):
+            put(px, 12 if px in (8, 11, 12, 15) else 11, 0x2A2A2A)
+        put(9, 13, 0x2A2A2A)
+        put(10, 13, 0x2A2A2A)
+        put(13, 13, 0x2A2A2A)
+        put(14, 13, 0x2A2A2A)
+    return image
+
+
+SURVIVORS = {
+    # Maren Tal, the Ninth's keeper: grey-blonde hair tied back, a navy keeper's coat with brass buttons.
+    "maren": survivor_skin(True, 0xE0B898, 0xC8B890, 0x1F2D4A, 0xD4AF37, 0x2A2A30, 0x3A2A1E, style="bun"),
+    # Teodor Ames, the observatory's night technician: dark hair, glasses, grey-green coveralls with a hi-vis stripe.
+    "teodor": survivor_skin(False, 0xD8A880, 0x2A2018, 0x5A6A5A, 0xF08A20, 0x4A5A4A, 0x222222, glasses=True),
+    # Ida Vell, the Second's keeper: white hair in a bun, a red knitted jumper.
+    "ida": survivor_skin(True, 0xE8C4A8, 0xEDEDED, 0xA83232, 0xC85050, 0x5A4030, 0x2A1E16, style="bun"),
+    # Oren Sallow, the Third's keeper: brown hair and beard, a yellow oilskin.
+    "oren": survivor_skin(False, 0xD0A078, 0x5A3A22, 0xE0B020, 0x9A7A10, 0x2A3040, 0x1E1E1E, beard=0x4A3020),
+    # Sefa Moor, the Eighth's keeper: black curls, a teal coat.
+    "sefa": survivor_skin(True, 0x8A5A3A, 0x141010, 0x1F6A6A, 0xD4AF37, 0x2A2A2A, 0x1A1410, style="curly"),
+    # Arlo Finch, the Seventh's keeper: young, red hair, a green jumper.
+    "arlo": survivor_skin(False, 0xF0C8A8, 0xB8521E, 0x3A6A30, 0x2A4A22, 0x8A7050, 0x3A2A1E),
+}
+for key, image in SURVIVORS.items():
+    save(image, f"entity/survivor/{key}.png")
+
 print("textures written to", OUT)

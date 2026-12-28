@@ -82,6 +82,11 @@ public class DrownedTowerPiece extends StructurePiece {
         return new BlockPos(x, floorY(floors()) + 1, z - 2);
     }
 
+    /** The lower lab's bulkhead, in the hall's west wall. */
+    public BlockPos bulkhead() {
+        return new BlockPos(x - 5, floorY(floors()) + 2, z);
+    }
+
     /** A block of the pocket under floor k (for the in-game test: is it still dry?). */
     public BlockPos pocket(int k) {
         return new BlockPos(x, floorY(k) - 1, z + 2);
@@ -166,10 +171,11 @@ public class DrownedTowerPiece extends StructurePiece {
                 for (int i = 0; i < items.size() && i < container.getContainerSize(); i++) container.setItem(i * 2, items.get(i));
             }
         }
+        // The lower lab's bulkhead, sealed, in its frame (John's call: the lab holds the observatory's data).
         for (int dy = 1; dy <= 3; dy++) {
             for (int dz = -1; dz <= 1; dz++) {
-                put(level, chunk, -5, bottom + dy, dz, dy == 2 && dz == 0 ? Blocks.CHISELED_STONE_BRICKS.defaultBlockState()
-                        : Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+                put(level, chunk, -5, bottom + dy, dz, dy == 2 && dz == 0 ? ModRegistry.LAB_BULKHEAD.get().defaultBlockState()
+                        .setValue(dev.adrift.story.LabBulkheadBlock.FACING, Direction.EAST) : Blocks.POLISHED_DEEPSLATE.defaultBlockState());
             }
         }
     }

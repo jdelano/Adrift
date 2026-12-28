@@ -45,19 +45,27 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   next dark light is, an iron hook is thrown further and drawn as itself, and an island built with a wreck beside it
   (`/adrifttest wreck`) has her captain's chest holding the ship's log and a plan and her cargo chest its loot table, no
   block of her within eight of the surface, the drowned tower built beside the raft's course (`/adrifttest tower`) keeps
-  every pocket dry and its hall's chest holds its records, the eel doesn't count a diver inside it as in deep water, the
-  diving mask makes a breath last three times as long, a fish trap lashed onto the water beside the raft catches fish,
-  and a paddle wheel fed a driftwood gives the helm a throttle and burns only while the raft is driven forward, wheat
-  planted in a planter and watered once grows to be harvested, a lit warding lantern keeps the eel off the raft and off
-  a swimmer beside it, blocks put over the water beside the raft are refused while one on the deck isn't, and an
-  infuser's screen takes iron nuggets and charcoal shift-clicked in and makes carbon steel nuggets, then those below and
-  raft planks above make carbon-infused planks, and a hook a carbon hook, none of Adrift's models fails to bake, and the
-  server logs no "moved wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest flotsam off`) so no
-  stray piece takes its clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default world type, which
-  is Adrift's ocean world (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its plants and the grave
-  test runs): run it after changing the world, how the raft launches, or how players board. It also drifts the raft into
-  an island (`/adrifttest island`, sped up by `/adrifttest current`) and checks it flows round without stopping (a
-  barrel set afloat before it goes round or washes away, and it has its crate and food), and screenshots a real island.
+  every pocket dry and its hall's chest holds its records and Dr. Varga's pass, which opens the lower lab's bulkhead and
+  gives the observatory's data, the eel doesn't count a diver inside it as in deep water, the diving mask makes a breath
+  last three times as long, a fish trap lashed onto the water beside the raft catches fish, and a paddle wheel fed a
+  driftwood gives the helm a throttle and burns only while the raft is driven forward, wheat planted in a planter and
+  watered once grows to be harvested, a lit warding lantern keeps the eel off the raft and off a swimmer beside it,
+  blocks put over the water beside the raft are refused while one on the deck isn't, and an infuser's screen takes iron
+  nuggets and charcoal shift-clicked in and makes carbon steel nuggets, then those below and raft planks above make
+  carbon-infused planks, and a hook a carbon hook, and at the end the Rise built off the raft's course (`/adrifttest
+  rise`) has its six survivors round the fire and its signal fires unlit, Maren talks, the Fault Resonator set down
+  there is tuned with the data, fed and charged, two clicks fire it, the epilogue runs through (its scene built in its
+  own dimension, the sea drained round the Rise, the valley greened with villages, the title) and everyone ends back
+  where they stood with "The Rise" awarded, its journal entry written and the camp's signal fires lit (and in the ocean
+  world, the world's own Rise, far past the Ninth, has generated with its camp and survivors), none of Adrift's models
+  fails to bake, and the server logs no "moved wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest
+  flotsam off`) so no stray piece takes its clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default
+  world type, which is Adrift's ocean world (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its
+  plants and the grave test runs): run it after changing the world, how the raft launches, or how players board. It also
+  drifts the raft into an island (`/adrifttest island`, sped up by `/adrifttest current`) and checks it flows round
+  without stopping (a barrel set afloat before it goes round or washes away, and it has its crate and food), and
+  screenshots a real island. `ADRIFT_TEST_ENDING=1` skips straight to the ending (the Rise, the resonator and the
+  epilogue), for working on it; the full run checks it too.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.
@@ -65,9 +73,10 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   "Surviving".
 - The story book's text is `mod/src/main/resources/data/adrift/story/book.txt`, a draft that's John's to rewrite: don't
   reword it unasked. The same goes for the keepers' logbooks, `data/adrift/story/lighthouses.txt`, the letters in
-  bottles, `bottles.txt`, the wrecks' logs, `wrecks.txt`, the drowned tower's records, `drowned.txt`, and the journal's
-  later entries, `journal.txt`. Where the nine lighthouses stand, and their puzzles' answers, come from the world's seed
-  (`world/Lighthouses`); keep them outside the drift lane.
+  bottles, `bottles.txt`, the wrecks' logs, `wrecks.txt`, the drowned tower's records, `drowned.txt`, the journal's
+  later entries, `journal.txt`, and what the survivors say, the lab's readings and the epilogue's captions,
+  `survivors.txt`. Where the nine lighthouses stand, and their puzzles' answers, and the Rise past the Ninth, come from
+  the world's seed (`world/Lighthouses`, `story/Survivors`); keep them outside the drift lane.
 - The mod's own textures are drawn by `tools/textures.py`: change the script, not the PNGs, then run it. Which of
   Minecraft's recipes players learn, and which are removed (boats), is set by `tools/recipes.py`, which writes the
   overrides under `data/minecraft/advancement/recipes` and `data/minecraft/recipe`: change it, not them, run it, and

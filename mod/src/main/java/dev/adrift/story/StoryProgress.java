@@ -42,6 +42,7 @@ public final class StoryProgress {
             if (state.lit(n)) award(player, "light_" + (n + 1));
         }
         if (state.litCount() == Lighthouses.COUNT) award(player, "road_home");
+        if (state.ended()) award(player, "the_rise");
     }
 
     /** Reaching a light: within its island's reach, checked every two seconds. */
@@ -51,6 +52,8 @@ public final class StoryProgress {
         if (level.getGameTime() % 40 != 0) return;
         for (ServerPlayer player : level.players()) {
             if (!player.isSpectator() && Lighthouses.near(level.getSeed(), player.blockPosition()) >= 0) award(player, "landfall");
+            // The Rise, where the road ends: the survivors found.
+            if (!player.isSpectator() && Survivors.near(level.getSeed(), player.blockPosition())) award(player, "found_them");
         }
     }
 }

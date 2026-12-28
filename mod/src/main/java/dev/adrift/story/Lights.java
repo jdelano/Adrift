@@ -125,7 +125,7 @@ public final class Lights {
             player.sendSystemMessage(Component.translatable("message.adrift.light_lit", capitalise(Lighthouses.name(n)), count));
         }
         if (count == Lighthouses.COUNT) {
-            // The ending, for now (the story's ending is John's to choose): all nine burn, and the road home shines.
+            // All nine burn: the road is lit, and it leads to the Rise (the ending is there: the survivors, and the resonator).
             for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
                 player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.adrift.ending_title")));
                 player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.adrift.ending_subtitle")));
@@ -158,12 +158,17 @@ public final class Lights {
             String name = Lighthouses.name(n + 1);
             items.add(book("Keeper's Chart", author, List.of(
                     capitalise(name) + " stands " + where + ".\n\nHer lens was in my keeping. It's here with this chart: set it in her lamp.",
-                    "Watch the water on the way. Something follows the boats out here, and it doesn't like the light.")));
+                    "Watch the water on the way. Something follows the boats out here, and it doesn't like the light.",
+                    "The protocol left me one more thing: a part of the institute's last resort. It's here too. Keep it with the others.")));
         } else {
             items.add(book("A Letter", author, List.of(
                     "If you're reading this, you came all this way, and lit what I couldn't.",
-                    "When the last lamp turns, look along the beams. Where they meet is where we've gone.\n\nCome and find us.\n\n- M.")));
+                    "When the last lamp turns, look along the beams. Where they meet is where we've gone.\n\nCome and find us.\n\n- M.",
+                    "The road ends at the Rise, " + Lighthouses.bearing(Lighthouses.at(seed, n), Survivors.at(seed))
+                            + ". The ninth part's with this letter. Bring them all.")));
         }
+        // And each keeper's part of the Fault Resonator (John's call: nine parts, one on each island).
+        items.add(new ItemStack(ModRegistry.RESONATOR_PARTS.get(n).get()));
         // Each vault's plan: what helps reach the next light (the first, an engine, for the long sail to the second).
         if (n == 0) items.add(new ItemStack(ModRegistry.PLAN_PADDLE_WHEEL.get()));
         // The second, a chart table: the way to the next dark light from wherever the raft is.
