@@ -20,6 +20,42 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class StoryProgress {
     private StoryProgress() {}
 
+    /**
+     * The road's state, for the players' games to draw the lamps' beams (client/LampRenderer): which lights burn, and where
+     * the Rise is (where every beam points once all nine burn: Maren's "look along the beams").
+     */
+    public record Road(int lit, int riseX, int riseZ) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+        public static final Type<Road> TYPE = new Type<>(Adrift.id("road"));
+        public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Road> STREAM_CODEC = net.minecraft.network.codec.StreamCodec.composite(
+                net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Road::lit, net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Road::riseX,
+                net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Road::riseZ, Road::new);
+
+        @Override
+        public Type<Road> type() {
+            return TYPE;
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRegister(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) {
+        event.registrar("1").playToClient(Road.TYPE, Road.STREAM_CODEC);
+    }
+
+    /** The road's state, to one player's game. */
+    public static void sendRoad(ServerPlayer player) {
+        MinecraftServer server = player.level().getServer();
+        LightsState state = LightsState.get(server);
+        int lit = 0;
+        for (int n = 0; n < Lighthouses.COUNT; n++) if (state.lit(n)) lit |= 1 << n;
+        var rise = Survivors.at(server.overworld().getSeed());
+        player.connection.send(new Road(lit, rise.getX(), rise.getZ()));
+    }
+
+    /** The road's state, to everyone's game (a light relit). */
+    public static void sendRoad(MinecraftServer server) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) sendRoad(player);
+    }
+
     /** Gives a player one of the story's advancements (its one criterion, "done"). */
     public static void award(ServerPlayer player, String name) {
         AdvancementHolder holder = player.level().getServer().getAdvancements().get(Adrift.id("story/" + name));
@@ -28,6 +64,7 @@ public final class StoryProgress {
 
     /** Light n burns again: everyone has it, and all nine, the road home. */
     static void lit(MinecraftServer server, int n, int count) {
+        sendRoad(server);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             award(player, "light_" + (n + 1));
             if (count == Lighthouses.COUNT) award(player, "road_home");
@@ -37,6 +74,7 @@ public final class StoryProgress {
     @SubscribeEvent
     public static void onLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        sendRoad(player);
         LightsState state = LightsState.get(player.level().getServer());
         for (int n = 0; n < Lighthouses.COUNT; n++) {
             if (state.lit(n)) award(player, "light_" + (n + 1));

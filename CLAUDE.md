@@ -28,45 +28,46 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   fed a driftwood boils it fresh (the client seeing its progress partway), a two-block hammock at night puts the player
   to sleep lying along it, steady as the raft drifts, and the night passes with them waking healed on the raft, a
   lighthouse built up the current from the raft gives its logbook and lens from the keeper's chest, its lamp relights
-  with the lens, its braziers lit out of order go out and lit in order open the keeper's vault (the next lens and the
-  chart), a raft plank on the deck won't break by hand but does with the hammer and oak planks do by hand, the recipes
-  learned hold no boat and no oak button but oak stairs, a cup dipped in the sea holds seawater, tips out when sneaking,
-  pours into the still and dips back out of it, and drunk from is empty and makes thirst worse, and a cup of seawater
-  right-clicked at the sea (not sneaking) is poured back, the lighthouse's advancements (its island reached, its puzzle,
-  its light) are awarded and write their entries into the story book, a message in a bottle opens into a letter saying
-  where the next dark light is, a swimmer floating over iron ore mines it (in about 23 ticks with a stone pickaxe, as on
-  land), the test island has its iron ore under five or more blocks of water, no hostile or water mob but the eel is
-  near late in the run, the still broken on the raft drops onto the deck and is picked up when walked onto, and placed
-  again goes on the bare deck (it has its own fire), a player sneaking at the deck's edge, leaning past it, stays aboard
-  and steady, a flotsam net lashes onto the water beside the raft, flotsam alone teaches nothing that waits for the
-  islands (no furnace, iron, tools, smoker, lantern, bow or Minecraft's campfire) but raw iron teaches the furnace and a
-  log a wooden pickaxe, a plan studied teaches the rain catcher, which fills in the rain on the deck and a cup dips it,
-  a sail put up from the deck stands three blocks tall and furls when clicked, a chart table on the deck says where the
-  next dark light is, an iron hook is thrown further and drawn as itself, and an island built with a wreck beside it
-  (`/adrifttest wreck`) has her captain's chest holding the ship's log and a plan and her cargo chest its loot table, no
-  block of her within eight of the surface, the drowned tower built beside the raft's course (`/adrifttest tower`) keeps
-  every pocket dry and its hall's chest holds its records and Dr. Varga's pass, which opens the lower lab's bulkhead and
-  gives the observatory's data, the eel doesn't count a diver inside it as in deep water, the diving mask makes a breath
-  last three times as long, a fish trap lashed onto the water beside the raft catches fish, and a paddle wheel fed a
-  driftwood gives the helm a throttle and burns only while the raft is driven forward, wheat planted in a planter and
-  watered once grows to be harvested, a lit warding lantern keeps the eel off the raft and off a swimmer beside it,
-  blocks put over the water beside the raft are refused while one on the deck isn't, and an infuser's screen takes iron
-  nuggets and charcoal shift-clicked in and makes carbon steel nuggets, then those below and raft planks above make
-  carbon-infused planks, and a hook a carbon hook, and at the end the Rise built off the raft's course (`/adrifttest
-  rise`) has its six survivors round the fire and its signal fires unlit, Maren talks, the Fault Resonator set down
-  there is tuned with the data, fed and charged, two clicks fire it, the epilogue runs through (its camera drawn exactly
-  on its path every frame, with no stalls or jumps in speed, its scene built in its own dimension, the sea drained round
-  the Rise, the valley greened with villages, the title) and everyone ends back where they stood with "The Rise"
-  awarded, its journal entry written and the camp's signal fires lit (and in the ocean world, the world's own Rise, far
-  past the Ninth, has generated with its camp and survivors), `/adrift epilogue` shows the cutscene again and brings the
-  player back, none of Adrift's models fails to bake, and the server logs no "moved wrongly" or kicks. The test turns
-  flotsam off at its start (`/adrifttest flotsam off`) so no stray piece takes its clicks. `ADRIFT_TEST_WORLD=normal
-  tools/raft_test.sh` runs it in the default world type, which is Adrift's ocean world (`ADRIFT_TEST_SEED` picks the
-  seed; with `--pack`, the world grows its plants and the grave test runs): run it after changing the world, how the
-  raft launches, or how players board. It also drifts the raft into an island (`/adrifttest island`, sped up by
-  `/adrifttest current`) and checks it flows round without stopping (a barrel set afloat before it goes round or washes
-  away, and it has its crate and food), and screenshots a real island. `ADRIFT_TEST_ENDING=1` skips straight to the
-  ending (the Rise, the resonator and the epilogue), for working on it; the full run checks it too.
+  with the lens and its turning beam sweeps round, and with all nine lit (`/adrifttest lights all`) turns to point at
+  the Rise and holds, its braziers lit out of order go out and lit in order open the keeper's vault (the next lens and
+  the chart), a raft plank on the deck won't break by hand but does with the hammer and oak planks do by hand, the
+  recipes learned hold no boat and no oak button but oak stairs, a cup dipped in the sea holds seawater, tips out when
+  sneaking, pours into the still and dips back out of it, and drunk from is empty and makes thirst worse, and a cup of
+  seawater right-clicked at the sea (not sneaking) is poured back, the lighthouse's advancements (its island reached,
+  its puzzle, its light) are awarded and write their entries into the story book, a message in a bottle opens into a
+  letter saying where the next dark light is, a swimmer floating over iron ore mines it (in about 23 ticks with a stone
+  pickaxe, as on land), the test island has its iron ore under five or more blocks of water, no hostile or water mob but
+  the eel is near late in the run, the still broken on the raft drops onto the deck and is picked up when walked onto,
+  and placed again goes on the bare deck (it has its own fire), a player sneaking at the deck's edge, leaning past it,
+  stays aboard and steady, a flotsam net lashes onto the water beside the raft, flotsam alone teaches nothing that waits
+  for the islands (no furnace, iron, tools, smoker, lantern, bow or Minecraft's campfire) but raw iron teaches the
+  furnace and a log a wooden pickaxe, a plan studied teaches the rain catcher, which fills in the rain on the deck and a
+  cup dips it, a sail put up from the deck stands three blocks tall and furls when clicked, a chart table on the deck
+  says where the next dark light is, an iron hook is thrown further and drawn as itself, and an island built with a
+  wreck beside it (`/adrifttest wreck`) has her captain's chest holding the ship's log and a plan and her cargo chest
+  its loot table, no block of her within eight of the surface, the drowned tower built beside the raft's course
+  (`/adrifttest tower`) keeps every pocket dry and its hall's chest holds its records and Dr. Varga's pass, which opens
+  the lower lab's bulkhead and gives the observatory's data, the eel doesn't count a diver inside it as in deep water,
+  the diving mask makes a breath last three times as long, a fish trap lashed onto the water beside the raft catches
+  fish, and a paddle wheel fed a driftwood gives the helm a throttle and burns only while the raft is driven forward,
+  wheat planted in a planter and watered once grows to be harvested, a lit warding lantern keeps the eel off the raft
+  and off a swimmer beside it, blocks put over the water beside the raft are refused while one on the deck isn't, and an
+  infuser's screen takes iron nuggets and charcoal shift-clicked in and makes carbon steel nuggets, then those below and
+  raft planks above make carbon-infused planks, and a hook a carbon hook, and at the end the Rise built off the raft's
+  course (`/adrifttest rise`) has its six survivors round the fire and its signal fires unlit, Maren talks, the Fault
+  Resonator set down there is tuned with the data, fed and charged, two clicks fire it, the epilogue runs through (its
+  camera drawn exactly on its path every frame, with no stalls or jumps in speed, its scene built in its own dimension,
+  the sea drained round the Rise, the valley greened with villages, the title) and everyone ends back where they stood
+  with "The Rise" awarded, its journal entry written and the camp's signal fires lit (and in the ocean world, the
+  world's own Rise, far past the Ninth, has generated with its camp and survivors), `/adrift epilogue` shows the
+  cutscene again and brings the player back, none of Adrift's models fails to bake, and the server logs no "moved
+  wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest flotsam off`) so no stray piece takes its
+  clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default world type, which is Adrift's ocean world
+  (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its plants and the grave test runs): run it after
+  changing the world, how the raft launches, or how players board. It also drifts the raft into an island (`/adrifttest
+  island`, sped up by `/adrifttest current`) and checks it flows round without stopping (a barrel set afloat before it
+  goes round or washes away, and it has its crate and food), and screenshots a real island. `ADRIFT_TEST_ENDING=1` skips
+  straight to the ending (the Rise, the resonator and the epilogue), for working on it; the full run checks it too.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.

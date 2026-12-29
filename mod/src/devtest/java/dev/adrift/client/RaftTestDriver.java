@@ -118,6 +118,7 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().startsWith("the resonator fired") || event.getMessage().getString().startsWith("the ending:")
                 || event.getMessage().getString().contains("adrift:rise") || event.getMessage().getString().startsWith("the real Rise")
                 || event.getMessage().getString().startsWith("the world's Rise") || event.getMessage().getString().startsWith("Showing the epilogue")
+                || event.getMessage().getString().startsWith("lights: ")
                 || event.getMessage().getString().startsWith("<Maren Tal>") || event.getMessage().getString().startsWith("It's untuned")
                 || event.getMessage().getString().startsWith("The resonator takes") || event.getMessage().getString().startsWith("The Fault Resonator is charged")) {
             log("chat: " + event.getMessage().getString());
@@ -777,7 +778,7 @@ public final class RaftTestDriver {
             boolean aboard = ship.isAboard(player.position(), ship.position(), ship.getYRot());
             // In the sea on purpose: swimming, respawning after being eaten, or just out by the server's teleport.
             boolean swimming = predPhase == 1 || predPhase == 3 || predPhase == 5 || predPhase == 4 && tick - phaseStart < 80
-                    || predPhase > 0 && tick - phaseStart < 6 || predPhase == 12 && tick - phaseStart < 152
+                    || predPhase > 0 && tick - phaseStart < 6 || predPhase == 12 && tick - phaseStart < 180
                     || predPhase == 13 && (tick - phaseStart > 396 && tick - phaseStart < 620 || tick - phaseStart >= 910);
             log(String.format("t=%d raft %.1f %.1f %.1f yaw %.1f, %d blocks | player on it at %.2f %.2f %.2f, aboard %s, onGround %s, inWater %s",
                     tick, ship.getX(), ship.getY(), ship.getZ(), ship.getYRot(), ship.grid().size(), local.x, local.y, local.z,
@@ -1486,6 +1487,13 @@ public final class RaftTestDriver {
             tp(lightAt(-13.5, 12, 16.5));
         }
         if (since == 58) player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(0.5, 12, 0.5));
+        // Its turning beam, sweeping round (the road unfinished): which way it points, a few ticks apart.
+        if (since == 52 || since == 59) {
+            float yaw = mc.level.getBlockEntity(BlockPos.containing(lightAt(0.5, top, 0.5))) instanceof dev.adrift.story.LighthouseLampBlockEntity lamp ? lamp.beamYaw : Float.NaN;
+            if (since == 52) beamBefore = yaw;
+            else log(String.format("the lamp's turning beam: at %.1f degrees, then %.1f seven ticks later (sweeping); the road: %d lit, all lit %s",
+                    beamBefore, yaw, RoadClient.litCount(), RoadClient.allLit()));
+        }
         if (since == 60) shot("23_the_lighthouse");
         // The braziers: the second one first, wrong (they all go out), then all three in order.
         lightBrazier(mc, player, clicks.get(1), since, 62);
@@ -1522,14 +1530,60 @@ public final class RaftTestDriver {
             // The journal's entries for them, written into the story book (John's call: the book is the survivor's own).
             command("adrifttest journal");
         }
+        // All nine lit (the road finished, "when the last lamp turns"): the beam turns on until it points at the Rise, and
+        // holds; seen from behind the tower, looking along it. Then the road as it was, for what follows.
         if (since == 150) {
             player.closeContainer();
+            command("adrifttest lights all");
+        }
+        BlockPos lampPos = BlockPos.containing(lightAt(0.5, top, 0.5));
+        if (since == 158) {
+            double aim = Math.toDegrees(Math.atan2(-(RoadClient.riseX() - lampPos.getX()), RoadClient.riseZ() - lampPos.getZ()));
+            // Its turning worked through, tick by tick, from a quarter turn short of the Rise.
+            var turning = new dev.adrift.story.LighthouseLampBlockEntity(lampPos, dev.adrift.registry.ModRegistry.LIGHTHOUSE_LAMP.get().defaultBlockState());
+            turning.beamYaw = (float) (aim - 90);
+            turning.beamTime = 0;
+            int facing = -1;
+            boolean held = true;
+            for (int t = 1; t <= 300; t++) {
+                float yaw = LampRenderer.beamYaw(turning, t);
+                boolean on = Math.abs(Math.floorMod(Math.round((yaw - aim) * 100), 36000) / 100.0) < 0.01 || Math.abs(Math.floorMod(Math.round((yaw - aim) * 100), 36000) / 100.0 - 360) < 0.01;
+                if (on && facing < 0) facing = t;
+                if (facing >= 0 && !on) held = false;
+            }
+            log(String.format("all nine lit: the road %s, the Rise at %d, %d (%.0f degrees from this lamp); a beam a quarter turn off it turns to face it in %d ticks, then holds %s",
+                    RoadClient.allLit() ? "finished" : "not yet finished", RoadClient.riseX(), RoadClient.riseZ(), aim, facing, held));
+            if (mc.level.getBlockEntity(lampPos) instanceof dev.adrift.story.LighthouseLampBlockEntity lamp) lamp.beamYaw = Float.NaN;
+            // Off to the side of the beam, a little above it, looking across at it heading off toward the Rise (watching
+            // from the air, in spectator mode, not falling).
+            command("gamemode spectator");
+            Vec3 along = new Vec3(RoadClient.riseX() - lampPos.getX(), 0, RoadClient.riseZ() - lampPos.getZ()).normalize();
+            Vec3 side = new Vec3(-along.z, 0, along.x);
+            tp(Vec3.atCenterOf(lampPos).add(side.scale(30)).add(along.scale(-6)).add(0, 8, 0));
+            beamLook = Vec3.atCenterOf(lampPos).add(along.scale(32)).add(0, -3, 0);
+        }
+        if (since == 162 && beamLook != null) player.lookAt(EntityAnchorArgument.Anchor.EYES, beamLook);
+        if (since == 168) {
+            float yaw = mc.level.getBlockEntity(lampPos) instanceof dev.adrift.story.LighthouseLampBlockEntity lamp ? lamp.beamYaw : Float.NaN;
+            log(String.format("the lamp's beam with all nine lit: at %.1f degrees", yaw));
+            mc.gui.getChat().clearMessages(false);
+        }
+        if (since == 170) shot("23b_the_beam_points_to_the_rise");
+        if (since == 172) {
+            command("adrifttest lights restore");
+            command("gamemode survival");
+        }
+        if (since == 178) {
+            log("the road put back: " + RoadClient.litCount() + " lit, all lit " + RoadClient.allLit());
             Vec3 deck = ship.localToWorld(new Vec3(0, 1, 0));
             tp(deck);
             predPhase = 13;
             phaseStart = tick;
         }
     }
+
+    private static float beamBefore;
+    private static Vec3 beamLook;
 
     /**
      * The hammer: a raft plank clicked on top of the core won't come apart by hand (John's call: the frame takes a
@@ -1605,6 +1659,7 @@ public final class RaftTestDriver {
             log("recipes learned: " + results.size() + "; a boat " + results.stream().anyMatch(r -> r.endsWith("boat") || r.endsWith("raft"))
                     + ", oak button " + results.contains("oak_button") + ", oak stairs " + results.contains("oak_stairs") + ", hammer "
                     + results.contains("hammer"));
+            log("the recipes: " + String.join(" ", results));
         }
         // The cup: dipped in the sea past the raft's west edge, tipped out (sneaking), dipped again and poured into the
         // still, then dipped in the still.

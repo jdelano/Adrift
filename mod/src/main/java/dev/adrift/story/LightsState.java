@@ -69,6 +69,16 @@ public final class LightsState extends SavedData {
         return Integer.bitCount(lit);
     }
 
+    /** For the in-game test: which lights burn, as bits, and those set at once (all nine, the road as it is at the end). */
+    public int litMask() {
+        return lit;
+    }
+
+    public void setLitForTest(int mask) {
+        lit = mask;
+        setDirty();
+    }
+
     void light(int n) {
         lit |= 1 << n;
         setDirty();

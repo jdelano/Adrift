@@ -39,6 +39,7 @@ public final class TestCommands {
 
     private static dev.adrift.world.DrownedTowerPiece builtTower;
     private static int[] builtRise;
+    private static int litBefore;
     private static BlockPos builtResonator;
 
     @SubscribeEvent
@@ -211,6 +212,23 @@ public final class TestCommands {
                                     + " (the floor under it " + raft.blockAt(local.atY(0)).getBlock().getDescriptionId() + "): refused " + refused), false);
                             return 1;
                         })))))
+                .then(Commands.literal("lights")
+                        .then(Commands.literal("all").executes(context -> {
+                            // All nine lit at once (the road finished), what burned before kept to put back.
+                            var state = dev.adrift.story.LightsState.get(context.getSource().getServer());
+                            litBefore = state.litMask();
+                            state.setLitForTest((1 << dev.adrift.world.Lighthouses.COUNT) - 1);
+                            dev.adrift.story.StoryProgress.sendRoad(context.getSource().getServer());
+                            context.getSource().sendSuccess(() -> Component.literal("lights: all nine lit (before, " + Integer.bitCount(litBefore) + ")"), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("restore").executes(context -> {
+                            var state = dev.adrift.story.LightsState.get(context.getSource().getServer());
+                            state.setLitForTest(litBefore);
+                            dev.adrift.story.StoryProgress.sendRoad(context.getSource().getServer());
+                            context.getSource().sendSuccess(() -> Component.literal("lights: back to " + Integer.bitCount(litBefore) + " lit"), false);
+                            return 1;
+                        })))
                 .then(Commands.literal("lab").executes(context -> {
                     // The lower lab: Dr. Varga's pass taken from the drowned tower's hall chest and swiped at its bulkhead.
                     ServerLevel level = context.getSource().getLevel();

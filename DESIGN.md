@@ -670,7 +670,13 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   (light 15), and everyone is told "the Nth Light burns again (k of 9)". The ninth vault holds Maren's letter: the
   survivors have gone on to where the beams meet.
 - **The beams** (`client/LampRenderer`): a relit lamp sends a pillar of warm lamp light up into the sky, drawn as a
-  beacon's is and widening with distance, so a lit light is seen from as far as the world is drawn.
+  beacon's is and widening with distance, so a lit light is seen from as far as the world is drawn. And its turning
+  beam: the same light laid on its side, reaching 160 blocks out across the sea at the lamp's height. While the road is
+  unfinished it sweeps round, a turn every twenty seconds, each light at its own place in the turn. When all nine burn
+  (Maren's letter: "When the last lamp turns, look along the beams. Where they meet is where we've gone"), every beam
+  turns on at the same speed until it points at the Rise, and holds, so from any light its beam shows the way to the
+  survivors, and the nine beams meet over the Rise. The players' games know which lights burn and where the Rise is from
+  the server (`StoryProgress.Road`, sent on joining and whenever a light is relit).
 - **The voyage's advancements** (`story/StoryProgress`, `data/adrift/advancement/story/`): a tab of its own, "The Dark
   Lighthouses": the book, a sail put up, an island of a light reached, a keeper's puzzle solved, each light relit in
   turn, and all nine (the road home). A light relit counts for the whole crew, those away included.
@@ -766,7 +772,7 @@ solved puzzle isn't.
    nets.
 8. **The story:** notes, logbooks, quests, the ending. Built: the nine lighthouses on their islands, with their logbooks,
    puzzles, vaults, lenses and charts; the observatory's lab; the Rise and its survivors; the Fault Resonator and the
-   epilogue. Next: the lamps' beams.
+   epilogue; the lamps' turning beams, which point the way to the Rise once all nine burn.
 9. **Polish:** art, sounds, music, a title screen.
 
 Each milestone is playable on its own, so the family can try it and steer the next one.
