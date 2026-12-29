@@ -39,6 +39,67 @@ public final class TestCommands {
 
     private static dev.adrift.world.DrownedTowerPiece builtTower;
     private static int[] builtRise;
+    /** What waits to be done, a thing a tick (building the test's Rise a chunk at a time). */
+    private static final java.util.ArrayDeque<Runnable> LATER = new java.util.ArrayDeque<>();
+
+    @SubscribeEvent
+    public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        Runnable next = LATER.poll();
+        if (next != null) next.run();
+    }
+
+    /** The test's Rise, built: its survivors round the fire, and its signal fires unlit. */
+    private static void reportRise(net.minecraft.commands.CommandSourceStack source, ServerLevel level, int x, int z, int water) {
+        var survivors = level.getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(x - 16, water - 4, z - 16, x + 16, water + 20, z + 16),
+                entity -> entity.entityTags().contains(dev.adrift.story.Survivors.TAG));
+        int unlit = 0;
+        int y = dev.adrift.world.RisePiece.ground(water) + 3;
+        for (int[] at : new int[][] {{-7, -7}, {7, -7}, {-7, 7}, {7, 7}}) {
+            var fire = level.getBlockState(new BlockPos(x + at[0], y, z + at[1]));
+            if (fire.is(net.minecraft.world.level.block.Blocks.CAMPFIRE) && !fire.getValue(net.minecraft.world.level.block.CampfireBlock.LIT)) unlit++;
+        }
+        int fires = unlit;
+        String names = survivors.stream().map(entity -> entity.getName().getString()).sorted().toList().toString();
+        source.sendSuccess(() -> Component.literal("the Rise at " + x + ", " + z + " (water " + water + "): survivors "
+                + survivors.size() + " " + names + ", the camp's ground at " + dev.adrift.world.RisePiece.ground(water) + ", signal fires unlit " + fires), false);
+    }
+
+    /** The test Rise's signal fires: counted lit (light null), or each set lit or out (and counted). */
+    private static int signalFires(ServerLevel level, Boolean light) {
+        if (builtRise == null) return 0;
+        int count = 0;
+        int y = dev.adrift.world.RisePiece.ground(builtRise[2]) + 3;
+        for (int[] at : new int[][] {{-7, -7}, {7, -7}, {-7, 7}, {7, 7}}) {
+            BlockPos pos = new BlockPos(builtRise[0] + at[0], y, builtRise[1] + at[1]);
+            var fire = level.getBlockState(pos);
+            if (!fire.is(net.minecraft.world.level.block.Blocks.CAMPFIRE)) continue;
+            if (light == null) {
+                if (fire.getValue(net.minecraft.world.level.block.CampfireBlock.LIT)) count++;
+            } else {
+                level.setBlock(pos, fire.setValue(net.minecraft.world.level.block.CampfireBlock.LIT, light), 3);
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /** What a chest holds, as text: counts and items, and books' titles, pages and whether they say a way somewhere. */
+    private static String contents(ServerLevel level, BlockPos pos) {
+        StringBuilder held = new StringBuilder();
+        if (level.getBlockEntity(pos) instanceof net.minecraft.world.Container chest) {
+            for (int i = 0; i < chest.getContainerSize(); i++) {
+                var stack = chest.getItem(i);
+                if (stack.isEmpty()) continue;
+                var book = stack.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                held.append(' ').append(stack.getCount()).append(' ').append(stack.getItem());
+                if (book != null) {
+                    boolean way = book.pages().stream().anyMatch(page -> page.raw().getString().contains("blocks to the"));
+                    held.append(" \"").append(book.title().raw()).append("\" (").append(book.pages().size()).append(" pages").append(way ? ", the way to the Rise" : "").append(')');
+                }
+            }
+        }
+        return held.toString();
+    }
     private static int litBefore;
     private static BlockPos builtResonator;
 
@@ -229,6 +290,54 @@ public final class TestCommands {
                             context.getSource().sendSuccess(() -> Component.literal("lights: back to " + Integer.bitCount(litBefore) + " lit"), false);
                             return 1;
                         })))
+                .then(Commands.literal("derelict")
+                        .then(Commands.literal("where").executes(context -> {
+                            // Where the world itself puts the fleet's lost boats (the test's own forgotten).
+                            dev.adrift.story.Fleet.TEST_AT.clear();
+                            long seed = context.getSource().getLevel().getSeed();
+                            for (int n = 0; n < dev.adrift.story.Fleet.COUNT; n++) {
+                                BlockPos at = dev.adrift.story.Fleet.at(seed, n);
+                                int boat = n;
+                                context.getSource().sendSuccess(() -> Component.literal("derelict " + boat + " at " + at.getX() + ", " + at.getZ()), false);
+                            }
+                            return 1;
+                        }))
+                        .then(Commands.literal("look").then(Commands.argument("n", IntegerArgumentType.integer(0, 3)).executes(context -> {
+                            // A lost boat where the world put her: her hull, and what her chest holds.
+                            ServerLevel level = context.getSource().getLevel();
+                            int n = IntegerArgumentType.getInteger(context, "n");
+                            BlockPos at = dev.adrift.story.Fleet.at(level.getSeed(), n);
+                            int planks = 0;
+                            String held = "no chest";
+                            for (BlockPos pos : BlockPos.betweenClosed(at.getX() - 6, 40, at.getZ() - 6, at.getX() + 6, 90, at.getZ() + 6)) {
+                                var state = level.getBlockState(pos);
+                                if (state.is(net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS)) planks++;
+                                if (state.is(net.minecraft.world.level.block.Blocks.CHEST)) held = contents(level, pos.immutable());
+                            }
+                            int hull = planks;
+                            String chest = held;
+                            context.getSource().sendSuccess(() -> Component.literal("the world's derelict " + n + ": hull planks " + hull + ", her chest:" + chest), false);
+                            return 1;
+                        })))
+                        .then(Commands.argument("n", IntegerArgumentType.integer(0, 3)).then(Commands.argument("x", IntegerArgumentType.integer())
+                                .then(Commands.argument("z", IntegerArgumentType.integer()).executes(context -> {
+                                    // A lost boat built there, made her place: her hull, and what her chest holds.
+                                    ServerLevel level = context.getSource().getLevel();
+                                    int n = IntegerArgumentType.getInteger(context, "n");
+                                    int x = IntegerArgumentType.getInteger(context, "x");
+                                    int z = IntegerArgumentType.getInteger(context, "z");
+                                    level.getChunk(x >> 4, z >> 4);
+                                    int water = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+                                    dev.adrift.story.Fleet.TEST_AT.put(n, new BlockPos(x, 0, z));
+                                    var boat = new dev.adrift.world.DerelictPiece(n, x, z, water, 1);
+                                    boat.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                                            boat.getBoundingBox(), new net.minecraft.world.level.ChunkPos(x >> 4, z >> 4), new BlockPos(x, water, z));
+                                    String chest = contents(level, boat.chest());
+                                    String keel = level.getBlockState(new BlockPos(x, water - 1, z)).getBlock().getName().getString();
+                                    context.getSource().sendSuccess(() -> Component.literal("derelict " + n + " built at " + x + ", " + z + " (water " + water + "): her keel "
+                                            + keel + ", her chest:" + chest), false);
+                                    return 1;
+                                })))))
                 .then(Commands.literal("lab").executes(context -> {
                     // The lower lab: Dr. Varga's pass taken from the drowned tower's hall chest and swiped at its bulkhead.
                     ServerLevel level = context.getSource().getLevel();
@@ -276,24 +385,26 @@ public final class TestCommands {
                             IslandPiece island = new IslandPiece(x, z, water, floor, dev.adrift.story.Survivors.A, dev.adrift.story.Survivors.B, 0,
                                     dev.adrift.story.Survivors.PEAK, 99L);
                             var camp = new dev.adrift.world.RisePiece(x, z, water);
+                            // A chunk a tick, as the world would build it: all at once, the island stalls the server longer
+                            // than a game waits before it gives up on the connection.
                             for (var piece : java.util.List.<net.minecraft.world.level.levelgen.structure.StructurePiece>of(island, camp)) {
-                                piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
-                                        piece.getBoundingBox(), new net.minecraft.world.level.ChunkPos(x >> 4, z >> 4), new BlockPos(x, water, z));
+                                var box = piece.getBoundingBox();
+                                for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
+                                    for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
+                                        int chunkX = cx, chunkZ = cz;
+                                        LATER.add(() -> {
+                                            level.getChunk(chunkX, chunkZ);
+                                            piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                                                    new net.minecraft.world.level.levelgen.structure.BoundingBox(chunkX * 16, box.minY(), chunkZ * 16, chunkX * 16 + 15, box.maxY(), chunkZ * 16 + 15),
+                                                    new net.minecraft.world.level.ChunkPos(chunkX, chunkZ), new BlockPos(x, water, z));
+                                        });
+                                    }
+                                }
                             }
-                            var survivors = level.getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(x - 16, water - 4, z - 16, x + 16, water + 20, z + 16),
-                                    entity -> entity.entityTags().contains(dev.adrift.story.Survivors.TAG));
-                            int unlit = 0;
-                            int y = dev.adrift.world.RisePiece.ground(water) + 3;
-                            for (int[] at : new int[][] {{-7, -7}, {7, -7}, {-7, 7}, {7, 7}}) {
-                                var fire = level.getBlockState(new BlockPos(x + at[0], y, z + at[1]));
-                                if (fire.is(net.minecraft.world.level.block.Blocks.CAMPFIRE) && !fire.getValue(net.minecraft.world.level.block.CampfireBlock.LIT)) unlit++;
-                            }
-                            int fires = unlit;
-                            String names = survivors.stream().map(entity -> entity.getName().getString()).sorted().toList().toString();
-                            context.getSource().sendSuccess(() -> Component.literal("the Rise at " + x + ", " + z + " (water " + water + "): survivors "
-                                    + survivors.size() + " " + names + ", the camp's ground at " + dev.adrift.world.RisePiece.ground(water) + ", signal fires unlit " + fires), false);
+                            LATER.add(() -> reportRise(context.getSource(), level, x, z, water));
                             return 1;
                         })))
+
                         .then(Commands.literal("real").executes(context -> {
                             // Where the world itself puts the Rise (the test's own, built nearer, forgotten).
                             dev.adrift.story.Survivors.testAt = null;
@@ -317,6 +428,19 @@ public final class TestCommands {
                             String names = survivors.stream().map(entity -> entity.getName().getString()).sorted().toList().toString();
                             context.getSource().sendSuccess(() -> Component.literal("the world's Rise: survivors " + survivors.size() + " " + names + ", signal fires "
                                     + signals + ", survey markers " + marked), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("douse").executes(context -> {
+                            // The test Rise's signal fires put out, and the road's answer forgotten, to see it again.
+                            dev.adrift.story.LightsState.get(context.getSource().getServer()).setAnswered(false);
+                            int doused = signalFires(context.getSource().getLevel(), false);
+                            context.getSource().sendSuccess(() -> Component.literal("the signal fires doused: " + doused), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("fires").executes(context -> {
+                            int lit = signalFires(context.getSource().getLevel(), null);
+                            context.getSource().sendSuccess(() -> Component.literal("the signal fires lit: " + lit + " (the road answered "
+                                    + dev.adrift.story.LightsState.get(context.getSource().getServer()).answered() + ")"), false);
                             return 1;
                         }))
                         .then(Commands.literal("talk").then(Commands.argument("who", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(context -> {

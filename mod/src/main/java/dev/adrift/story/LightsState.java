@@ -17,7 +17,8 @@ public final class LightsState extends SavedData {
             Codec.INT.fieldOf("lit").forGetter(state -> state.lit),
             Codec.INT.fieldOf("solved").forGetter(state -> state.solved),
             Codec.BOOL.optionalFieldOf("ended", false).forGetter(state -> state.ended),
-            Codec.INT.optionalFieldOf("scenes", 0).forGetter(state -> state.scenes)
+            Codec.INT.optionalFieldOf("scenes", 0).forGetter(state -> state.scenes),
+            Codec.BOOL.optionalFieldOf("answered", false).forGetter(state -> state.answered)
     ).apply(instance, LightsState::new));
     private static final SavedDataType<LightsState> TYPE = new SavedDataType<>(Adrift.id("lights"), LightsState::new, CODEC);
 
@@ -25,16 +26,29 @@ public final class LightsState extends SavedData {
     private int solved;
     private boolean ended;
     private int scenes;
+    /** Whether the Rise's signal fires have answered the road, all nine lit. */
+    private boolean answered;
 
     private LightsState() {
-        this(0, 0, false, 0);
+        this(0, 0, false, 0, false);
     }
 
-    private LightsState(int lit, int solved, boolean ended, int scenes) {
+    private LightsState(int lit, int solved, boolean ended, int scenes, boolean answered) {
         this.lit = lit;
         this.solved = solved;
         this.ended = ended;
         this.scenes = scenes;
+        this.answered = answered;
+    }
+
+    public boolean answered() {
+        return answered;
+    }
+
+    /** The camp's signal fires lit in answer (false again: for the in-game test, which douses them to see it again). */
+    public void setAnswered(boolean answered) {
+        this.answered = answered;
+        setDirty();
     }
 
     /** Whether the resonator has been fired: the story's ending has come. */

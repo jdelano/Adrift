@@ -71,6 +71,8 @@ public final class Lighthouses {
             double dx = x - at.getX(), dz = z - at.getZ();
             if (dx * dx + dz * dz < 160 * 160) return true;
         }
+        // The fleet's lost boats, out on the open sea.
+        if (dev.adrift.story.Fleet.near(seed, new BlockPos(x, 0, z), 90) >= 0) return true;
         // And the Rise, where the road ends, which is bigger.
         BlockPos rise = dev.adrift.story.Survivors.at(seed);
         double dx = x - rise.getX(), dz = z - rise.getZ();

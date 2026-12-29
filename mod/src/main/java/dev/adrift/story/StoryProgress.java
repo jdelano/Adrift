@@ -2,6 +2,7 @@ package dev.adrift.story;
 
 import dev.adrift.Adrift;
 import dev.adrift.world.Lighthouses;
+import net.minecraft.core.BlockPos;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -92,6 +93,14 @@ public final class StoryProgress {
             if (!player.isSpectator() && Lighthouses.near(level.getSeed(), player.blockPosition()) >= 0) award(player, "landfall");
             // The Rise, where the road ends: the survivors found.
             if (!player.isSpectator() && Survivors.near(level.getSeed(), player.blockPosition())) award(player, "found_them");
+            // All nine lit, the camp answers the road (Maren: "We saw the beams cross from here"): the first time anyone
+            // comes within sight of the Rise, its signal fires are found burning.
+            BlockPos rise = Survivors.at(level.getSeed());
+            LightsState state = LightsState.get(level.getServer());
+            if (!state.answered() && state.litCount() == Lighthouses.COUNT && player.distanceToSqr(rise.getX(), player.getY(), rise.getZ()) < 160 * 160) {
+                Survivors.lightSignals(level);
+                state.setAnswered(true);
+            }
         }
     }
 }

@@ -55,6 +55,7 @@ public final class Journal {
                 if (book == null) continue;
                 String title = book.title().raw();
                 if (title.startsWith("Log of the")) earn(player, "wreck_log");
+                else if (title.startsWith("Boat's Log")) StoryProgress.award(player, "lost_boat");
                 else if (title.equals("The Observatory's Last Report") || title.equals("Night Log, the Day After") || title.equals("A Note on the Lower Lab Door")) {
                     earn(player, "observatory");
                 } else if (title.equals("A Letter")) {

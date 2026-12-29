@@ -69,7 +69,8 @@ ADRIFT_MAKE_WORLD=1 timeout 600 ./gradlew runServer -q > "$LOGS/server-world.log
 ./gradlew runServer -q > "$LOGS/server.log" 2>&1 &
 for _ in $(seq 1 60); do grep -q "Done (" "$LOGS/server.log" && break; sleep 3; done
 rm -f run/screenshots/adrift_*.png
-ADRIFT_TEST=1 timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -q -PquickPlayServer=localhost > "$LOGS/client.log" 2>&1
+# Twenty minutes: the whole run, the ending and its epilogue twice included, takes over ten on a slow machine.
+ADRIFT_TEST=1 timeout 1200 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -q -PquickPlayServer=localhost > "$LOGS/client.log" 2>&1
 echo "client exited with $?"
 stop_server
 

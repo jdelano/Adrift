@@ -59,15 +59,18 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   camera drawn exactly on its path every frame, with no stalls or jumps in speed, its scene built in its own dimension,
   the sea drained round the Rise, the valley greened with villages, the title) and everyone ends back where they stood
   with "The Rise" awarded, its journal entry written and the camp's signal fires lit (and in the ocean world, the
-  world's own Rise, far past the Ninth, has generated with its camp and survivors), `/adrift epilogue` shows the
-  cutscene again and brings the player back, none of Adrift's models fails to bake, and the server logs no "moved
-  wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest flotsam off`) so no stray piece takes its
-  clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default world type, which is Adrift's ocean world
-  (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its plants and the grave test runs): run it after
-  changing the world, how the raft launches, or how players board. It also drifts the raft into an island (`/adrifttest
-  island`, sped up by `/adrifttest current`) and checks it flows round without stopping (a barrel set afloat before it
-  goes round or washes away, and it has its crate and food), and screenshots a real island. `ADRIFT_TEST_ENDING=1` skips
-  straight to the ending (the Rise, the resonator and the epilogue), for working on it; the full run checks it too.
+  world's own Rise, far past the Ninth, has generated with its camp and survivors), the camp's signal fires, put out,
+  light again in answer once all nine burn, a lost boat built beside the Rise (`/adrifttest derelict`) has her hull and
+  her log saying the way to the Rise (and in the ocean world, the world's own boat nearest the Rise has generated with
+  hers), `/adrift epilogue` shows the cutscene again and brings the player back, none of Adrift's models fails to bake,
+  and the server logs no "moved wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest flotsam off`)
+  so no stray piece takes its clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default world type,
+  which is Adrift's ocean world (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its plants and the
+  grave test runs): run it after changing the world, how the raft launches, or how players board. It also drifts the
+  raft into an island (`/adrifttest island`, sped up by `/adrifttest current`) and checks it flows round without
+  stopping (a barrel set afloat before it goes round or washes away, and it has its crate and food), and screenshots a
+  real island. `ADRIFT_TEST_ENDING=1` skips straight to the ending (the Rise, the resonator and the epilogue), for
+  working on it; the full run checks it too.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.
@@ -76,9 +79,9 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
 - The story book's text is `mod/src/main/resources/data/adrift/story/book.txt`, a draft that's John's to rewrite: don't
   reword it unasked. The same goes for the keepers' logbooks, `data/adrift/story/lighthouses.txt`, the letters in
   bottles, `bottles.txt`, the wrecks' logs, `wrecks.txt`, the drowned tower's records, `drowned.txt`, the journal's
-  later entries, `journal.txt`, and what the survivors say, the lab's readings and the epilogue's captions,
-  `survivors.txt`. Where the nine lighthouses stand, and their puzzles' answers, and the Rise past the Ninth, come from
-  the world's seed (`world/Lighthouses`, `story/Survivors`); keep them outside the drift lane.
+  later entries, `journal.txt`, what the survivors say, the lab's readings and the epilogue's captions, `survivors.txt`,
+  and the lost boats' logs, `fleet.txt`. Where the nine lighthouses stand, and their puzzles' answers, and the Rise past
+  the Ninth, come from the world's seed (`world/Lighthouses`, `story/Survivors`); keep them outside the drift lane.
 - The mod's own textures are drawn by `tools/textures.py`: change the script, not the PNGs, then run it. Which of
   Minecraft's recipes players learn, and which are removed (boats), is set by `tools/recipes.py`, which writes the
   overrides under `data/minecraft/advancement/recipes` and `data/minecraft/recipe`: change it, not them, run it, and

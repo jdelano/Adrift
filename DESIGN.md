@@ -719,13 +719,24 @@ needs). Nine lighthouses stand on islands of their own, all dark.
 - **The Rise and the survivors** (`world/RiseStructure`, `world/RisePiece`, `story/Survivors`): where the road ends, the
   next place along it past the Ninth (from the seed, out of the drift lane; islands keep clear of it). A bigger island
   than a light's, its top a camp: trodden paths, a fence with gates north and south, a fire with log benches, two tents,
-  a field of wheat, a chest of stores, four signal fires on hay (lit when the resonator fires), and the institute's
-  survey marker (a lodestone). Six survivors stand round the fire, mannequins wearing their own skins (drawn by
-  `tools/textures.py`), named, who can't be hurt or pushed: Maren Tal, Teodor Ames (the observatory's night technician),
-  and the keepers Ida Vell, Oren Sallow, Sefa Moor and Arlo Finch. Right-clicked, each says their next line
+  a field of wheat, a chest of stores, four signal fires on hay (lit in answer the first time anyone comes within sight
+  of the Rise once all nine lights burn, Maren's "We saw the beams cross from here"; and when the resonator fires), and
+  the institute's survey marker (a lodestone). Six survivors stand round the fire, mannequins wearing their own skins
+  (drawn by `tools/textures.py`), named, who can't be hurt or pushed: Maren Tal, Teodor Ames (the observatory's night
+  technician), and the keepers Ida Vell, Oren Sallow, Sefa Moor and Arlo Finch. Right-clicked, each says their next line
   (`data/adrift/story/survivors.txt`, drafts for John): Maren tells what the Rise is and what the resonator needs, and
   has more to say to someone carrying the data or the resonator; after the ending they all say so. Maren's letter (the
   Ninth's vault) and the chart table, once all nine burn, give the way to the Rise.
+- **The fleet's lost boats** (`story/Fleet`, `world/DerelictStructure`, `world/DerelictPiece`; the story, further:
+  Oren's "There were forty boats the day we left the Ninth. Thirty-six came in"): the four that didn't come in lie
+  derelict along the way from the Ninth Light to the Rise, two nearer each (from the seed, never in the drift lane;
+  islands keep clear of them). Each is a hull nine blocks long, tapered at its ends so a raft that meets it slides round
+  it, swamped at the waterline, its mast snapped with the sail furled on it and a few posts of its rail left, and in the
+  water inside a chest with her log (`data/adrift/story/fleet.txt`, drafts for John: the Petrel sprang a plank, the
+  Kittiwake lost the line in fog and her rudder to the eel, the Tern took on the Petrel's crew and crossed to the
+  Shearwater, the Shearwater lost her mast close to the Rise and her people went on in the dinghies) and stores left for
+  whoever comes after; the two nearest the Rise say the way to it from where they lie. A boat's log found gives "One of
+  the Four" and its journal entry; Oren tells of the Kittiwake's three rowing in a week late.
 - **The epilogue** (`story/Epilogue`, `story/EpilogueScene`, `client/CutsceneScreen`; John's call: made in Minecraft):
   the resonator fired, the ground shakes for five seconds (the camera jolts, the deep rumble), the screen fades to black
   between cinema bars, and while it's dark the scene is built in the epilogue's own dimension (`adrift:epilogue`,

@@ -96,6 +96,8 @@ public final class RaftTestDriver {
             riseWater = Integer.parseInt(rise.group(3));
             riseSeenAt = tick;
         }
+        var derelict = java.util.regex.Pattern.compile("derelict 3 at (-?\\d+), (-?\\d+)").matcher(event.getMessage().getString());
+        if (derelict.find()) realDerelict = new int[] {Integer.parseInt(derelict.group(1)), Integer.parseInt(derelict.group(2))};
         var real = java.util.regex.Pattern.compile("the real Rise at (-?\\d+), (-?\\d+)").matcher(event.getMessage().getString());
         if (real.find()) realRise = new int[] {Integer.parseInt(real.group(1)), Integer.parseInt(real.group(2))};
         var sceneAt = java.util.regex.Pattern.compile("the epilogue: scene tick (-?\\d+)").matcher(event.getMessage().getString());
@@ -118,7 +120,8 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().startsWith("the resonator fired") || event.getMessage().getString().startsWith("the ending:")
                 || event.getMessage().getString().contains("adrift:rise") || event.getMessage().getString().startsWith("the real Rise")
                 || event.getMessage().getString().startsWith("the world's Rise") || event.getMessage().getString().startsWith("Showing the epilogue")
-                || event.getMessage().getString().startsWith("lights: ")
+                || event.getMessage().getString().startsWith("lights: ") || event.getMessage().getString().contains("derelict")
+                || event.getMessage().getString().startsWith("the signal fires")
                 || event.getMessage().getString().startsWith("<Maren Tal>") || event.getMessage().getString().startsWith("It's untuned")
                 || event.getMessage().getString().startsWith("The resonator takes") || event.getMessage().getString().startsWith("The Fault Resonator is charged")) {
             log("chat: " + event.getMessage().getString());
@@ -745,7 +748,10 @@ public final class RaftTestDriver {
                 command("adrifttest current 1");
             }
             // A real island of the world, if it has any (the flat test world has none).
-            case 6160 -> command("locate structure adrift:island");
+            // (Only in the ocean world: in the flat one, a search that finds nothing stalls the server half a minute.)
+            case 6160 -> {
+                if ("normal".equals(System.getenv("ADRIFT_TEST_WORLD"))) command("locate structure adrift:island");
+            }
             case 6180 -> {
                 log("nearest island: " + (located == null ? "none" : located[0] + ", " + located[1]));
                 if (located != null) {
@@ -845,7 +851,8 @@ public final class RaftTestDriver {
     private static void ending(Minecraft mc, LocalPlayer player) {
         int t = tick - 6250;
         if (t == 0) {
-            command("locate structure adrift:rise");
+            // (No /locate for the Rise: it lies past its reach, and a search that finds nothing across a world this
+            // travelled stalls the server half a minute. The world's own Rise is flown to instead, below.)
             command("gamemode spectator");
             Vec3 at = mc.player.position();
             riseAt = new int[] {(int) at.x + 160, (int) at.z + 40};
@@ -856,18 +863,19 @@ public final class RaftTestDriver {
             mc.gui.getChat().clearMessages(false);
             shot("30_the_rise");
         }
-        if (t == 62) {
+        // Once the Rise is built (a chunk a tick, its report coming when it's done).
+        if (riseSeenAt >= 0 && tick == riseSeenAt + 62) {
             command("adrifttest rise talk maren");
             command("adrifttest rise talk teodor");
         }
-        if (t == 64) command("adrifttest rise resonator");
-        if (t == 66) command("adrifttest rise talk maren");
+        if (riseSeenAt >= 0 && tick == riseSeenAt + 64) command("adrifttest rise resonator");
+        if (riseSeenAt >= 0 && tick == riseSeenAt + 66) command("adrifttest rise talk maren");
         // Fired only once the client sees it charged (the server, busy building the island, may run behind).
-        if (resonatorAt != null && chargedAt < 0 && t > 66) {
+        if (resonatorAt != null && chargedAt < 0 && riseSeenAt >= 0 && tick > riseSeenAt + 66) {
             var state = mc.level.getBlockState(resonatorAt);
             if (state.getBlock() instanceof dev.adrift.story.FaultResonatorBlock && state.getValue(dev.adrift.story.FaultResonatorBlock.CHARGED)) {
                 chargedAt = tick;
-                log("the resonator charged, " + (tick - 6250 - 64) + " ticks after it was fed");
+                log("the resonator charged, " + (tick - riseSeenAt - 64) + " ticks after it was fed");
                 mc.gui.getChat().clearMessages(false);
                 command("tp @s " + (resonatorAt.getX() + 3.5) + " " + (resonatorAt.getY() + 1.5) + " " + (resonatorAt.getZ() + 3.5) + " 135 25");
             }
@@ -905,9 +913,24 @@ public final class RaftTestDriver {
         }
         if (endedAt >= 0 && tick == endedAt + 30) {
             log("after the epilogue: the screen " + screenName(mc) + ", the HUD hidden " + mc.options.hideGui + ", in " + mc.level.dimension().identifier());
-            // Then out to the world's own Rise, past the Ninth, to see it generated with its camp and survivors.
-            command("adrifttest rise real");
+            // The camp answering the road: its signal fires put out, all nine lit, and someone near (Maren: "We saw the
+            // beams cross from here").
+            command("adrifttest rise douse");
+            command("adrifttest lights all");
         }
+        if (endedAt >= 0 && tick == endedAt + 100) {
+            command("adrifttest rise fires");
+            command("adrifttest lights restore");
+        }
+        // One of the fleet's lost boats, built beside the Rise: her hull, her log (which says the way to the Rise).
+        if (endedAt >= 0 && tick == endedAt + 110) command("adrifttest derelict 2 " + (riseAt[0] + 70) + " " + riseAt[1]);
+        if (endedAt >= 0 && tick == endedAt + 116) command("tp @s " + (riseAt[0] + 58) + " " + (riseWater + 7) + " " + (riseAt[1] + 10) + " 230 30");
+        if (endedAt >= 0 && tick == endedAt + 170) {
+            mc.gui.getChat().clearMessages(false);
+            shot("41_a_lost_boat");
+        }
+        // Then out to the world's own Rise, past the Ninth, to see it generated with its camp and survivors.
+        if (endedAt >= 0 && tick == endedAt + 176) command("adrifttest rise real");
         if (realRise != null && realAt < 0) {
             realAt = tick;
             command("tp @s " + (realRise[0] - 14) + " 92 " + (realRise[1] + 30) + " 205 38");
@@ -917,8 +940,19 @@ public final class RaftTestDriver {
             mc.gui.getChat().clearMessages(false);
             shot("39_the_worlds_rise");
         }
+        // And the world's own lost boat nearest the Rise (in the ocean world; the flat one has none).
+        if (realAt >= 0 && tick == realAt + 430) command("adrifttest derelict where");
+        if (realDerelict != null && derelictAt < 0) {
+            derelictAt = tick;
+            command("tp @s " + (realDerelict[0] - 12) + " 72 " + (realDerelict[1] + 12) + " 225 30");
+        }
+        if (derelictAt >= 0 && tick == derelictAt + 300) command("adrifttest derelict look 3");
+        if (derelictAt >= 0 && tick == derelictAt + 320) {
+            mc.gui.getChat().clearMessages(false);
+            shot("42_the_worlds_lost_boat");
+        }
         // And /adrift epilogue (operators): the cutscene shown again as a replay, wherever the player is.
-        if (realAt >= 0 && tick == realAt + 430) {
+        if (derelictAt >= 0 && tick == derelictAt + 330) {
             replayAt = tick;
             command("adrift epilogue");
         }
@@ -951,7 +985,8 @@ public final class RaftTestDriver {
     private static int[] riseAt;
     private static int riseWater = 62, chargedAt = -1, riseSeenAt = -1, sceneSeenAt = -1, serverScene = -1, realAt = -1;
     private static int[] realRise;
-    private static int replayAt = -1, replaySeen = -1, replayBack = -1;
+    private static int replayAt = -1, replaySeen = -1, replayBack = -1, derelictAt = -1;
+    private static int[] realDerelict;
     private static BlockPos resonatorAt;
 
     private static void report(Minecraft mc, LocalPlayer player, String when) {

@@ -1,0 +1,40 @@
+# The four boats of Maren's fleet that didn't come in ("There were forty boats the day we left the Ninth. Thirty-six came
+# in." - Oren), adrift between the Ninth Light and the Rise (story/Fleet reads it). Drafts for John to rewrite, as the
+# other story texts are. "== n" begins boat n's log (0 lies nearest the Ninth, 3 nearest the Rise); then "title:" and
+# "author:"; "---" starts a page (about 220 characters). {rise} becomes the way to the Rise from where the boat lies.
+== 0
+title: Boat's Log: the Petrel
+author: Hal Brenner, Skipper
+---
+First night out from the Ninth. Forty boats in a line behind Maren's, every lamp lit. I've never seen so many lights on the water at once.
+---
+Something's following us. It came up under the Kittiwake at dusk and took her rudder. Maren says keep close, keep the lamps lit, don't stop.
+---
+Sprang a plank at midnight. We're bailing, and it's gaining. The Tern's coming alongside to take us off. Leaving the Petrel to the sea, and this log in case she floats.
+== 1
+title: Boat's Log: the Kittiwake
+author: Nessa Quill
+---
+Lost the line in the fog on the second day. Couldn't see a lamp ahead or behind. We tied off and waited and called until our voices went.
+---
+No rudder since the thing took it. We can't steer. The current has us, and it isn't going where the fleet went.
+---
+Three of us left aboard. We're taking the dinghy and rowing for where we last saw the beams. If you find this: we didn't give up.
+== 2
+title: Boat's Log: the Tern
+author: Ruth Annick
+---
+Took on the Petrel's four. Twelve aboard a boat built for six. She's low in the water and slow, and we've fallen behind the fleet.
+---
+Maren's boats are out of sight ahead. We're steering by the chart: the Rise is {rise}. We'll get there.
+---
+We're crossing to the Shearwater: she has room and we haven't. Leaving the Tern, and what we can't carry, for whoever comes after.
+== 3
+title: Boat's Log: the Shearwater
+author: Tobias Mercer, Skipper
+---
+Last boat in the line, with the Tern's lot aboard. Everyone else is ahead of us. We'll be the last to reach the Rise, if we reach it.
+---
+The mast went in the squall. We're under oars now, and close: the Rise is {rise}. You can see it from here on a clear day.
+---
+We're going on in the dinghies. If you're reading this, you came the same way we did. Keep going. They're waiting.

@@ -123,6 +123,14 @@ w('adrift/worldgen/structure_set/rise.json', {"placement": {"type": "minecraft:r
                                                             "separation": 0, "spacing": 1},
                                               "structures": [{"structure": "adrift:rise", "weight": 1}]})
 
+# The fleet's four lost boats, between the Ninth Light and the Rise (world/DerelictStructure, story/Fleet): every chunk
+# is looked at, as the lights' are, and the one a boat lies in builds her.
+w('adrift/worldgen/structure/derelict.json', {"type": "adrift:derelict", "biomes": "#adrift:ocean_world", "spawn_overrides": {},
+                                              "step": "surface_structures", "terrain_adaptation": "none"})
+w('adrift/worldgen/structure_set/derelicts.json', {"placement": {"type": "minecraft:random_spread", "salt": 6620417,
+                                                                 "separation": 0, "spacing": 1},
+                                                   "structures": [{"structure": "adrift:derelict", "weight": 1}]})
+
 # What grows on them. Each has a placed feature of Adrift's own: Minecraft wants every feature several biomes share in
 # the same order in each, and vanilla's grass, flower and sugar cane patches are already in other biomes' lists. Off the
 # islands these oceans are water, so the features fail at once there.

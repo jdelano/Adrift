@@ -86,6 +86,10 @@ public final class ModRegistry {
             () -> () -> dev.adrift.world.RiseStructure.CODEC);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> RISE_PIECE = STRUCTURE_PIECES.register("rise",
             () -> (StructurePieceType.ContextlessType) dev.adrift.world.RisePiece::new);
+    public static final DeferredHolder<StructureType<?>, StructureType<dev.adrift.world.DerelictStructure>> DERELICT = STRUCTURE_TYPES.register("derelict",
+            () -> () -> dev.adrift.world.DerelictStructure.CODEC);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> DERELICT_PIECE = STRUCTURE_PIECES.register("derelict",
+            () -> (StructurePieceType.ContextlessType) dev.adrift.world.DerelictPiece::new);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> WRECK_PIECE = STRUCTURE_PIECES.register("wreck",
             () -> (StructurePieceType.ContextlessType) dev.adrift.world.WreckPiece::new);
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Adrift.MODID);

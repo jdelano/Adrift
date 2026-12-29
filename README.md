@@ -50,8 +50,9 @@ are camped (Maren's letter, in the Ninth's vault, and the Chart Table give the w
 part of the institute's last resort, the Fault Resonator: the nine parts in a crafting grid make it. Tune it with the
 observatory's data (right-click it with the data), set it on the Rise, feed its campfire driftwood, and when it's
 charged, right-click it twice: the ending, a cutscene of the sea going down. Right-click the survivors to talk to them.
-`/adrift lights` (operators) lists where all nine stand and which are lit, and `/adrift epilogue` (operators) shows the
-closing cutscene, to you or to the players named, as a replay that ends nothing and awards nothing.
+On the long way from the Ninth to the Rise lie four of the survivors' boats that never came in: their logs tell of the
+crossing. `/adrift lights` (operators) lists where all nine stand and which are lit, and `/adrift epilogue` (operators)
+shows the closing cutscene, to you or to the players named, as a replay that ends nothing and awards nothing.
 
 ## The raft
 

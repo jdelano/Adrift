@@ -1,8 +1,8 @@
 # What the survivor writes in their journal as the voyage goes on (story/Journal adds each to the story book once,
 # when it happens: John's call, the book is their own thoughts). Drafts for John to rewrite, as the book is.
 # "== key" begins an entry: an advancement of the voyage (under_sail, landfall, keepers_secret, light_1 ... light_9,
-# road_home, lower_lab, resonator, found_them, the_rise), or something found (wreck_log, observatory, maren_letter);
-# "---" starts a page (about 220 characters).
+# road_home, lower_lab, resonator, found_them, the_rise, lost_boat), or something found (wreck_log, observatory,
+# maren_letter); "---" starts a page (about 220 characters).
 == under_sail
 ---
 Got a sail up today. I can steer now, after a fashion: no faster than the current, but my own way, for the first time since the fall.
@@ -71,3 +71,6 @@ The ground shook for nine minutes, and then the sea began to fall. We stood on t
 I came out here with a raft and a gap where my memory should be. I'm staying with something better: a valley to build in, and people to build it with.
 ---
 Home.
+== lost_boat
+---
+Found one of Maren's boats today, swamped and drifting, her lamp long out. Forty set out from the Ninth, Oren said. Thirty-six came in. This was one of the four.
