@@ -922,10 +922,12 @@ save(from_rows([
 
 
 def finder_screen():
-    """The direction finder's screen (176 by 186 of 256 by 256): the panel, the cell's slot, the four dials' windows,
-    the compass card (its top, straight ahead, marked), the readout's dark window, and the inventory's slots."""
+    """The direction finder's screen (252 by 224 of 256 by 256): the panel, the cell's slot, the four dials' windows, the
+    readout's dark window, the radar's scope (a dark green face in a brass bezel, its range rings, the line ahead and
+    across, and ticks round the rim every thirtieth of the way), and the inventory's slots."""
+    import math
     image = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
-    W, H = 176, 186
+    W, H = 252, 224
     panel, light, shadow, edge = rgb(0xC6C6C6), rgb(0xFFFFFF), rgb(0x555555), rgb(0x000000)
     for x in range(W):
         for y in range(H):
@@ -950,32 +952,32 @@ def finder_screen():
                 image.putpixel((x, y), rgb(0x373737) if top_left and not (x == x0 + w - 1 and y == y0) and not (y == y0 + h - 1 and x == x0)
                                else light if bottom_right else inner)
 
-    frame(11, 39, 18, 18)  # the brine cell
+    frame(41, 16, 18, 18)  # the brine cell
     for i in range(4):     # the dials' windows, dark glass
-        frame(43 + i * 16, 35, 14, 16, rgb(0x14201A))
-    frame(7, 68, 162, 24, rgb(0x14201A))  # the readout
-    # The compass card: a dark face in a brass ring, ticks every eighth of the way round, and a mark at its top.
-    cx, cy, r = 140, 44, 21
-    for x in range(cx - r - 2, cx + r + 3):
-        for y in range(cy - r - 2, cy + r + 3):
+        frame(7 + i * 18, 51, 14, 16, rgb(0x14201A))
+    frame(7, 102, 116, 24, rgb(0x14201A))  # the readout
+    # The radar's scope.
+    cx, cy, r = 186, 70, 58
+    face, grid, bezel, bezel_dark = rgb(0x0E1A12), rgb(0x1F3A26), rgb(0xB08A3A), rgb(0x6E5420)
+    for x in range(cx - r - 3, cx + r + 4):
+        for y in range(cy - r - 3, cy + r + 4):
             d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
-            if d <= r - 1:
-                image.putpixel((x, y), rgb(0x1E2A22))
-            elif d <= r + 1:
-                image.putpixel((x, y), rgb(0xB08A3A) if d <= r else rgb(0x6E5420))
-    import math
-    for k in range(8):
-        a = k * math.pi / 4
-        for t in range(r - 4 if k % 2 else r - 6, r - 1):
-            image.putpixel((cx + round(math.sin(a) * t), cy - round(math.cos(a) * t)), rgb(0xB8C8B0))
-    for i in range(3):
-        for x in range(cx - i, cx + i + 1):
-            image.putpixel((x, cy - r + 2 + i), rgb(0xD04030))
+            if d <= r:
+                c = face
+                if any(abs(d - r * k / 4) < 0.5 for k in (1, 2, 3)) or (x == cx or y == cy) and d < r - 1:
+                    c = grid
+                image.putpixel((x, y), c)
+            elif d <= r + 2:
+                image.putpixel((x, y), bezel if d <= r + 1 else bezel_dark)
+    for k in range(36):
+        a = k * math.pi / 18
+        for t in range(r - (4 if k % 3 == 0 else 2), r):
+            image.putpixel((cx + round(math.sin(a) * t), cy - round(math.cos(a) * t)), rgb(0x3E6E48))
     for row in range(3):
         for col in range(9):
-            frame(7 + col * 18, 103 + row * 18, 18, 18)
+            frame(7 + col * 18, 141 + row * 18, 18, 18)
     for col in range(9):
-        frame(7 + col * 18, 161, 18, 18)
+        frame(7 + col * 18, 199, 18, 18)
     return image
 
 

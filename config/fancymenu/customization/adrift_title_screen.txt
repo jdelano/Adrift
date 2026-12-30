@@ -43,7 +43,7 @@ element {
   element_type = text_v2
   instance_identifier = adrift_pack_version
   source_mode = direct
-  source = Adrift 0.28.0
+  source = Adrift 0.29.0
   interactable = false
   auto_line_wrapping = false
   anchor_point = top-left

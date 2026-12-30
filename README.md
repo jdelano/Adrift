@@ -40,17 +40,18 @@ vault, the engine that burns fuel to drive the raft, and a Direction Finder's, t
 Trap that catches fish on the water beside the raft, a Planter to grow food on the deck, and a Warding Lantern whose
 light the eel won't come near, in the vaults after): right-click a plan to study it. To find each next light, build the
 radio: a Direction Finder on the deck, three Aerial Masts put up near it, and a Brine Cell in it (copper, two iron
-nuggets and a bottle or cup of seawater; spent, fill it again with seawater and an iron nugget). Turn its four dials to
-the frequency on the keeper's chart and switch it on: its needle points to that light's station from the raft, straight
-up being the way you face, and the signal grows stronger as you near it. Each keeper's hut has its station's beacon,
-which tells you its own frequency. A Chart Table lists the stations' frequencies, as far as the next dark light. West of
-the Fifth Light, the top of a drowned tower lies just under the water: dive down it floor by floor, breathing in the
-pockets of air under each floor (a Diving Mask, from the Third Light's vault, makes a breath last three times as long),
-to the hall at the bottom and the observatory's last records of how the coast fell, and the sealed lower lab behind its
-bulkhead (Dr. Varga's pass is in the hall's chest). One island in three has a wreck on the rocks beside it, a dozen
-blocks down: dive for her cargo, and the captain's chest with her log and a plan (most often for an Iron Hook, whose
-line reaches much further). A relit lamp sends a beam of light into the sky that's seen from far off, and sweeps its own
-beam round across the sea; when all nine burn, every beam turns and holds, pointing the way to the Rise. The
+nuggets and a bottle or cup of seawater; spent, fill it again with seawater and an iron nugget). Switch it on and its
+radar shows the islands all round the raft, each with how far off it is in blocks, straight up being the way the raft
+points. Turn its four dials to the frequency on the keeper's chart, and that light's island glows brighter: steer so it
+comes down the screen toward the middle. The Range button zooms out to 2,000 blocks. Each keeper's hut has its station's
+beacon, which tells you its own frequency. A Chart Table lists the stations' frequencies, as far as the next dark light.
+West of the Fifth Light, the top of a drowned tower lies just under the water: dive down it floor by floor, breathing in
+the pockets of air under each floor (a Diving Mask, from the Third Light's vault, makes a breath last three times as
+long), to the hall at the bottom and the observatory's last records of how the coast fell, and the sealed lower lab
+behind its bulkhead (Dr. Varga's pass is in the hall's chest). One island in three has a wreck on the rocks beside it, a
+dozen blocks down: dive for her cargo, and the captain's chest with her log and a plan (most often for an Iron Hook,
+whose line reaches much further). A relit lamp sends a beam of light into the sky that's seen from far off, and sweeps
+its own beam round across the sea; when all nine burn, every beam turns and holds, pointing the way to the Rise. The
 advancements screen has a tab for the voyage, The Dark Lighthouses. Now and then a Message in a Bottle floats by: open
 it for a letter, and on its back, which light is still dark and her beacon's frequency. Relight all nine and the road is
 lit: it ends at the Rise, past the Ninth, where the survivors are camped (Maren's letter, in the Ninth's vault, gives

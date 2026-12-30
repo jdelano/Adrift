@@ -13,14 +13,14 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The direction finder's screen: its brine cell's slot, its switch, four dials for the frequency's figures, and what it
- * picks up (the needle, the station, the signal), drawn by {@code client/DirectionFinderScreen}. Its buttons: 0 to 3
+ * The direction finder's screen: its brine cell's slot, its switch, four dials for the frequency's figures, what it
+ * picks up and its radar ({@link Radar}), drawn by {@code client/DirectionFinderScreen}. Its buttons: 0 to 3
  * turn a figure up (the thousands first), 4 to 7 down, 8 the switch.
  */
 public class DirectionFinderMenu extends AbstractContainerMenu {
     public static final int SWITCH = 8;
-    /** Where its slots begin (on the screen), below the dials and the readout. */
-    public static final int INVENTORY_Y = 104;
+    /** Where the inventory's slots begin (on the screen), below the dials, the readout and the radar. */
+    public static final int INVENTORY_Y = 142;
     private final Container container;
     private final ContainerData data;
     private final @Nullable DirectionFinderBlockEntity finder;
@@ -38,7 +38,7 @@ public class DirectionFinderMenu extends AbstractContainerMenu {
         this.data = data;
         this.finder = finder;
         container.startOpen(inventory.player);
-        addSlot(new Slot(container, 0, 12, 40) {
+        addSlot(new Slot(container, 0, 42, 17) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(ModRegistry.BRINE_CELL.get());
@@ -51,6 +51,11 @@ public class DirectionFinderMenu extends AbstractContainerMenu {
         });
         addStandardInventorySlots(inventory, 8, INVENTORY_Y);
         addDataSlots(data);
+    }
+
+    /** The finder it's open on (on the server; null in a player's game). */
+    public @Nullable DirectionFinderBlockEntity finder() {
+        return finder;
     }
 
     public int frequency() {

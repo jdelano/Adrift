@@ -5,7 +5,9 @@ import dev.adrift.world.Lighthouses;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
+import java.util.List;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.ContainerHelper;
@@ -24,7 +26,9 @@ import net.minecraft.world.level.storage.ValueOutput;
  * A direction finder's brine cell (its one slot), the frequency it's tuned to, whether it's switched on, and what it
  * picks up (see {@link DirectionFinderBlock}). Switched on, it draws on its cell a charge a tick; every half second it
  * counts the aerial masts near it and, with enough and a charged cell, listens on its frequency: a station sending there
- * gives its bearing from where the finder is on the ocean (on a raft, the raft's place) and how strong it comes in.
+ * gives its bearing from where the finder is on the ocean (on a raft, the raft's place) and how strong it comes in. And
+ * its radar ({@link Radar}): every two seconds, and at once when it's opened or retuned, it sends the islands round it to
+ * the screens open on it.
  */
 public class DirectionFinderBlockEntity extends BaseContainerBlockEntity {
     /** The aerial masts it needs near it (within {@link #AERIAL_REACH} across and {@link #AERIAL_RISE} up or down). */
@@ -38,6 +42,9 @@ public class DirectionFinderBlockEntity extends BaseContainerBlockEntity {
     private boolean on;
     private Status status = Status.OFF;
     private int aerials, station = -1, bearing, strength;
+    /** When it last sent its radar's scan, and whether it should send one at once (opened, retuned). */
+    private long scanned = Long.MIN_VALUE;
+    private boolean rescan;
 
     /** What its screen shows: the frequency, on, what it's doing, its aerials, the station, its bearing, the signal, the cell's charge. */
     final ContainerData data = new ContainerData() {
@@ -114,6 +121,7 @@ public class DirectionFinderBlockEntity extends BaseContainerBlockEntity {
         int turned = Math.floorMod(value + (up ? 1 : -1), 10);
         if (digit == 0 && turned == 0) turned = up ? 1 : 9;
         frequency += (turned - value) * place;
+        rescan = true;
         listen();
         setChanged();
     }
@@ -121,6 +129,7 @@ public class DirectionFinderBlockEntity extends BaseContainerBlockEntity {
     /** Tuned straight to a frequency (four figures). */
     public void tune(int to) {
         frequency = Math.max(1000, Math.min(9999, to));
+        rescan = true;
         listen();
         setChanged();
     }
@@ -133,6 +142,7 @@ public class DirectionFinderBlockEntity extends BaseContainerBlockEntity {
             BlockState state = getBlockState();
             if (state.getValue(DirectionFinderBlock.ON) != on) level.setBlock(worldPosition, state.setValue(DirectionFinderBlock.ON, on), Block.UPDATE_ALL);
         }
+        rescan = true;
         listen();
         setChanged();
     }
@@ -164,6 +174,7 @@ public class DirectionFinderBlockEntity extends BaseContainerBlockEntity {
 
     @Override
     protected AbstractContainerMenu createMenu(int containerId, Inventory inventory) {
+        rescan = true;
         return new DirectionFinderMenu(containerId, inventory, this, data, this);
     }
 
@@ -207,6 +218,18 @@ public class DirectionFinderBlockEntity extends BaseContainerBlockEntity {
                 bearing = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(dx, -dz))), 360);
                 strength = distance < 200 ? 5 : distance < 600 ? 4 : distance < 1200 ? 3 : distance < 2000 ? 2 : 1;
                 status = Status.TUNED;
+            }
+            // The radar, to the screens open on this finder.
+            long now = server.getGameTime();
+            if (from != null && (rescan || now - scanned >= 40)) {
+                List<ServerPlayer> watching = server.getServer().getPlayerList().getPlayers().stream()
+                        .filter(player -> player.containerMenu instanceof DirectionFinderMenu menu && menu.finder() == this).toList();
+                if (!watching.isEmpty()) {
+                    Radar.Scan scan = Radar.scan(server, from, station);
+                    for (ServerPlayer player : watching) player.connection.send(scan);
+                }
+                scanned = now;
+                rescan = false;
             }
         }
     }

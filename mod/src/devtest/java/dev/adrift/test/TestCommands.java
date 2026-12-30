@@ -398,6 +398,43 @@ public final class TestCommands {
                             context.getSource().sendSuccess(() -> Component.literal(said.toString()), false);
                             return 1;
                         })))
+                .then(Commands.literal("radar").executes(context -> {
+                    // The radar's small islands within 700 blocks, checked against the islands the world really starts
+                    // there (their chunks' structure starts), and the other way: islands there it doesn't show.
+                    ServerLevel level = context.getSource().getServer().overworld();
+                    BlockPos from = BlockPos.containing(context.getSource().getPosition());
+                    dev.adrift.story.Radar.Scan scan = null;
+                    for (int i = 0; i < 12; i++) scan = dev.adrift.story.Radar.scan(level, from, -1);
+                    var structures = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+                    var island = structures.getValueOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, Adrift.id("island")));
+                    int predicted = 0, there = 0, missed = 0;
+                    java.util.Set<Long> shown = new java.util.HashSet<>();
+                    for (var blip : scan.blips()) {
+                        if (blip.kind() != dev.adrift.story.Radar.ISLAND || Math.hypot(blip.x() - from.getX(), blip.z() - from.getZ()) > 700) continue;
+                        predicted++;
+                        shown.add(net.minecraft.world.level.ChunkPos.pack(blip.x() >> 4, blip.z() >> 4));
+                        var chunk = level.getChunk(blip.x() >> 4, blip.z() >> 4, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS);
+                        var start = chunk.getStartForStructure(island);
+                        if (start != null && start.isValid()) there++;
+                    }
+                    var set = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET)
+                            .getValueOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE_SET, Adrift.id("islands")));
+                    var placement = (net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement) set.placement();
+                    int spacing = placement.spacing();
+                    for (int rx = Math.floorDiv((from.getX() - 700) >> 4, spacing); rx <= Math.floorDiv((from.getX() + 700) >> 4, spacing); rx++) {
+                        for (int rz = Math.floorDiv((from.getZ() - 700) >> 4, spacing); rz <= Math.floorDiv((from.getZ() + 700) >> 4, spacing); rz++) {
+                            var cell = placement.getPotentialStructureChunk(level.getSeed(), rx * spacing, rz * spacing);
+                            if (Math.hypot(cell.getMiddleBlockX() - from.getX(), cell.getMiddleBlockZ() - from.getZ()) > 690) continue;
+                            var chunk = level.getChunk(cell.x(), cell.z(), net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS);
+                            var start = chunk.getStartForStructure(island);
+                            if (start != null && start.isValid() && !shown.contains(net.minecraft.world.level.ChunkPos.pack(cell.x(), cell.z()))) missed++;
+                        }
+                    }
+                    int shownCount = predicted, real = there, notShown = missed, all = scan.blips().size();
+                    context.getSource().sendSuccess(() -> Component.literal("radar: " + shownCount + " small islands within 700 blocks on it, " + real
+                            + " of them really there; " + notShown + " islands there it doesn't show; " + all + " blips in all"), false);
+                    return 1;
+                }))
                 .then(Commands.literal("board").executes(context -> {
                     // Back onto the nearest raft's deck, wherever it is (the server knows, though the player's game may not).
                     var player = context.getSource().getPlayerOrException();

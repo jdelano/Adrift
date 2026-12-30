@@ -120,7 +120,7 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().contains("story: ")
                 || event.getMessage().getString().startsWith("1. the First Light")
                 || event.getMessage().getString().contains("lights burn") || event.getMessage().getString().startsWith("wreck at ")
-                || event.getMessage().getString().startsWith("radio: ")
+                || event.getMessage().getString().startsWith("radio: ") || event.getMessage().getString().startsWith("radar: ")
                 || event.getMessage().getString().startsWith("no wreck") || event.getMessage().getString().startsWith("drowned tower at ")
                 || event.getMessage().getString().startsWith("the drowned tower's") || event.getMessage().getString().startsWith("warding: ")
                 || event.getMessage().getString().startsWith("bites:") || event.getMessage().getString().startsWith("bitten through:")
@@ -967,7 +967,11 @@ public final class RaftTestDriver {
             shot("42_the_worlds_lost_boat");
         }
         // And the world's own First Light, on its island as the world made it (trees and all): seen from off its shore.
-        if (derelictAt >= 0 && tick == derelictAt + 330) command("adrift lights");
+        if (derelictAt >= 0 && tick == derelictAt + 330) {
+            command("adrift lights");
+            // The radar's islands checked against the world's own (only the ocean world has them).
+            if ("normal".equals(System.getenv("ADRIFT_TEST_WORLD"))) command("adrifttest radar");
+        }
         if (firstLight != null && islandSeenAt < 0 && derelictAt >= 0 && tick > derelictAt + 330) {
             islandSeenAt = tick;
             command("tp @s " + (firstLight[0] - 52) + " 118 " + (firstLight[1] + 52) + " 225 38");
@@ -2397,6 +2401,20 @@ public final class RaftTestDriver {
                 log("the direction finder tuned to " + menu.frequency() + " (the Second Light's " + radioFrequency + "): " + menu.status() + ", the station "
                         + (menu.station() < 0 ? "none" : dev.adrift.world.Lighthouses.stationName(menu.station())) + ", bearing " + menu.bearing()
                         + " (truly " + radioBearing + ", " + off + " off), signal " + menu.strength() + " of 5 at about " + radioDistance + " blocks, aerials " + menu.aerials());
+                // Its radar: the islands round the raft, the tuned station's blip at its distance and bearing off the bow.
+                var view = dev.adrift.client.RadarClient.view(mc, 1.0F);
+                if (view == null) {
+                    log("the radar: no scan");
+                } else {
+                    var seen = dev.adrift.client.RadarClient.seen(view);
+                    long islands = seen.stream().filter(b -> b.blip().kind() == dev.adrift.story.Radar.ISLAND).count();
+                    long lights = seen.stream().filter(b -> b.blip().kind() == dev.adrift.story.Radar.LIGHT || b.blip().kind() == dev.adrift.story.Radar.LIT).count();
+                    var tuned = seen.stream().filter(dev.adrift.client.RadarClient.Seen::tuned).findFirst();
+                    int offBow = (int) Math.round(Math.toDegrees(Math.atan2(Math.sin(Math.toRadians(radioBearing - view.heading())), Math.cos(Math.toRadians(radioBearing - view.heading())))));
+                    log("the radar: " + seen.size() + " blips (" + islands + " small islands, " + lights + " lights' islands), up the raft's heading "
+                            + Math.round(view.heading()) + " (aboard " + view.aboard() + "); the tuned station's blip " + tuned.map(b -> Math.round(b.distance()) + " blocks off, "
+                            + Math.round(Math.toDegrees(b.angle())) + " degrees from straight up").orElse("missing") + " (truly about " + radioDistance + ", " + offBow + ")");
+                }
             } else {
                 log("no finder screen to tune (" + screenName(mc) + ")");
             }

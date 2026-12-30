@@ -750,6 +750,11 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
         return entityData.get(FORWARD);
     }
 
+    /** The way the raft points (its helm's forward), in the world's frame, for a raft turned to {@code yaw}. */
+    public Vec3 ahead(float yaw) {
+        return toWorld(forward().getStepX(), 0, forward().getStepZ(), yaw);
+    }
+
     /** On the server, reads the raft's blocks as soon as it joins the level, so its first players get its deck with it. */
     @Override
     public void onAddedToLevel() {

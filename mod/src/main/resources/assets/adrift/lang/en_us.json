@@ -231,12 +231,15 @@
   "gui.adrift.direction_finder.on": "On",
   "gui.adrift.direction_finder.off": "Off",
   "gui.adrift.direction_finder.status_off": "Switched off.",
-  "gui.adrift.direction_finder.no_power": "No power: it needs a charged brine cell.",
+  "gui.adrift.direction_finder.no_power": "No power.",
   "gui.adrift.direction_finder.aerials": "Aerials: %s of %s.",
-  "gui.adrift.direction_finder.aerials_more": "Put up more aerial masts near it.",
-  "gui.adrift.direction_finder.static": "Static: nothing sends on %s.",
-  "gui.adrift.direction_finder.tuned": "%s's beacon",
-  "gui.adrift.direction_finder.bearing": "To the %s; signal %s.",
+  "gui.adrift.direction_finder.aerials_more": "Put up more masts.",
+  "gui.adrift.direction_finder.static": "Static on %s.",
+  "gui.adrift.direction_finder.tuned": "%s",
   "block.adrift.station_beacon": "Station Beacon",
-  "message.adrift.station_beacon": "%s's beacon, left sending when the keepers went: its dial reads %s."
+  "message.adrift.station_beacon": "%s's beacon, left sending when the keepers went: its dial reads %s.",
+  "gui.adrift.direction_finder.no_power_more": "Needs a charged cell.",
+  "gui.adrift.direction_finder.static_more": "No station there.",
+  "gui.adrift.direction_finder.distance": "%s blocks away",
+  "gui.adrift.direction_finder.range": "Range: %s"
 }

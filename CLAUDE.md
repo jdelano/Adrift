@@ -57,28 +57,30 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   screen takes iron nuggets and charcoal shift-clicked in and makes carbon steel nuggets, then those below and raft
   planks above make carbon-infused planks, and a hook a carbon hook, the direction finder's plan studied teaches the
   radio, a direction finder on the deck with a brine cell in, switched on, wants a third aerial mast with two up, and
-  with three, its dials turned to the Second Light's frequency (`/adrifttest radio` gives it and her bearing), its
-  needle points to her within a few degrees, a frequency nobody sends on is static, its cell run down (`/adrifttest
-  radio drain`) switches it off, and the cell's recipes (`/adrifttest radio craft`) make a charged cell from seawater, a
-  bottle's or a cup's, leaving the bottle or cup, and at the end the Rise built off the raft's course (`/adrifttest
-  rise`) has its six survivors round the fire and its signal fires unlit, Maren talks, the Fault Resonator set down
-  there is tuned with the data, fed and charged, two clicks fire it, the epilogue runs through (its camera drawn exactly
-  on its path every frame, with no stalls or jumps in speed, its scene built in its own dimension, the sea drained round
-  the Rise off a vast plain, the plain greened with villages, the title; the test's game draws twelve chunks, as players
-  do, so its screenshots show the plain's horizon) and everyone ends back where they stood with "The Rise" awarded, its
-  journal entry written and the camp's signal fires lit (and in the ocean world, the world's own Rise, far past the
-  Ninth, has generated with its camp and survivors), the camp's signal fires, put out, light again in answer once all
-  nine burn, a lost boat built beside the Rise (`/adrifttest derelict`) has her hull and her log saying the way to the
-  Rise (and in the ocean world, the world's own boat nearest the Rise has generated with hers, and the world's own First
-  Light stands on its island, photographed), `/adrift epilogue` shows the cutscene again and brings the player back,
-  none of Adrift's models fails to bake, and the server logs no "moved wrongly" or kicks. The test turns flotsam off at
-  its start (`/adrifttest flotsam off`) so no stray piece takes its clicks. `ADRIFT_TEST_WORLD=normal
-  tools/raft_test.sh` runs it in the default world type, which is Adrift's ocean world (`ADRIFT_TEST_SEED` picks the
-  seed; with `--pack`, the world grows its plants and the grave test runs): run it after changing the world, how the
-  raft launches, or how players board. It also drifts the raft into an island (`/adrifttest island`, sped up by
-  `/adrifttest current`) and checks it flows round without stopping (a barrel set afloat before it goes round or washes
-  away, and it has its crate and food), and screenshots a real island. `ADRIFT_TEST_ENDING=1` skips straight to the
-  ending (the Rise, the resonator and the epilogue), for working on it; the full run checks it too.
+  with three, its dials turned to the Second Light's frequency (`/adrifttest radio` gives it and her bearing), her
+  island's blip on its radar glows at her distance and bearing off the raft's bow, among the islands round it, a
+  frequency nobody sends on is static, its cell run down (`/adrifttest radio drain`) switches it off, and the cell's
+  recipes (`/adrifttest radio craft`) make a charged cell from seawater, a bottle's or a cup's, leaving the bottle or
+  cup, and at the end the Rise built off the raft's course (`/adrifttest rise`) has its six survivors round the fire and
+  its signal fires unlit, Maren talks, the Fault Resonator set down there is tuned with the data, fed and charged, two
+  clicks fire it, the epilogue runs through (its camera drawn exactly on its path every frame, with no stalls or jumps
+  in speed, its scene built in its own dimension, the sea drained round the Rise off a vast plain, the plain greened
+  with villages, the title; the test's game draws twelve chunks, as players do, so its screenshots show the plain's
+  horizon) and everyone ends back where they stood with "The Rise" awarded, its journal entry written and the camp's
+  signal fires lit (and in the ocean world, the world's own Rise, far past the Ninth, has generated with its camp and
+  survivors), the camp's signal fires, put out, light again in answer once all nine burn, a lost boat built beside the
+  Rise (`/adrifttest derelict`) has her hull and her log saying the way to the Rise (and in the ocean world, the world's
+  own boat nearest the Rise has generated with hers, and the world's own First Light stands on its island,
+  photographed), `/adrift epilogue` shows the cutscene again and brings the player back, none of Adrift's models fails
+  to bake, and the server logs no "moved wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest
+  flotsam off`) so no stray piece takes its clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default
+  world type, which is Adrift's ocean world (`ADRIFT_TEST_SEED` picks the seed; with `--pack`, the world grows its
+  plants and the grave test runs): run it after changing the world, how the raft launches, or how players board. It also
+  drifts the raft into an island (`/adrifttest island`, sped up by `/adrifttest current`) and checks it flows round
+  without stopping (a barrel set afloat before it goes round or washes away, and it has its crate and food), and
+  screenshots a real island; and the radar's small islands within 700 blocks are all really there, and it misses none
+  (`/adrifttest radar`). `ADRIFT_TEST_ENDING=1` skips straight to the ending (the Rise, the resonator and the epilogue),
+  for working on it; the full run checks it too.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.

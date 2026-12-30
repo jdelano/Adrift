@@ -683,25 +683,36 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   fifth, the infuser's; the sixth, the planter's; the seventh, the warding lantern's). A lens set in a lamp relights it
   (light 15), and everyone is told "the Nth Light burns again (k of 9)". The ninth vault holds Maren's letter: the
   survivors have gone on to where the beams meet.
-- **The radio** (`story/DirectionFinderBlock`, `story/AerialMastBlock`, `story/BrineCellItem`, `story/StationBeaconBlock`;
-  John's call: the way to each island is found by radio, a four-figure code tuned in on a set the player makes, powered
-  by a battery they make, with aerials of their own; our own take, after the radio beacons real lighthouses kept and the
-  direction finders ships homed in on them with): when the keepers went, they left their stations' radio beacons
-  sending, each on its own four-figure frequency from the world's seed (`Lighthouses.frequency`; the Rise's camp, where
-  Maren keeps a set listening, has one too). Each keeper's hut has its beacon, a grey cabinet with a blinking lamp that
-  can't be broken; right-clicked, its dial reads the station's frequency. The **direction finder** (its plan in the
-  First Light's vault, with the paddle wheel's; also, rarely, in an island's crate) goes on the deck: two plastic, a
-  glass pane, two copper, an iron ingot and three scrap. It needs three **aerial masts** (a copper rod on a pole with a
-  crossbar: a copper ingot and two sticks make two) within six blocks of it and three up or down, and a **brine cell**:
-  copper and iron in a jar of seawater (a copper ingot, two iron nuggets and a bottle or cup of seawater, which is left
-  over), a weak battery that runs it ten minutes, its bar showing what's left; spent, it's filled again with seawater
-  and an iron nugget. Its screen: the cell's slot and the switch; four dials, a figure of the frequency each, turned up
-  and down; a compass card whose needle points to the station it's tuned to from where the raft is, turned to the way
-  the player faces (straight up is straight ahead); and a readout: which station, its way, and how strong its signal
-  comes in (very strong within 200 blocks, faint past 2,000). Switched on, it draws a charge a tick and switches itself
-  off when its cell's spent; without three masts it says how many it has; on a frequency nobody sends on it gets
-  static, its needle wandering. The keepers' charts give the next station's frequency, the bottles' letters the next
-  dark one's, the chart table all those reached and the next, and Maren's letter the camp's.
+- **The radio** (`story/DirectionFinderBlock`, `story/AerialMastBlock`, `story/BrineCellItem`,
+  `story/StationBeaconBlock`, `story/Radar`, `client/DirectionFinderScreen`; John's call: the way to each island is
+  found by radio, a four-figure code tuned in on a set the player makes, powered by a battery they make, with aerials of
+  their own, and a radar-like screen: the islands round the raft as blips all the way round, each marked with how far it
+  is in blocks, the one with the tuned beacon glowing brighter and closing on the middle as the raft nears it, the
+  player working out which way to steer; our own take, after the radio beacons real lighthouses kept and the direction
+  finders ships homed in on them with): when the keepers went, they left their stations' radio beacons sending, each on
+  its own four-figure frequency from the world's seed (`Lighthouses.frequency`; the Rise's camp, where Maren keeps a set
+  listening, has one too). Each keeper's hut has its beacon, a grey cabinet with a blinking lamp that can't be broken;
+  right-clicked, its dial reads the station's frequency. The **direction finder** (its plan in the First Light's vault,
+  with the paddle wheel's; also, rarely, in an island's crate) goes on the deck: two plastic, a glass pane, two copper,
+  an iron ingot and three scrap. It needs three **aerial masts** (a copper rod on a pole with a crossbar: a copper ingot
+  and two sticks make two) within six blocks of it and three up or down, and a **brine cell**: copper and iron in a jar
+  of seawater (a copper ingot, two iron nuggets and a bottle or cup of seawater, which is left over), a weak battery
+  that runs it ten minutes, its bar showing what's left; spent, it's filled again with seawater and an iron nugget. Its
+  screen: on the left the switch, the cell's slot, four dials (a figure of the frequency each, turned up and down), the
+  radar's range (250, 500, 1,000 or 2,000 blocks) and a readout (the station and how far off it is); on the right the
+  radar: round the raft, turned with it so straight up is the way it points (north marked on the rim), a sweep going
+  round every four seconds, rings at a quarter, a half, three quarters and all of the range with their distances, and a
+  blip for each island, brightest just after the sweep passes it, marked with its distance (a label left out where it
+  would cover another's): the small ones, the lights' and the Rise. The tuned station's blip is brighter, ringed and
+  pulsing; past the range it's pinned to the rim, still marked. The server sends the scan (`story/Radar`) every two
+  seconds while the screen's open, and at once when it's opened or retuned; the screen draws it round the raft as it is
+  that frame. The small islands are worked out as the world places them (the islands' spread, then the structure's own
+  random for its spot and size, the drift lane and the lights kept clear, and sea deep enough under it), a few more each
+  scan, nearest first, and kept: so it shows islands not yet generated, exactly where they'll be. Switched on, it draws
+  a charge a tick and switches itself off when its cell's spent; without three masts it says how many it has; on a
+  frequency nobody sends on it gets static, its needle wandering. The keepers' charts give the next station's frequency,
+  the bottles' letters the next dark one's, the chart table all those reached and the next, and Maren's letter the
+  camp's.
 - **The beams** (`client/LampRenderer`): a relit lamp sends a pillar of warm lamp light up into the sky, drawn as a
   beacon's is and widening with distance, so a lit light is seen from as far as the world is drawn. And its turning
   beam: the same light laid on its side, reaching 160 blocks out across the sea at the lamp's height. While the road is
