@@ -103,10 +103,44 @@ public class DirectionFinderScreen extends AbstractContainerScreen<DirectionFind
         for (int ring = 1; ring <= 4; ring++) {
             small(graphics, String.valueOf(scale * ring / 4), cx + 2, cy - RADIUS * ring / 4 + 1, DIM, 0.6F);
         }
-        // The blips, the tuned station's last (on top): each at its distance and bearing, marked with how far it is.
+        // The storms first, under the islands: a patch shaded over the scope for each, blue for rain, red for a hurricane
+        // (its calm eye marked), grey for another.
         List<RadarClient.Seen> seen = new ArrayList<>(RadarClient.seen(view));
-        seen.sort((x, y) -> Boolean.compare(x.tuned(), y.tuned()));
+        // Labels drawn (where, how big), so none covers another; the storms' names are drawn last, over the islands.
         List<int[]> labels = new ArrayList<>();
+        List<Runnable> names = new ArrayList<>();
+        for (RadarClient.Seen storm : seen) {
+            if (storm.blip().kind() < Radar.STORM) continue;
+            int kind = storm.blip().kind() - Radar.STORM;
+            double r = storm.distance() / scale * (RADIUS - 3);
+            int sx = cx + (int) Math.round(Math.sin(storm.angle()) * r), sy = cy - (int) Math.round(Math.cos(storm.angle()) * r);
+            int sr = (int) Math.round(storm.blip().station() / (double) scale * (RADIUS - 3));
+            int colour = kind == dev.adrift.raft.Weather.HURRICANE ? 0x80E05848 : kind == dev.adrift.raft.Weather.RAIN ? 0x706A9FE8 : 0x60C0C0B0;
+            for (int dy = -sr; dy <= sr; dy++) {
+                for (int dx = -sr + Math.floorMod(dy, 2); dx <= sr; dx += 2) {
+                    int px = sx + dx, py = sy + dy;
+                    if (dx * dx + dy * dy > sr * sr || (px - cx) * (px - cx) + (py - cy) * (py - cy) > (RADIUS - 2) * (RADIUS - 2)) continue;
+                    graphics.fill(px, py, px + 1, py + 1, colour);
+                }
+            }
+            // Its edge, as far as it's on the scope; and in its middle, its eye (a hurricane's) and what it is.
+            int edge = colour | 0xB0000000, points = Math.max(32, (int) (sr * 2 * Math.PI));
+            for (int k = 0; k < points; k++) {
+                double t = k / (double) points * Math.PI * 2;
+                int px = sx + (int) Math.round(Math.sin(t) * sr), py = sy - (int) Math.round(Math.cos(t) * sr);
+                if ((px - cx) * (px - cx) + (py - cy) * (py - cy) <= (RADIUS - 2) * (RADIUS - 2)) graphics.fill(px, py, px + 1, py + 1, edge);
+            }
+            if ((sx - cx) * (sx - cx) + (sy - cy) * (sy - cy) < (RADIUS - 12) * (RADIUS - 12)) {
+                if (kind == dev.adrift.raft.Weather.HURRICANE) ring(graphics, sx, sy, Math.max(2, sr / 12), 0xC0F0F0F0);
+                String name = net.minecraft.client.resources.language.I18n.get("gui.adrift.direction_finder.storm." + kind);
+                int width = (int) Math.ceil(font.width(name) * 0.6F), tx = sx - width / 2, ty = sy + Math.max(3, sr / 12) + 2, tint = colour | 0xFF000000;
+                labels.add(new int[] {tx, ty, width, 6});
+                names.add(() -> small(graphics, name, tx, ty, tint, 0.6F, true));
+            }
+        }
+        seen.removeIf(blip -> blip.blip().kind() >= Radar.STORM);
+        // The blips, the tuned station's last (on top): each at its distance and bearing, marked with how far it is.
+        seen.sort((x, y) -> Boolean.compare(x.tuned(), y.tuned()));
         for (RadarClient.Seen blip : seen) {
             boolean beyond = blip.distance() > scale;
             if (beyond && !blip.tuned()) continue;
@@ -148,6 +182,7 @@ public class DirectionFinderScreen extends AbstractContainerScreen<DirectionFind
                 small(graphics, label, lx, ly, blip.tuned() ? BRIGHT : TEXT, textScale, blip.tuned());
             }
         }
+        names.forEach(Runnable::run);
         // The raft at the middle, pointing up (off a raft, a dot).
         graphics.fill(cx, cy - 2, cx + 1, cy + 3, 0xFFFFFFFF);
         if (view.aboard()) graphics.fill(cx - 1, cy - 1, cx + 2, cy, 0xFFFFFFFF);

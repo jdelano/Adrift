@@ -66,7 +66,7 @@ public final class RadarClient {
             double bearing = Math.toDegrees(Math.atan2(dx, -dz));
             double off = Math.toRadians(bearing - view.heading());
             seen.add(new Seen(blip, Math.sqrt(dx * dx + dz * dz), Math.atan2(Math.sin(off), Math.cos(off)),
-                    blip.station() >= 0 && blip.station() == last.tuned()));
+                    blip.kind() < Radar.STORM && blip.station() >= 0 && blip.station() == last.tuned()));
         }
         return seen;
     }

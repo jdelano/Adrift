@@ -37,8 +37,11 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  */
 @EventBusSubscriber(modid = Adrift.MODID)
 public final class Radar {
-    /** What a blip is: a small island, a light's island (dark or lit), or the Rise. */
-    public static final int ISLAND = 0, LIGHT = 1, LIT = 2, RISE = 3;
+    /**
+     * What a blip is: a small island, a light's island (dark or lit), or the Rise; or a storm (Storms' weather, when it's
+     * loaded: {@link #STORM} plus {@code raft/Weather}'s kind, its station its radius in blocks).
+     */
+    public static final int ISLAND = 0, LIGHT = 1, LIT = 2, RISE = 3, STORM = 10;
     /** How far it sees, at most (its widest range). */
     public static final int REACH = 2000;
     /** How many of the small islands not yet worked out it works out a scan (each asks the terrain how deep the sea is). */
@@ -86,6 +89,12 @@ public final class Radar {
         BlockPos rise = Survivors.at(seed);
         if (tuned == Lighthouses.RISE || within(from, rise)) blips.add(new Blip(rise.getX(), rise.getZ(), RISE, Lighthouses.RISE));
         for (BlockPos island : islands(overworld, from)) blips.add(new Blip(island.getX(), island.getZ(), ISLAND, -1));
+        // And the storms about (John's call: storms at sea), so a crew can steer round a hurricane.
+        for (dev.adrift.raft.Weather.Storm storm : dev.adrift.raft.Weather.storms(overworld)) {
+            double dx = storm.x() - from.getX(), dz = storm.z() - from.getZ();
+            if (Math.sqrt(dx * dx + dz * dz) - storm.radius() > REACH) continue;
+            blips.add(new Blip((int) Math.round(storm.x()), (int) Math.round(storm.z()), STORM + storm.kind(), (int) Math.round(storm.radius())));
+        }
         return new Scan(from.getX(), from.getZ(), tuned, blips);
     }
 

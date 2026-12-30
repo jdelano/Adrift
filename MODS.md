@@ -46,7 +46,7 @@ in-game test with every mod in the pack loaded.
 
 | Mod | Why |
 |---|---|
-| Storms | John's weather: squalls, hurricanes, storm surges and tsunamis at sea |
+| Storms | John's weather: squalls, hurricanes, storm surges and tsunamis at sea. The companion mod reads its wind (not required: without it the sea is calm): it pushes and rocks the raft, furls its sails in a gale, drags its anchor, a hurricane's waves crack planks, its storms show on the radar, and players aboard hold on against it (standing, mostly; crouching, wholly) |
 | Underwater Village | Ocean structures to dive to, until Adrift's own reefs and wrecks |
 | Lootr | Each crewmate gets their own loot from every barrel and chest, so the family doesn't race for it |
 

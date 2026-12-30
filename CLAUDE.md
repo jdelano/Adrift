@@ -86,7 +86,14 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   `ADRIFT_TEST_PUZZLES=1` checks the later lights' puzzles instead: each of the Fourth to the Ninth built on its island,
   then `/adrifttest puzzle n` gives a wrong answer through the pieces' own code (the vault stays locked) and the right
   one (it opens), and each is photographed (`/adrifttest puzzle n view`); run it after changing a puzzle, the lighthouse
-  or its island.
+  or its island. `ADRIFT_TEST_STORMS=1 tools/raft_test.sh --pack` checks storms at sea instead (Storms is in the pack):
+  the raft fitted out (`/adrifttest storm setup`: a seven-square deck, a sail set, a rain catcher, the anchor up) and a
+  category 4 hurricane pinned beside it (`/adrifttest storm hurricane`), the gale furls the sail, the wind drives the
+  raft as its push says and drags it anchored, the sea rises, a crouching player holds on wholly and a standing one
+  slides but stays aboard a second, a wave cracks a plank, the rain catcher fills, the radar shows the hurricane
+  (photographed), and once it's cleared a player crouching and then standing on the deck while the helm drives at full
+  speed stays put; run it after changing the raft's weather, how players are carried, or the radar. The test's world
+  has Storms' natural weather off (`tools/raft_test.sh` writes its server config), so no passing storm upsets a run.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.

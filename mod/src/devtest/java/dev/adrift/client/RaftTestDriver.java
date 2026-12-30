@@ -123,7 +123,7 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().startsWith("1. the First Light")
                 || event.getMessage().getString().contains("lights burn") || event.getMessage().getString().startsWith("wreck at ")
                 || event.getMessage().getString().startsWith("radio: ") || event.getMessage().getString().startsWith("radar: ")
-                || event.getMessage().getString().startsWith("puzzle ")
+                || event.getMessage().getString().startsWith("puzzle ") || event.getMessage().getString().startsWith("storm: ")
                 || event.getMessage().getString().startsWith("no wreck") || event.getMessage().getString().startsWith("drowned tower at ")
                 || event.getMessage().getString().startsWith("the drowned tower's") || event.getMessage().getString().startsWith("warding: ")
                 || event.getMessage().getString().startsWith("bites:") || event.getMessage().getString().startsWith("bitten through:")
@@ -181,6 +181,15 @@ public final class RaftTestDriver {
         }
         if (puzzleN >= 0) {
             puzzleStep(mc, player);
+            return;
+        }
+        // ADRIFT_TEST_STORMS=1 (with --pack, for Storms): storms at sea instead of the rest.
+        if (tick == 40 && System.getenv("ADRIFT_TEST_STORMS") != null) {
+            command("adrifttest flotsam off");
+            stormAt = tick;
+        }
+        if (stormAt >= 0) {
+            stormStep(mc, player, tick - stormAt);
             return;
         }
         RaftEntity ship = raft(mc, player);
@@ -2506,6 +2515,133 @@ public final class RaftTestDriver {
     private static boolean infuserShot;
     private static int radioFrequency, radioBearing, radioDistance;
     private static int puzzleN = -1, puzzleStage, puzzleSince;
+    private static int stormAt = -1, overboard;
+    private static Vec3 standMark;
+
+    /**
+     * Storms at sea (see ADRIFT_TEST_STORMS): the raft fitted out (planks, a sail set full, a rain catcher, the anchor up),
+     * a category 4 hurricane pinned with the raft near its eyewall; the gale furls the sail, the wind drives the raft (as
+     * its push says) with the anchor up and drags it with it down, the sea rises and the raft rocks, a player standing
+     * holds on half against the wind and crouching wholly (staying aboard through it), a wave cracks a plank, the rain
+     * catcher fills in its rain, and the radar shows the hurricane; then, the storm cleared, a player crouching and then
+     * standing on the deck as the helm drives the raft at full speed stays where they are.
+     */
+    private static void stormStep(Minecraft mc, LocalPlayer player, int since) {
+        RaftEntity ship = raft(mc, player);
+        if (since > 20 && ship != null && !ship.isAboard(player.position(), ship.position(), ship.getYRot())) overboard++;
+        // Every half second: how fast the raft goes, and where the player stands on it (for the server's movement checks).
+        if (since % 10 == 0 && ship != null && since > 0 && since < 604) {
+            Vec3 local = ship.worldToLocal(player.position());
+            log(String.format(java.util.Locale.ROOT, "storm t=%d: the raft %.3f a tick, the sea %.2f; the player at %.2f %.2f %.2f on it, crouching %s, onGround %s",
+                    since, ship.position().distanceTo(new Vec3(ship.xo, ship.yo, ship.zo)), ship.sea(), local.x, local.y, local.z, player.isShiftKeyDown(), player.onGround()));
+        }
+        switch (since) {
+            case 0 -> {
+                command("adrifttest storm setup");
+                command("adrifttest raincatcher 20");
+            }
+            case 20 -> {
+                // Crouching from the start, holding on.
+                mc.options.keyShift.setDown(true);
+                command("adrifttest storm hurricane 85");
+            }
+            case 160 -> command("adrifttest storm drift 100");
+            case 280 -> {
+                log("the sea in this game: " + (ship == null ? "no raft" : String.format(java.util.Locale.ROOT, "%.2f", ship.sea())) + ", a sail block now "
+                        + (ship == null ? "?" : ship.blockAt(new BlockPos(0, 1, -2))));
+                command("adrifttest storm hold");
+                mc.options.keyShift.setDown(false);
+            }
+            case 286 -> {
+                command("adrifttest storm hold");
+                if (ship != null) standMark = ship.worldToLocal(player.position());
+            }
+            // Standing a second in the eyewall's wind, held only by their footing: they slide across the deck (stood there
+            // longer, they'd go over), then hold on again (back aboard, if they went over).
+            case 306 -> {
+                Vec3 now = ship == null ? Vec3.ZERO : ship.worldToLocal(player.position());
+                boolean aboard = ship != null && ship.isAboard(player.position(), ship.position(), ship.getYRot());
+                log(String.format(java.util.Locale.ROOT, "standing in the hurricane a second: slid %.2f blocks across the deck, aboard %s",
+                        standMark == null ? -1 : now.subtract(standMark).horizontalDistance(), aboard));
+                mc.options.keyShift.setDown(true);
+                if (!aboard) command("adrifttest board");
+                overboard = 0;
+            }
+            case 360 -> {
+                command("adrifttest storm anchor true");
+                command("adrifttest storm drift 100");
+            }
+            case 480 -> command("adrifttest storm wave");
+            case 490 -> command("adrifttest storm look");
+            case 500 -> {
+                // Across the deck to the furled sail, in the hurricane's rain.
+                mc.options.hideGui = true;
+                mc.gui.getChat().clearMessages(false);
+                if (ship != null) aimAt(player, ship, new Vec3(0.5, 0.6, -2.5));
+            }
+            case 530 -> shot("47_a_hurricane_at_sea");
+            // A direction finder on the deck, three aerial masts and a cell, switched on: the hurricane on its radar.
+            case 534 -> {
+                mc.options.hideGui = false;
+                BlockPos finder = ship.origin().offset(1, 1, -1), mast = ship.origin().offset(-1, 1, 1);
+                command("execute in adrift:hold run setblock " + finder.getX() + " " + finder.getY() + " " + finder.getZ() + " adrift:direction_finder[facing=south]");
+                for (int up = 0; up < 3; up++) command("execute in adrift:hold run setblock " + mast.getX() + " " + (mast.getY() + up) + " " + mast.getZ() + " adrift:aerial_mast");
+                command("item replace entity @s hotbar.1 with adrift:brine_cell");
+                dev.adrift.client.DirectionFinderScreen.range = 3;
+            }
+            case 538 -> mc.options.keyShift.setDown(false);
+            case 540 -> useAt(mc, player, ship, new Vec3(1, 1.5, -1));
+            case 546 -> {
+                if (mc.player.containerMenu instanceof dev.adrift.story.DirectionFinderMenu menu) {
+                    mc.gameMode.handleContainerInput(menu.containerId, 29, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+                    mc.gameMode.handleInventoryButtonClick(menu.containerId, dev.adrift.story.DirectionFinderMenu.SWITCH);
+                } else {
+                    log("no finder screen (" + screenName(mc) + ")");
+                }
+            }
+            case 600 -> {
+                var view = dev.adrift.client.RadarClient.view(mc, 1.0F);
+                if (view == null) {
+                    log("the radar in the storm: no scan");
+                } else {
+                    var storms = dev.adrift.client.RadarClient.seen(view).stream().filter(b -> b.blip().kind() >= dev.adrift.story.Radar.STORM).toList();
+                    log("the radar in the storm: " + storms.size() + " storm(s) on it" + storms.stream().map(b -> String.format(java.util.Locale.ROOT,
+                            ", kind %d, its radius %d blocks, its eye %.0f blocks off", b.blip().kind() - dev.adrift.story.Radar.STORM, b.blip().station(), b.distance()))
+                            .reduce("", String::concat) + "; standing at the set, holding on " + (ship.isAboard(player.position(), ship.position(), ship.getYRot()) ? "aboard" : "overboard"));
+                }
+                mc.gui.getChat().clearMessages(false);
+            }
+            case 604 -> shot("48_a_hurricane_on_the_radar");
+            case 606 -> {
+                player.closeContainer();
+                mc.options.keyShift.setDown(false);
+                log("the player off the raft for " + overboard + " ticks through the storm");
+                command("storms clear");
+                command("adrifttest storm anchor false");
+            }
+            // After the storm, the helm driving the raft at full speed with the player on the deck (not steering), crouching
+            // and then standing: the server leaves the deck's edge to their game, and they stay where they are on it.
+            case 616 -> {
+                mc.options.keyShift.setDown(true);
+                command("adrift raft go 0.25 0");
+                if (ship != null) standMark = ship.worldToLocal(player.position());
+            }
+            case 666, 716 -> {
+                Vec3 now = ship == null ? Vec3.ZERO : ship.worldToLocal(player.position());
+                log(String.format(java.util.Locale.ROOT, "the helm driving the raft at 0.25 a tick, the player %s on the deck 50 ticks: moved %.2f blocks on it, aboard %s",
+                        since == 666 ? "crouching" : "standing", standMark == null ? -1 : now.subtract(standMark).horizontalDistance(),
+                        ship != null && ship.isAboard(player.position(), ship.position(), ship.getYRot())));
+                standMark = now;
+                mc.options.keyShift.setDown(false);
+                if (since == 716) command("adrift raft go 0 0");
+            }
+            case 730 -> {
+                report(mc, player, "done");
+                mc.stop();
+            }
+            default -> { }
+        }
+    }
     private static String puzzleView;
 
     /** The puzzle mode's steps, for each of the Fourth to the Ninth in turn (see ADRIFT_TEST_PUZZLES). */

@@ -40,6 +40,8 @@ public class RaftRenderer extends EntityRenderer<RaftEntity, RaftRenderer.State>
 
     public static class State extends EntityRenderState {
         float yaw;
+        /** How it rocks now, in degrees: its roll (about its length) and its pitch, and how far it heaves up. */
+        float roll, pitch, heave;
         List<RaftBlockView> blocks = List.of();
         /** The block being broken, in the raft's frame, and its cracks' stage (0 to 9), or -1. */
         BlockPos cracking;
@@ -67,6 +69,10 @@ public class RaftRenderer extends EntityRenderer<RaftEntity, RaftRenderer.State>
     public void extractRenderState(RaftEntity ship, State state, float partialTicks) {
         super.extractRenderState(ship, state, partialTicks);
         state.yaw = Mth.rotLerp(partialTicks, ship.yRotO, ship.getYRot());
+        float[] rock = SeaClient.rock(ship.sea(), ship.level().getGameTime() + partialTicks);
+        state.roll = rock[0];
+        state.pitch = rock[1];
+        state.heave = rock[2];
         Views cached = views.get(ship);
         if (cached == null || cached.version != ship.version()) {
             List<RaftBlockView> list = new ArrayList<>(ship.grid().size());
@@ -110,6 +116,12 @@ public class RaftRenderer extends EntityRenderer<RaftEntity, RaftRenderer.State>
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(-state.yaw));
+        // Rocking in a rough sea (John's call: storms at sea): heaving, rolling and pitching about its pivot.
+        if (state.roll != 0 || state.pitch != 0) {
+            poseStack.translate(0, state.heave, 0);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(state.roll));
+            poseStack.mulPose(Axis.XP.rotationDegrees(state.pitch));
+        }
         for (RaftBlockView view : state.blocks) {
             if (view.blockState.getRenderShape() != RenderShape.MODEL) continue;
             poseStack.pushPose();

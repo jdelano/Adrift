@@ -250,5 +250,12 @@
   "gui.adrift.combination_lock.handle": "Try it",
   "message.adrift.lock_holds": "The lock holds.",
   "message.adrift.key_wrong": "The key doesn't fit this vault.",
-  "message.adrift.stone_sank": "The stone sank under you. You scramble back to the bank."
+  "message.adrift.stone_sank": "The stone sank under you. You scramble back to the bank.",
+  "message.adrift.gale_furls": "The gale tears at the sail: you furl it before it rips.",
+  "message.adrift.wave_cracked": "A wave breaks over the raft and cracks a plank!",
+  "message.adrift.wave_broke": "A wave breaks over the raft and tears a plank away!",
+  "message.adrift.hold_on": "The wind tears at you: crouch to hold on to the raft.",
+  "gui.adrift.direction_finder.storm.0": "Rain",
+  "gui.adrift.direction_finder.storm.1": "Hurricane",
+  "gui.adrift.direction_finder.storm.2": "Storm"
 }

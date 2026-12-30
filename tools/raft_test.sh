@@ -66,6 +66,10 @@ fi
 stop_server
 rm -rf run-server/world
 ADRIFT_MAKE_WORLD=1 timeout 600 ./gradlew runServer -q > "$LOGS/server-world.log" 2>&1
+# No natural weather from Storms in the test's world (the world's server configs override the instance's), so no passing
+# storm pushes the raft through the steps that time its drift; Storms' commands still make storms, as the storm steps do.
+mkdir -p run-server/world/serverconfig
+echo 'dimensionFrequencies = ["minecraft:overworld 0"]' > run-server/world/serverconfig/storms-server.toml
 ./gradlew runServer -q > "$LOGS/server.log" 2>&1 &
 for _ in $(seq 1 60); do grep -q "Done (" "$LOGS/server.log" && break; sleep 3; done
 rm -f run/screenshots/adrift_*.png

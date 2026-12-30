@@ -258,6 +258,25 @@ public final class Predator {
         return true;
     }
 
+    /**
+     * A wave breaking over a raft in a hurricane's seas (John's call: storms at sea): it cracks an edge plank as a bite
+     * does, the same planks (a carbon-infused plank holds), and everyone aboard is told. Whether it broke one off.
+     */
+    public static boolean wave(ServerLevel level, RaftEntity raft) {
+        BlockPos local = pickPlank(raft, level.getRandom());
+        if (local == null) return false;
+        boolean broke = bite(level, raft, local);
+        var at = raft.localToWorld(new Vec3(local.getX(), 0.5, local.getZ()));
+        level.playSound(null, at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.GENERIC_SPLASH, net.minecraft.sounds.SoundSource.WEATHER, 1.6F, 0.6F);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, at.x, at.y + 0.5, at.z, 40, 0.8, 0.3, 0.8, 0.2);
+        for (var player : level.players()) {
+            if (raft.isAboard(player.position(), raft.position(), raft.getYRot())) {
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(broke ? "message.adrift.wave_broke" : "message.adrift.wave_cracked"));
+            }
+        }
+        return broke;
+    }
+
     /** A bite, for the in-game test. */
     public static boolean biteForTest(ServerLevel level, RaftEntity raft, BlockPos local) {
         return bite(level, raft, local);

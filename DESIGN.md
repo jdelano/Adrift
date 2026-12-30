@@ -470,6 +470,28 @@ Built in `mod/src/main/java/dev/adrift/` (the prototype, milestone 1):
   0.17 (one block tall) stands as the foot of a mast: break it and put it up again.
 - **The helmsman** rides the ship, standing a block behind the helm; sneaking lets go, and they're left standing
   behind the helm (unless something took them elsewhere, a teleport say: then they stay where it put them).
+- **Storms at sea** (John's call: storms at sea, from his Storms mod; `raft/Weather`, the only class reading Storms', is
+  `raft/StormsBridge`, so Adrift runs without Storms, and its stubs to compile against are the build's `stormsapi` source
+  set, never in the jar). The wind where the raft is (Storms' own, summed over its storms: a hurricane's spiral, a
+  squall's gusts) pushes it 0.0035 blocks a tick for each metre a second, a set sail two and a half times that
+  (`RaftEntity.PUSH`, `SAIL_CATCH`); the raft takes the push up gradually (a twentieth a tick, no quicker than the helm
+  speeds it), up to 0.12 blocks a tick (`STORM_TOP`), on top of the current and the helm, so a storm can carry it off
+  its course. Past a gale (22 m/s) the sails are furled for the crew (they're told); the anchor holds until 26 m/s,
+  then drags, at three tenths of the push past that. The wind raises the sea (`RaftEntity.sea`, synced, eased toward
+  so a gust doesn't jolt it: none below 4 m/s, a hurricane's by 40), and each client rocks the raft by it, rolling,
+  pitching and heaving as it's drawn (`client/SeaClient`; the deck players stand on stays level), and sways an aboard
+  player's view a little with it. In a hurricane's seas (past 30 m/s) a wave breaks over the raft now and then (one a
+  minute at 35 m/s, every ten seconds at 60) and cracks an edge plank as the eel's bite does, the same planks
+  (`Predator.wave`; carbon-infused ones hold). Storms' wind pushes players too: aboard, they hold on (`raft/HoldOn`, a
+  transient `storms:wind_resistance`): standing, it takes 0.85 of the push off, so only a hurricane's eyewall slides
+  them across the deck, and stood there long enough they go over (told to crouch, once the wind is past a gale);
+  crouching, or busy at something on the deck (its screen open), all of it. The radar shows the storms within its
+  reach (`Radar.STORM`): a shaded patch, blue for rain, red for a hurricane with its calm eye ringed, grey for another,
+  edged and named. Storms' local rain fills the rain catcher, as any rain does. A player crouching on a moving raft
+  isn't held back from its edge by the server (a mixin on `Player.maybeBackOffFromEdge`): the server's raft lets
+  players through, so it found no ground under them, only the sea, and undid each step their game carried them with
+  the raft faster than a quarter block a tick (the helm's top speed, or a storm's with a client's ticks bunched); their
+  own game still holds them back, against its raft's parts.
 - **Drawing it** (`client/RaftRenderer`): each block is drawn as a falling block is, and each block entity through its
   own renderer, turned with the ship, lit from where it is on the ocean.
 
@@ -480,12 +502,12 @@ ship; no outline or crack on the raft block being aimed at or broken; buckets do
 can't yet fill or empty on it; aimed past its edge, they work on the sea as anywhere), and block items and buckets
 clicked at the deck are kept from acting on the sea under it, where a block, or stone from poured lava, would stop the
 raft for good; machines that need the world around them (pumps, fishing nets, rain collectors) see the hold's empty air;
-the ship doesn't bob or rock; only raft 0 exists; nothing stops two ships sailing into each other; now and then (one
-test run in four, with or without the pack) a block broken at the deck's edge leaves no drop the test can find, not yet
-explained. How it feels at a real frame rate, especially in multiplayer, needs the family to play it. How well the
-pack's own mods take to the hold needs trying with each: Iron Vault's network and Cooking for Blockheads' kitchen have
-only been loaded, not built on the raft. Jade shows nothing for a raft block, since it looks at the world where the
-block appears to be, not into the hold.
+the ship rocks only in Storms' wind, and only as it's drawn; only raft 0 exists; nothing stops two ships sailing into each
+other; now and then (one test run in four, with or without the pack) a block broken at the deck's edge leaves no drop the
+test can find, not yet explained. How it feels at a real frame rate, especially in multiplayer, needs the family to play
+it. How well the pack's own mods take to the hold needs trying with each: Iron Vault's network and Cooking for Blockheads'
+kitchen have only been loaded, not built on the raft. Jade shows nothing for a raft block, since it looks at the world
+where the block appears to be, not into the hold.
 
 **Testing:** `/adrift raft go <speed> <turn>` and `info` try it out. `tools/raft_test.sh` runs it in game: a dedicated
 server with a flat ocean, and a client whose test driver (`client/RaftTestDriver` in `mod/src/devtest`, a source set the
@@ -855,9 +877,10 @@ solved puzzle isn't.
 5. **The predator.** Built: the Scarback hunts swimmers and chews edge planks; a hit drives it off. Reinforced planks
    it can't bite. Next: its own sounds.
 6. **Islands, reefs and wrecks.**
-7. **Sailing for real:** sails and engines that set the top speed (the anchor, the current and sails are built),
-   rafts that rock in a storm, and the hold copying the ocean around the raft (water under the floor) for pumps and
-   nets.
+7. **Sailing for real:** sails and engines that set the top speed, and the hold copying the ocean around the raft
+   (water under the floor) for pumps and nets. Built: the anchor, the current, sails, paddle wheels, and storms at sea
+   (Storms' wind pushing and rocking the raft, furling its sails, dragging its anchor, its waves cracking planks, its
+   storms on the radar).
 8. **The story:** notes, logbooks, quests, the ending. Built: the nine lighthouses on their islands, with their logbooks,
    puzzles, vaults, lenses and charts; the observatory's lab; the Rise and its survivors; the Fault Resonator and the
    epilogue; the lamps' turning beams, which point the way to the Rise once all nine burn.

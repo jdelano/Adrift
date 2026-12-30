@@ -445,6 +445,17 @@ public final class TestCommands {
                             context.getSource().sendSuccess(() -> Component.literal(said), false);
                             return 1;
                         }))))
+                .then(Commands.literal("storm")
+                        .then(Commands.literal("setup").executes(context -> StormTest.setup(context.getSource())))
+                        .then(Commands.literal("hurricane").then(Commands.argument("east", IntegerArgumentType.integer())
+                                .executes(context -> StormTest.hurricane(context.getSource(), IntegerArgumentType.getInteger(context, "east")))))
+                        .then(Commands.literal("drift").then(Commands.argument("ticks", IntegerArgumentType.integer(1, 2000))
+                                .executes(context -> StormTest.drift(context.getSource(), IntegerArgumentType.getInteger(context, "ticks")))))
+                        .then(Commands.literal("anchor").then(Commands.argument("dropped", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                                .executes(context -> StormTest.anchor(context.getSource(), com.mojang.brigadier.arguments.BoolArgumentType.getBool(context, "dropped")))))
+                        .then(Commands.literal("wave").executes(context -> StormTest.wave(context.getSource())))
+                        .then(Commands.literal("hold").executes(context -> StormTest.hold(context.getSource())))
+                        .then(Commands.literal("look").executes(context -> StormTest.look(context.getSource()))))
                 .then(Commands.literal("board").executes(context -> {
                     // Back onto the nearest raft's deck, wherever it is (the server knows, though the player's game may not).
                     var player = context.getSource().getPlayerOrException();

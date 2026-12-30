@@ -83,6 +83,14 @@ apart only with a Hammer (three scrap on a handle of two driftwood): everything 
 Left alone, the raft drifts with the current. Right-click an Anchor on it to drop it, and the raft stays where it is
 until you raise it again: go ashore and it'll be waiting.
 
+Storms at sea come from Storms: a storm's wind drives the raft along with it (a set sail catches more of it), and the
+raft rocks in the sea it raises. In a gale the crew furl the sails before they tear, and past one the anchor drags. In
+a hurricane, waves break over the raft and crack its edge planks, as the eel's bites do (mend them with the Hammer and
+driftwood; carbon-infused planks hold). On deck, crouch to hold on: standing, a hurricane's strongest winds will slide
+you across the deck and over the side, though working at something on the deck holds you as well. The radio's radar
+shows the storms about, shaded and named, a hurricane's eye ringed, so you can steer round one, and the Rain Catcher
+fills fast under one.
+
 ## Flotsam
 
 Things float past on the current: driftwood, plastic, scrap metal, kelp, now and then a potato or other food, and the

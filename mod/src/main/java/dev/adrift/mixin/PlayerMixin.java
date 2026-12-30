@@ -14,6 +14,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(Player.class)
 public abstract class PlayerMixin {
+    /**
+     * A player crouching on a raft's deck: the server doesn't hold them back from its edge (its raft's parts don't stop
+     * players, so it would find no ground under them, only the sea, and undo each step their game carries them with the
+     * raft); their own game does, against its parts.
+     */
+    @Inject(method = "maybeBackOffFromEdge", at = @At("HEAD"), cancellable = true)
+    private void adrift$deckEdgeIsTheClients(net.minecraft.world.phys.Vec3 delta, net.minecraft.world.entity.MoverType type,
+            CallbackInfoReturnable<net.minecraft.world.phys.Vec3> cir) {
+        if ((Object) this instanceof net.minecraft.server.level.ServerPlayer player && dev.adrift.raft.RaftEntity.onDeck(player)) cir.setReturnValue(delta);
+    }
+
     @Inject(method = "isWithinBlockInteractionRange", at = @At("HEAD"), cancellable = true)
     private void adrift$reachIntoHold(BlockPos pos, double buffer, CallbackInfoReturnable<Boolean> cir) {
         Boolean within = RaftReach.within((Player) (Object) this, pos, buffer);

@@ -126,6 +126,24 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
     /** The helm being steered from (local), and the way it faces, which is the way the raft sails; the client needs both to place the helmsman. */
     private static final EntityDataAccessor<BlockPos> HELM = SynchedEntityData.defineId(RaftEntity.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Direction> FORWARD = SynchedEntityData.defineId(RaftEntity.class, EntityDataSerializers.DIRECTION);
+    /** How rough the sea is where it is, 0 calm to 1 a hurricane's (players' games rock the raft by it). */
+    private static final EntityDataAccessor<Float> SEA = SynchedEntityData.defineId(RaftEntity.class, EntityDataSerializers.FLOAT);
+    /**
+     * The weather (John's call: storms at sea, his Storms mod's): how far the wind pushes a raft, in blocks a tick for each
+     * metre a second of it, and how much more a set sail catches; the wind past which a gale furls the sails, holds the
+     * anchor no longer (it drags, a share of the push), and raises seas that break over the raft (metres a second).
+     */
+    public static final double PUSH = 0.0035, SAIL_CATCH = 1.5, GALE = 22, ANCHOR_HOLDS = 26, DRAG = 0.3, WAVES = 30;
+    /**
+     * The fastest the wind drives a raft, in blocks a tick, and how quickly it takes up the wind's push (a share a tick): a
+     * raft has its weight, and eases into a gust rather than lurching with each.
+     */
+    public static final double STORM_TOP = 0.12, TAKE_UP = 0.05;
+    /** How quickly a dropped anchor bites (a share of the raft's way taken off a tick). */
+    public static final double BITE = 0.25;
+    private float sea;
+    /** How the wind is moving it now, in blocks a tick. */
+    private Vec3 blown = Vec3.ZERO;
     /** How far it turned in its last tick, to turn its passenger with it. */
     private float lastTurn;
 
@@ -456,8 +474,83 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
         }
     }
 
+    /** How rough the sea is where it is, 0 calm to 1 a hurricane's (on both sides). */
+    public float sea() {
+        return entityData.get(SEA);
+    }
+
+    /** The wind where it is, in metres a second, level (on the server; still air without Storms). */
+    public Vec3 wind() {
+        return level() instanceof ServerLevel server ? Weather.wind(server, position()) : Vec3.ZERO;
+    }
+
+    /**
+     * The sea the wind raises: rougher as it blows harder, eased toward (so a gust doesn't jolt the raft), and sent to the
+     * players' games; in a hurricane's seas, now and then a wave breaks over the raft and cracks an edge plank (as the eel
+     * bites one: carbon-infused planks don't crack).
+     */
+    private void weather(double gale) {
+        float target = (float) Mth.clamp((gale - 4) / 36, 0, 1);
+        sea += (target - sea) * 0.02F;
+        if (tickCount % 10 == 0 && Math.abs(entityData.get(SEA) - sea) > 0.01F) entityData.set(SEA, sea);
+        if (gale > WAVES && random.nextFloat() < (gale - WAVES) / 30 / 200) dev.adrift.predator.Predator.wave((ServerLevel) level(), this);
+    }
+
+    /** A gale furls its sails, before it tears them: whether any were set. */
+    private boolean furlInGale() {
+        ServerLevel hold = hold();
+        if (hold == null) return false;
+        boolean furled = false;
+        for (Map.Entry<BlockPos, BlockState> part : grid.entrySet()) {
+            BlockState state = part.getValue();
+            if (state.is(dev.adrift.registry.ModRegistry.SAIL.get()) && state.getValue(SailBlock.SET) != SailBlock.Set.FURLED) {
+                hold.setBlock(origin().offset(part.getKey()), state.setValue(SailBlock.SET, SailBlock.Set.FURLED), Block.UPDATE_ALL);
+                furled = true;
+            }
+        }
+        if (furled) {
+            for (Player player : level().players()) {
+                if (isAboard(player.position(), position(), getYRot())) player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.adrift.gale_furls"));
+            }
+            level().playSound(null, blockPosition(), net.minecraft.sounds.SoundEvents.WOOL_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.6F);
+        }
+        return furled;
+    }
+
+    /** How the wind is moving it now, in blocks a tick (on the server). */
+    public Vec3 blown() {
+        return blown;
+    }
+
+    /**
+     * The wind's push taken up: eased toward (an anchor down, quickly: it bites), no faster than {@link #STORM_TOP}. What
+     * it moves the raft by this tick.
+     */
+    private Vec3 blow(Vec3 push) {
+        if (push.length() > STORM_TOP) push = push.normalize().scale(STORM_TOP);
+        // No quicker than the helm speeds it (an anchor biting, three times that), however suddenly the wind rises.
+        Vec3 change = push.subtract(blown).scale(anchored ? BITE : TAKE_UP);
+        double most = anchored ? 3 * ACCEL : ACCEL;
+        if (change.length() > most) change = change.normalize().scale(most);
+        blown = blown.add(change);
+        if (blown.lengthSqr() < 1.0E-10) blown = Vec3.ZERO;
+        return blown;
+    }
+
+    /** Moves it by a push (the wind's on an anchored raft, dragging), sliding along what it meets. */
+    private void drag(Vec3 push) {
+        if (push.lengthSqr() == 0) return;
+        Vec3 newPos = position().add(push);
+        if (fits(newPos, getYRot())) setPos(newPos);
+        else slide(push);
+    }
+
     /** Steers and moves the ship (on the server). */
     private void sail() {
+        // The wind where the raft is (Storms' weather, when it's loaded), and the sea it raises.
+        Vec3 wind = wind();
+        gale = wind.length();
+        weather(gale);
         float turn;
         if (anchored) {
             // Nothing moves an anchored raft; a helmsman trying to is told why.
@@ -468,6 +561,8 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
                     player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.adrift.anchored"));
                 }
             }
+            // The anchor holds through a gale; past it, it drags.
+            drag(blow(gale > ANCHOR_HOLDS ? wind.scale(PUSH * DRAG * (gale - ANCHOR_HOLDS) / gale) : Vec3.ZERO));
             return;
         }
         driving = commanded ? commandSpeed > 0 : false;
@@ -505,7 +600,11 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
         float newYaw = getYRot() + turn;
         Vec3 ahead = toWorld(forward().getStepX(), 0, forward().getStepZ(), newYaw);
         Vec3 sailed = drift.scale(1 - set).add(ahead.scale(drift.length() * set));
-        Vec3 newPos = position().add(ahead.scale(speed)).add(sailed);
+        // And the wind's push, a set sail's far more; a gale furls the sails.
+        double canvas = sailSet();
+        if (canvas > 0 && gale > GALE && furlInGale()) canvas = 0;
+        Vec3 blownNow = blow(wind.scale(PUSH * (1 + SAIL_CATCH * canvas)));
+        Vec3 newPos = position().add(ahead.scale(speed)).add(sailed).add(blownNow);
         if (newPos.equals(position()) && turn == 0) return;
         if (fits(newPos, newYaw)) {
             setPos(newPos);
@@ -517,7 +616,7 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
         // only an anchor holds it still (John's call).
         speed = 0;
         if (commanded) commandSpeed = 0;
-        slide(drift);
+        slide(drift.add(blownNow));
     }
 
     /** How many sails the raft carries (each sail's mast foot; a square sail of old is one too). */
@@ -611,6 +710,20 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
         return true;
     }
 
+    /** The wind's strength where it is now, metres a second (on the server, from {@link #sail}). */
+    private double gale;
+    /** When each player was last on a raft's deck (game time, on the server): see {@link #onDeck}. */
+    private static final Map<java.util.UUID, Long> ON_DECK = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Whether a player is on a raft's deck now (on the server). Their own game carries them as it moves and keeps them from
+     * walking off its edge; the server leaves it to them (its raft's parts don't stop players: {@link RaftPart}).
+     */
+    public static boolean onDeck(ServerPlayer player) {
+        Long at = ON_DECK.get(player.getUUID());
+        return at != null && player.level().getGameTime() - at <= 2;
+    }
+
     /** On the server, carries what stands on the ship (dropped items, mobs) and keeps players on it from counting as flying. */
     private void carryAboard(Vec3 oldPivot, float oldYaw) {
         AABB area = cullingBox().inflate(1);
@@ -623,6 +736,9 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
                 // a player standing on the deck was flying, and kick them.
                 if (isAboard(player.position(), position(), getYRot())) {
                     ((ServerGamePacketListenerImplAccessor) player.connection).adrift$setAboveGroundTickCount(0);
+                    ON_DECK.put(player.getUUID(), level().getGameTime());
+                    // Aboard, they hold on against the wind: mostly standing, wholly crouching.
+                    HoldOn.aboard(player, gale);
                 }
             } else if (moved && isAboard(entity.position(), oldPivot, oldYaw)) {
                 entity.setPos(carry(entity.position(), oldPivot, oldYaw, position(), getYRot()));
@@ -740,6 +856,7 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(HELM, BlockPos.ZERO);
         builder.define(FORWARD, Direction.NORTH);
+        builder.define(SEA, 0.0F);
     }
 
     private BlockPos helm() {
