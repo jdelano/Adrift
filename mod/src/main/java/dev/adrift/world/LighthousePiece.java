@@ -5,6 +5,7 @@ import dev.adrift.story.BrazierBlock;
 import dev.adrift.story.KeeperLeverBlock;
 import dev.adrift.story.Lights;
 import dev.adrift.story.SignalBellBlock;
+import dev.adrift.story.SteppingStoneBlock;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,6 +13,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -40,13 +42,19 @@ public class LighthousePiece extends StructurePiece {
     private final long seed;
 
     public LighthousePiece(int n, int x, int z, int water, long seed) {
-        super(ModRegistry.LIGHTHOUSE_PIECE.get(), 0, new BoundingBox(x - (int) (Lighthouses.A * 0.75), water - 2, z - (int) (Lighthouses.A * 0.75),
-                x + (int) (Lighthouses.A * 0.75), Lighthouses.towerFloor(water) + 22, z + (int) (Lighthouses.A * 0.75)));
+        super(ModRegistry.LIGHTHOUSE_PIECE.get(), 0, box(n, x, z, water));
         this.n = n;
         this.x = x;
         this.z = z;
         this.water = water;
         this.seed = seed;
+    }
+
+    /** Its box: the tower, the hut and the island's middle; for the Fifth, out to its sunken strongbox and down to the bottom. */
+    private static BoundingBox box(int n, int x, int z, int water) {
+        boolean key = Lighthouses.kind(n) == Lighthouses.Kind.KEY;
+        int reach = key ? StoryIsland.reach() : (int) (Lighthouses.A * 0.75);
+        return new BoundingBox(x - reach, key ? water - 64 : water - 2, z - reach, x + reach, Lighthouses.towerFloor(water) + 22, z + reach);
     }
 
     public LighthousePiece(CompoundTag tag) {
@@ -148,6 +156,7 @@ public class LighthousePiece extends StructurePiece {
         }
         // The puzzle's pieces, on the island.
         Lighthouses.Puzzle puzzle = Lighthouses.puzzle(seed, n);
+        if (puzzle.kind() == Lighthouses.Kind.STONES) pond(level, chunk, floor);
         for (Lighthouses.Piece piece : puzzle.pieces()) {
             int top = surface(level, piece.dx(), piece.dz());
             switch (puzzle.kind()) {
@@ -157,6 +166,100 @@ public class LighthousePiece extends StructurePiece {
                     put(level, chunk, piece.dx(), top + 2, piece.dz(), ModRegistry.SIGNAL_BELL.get().defaultBlockState().setValue(SignalBellBlock.METAL, piece.value()));
                 }
                 case LEVERS -> put(level, chunk, piece.dx(), top + 1, piece.dz(), ModRegistry.KEEPER_LEVER.get().defaultBlockState().setValue(KeeperLeverBlock.UP, false));
+                case SIGNAL -> {
+                    put(level, chunk, piece.dx(), top + 1, piece.dz(), Blocks.SPRUCE_FENCE.defaultBlockState());
+                    put(level, chunk, piece.dx(), top + 2, piece.dz(), ModRegistry.SIGNAL_LAMP.get().defaultBlockState());
+                }
+                case KEY -> strongbox(level, chunk, piece.dx(), piece.dz());
+                case CODE -> figure(level, chunk, piece, puzzle, floor);
+                case VANES -> {
+                    put(level, chunk, piece.dx(), top + 1, piece.dz(), Blocks.SPRUCE_FENCE.defaultBlockState());
+                    // Set wrong: on the far side from its light.
+                    int bearing = puzzle.answer().get(puzzle.pieces().indexOf(piece));
+                    put(level, chunk, piece.dx(), top + 2, piece.dz(), ModRegistry.SIGHTING_VANE.get().defaultBlockState()
+                            .setValue(dev.adrift.story.SightingVaneBlock.POINT, (Math.round(bearing / 45.0F) + 4) % 8));
+                }
+                case TITHE -> {
+                    // A frame on the hut's wall, empty: the first two on the north wall, facing in, the last on the south.
+                    BlockPos at = new BlockPos(x + piece.dx(), floor + 1, z + piece.dz());
+                    if (chunk.isInside(at)) {
+                        var frame = new net.minecraft.world.entity.decoration.ItemFrame(level.getLevel(), at, piece.value() < 2 ? Direction.SOUTH : Direction.NORTH);
+                        level.addFreshEntity(frame);
+                    }
+                }
+                case STONES -> {
+                    // The far bank's stone, the way's end.
+                    if (piece.value() == puzzle.pieces().size() - 1) {
+                        put(level, chunk, piece.dx(), floor - 1, piece.dz(), ModRegistry.STEPPING_STONE.get().defaultBlockState().setValue(SteppingStoneBlock.END, true));
+                    }
+                }
+            }
+        }
+    }
+
+    /** The Fifth's key: the keeper's toolbox on the bottom off the shore, with the vault's key, and a red buoy over it. */
+    private void strongbox(WorldGenLevel level, BoundingBox chunk, int dx, int dz) {
+        BlockPos column = new BlockPos(x + dx, water, z + dz);
+        if (!chunk.isInside(column)) return;
+        int y = water;
+        while (y > water - 60) {
+            BlockState state = level.getBlockState(column.atY(y));
+            if (!state.isAir() && state.getFluidState().isEmpty()) break;
+            y--;
+        }
+        BlockPos box = column.atY(y + 1);
+        level.setBlock(box, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.WATERLOGGED, true), 2);
+        fill(level, box, List.of(new ItemStack(ModRegistry.VAULT_KEY.get()), new ItemStack(Items.IRON_NUGGET, 6), new ItemStack(Items.STRING, 3),
+                new ItemStack(Items.SHEARS)));
+        level.setBlock(column, Blocks.RED_WOOL.defaultBlockState(), 2);
+        level.setBlock(column.above(), Blocks.LANTERN.defaultBlockState(), 2);
+    }
+
+    /** The Sixth's: a figure scratched on a sign (by the spring, in the grotto, in the old cottage), or the lock over the vault. */
+    private void figure(WorldGenLevel level, BoundingBox chunk, Lighthouses.Piece piece, Lighthouses.Puzzle puzzle, int floor) {
+        if (piece.value() == 3) {
+            put(level, chunk, piece.dx(), floor + Lighthouses.LOCK.getY(), piece.dz(), ModRegistry.COMBINATION_LOCK.get().defaultBlockState());
+            return;
+        }
+        long island = Lighthouses.islandSeed(seed, n);
+        var layout = dev.adrift.world.StoryIslandPiece.layout(island);
+        // The ground the island piece built there: the spring's rim and the cottage's floor at their middles' height, the
+        // grotto's chamber at its mouth's.
+        int[] from = piece.value() == 0 ? layout.springAt() : piece.value() == 1 ? layout.grottoMouth() : layout.cottageAt();
+        int ground = StoryIsland.height(island, water, from[0], from[1]);
+        BlockPos at = new BlockPos(x + piece.dx(), ground + 1, z + piece.dz());
+        if (!chunk.isInside(at)) return;
+        level.setBlock(at, Blocks.SPRUCE_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.StandingSignBlock.ROTATION, 8 + piece.value() * 2), 2);
+        if (level.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign) {
+            // Its text loaded as saved data, as world generation loads a structure's block entities (setText would send a
+            // block update through the sign's level, which a chunk still generating doesn't have).
+            var text = new net.minecraft.world.level.block.entity.SignText()
+                    .setMessage(1, net.minecraft.network.chat.Component.literal(String.valueOf(puzzle.answer().get(piece.value()))))
+                    .setMessage(3, net.minecraft.network.chat.Component.literal("- N.P."));
+            var ops = net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, level.registryAccess());
+            CompoundTag tag = new CompoundTag();
+            net.minecraft.world.level.block.entity.SignText.DIRECT_CODEC.encodeStart(ops, text).ifSuccess(front -> tag.put("front_text", front));
+            tag.putBoolean("is_waxed", true);
+            sign.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), tag));
+            // Built in a live level (the in-game test's), its players' games told.
+            if (level instanceof net.minecraft.server.level.ServerLevel live) live.sendBlockUpdated(at, sign.getBlockState(), sign.getBlockState(), 2);
+        }
+    }
+
+    /** The Ninth's pond in the yard: a stone rim, two blocks of water, and a stepping stone in every cell of it. */
+    private void pond(WorldGenLevel level, BoundingBox chunk, int floor) {
+        for (int dx = Lighthouses.POND_X0 - 1; dx <= Lighthouses.POND_X1 + 1; dx++) {
+            for (int dz = Lighthouses.POND_Z0 - 1; dz <= Lighthouses.POND_Z1 + 1; dz++) {
+                boolean rim = dx < Lighthouses.POND_X0 || dx > Lighthouses.POND_X1 || dz < Lighthouses.POND_Z0 || dz > Lighthouses.POND_Z1;
+                for (int y = floor; y <= floor + 2; y++) put(level, chunk, dx, y, dz, Blocks.AIR.defaultBlockState());
+                if (rim) {
+                    put(level, chunk, dx, floor - 1, dz, Blocks.STONE_BRICKS.defaultBlockState());
+                    continue;
+                }
+                put(level, chunk, dx, floor - 1, dz, ModRegistry.STEPPING_STONE.get().defaultBlockState().setValue(SteppingStoneBlock.WATERLOGGED, true));
+                put(level, chunk, dx, floor - 2, dz, Blocks.WATER.defaultBlockState());
+                put(level, chunk, dx, floor - 3, dz, Blocks.WATER.defaultBlockState());
+                put(level, chunk, dx, floor - 4, dz, Blocks.STONE_BRICKS.defaultBlockState());
             }
         }
     }

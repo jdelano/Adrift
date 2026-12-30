@@ -32,6 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * The story's lights at play (see {@link Lighthouses} for where they stand and what their puzzles are): a puzzle piece
  * touched, a lamp relit, the keepers' logbooks and charts, and the ending when all nine burn.
  */
+@net.neoforged.fml.common.EventBusSubscriber(modid = dev.adrift.Adrift.MODID)
 public final class Lights {
     /** Each light's puzzle so far: the braziers lit or bells rung, in order. */
     private static final Map<Integer, List<Integer>> PROGRESS = new HashMap<>();
@@ -39,7 +40,10 @@ public final class Lights {
 
     private Lights() {}
 
-    /** A puzzle piece was touched: a brazier lit (value -1), a bell rung (its metal), a lever thrown (up 1, down 0). */
+    /**
+     * A puzzle piece was touched: a brazier lit (value -1), a bell rung (its metal), a lever thrown (up 1, down 0), the
+     * signal lamp flashed (long 1, short 0), a vane turned (where it points now).
+     */
     static void touched(ServerLevel level, BlockPos pos, int value) {
         long seed = level.getSeed();
         int n = Lighthouses.near(seed, pos);
@@ -52,9 +56,11 @@ public final class Lights {
                 .filter(p -> p.dx() == pos.getX() - middle.getX() && p.dz() == pos.getZ() - middle.getZ()).findFirst().orElse(null);
         if (piece == null) return;
         switch (puzzle.kind()) {
-            case BRAZIERS, BELLS -> {
+            case BRAZIERS, BELLS, SIGNAL -> {
+                // A sequence: the fires lit, the bells rung or the lamp's flashes, in the keeper's order.
+                int entry = puzzle.kind() == Lighthouses.Kind.SIGNAL ? value : piece.value();
                 List<Integer> progress = PROGRESS.computeIfAbsent(n, key -> new ArrayList<>());
-                progress.add(piece.value());
+                progress.add(entry);
                 if (!puzzle.answer().subList(0, progress.size()).equals(progress)) {
                     progress.clear();
                     if (puzzle.kind() == Lighthouses.Kind.BRAZIERS) {
@@ -64,8 +70,8 @@ public final class Lights {
                             if (at != null) level.setBlock(at, level.getBlockState(at).setValue(BrazierBlock.LIT, false), Block.UPDATE_ALL);
                         }
                         level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    } else if (piece.value() == puzzle.answer().getFirst()) {
-                        progress.add(piece.value());
+                    } else if (entry == puzzle.answer().getFirst()) {
+                        progress.add(entry);
                     }
                 } else if (progress.size() == puzzle.answer().size()) {
                     solve(level, n, pos);
@@ -78,6 +84,117 @@ public final class Lights {
                 }
                 solve(level, n, pos);
             }
+            case VANES -> {
+                // Each vane within a third of an eighth (thirty degrees) of its light's bearing.
+                for (int i = 0; i < puzzle.pieces().size(); i++) {
+                    Lighthouses.Piece vane = puzzle.pieces().get(i);
+                    BlockPos at = find(level, middle.offset(vane.dx(), 0, vane.dz()), pos.getY(), ModRegistry.SIGHTING_VANE.get());
+                    if (at == null || !sighted(level.getBlockState(at).getValue(SightingVaneBlock.POINT), puzzle.answer().get(i))) return;
+                }
+                solve(level, n, pos);
+            }
+            default -> { }
+        }
+    }
+
+    /** Whether a vane pointing an eighth of the way round (0 north, clockwise) is within thirty degrees of a bearing. */
+    public static boolean sighted(int point, int bearing) {
+        return Math.abs(Math.floorMod(point * 45 - bearing + 180, 360) - 180) <= 30;
+    }
+
+    /**
+     * The Ninth's stepping stones: a player stepped on one. One on Maren's way holds, the far bank's opens the vault, and
+     * any other sinks, the player dropping into the pond and washed back to the south bank a moment later.
+     */
+    static void stepped(ServerLevel level, BlockPos pos, BlockState state, net.minecraft.world.entity.player.Player player) {
+        long seed = level.getSeed();
+        int n = Lighthouses.near(seed, pos);
+        if (n < 0 || Lighthouses.kind(n) != Lighthouses.Kind.STONES || LightsState.get(level.getServer()).solved(n)) return;
+        if (state.getValue(SteppingStoneBlock.END)) {
+            solve(level, n, pos);
+            return;
+        }
+        BlockPos middle = Lighthouses.at(seed, n);
+        int dx = pos.getX() - middle.getX(), dz = pos.getZ() - middle.getZ();
+        if (Lighthouses.puzzle(seed, n).pieces().stream().anyMatch(stone -> stone.dx() == dx && stone.dz() == dz)) return;
+        SteppingStoneBlock.sink(level, pos, state);
+        double bankX = middle.getX() + (Lighthouses.POND_X0 + Lighthouses.POND_X1) / 2.0 + 0.5, bankZ = middle.getZ() + Lighthouses.POND_Z1 + 1.5;
+        later(20, () -> {
+            if (player.isRemoved() || player.level() != level) return;
+            player.teleportTo(level, bankX, pos.getY() + 1, bankZ, java.util.Set.of(), 180, 20, true);
+            player.sendOverlayMessage(Component.translatable("message.adrift.stone_sank"));
+        });
+    }
+
+    /** The Fifth's vault and its key: whether the key opened it (it opens only its own light's, and only that light's puzzle is its key). */
+    static boolean unlockWithKey(ServerLevel level, BlockPos vault) {
+        int n = Lighthouses.near(level.getSeed(), vault);
+        if (n < 0 || Lighthouses.kind(n) != Lighthouses.Kind.KEY || LightsState.get(level.getServer()).solved(n)) return false;
+        solve(level, n, vault);
+        return true;
+    }
+
+    /** The Sixth's lock tried with three figures: whether they're the vault's number (and if so, it opens). */
+    static boolean tryCode(ServerLevel level, BlockPos lock, int[] figures) {
+        long seed = level.getSeed();
+        int n = Lighthouses.near(seed, lock);
+        if (n < 0 || Lighthouses.kind(n) != Lighthouses.Kind.CODE) return false;
+        if (LightsState.get(level.getServer()).solved(n)) return true;
+        List<Integer> answer = Lighthouses.puzzle(seed, n).answer();
+        for (int i = 0; i < 3; i++) if (figures[i] != answer.get(i)) return false;
+        solve(level, n, lock);
+        return true;
+    }
+
+    /** The Eighth's tithe: whether the frames in the hut near {@code pos} hold what Maren asked for (and if so, the vault opens). */
+    public static boolean tithe(ServerLevel level, BlockPos pos) {
+        long seed = level.getSeed();
+        int n = Lighthouses.near(seed, pos);
+        if (n < 0 || Lighthouses.kind(n) != Lighthouses.Kind.TITHE || LightsState.get(level.getServer()).solved(n)) return false;
+        BlockPos middle = Lighthouses.at(seed, n);
+        var hut = new net.minecraft.world.phys.AABB(middle.getX() + Lighthouses.HUT_X0, pos.getY() - 4, middle.getZ() + Lighthouses.HUT_Z0,
+                middle.getX() + Lighthouses.HUT_X1 + 1, pos.getY() + 5, middle.getZ() + Lighthouses.HUT_Z1 + 1);
+        List<Integer> hung = new ArrayList<>();
+        for (var frame : level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, hut)) {
+            var item = frame.getItem();
+            if (item.isEmpty()) continue;
+            String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item.getItem()).toString();
+            int kind = java.util.Arrays.asList(Lighthouses.TITHE).indexOf(id);
+            hung.add(kind);
+        }
+        hung.sort(null);
+        if (!hung.equals(Lighthouses.puzzle(seed, n).answer())) return false;
+        solve(level, n, pos);
+        return true;
+    }
+
+    // ---------------------------------------------------------------- a moment later
+
+    private record Later(long due, Runnable task) {}
+
+    private static final List<Later> LATER = new ArrayList<>();
+    private static long ticks;
+
+    /** Does something some ticks from now (a player washed back to the pond's bank, the frames checked after one's hung). */
+    static void later(int delay, Runnable task) {
+        LATER.add(new Later(ticks + delay, task));
+    }
+
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        ticks++;
+        if (LATER.isEmpty()) return;
+        List<Later> due = LATER.stream().filter(task -> task.due() <= ticks).toList();
+        LATER.removeAll(due);
+        for (Later task : due) task.task().run();
+    }
+
+    /** Something hung in an item frame: the Eighth's tithe checked, a tick later, once it's in. */
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void onFrameUsed(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
+        if (event.getLevel() instanceof ServerLevel level && event.getTarget() instanceof net.minecraft.world.entity.decoration.ItemFrame frame) {
+            BlockPos at = frame.blockPosition();
+            later(1, () -> tithe(level, at));
         }
     }
 

@@ -126,6 +126,22 @@ public final class ModRegistry {
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).noOcclusion());
     public static final DeferredBlock<dev.adrift.story.KeeperLeverBlock> KEEPER_LEVER = BLOCKS.registerBlock("keeper_lever", dev.adrift.story.KeeperLeverBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion());
+    /**
+     * The puzzles of the Fourth to the Ninth (John's call: each island its own puzzle; see {@link dev.adrift.world.Lighthouses.Kind}):
+     * the Fourth's signal lamp, the Fifth's vault key, the Sixth's combination lock, the Seventh's sighting vanes and the
+     * Ninth's stepping stones (the Eighth's tithe hangs in Minecraft's item frames). None can be broken.
+     */
+    public static final DeferredBlock<dev.adrift.story.SignalLampBlock> SIGNAL_LAMP = BLOCKS.registerBlock("signal_lamp", dev.adrift.story.SignalLampBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).noOcclusion()
+                    .lightLevel(state -> state.getValue(dev.adrift.story.SignalLampBlock.LIT) ? 15 : 0));
+    public static final DeferredItem<Item> VAULT_KEY = ITEMS.registerSimpleItem("vault_key", () -> new Item.Properties().stacksTo(1));
+    public static final DeferredBlock<dev.adrift.story.CombinationLockBlock> COMBINATION_LOCK = BLOCKS.registerBlock("combination_lock",
+            dev.adrift.story.CombinationLockBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.METAL).noOcclusion());
+    public static final DeferredBlock<dev.adrift.story.SightingVaneBlock> SIGHTING_VANE = BLOCKS.registerBlock("sighting_vane", dev.adrift.story.SightingVaneBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion());
+    public static final DeferredBlock<dev.adrift.story.SteppingStoneBlock> STEPPING_STONE = BLOCKS.registerBlock("stepping_stone", dev.adrift.story.SteppingStoneBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion());
     public static final DeferredBlock<dev.adrift.story.KeeperVaultBlock> KEEPER_VAULT = BLOCKS.registerBlock("keeper_vault", dev.adrift.story.KeeperVaultBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER));
     public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<dev.adrift.story.KeeperVaultBlockEntity>> KEEPER_VAULT_ENTITY =
@@ -365,6 +381,11 @@ public final class ModRegistry {
             BLOCK_ENTITY_TYPES.register("direction_finder", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(dev.adrift.story.DirectionFinderBlockEntity::new, DIRECTION_FINDER.get()));
     public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<dev.adrift.story.DirectionFinderMenu>> DIRECTION_FINDER_MENU =
             MENUS.register("direction_finder", () -> new net.minecraft.world.inventory.MenuType<>(dev.adrift.story.DirectionFinderMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
+    /** The Sixth's combination lock's dials and screen (see {@link dev.adrift.story.CombinationLockBlock}). */
+    public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<dev.adrift.story.CombinationLockBlockEntity>> COMBINATION_LOCK_ENTITY =
+            BLOCK_ENTITY_TYPES.register("combination_lock", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(dev.adrift.story.CombinationLockBlockEntity::new, COMBINATION_LOCK.get()));
+    public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<dev.adrift.story.CombinationLockMenu>> COMBINATION_LOCK_MENU =
+            MENUS.register("combination_lock", () -> new net.minecraft.world.inventory.MenuType<>(dev.adrift.story.CombinationLockMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
     public static final DeferredBlock<dev.adrift.story.AerialMastBlock> AERIAL_MAST = BLOCKS.registerBlock("aerial_mast",
             dev.adrift.story.AerialMastBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1.0F)
                     .sound(SoundType.COPPER).noOcclusion());

@@ -79,8 +79,14 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   drifts the raft into an island (`/adrifttest island`, sped up by `/adrifttest current`) and checks it flows round
   without stopping (a barrel set afloat before it goes round or washes away, and it has its crate and food), and
   screenshots a real island; and the radar's small islands within 700 blocks are all really there, and it misses none
-  (`/adrifttest radar`). `ADRIFT_TEST_ENDING=1` skips straight to the ending (the Rise, the resonator and the epilogue),
-  for working on it; the full run checks it too.
+  (`/adrifttest radar`); and the world's own Fifth, Sixth and Eighth puzzles, as its generation placed them (the
+  strongbox on the seabed, the scratched signs, the hut's frames, seen from in the hut, since a far chunk's entities are
+  found only once someone's near), take a wrong answer and open to the right one. `ADRIFT_TEST_ENDING=1` skips straight
+  to the ending (the Rise, the resonator and the epilogue), for working on it; the full run checks it too.
+  `ADRIFT_TEST_PUZZLES=1` checks the later lights' puzzles instead: each of the Fourth to the Ninth built on its island,
+  then `/adrifttest puzzle n` gives a wrong answer through the pieces' own code (the vault stays locked) and the right
+  one (it opens), and each is photographed (`/adrifttest puzzle n view`); run it after changing a puzzle, the lighthouse
+  or its island.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.

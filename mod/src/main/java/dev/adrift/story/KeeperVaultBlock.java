@@ -57,6 +57,18 @@ public class KeeperVaultBlock extends BaseEntityBlock {
         return InteractionResult.SUCCESS;
     }
 
+    /** The Fifth Light's vault opens to its key (see {@link Lights#unlockWithKey}). */
+    @Override
+    protected InteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                          net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        if (!stack.is(dev.adrift.registry.ModRegistry.VAULT_KEY.get()) || !state.getValue(LOCKED)) return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        if (level instanceof ServerLevel server) {
+            if (Lights.unlockWithKey(server, pos)) stack.consume(1, player);
+            else player.sendOverlayMessage(Component.translatable("message.adrift.key_wrong"));
+        }
+        return InteractionResult.SUCCESS;
+    }
+
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         Containers.updateNeighboursAfterDestroy(state, level, pos);

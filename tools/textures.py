@@ -1312,3 +1312,137 @@ for key, image in SURVIVORS.items():
     save(image, f"entity/survivor/{key}.png")
 
 print("textures written to", OUT)
+
+# ---------------------------------------------------------------- the later lights' puzzles
+
+# The Fourth's signal lamp: a dark iron housing, its lens amber glass, bright when it flashes.
+IRON = {"k": 0x1c1e20, "I": 0x4a4e52, "i": 0x34383c, "h": 0x6a6e72}
+save(from_rows(["kkkkkkkkkkkkkkkk"] + ["kIIhIIIIIIIIhIIk", "kIiiiiiiiiiiiiIk"] * 7, IRON), "block/signal_lamp_side.png")
+LENS = [
+    "kkkkkkkkkkkkkkkk",
+    "kIIIIIIIIIIIIIIk",
+    "kIIIIIIIIIIIIIIk",
+    "kIIIIIIIIIIIIIIk",
+    "kIIIIIIIIIIIIIIk",
+    "kIIIIIkkkkIIIIIk",
+    "kIIIIkaAAakIIIIk",
+    "kIIIkaAhhAakIIIk",
+    "kIIIkAhAAAAkIIIk",
+    "kIIIkAAAAAAkIIIk",
+    "kIIIkaAAAAakIIIk",
+    "kIIIIkaAAakIIIIk",
+    "kIIIIIkkkkIIIIIk",
+    "kIIIIIIIIIIIIIIk",
+    "kiiiiiiiiiiiiiik",
+    "kkkkkkkkkkkkkkkk",
+]
+save(from_rows(LENS, {**IRON, "a": 0x5a3a10, "A": 0x7a5418, "h": 0x9a7030}), "block/signal_lamp_lens.png")
+save(from_rows(LENS, {**IRON, "a": 0xffb030, "A": 0xffe080, "h": 0xffffff}), "block/signal_lamp_lens_on.png")
+
+# The Seventh's sighting vane: weathered copper, read whole by its model's small parts.
+save(from_rows(["cCCcCCCCcCCCCcCC", "CCcCCCcCCCCcCCCc", "CcCCCCCCcCCCCCcC", "cCCCcCCCCCcCCCCC"] * 4,
+               {"c": 0x6b9a7c, "C": 0x8fbf9a}), "block/sighting_vane.png")
+
+# The Ninth's stepping stones: flat stone with moss in its cracks; the far bank's with a keeper's mark cut in it.
+STONE_TOP = [
+    "sSSsSSSSmSSSSSsS",
+    "SSSSSsSSSSSsSSSS",
+    "SsSSSSSSSSSSSSmS",
+    "SSSSmmSSSsSSSSSS",
+    "SSSSSmSSSSSSsSSS",
+    "sSSSSSSSSSSSSSSS",
+    "SSSsSSSSSmSSSSSs",
+    "SSSSSSSSSmmSSSSS",
+    "SmSSSSsSSSSSSSSS",
+    "SSSSSSSSSSSSsSSS",
+    "SSSsSSSSSSSSSSSS",
+    "SSSSSSSmSSSSSSSS",
+    "sSSSSSSmmSSSSsSS",
+    "SSSSsSSSSSSSSSSS",
+    "SSmSSSSSSSsSSSSS",
+    "SSSSSSSSSSSSSSSs",
+]
+STONE = {"S": 0x8a8a86, "s": 0x6e6e6a, "m": 0x4f6a3a, "c": 0x3a3a38}
+save(from_rows(STONE_TOP, STONE), "block/stepping_stone_top.png")
+save(from_rows(STONE_TOP[:3] + ["mSmSSmSSSmSSmSSm"] + ["sSSSSSsSSSSSSsSS", "SSSsSSSSSSsSSSSS"] * 6, STONE), "block/stepping_stone_side.png")
+end = [list(row) for row in STONE_TOP]
+for k in range(4, 12):
+    end[k][7] = "c"
+    end[k][8] = "c"
+for k in range(5, 11):
+    end[7][k] = "c"
+    end[8][k] = "c"
+save(from_rows(["".join(row) for row in end], STONE), "block/stepping_stone_end.png")
+
+# The Sixth's combination lock: a brass box, three dials across its front.
+BRASS = {"k": 0x3a2a10, "B": 0xc8a040, "b": 0x9a7a28, "h": 0xe8c868, "d": 0x2a2a28, "w": 0xd8d0b0}
+save(from_rows(["kkkkkkkkkkkkkkkk"] + ["kBBhBBBBBBBBhBBk", "kBbbbbbbbbbbbbBk"] * 7, BRASS), "block/combination_lock_side.png")
+save(from_rows([
+    "kkkkkkkkkkkkkkkk",
+    "kBBBBBBBBBBBBBBk",
+    "kBhhhhhhhhhhhhBk",
+    "kBBBBBBBBBBBBBBk",
+    "kBBBBBBBBBBBBBBk",
+    "kBBBBBBBBBBBBBBk",
+    "kBkkkBBkkkBBkkkk",
+    "kBkwkBBkwkBBkwkk",
+    "kBkdkBBkdkBBkdkk",
+    "kBkwkBBkwkBBkwkk",
+    "kBkkkBBkkkBBkkkk",
+    "kBBBBBBBBBBBBBBk",
+    "kBBBBBBBBBBBBBBk",
+    "kBbbbbbbbbbbbbBk",
+    "kbbbbbbbbbbbbbbk",
+    "kkkkkkkkkkkkkkkk",
+], BRASS), "block/combination_lock_front.png")
+
+# The Fifth's vault key: a heavy brass key with a ring bow.
+save(from_rows([
+    "................",
+    "..kkkk..........",
+    ".kBhhBk.........",
+    "kBk..kBk........",
+    "kh....bk........",
+    "kh....bk........",
+    "kBk..kBk........",
+    ".kBbbBkkkkkkkk..",
+    "..kkkkBBBBBBBBk.",
+    "......kbbbbbbBk.",
+    "........kBk.kBk.",
+    "........kBk.kBk.",
+    "........kkk.kkk.",
+    "................",
+    "................",
+    "................",
+], BRASS), "item/vault_key.png")
+
+
+def lock_screen():
+    """The combination lock's screen (176 by 84 of 256 by 256): the panel, and three brass dials' windows."""
+    image = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    W, H = 176, 84
+    panel, light, shadow, edge = rgb(0xC6C6C6), rgb(0xFFFFFF), rgb(0x555555), rgb(0x000000)
+    for x in range(W):
+        for y in range(H):
+            corner = (x in (0, W - 1) and y in (0, 1, H - 2, H - 1)) or (y in (0, H - 1) and x in (0, 1, W - 2, W - 1))
+            if corner:
+                continue
+            if x == 0 or y == 0 or x == W - 1 or y == H - 1:
+                c = edge
+            elif x <= 2 and y <= H - 4 or y <= 2 and x <= W - 4:
+                c = light
+            elif x >= W - 3 or y >= H - 3:
+                c = shadow
+            else:
+                c = panel
+            image.putpixel((x, y), c)
+    for i in range(3):
+        x0, y0 = 30 + i * 24 - 1, 34 - 1
+        for x in range(x0, x0 + 16):
+            for y in range(y0, y0 + 18):
+                border = x in (x0, x0 + 15) or y in (y0, y0 + 17)
+                image.putpixel((x, y), rgb(0x3A2A10) if border else rgb(0xE8D8A8) if y < y0 + 4 or y > y0 + 13 else rgb(0xF4ECCC))
+    return image
+
+
+save(lock_screen(), "gui/combination_lock.png")

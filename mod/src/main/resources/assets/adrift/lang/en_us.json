@@ -241,5 +241,14 @@
   "gui.adrift.direction_finder.no_power_more": "Needs a charged cell.",
   "gui.adrift.direction_finder.static_more": "No station there.",
   "gui.adrift.direction_finder.distance": "%s blocks away",
-  "gui.adrift.direction_finder.range": "Range: %s"
+  "gui.adrift.direction_finder.range": "Range: %s",
+  "block.adrift.signal_lamp": "Signal Lamp",
+  "block.adrift.sighting_vane": "Sighting Vane",
+  "block.adrift.stepping_stone": "Stepping Stone",
+  "block.adrift.combination_lock": "Combination Lock",
+  "item.adrift.vault_key": "Vault Key",
+  "gui.adrift.combination_lock.handle": "Try it",
+  "message.adrift.lock_holds": "The lock holds.",
+  "message.adrift.key_wrong": "The key doesn't fit this vault.",
+  "message.adrift.stone_sank": "The stone sank under you. You scramble back to the bank."
 }

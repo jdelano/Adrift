@@ -97,6 +97,8 @@ public final class RaftTestDriver {
             riseWater = Integer.parseInt(rise.group(3));
             riseSeenAt = tick;
         }
+        var view = java.util.regex.Pattern.compile("^view \\d (-?[\\d.]+ -?[\\d.]+ -?[\\d.]+ facing -?[\\d.]+ -?[\\d.]+ -?[\\d.]+)").matcher(event.getMessage().getString());
+        if (view.find()) puzzleView = view.group(1);
         var radio = java.util.regex.Pattern.compile("^radio: the Second Light on (\\d+), bearing (\\d+), about (\\d+) blocks").matcher(event.getMessage().getString());
         if (radio.find()) {
             radioFrequency = Integer.parseInt(radio.group(1));
@@ -121,6 +123,7 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().startsWith("1. the First Light")
                 || event.getMessage().getString().contains("lights burn") || event.getMessage().getString().startsWith("wreck at ")
                 || event.getMessage().getString().startsWith("radio: ") || event.getMessage().getString().startsWith("radar: ")
+                || event.getMessage().getString().startsWith("puzzle ")
                 || event.getMessage().getString().startsWith("no wreck") || event.getMessage().getString().startsWith("drowned tower at ")
                 || event.getMessage().getString().startsWith("the drowned tower's") || event.getMessage().getString().startsWith("warding: ")
                 || event.getMessage().getString().startsWith("bites:") || event.getMessage().getString().startsWith("bitten through:")
@@ -167,6 +170,18 @@ public final class RaftTestDriver {
         if (tick == 40 && System.getenv("ADRIFT_TEST_ENDING") != null) {
             command("adrifttest flotsam off");
             tick = 6250;
+        }
+        // ADRIFT_TEST_PUZZLES=1: the later lights' puzzles instead of the rest: each built on its island, checked (a wrong
+        // answer first, then the right one: /adrifttest puzzle), and seen.
+        if (tick == 40 && System.getenv("ADRIFT_TEST_PUZZLES") != null) {
+            command("adrifttest flotsam off");
+            command("gamemode spectator");
+            puzzleN = 3;
+            puzzleStage = 0;
+        }
+        if (puzzleN >= 0) {
+            puzzleStep(mc, player);
+            return;
         }
         RaftEntity ship = raft(mc, player);
         switch (tick) {
@@ -969,8 +984,12 @@ public final class RaftTestDriver {
         // And the world's own First Light, on its island as the world made it (trees and all): seen from off its shore.
         if (derelictAt >= 0 && tick == derelictAt + 330) {
             command("adrift lights");
-            // The radar's islands checked against the world's own (only the ocean world has them).
-            if ("normal".equals(System.getenv("ADRIFT_TEST_WORLD"))) command("adrifttest radar");
+            // The radar's islands checked against the world's own (only the ocean world has them); and three of the world's
+            // own later lights' puzzles as its generation placed them (the strongbox on the seabed, the signs, the frames).
+            if ("normal".equals(System.getenv("ADRIFT_TEST_WORLD"))) {
+                command("adrifttest radar");
+                for (int n : new int[] {4, 5}) command("adrifttest puzzle " + n);
+            }
         }
         if (firstLight != null && islandSeenAt < 0 && derelictAt >= 0 && tick > derelictAt + 330) {
             islandSeenAt = tick;
@@ -980,8 +999,16 @@ public final class RaftTestDriver {
             mc.gui.getChat().clearMessages(false);
             shot("43_the_first_lights_island");
         }
+        // And the world's own Eighth's tithe, its frames hung by the world's generation: seen from in its hut (a hut's
+        // frames, entities, are found only once someone's near).
+        if (islandSeenAt >= 0 && tick == islandSeenAt + 405 && "normal".equals(System.getenv("ADRIFT_TEST_WORLD"))) {
+            puzzleView = null;
+            command("adrifttest puzzle 7 view");
+        }
+        if (islandSeenAt >= 0 && tick == islandSeenAt + 425 && puzzleView != null) command("tp @s " + puzzleView);
+        if (islandSeenAt >= 0 && tick == islandSeenAt + 545 && puzzleView != null) command("adrifttest puzzle 7");
         // And /adrift epilogue (operators): the cutscene shown again as a replay, wherever the player is.
-        if (islandSeenAt >= 0 && tick == islandSeenAt + 410) {
+        if (islandSeenAt >= 0 && tick == islandSeenAt + 570) {
             replayAt = tick;
             command("adrift epilogue");
         }
@@ -2478,6 +2505,64 @@ public final class RaftTestDriver {
     private static int airBefore, wheatBefore;
     private static boolean infuserShot;
     private static int radioFrequency, radioBearing, radioDistance;
+    private static int puzzleN = -1, puzzleStage, puzzleSince;
+    private static String puzzleView;
+
+    /** The puzzle mode's steps, for each of the Fourth to the Ninth in turn (see ADRIFT_TEST_PUZZLES). */
+    private static void puzzleStep(Minecraft mc, LocalPlayer player) {
+        int since = tick - puzzleSince;
+        switch (puzzleStage) {
+            case 0 -> {
+                lighthouse = null;
+                puzzleView = null;
+                command("adrifttest lighthouse " + puzzleN + " " + (puzzleN - 2) * 400 + " 400");
+                puzzleStage = 1;
+                puzzleSince = tick;
+            }
+            case 1 -> {
+                if (lighthouse != null) {
+                    command("adrifttest puzzle " + puzzleN);
+                    puzzleStage = 2;
+                    puzzleSince = tick;
+                } else if (since > 1500) {
+                    log("puzzle " + puzzleN + ": the lighthouse wasn't built");
+                    puzzleStage = 5;
+                }
+            }
+            case 2 -> {
+                if (since == 30) {
+                    command("adrifttest puzzle " + puzzleN + " view");
+                    puzzleStage = 3;
+                    puzzleSince = tick;
+                }
+            }
+            case 3 -> {
+                if (puzzleView != null) {
+                    command("tp @s " + puzzleView);
+                    puzzleStage = 4;
+                    puzzleSince = tick;
+                } else if (since > 200) {
+                    puzzleStage = 5;
+                }
+            }
+            case 4 -> {
+                if (since == 100) mc.gui.getChat().clearMessages(false);
+                if (since == 104) {
+                    shot("46_puzzle_" + (puzzleN + 1) + "_" + dev.adrift.world.Lighthouses.kind(puzzleN).name().toLowerCase(java.util.Locale.ROOT));
+                    puzzleStage = 5;
+                }
+            }
+            default -> {
+                if (++puzzleN > 8) {
+                    puzzleN = -2;
+                    report(mc, player, "done");
+                    mc.stop();
+                    return;
+                }
+                puzzleStage = 0;
+            }
+        }
+    }
     private static float yawMark;
     private static Vec3 drift = Vec3.ZERO;
     private static Vec3 sleepLast;

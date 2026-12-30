@@ -32,7 +32,12 @@ public final class Lighthouses {
     /** For the in-game test: lighthouses built where it says, in place of where the world puts them. */
     public static final Map<Integer, BlockPos> TEST_AT = new HashMap<>();
 
-    public enum Kind { BRAZIERS, BELLS, LEVERS }
+    /**
+     * The puzzles, one kind to each light in turn (John's call: each island its own puzzle): the First's braziers, the
+     * Second's bells, the Third's levers, the Fourth's signal lamp, the Fifth's sunken key, the Sixth's combination lock,
+     * the Seventh's sighting vanes, the Eighth's tithe and the Ninth's stepping stones.
+     */
+    public enum Kind { BRAZIERS, BELLS, LEVERS, SIGNAL, KEY, CODE, VANES, TITHE, STONES }
 
     private Lighthouses() {}
 
@@ -164,13 +169,42 @@ public final class Lighthouses {
     }
 
     public static Kind kind(int n) {
-        return Kind.values()[n % 3];
+        return Kind.values()[n % Kind.values().length];
+    }
+
+    /** The Fourth's signal lamp, on its post above the western shore. */
+    public static final int SIGNAL_X = (int) (-A * 0.55), SIGNAL_Z = (int) (B * 0.15);
+    /** The Sixth's combination lock: over the vault. */
+    public static final BlockPos LOCK = new BlockPos(7, 1, 1);
+    /** The Seventh's sighting vanes, in the yard west of the tower, north to south. */
+    public static final int[][] VANES = {{-8, -7}, {-10, 0}, {-8, 7}};
+    /** The Eighth's three frames in the hut, on its walls (at the floor's height plus one), and the way each faces. */
+    public static final int[][] FRAMES = {{5, -1}, {6, -1}, {6, 1}};
+    /** The Ninth's pond in the yard: its stepping stones' columns west to east and rows north to south. */
+    public static final int POND_X0 = -10, POND_X1 = -6, POND_Z0 = -3, POND_Z1 = 3;
+    /** What the Eighth's tithe can ask for: what the island's animals and the sea give. */
+    public static final String[] TITHE = {"minecraft:white_wool", "minecraft:feather", "minecraft:egg", "minecraft:porkchop", "minecraft:cod", "minecraft:kelp"};
+    private static final String[] TITHE_WORDS = {"a fleece of white wool", "a feather", "an egg", "a raw porkchop", "a raw cod", "a strand of kelp"};
+    /** The eight compass ways, from north round to the east (a bearing of 45 degrees times the way). */
+    public static final String[] EIGHT = {"north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"};
+    private static final String[] ORDINALS = {"first", "second", "third", "fourth", "fifth"};
+
+    /** The bearing from one place to another, in degrees: 0 north, clockwise. */
+    public static double bearingOf(BlockPos from, BlockPos to) {
+        return Math.floorMod(Math.round(Math.toDegrees(Math.atan2(to.getX() - from.getX(), -(to.getZ() - from.getZ())))), 360);
     }
 
     /** One of light n's puzzle's pieces: where it stands (an offset from the middle), and what it is (see Puzzle). */
     public record Piece(int dx, int dz, int value) {}
 
-    /** Light n's puzzle: its pieces, and its answer (for braziers and bells, the pieces' values in order; for levers, each one's setting). */
+    /**
+     * Light n's puzzle: its pieces, and its answer. For braziers and bells, the pieces' values in order; for levers, each
+     * one's setting; for the signal lamp, its flashes (1 long, 0 short); for the sunken key, none (its one piece is the
+     * strongbox, its value the way it lies); for the lock, its three figures (its pieces the three scratched figures and
+     * the lock); for the vanes, the bearing each must point (its pieces' values the lights they sight); for the tithe, what
+     * the frames must hold ({@link #TITHE}, sorted); for the stones, none (its pieces the stones that hold, in order, the
+     * last the far bank's).
+     */
     public record Puzzle(Kind kind, List<Piece> pieces, List<Integer> answer, String clue) {}
 
     private static final String[] COMPASS = {"north", "north-west", "west", "south-west", "south"};
@@ -213,6 +247,7 @@ public final class Lighthouses {
                 clue = "Every evening I rang the bells, always the same tune: " + METALS[tune.get(0)] + ", then " + METALS[tune.get(1)]
                         + ", then " + METALS[tune.get(2)] + ". A wrong note, and you begin again.";
             }
+            case SIGNAL, KEY, CODE, VANES, TITHE, STONES -> clue = later(seed, n, kind, random, pieces, answer);
             default -> {
                 // Four levers in a row before the tower door, west to east, to be set as the keeper left them.
                 int pattern;
@@ -228,5 +263,108 @@ public final class Lighthouses {
             }
         }
         return new Puzzle(kind, pieces, answer, clue);
+    }
+
+    /** The puzzles of the Fourth to the Ninth (see {@link Kind}). */
+    private static String later(long seed, int n, Kind kind, Random random, List<Piece> pieces, List<Integer> answer) {
+        switch (kind) {
+            case SIGNAL -> {
+                // Bea's goodnight to her sister: five flashes, long and short, on the lamp above the western shore.
+                do {
+                    answer.clear();
+                    for (int i = 0; i < 5; i++) answer.add(random.nextInt(2));
+                } while (answer.stream().distinct().count() < 2);
+                pieces.add(new Piece(SIGNAL_X, SIGNAL_Z, 0));
+                StringBuilder words = new StringBuilder();
+                for (int i = 0; i < answer.size(); i++) words.append(i == 0 ? "" : i == answer.size() - 1 ? " and " : ", ").append(answer.get(i) == 1 ? "long" : "short");
+                return "My sister and I said goodnight on the signal lamp on its post above the western shore, always the same: " + words
+                        + ". A touch with an empty hand makes a short flash, a touch while crouching a long one. Send it, and my vault will open.";
+            }
+            case KEY -> {
+                // The vault's key, in the keeper's toolbox on the bottom off one shore, under a buoy.
+                int way = random.nextInt(8);
+                double b = Math.toRadians(way * 45);
+                long island = islandSeed(seed, n);
+                int dx = 0, dz = 0;
+                for (double out = A * 0.8; out < A * 2; out += 1) {
+                    dx = (int) Math.round(Math.sin(b) * out);
+                    dz = (int) Math.round(-Math.cos(b) * out);
+                    if (StoryIsland.distance(island, dx, dz) >= 1.3F) break;
+                }
+                pieces.add(new Piece(dx, dz, way));
+                return "The night of the wave my vault's key went over the " + EIGHT[way] + " rocks with my toolbox. It's lying on the bottom out there,"
+                        + " in the box, under the red buoy I put out to mark it. Without it, the vault won't open.";
+            }
+            case CODE -> {
+                // The vault's number, a figure scratched by the spring, one in the grotto and one in the old cottages.
+                for (int i = 0; i < 3; i++) answer.add(random.nextInt(10));
+                var layout = StoryIslandPiece.layout(islandSeed(seed, n));
+                int[] spring = layout.springAt(), grotto = layout.grottoChamber(), cottage = layout.cottageAt();
+                pieces.add(new Piece(spring[0] + 3, spring[1], 0));
+                pieces.add(new Piece(grotto[0] - 1, grotto[1] - 1, 1));
+                pieces.add(new Piece(cottage[0] + 1, cottage[1], 2));
+                pieces.add(new Piece(LOCK.getX(), LOCK.getZ(), 3));
+                return "I can never keep the vault's number in my head, so I scratched each figure where I'd see it: the first by the spring, the second"
+                        + " down in the grotto under the hill, the last in the old cottages. Set them on the lock over the vault.";
+            }
+            case VANES -> {
+                // Three vanes in the yard, each to be set on a light the keeper names (lights before this one, lit by now).
+                List<Integer> lights = new ArrayList<>();
+                for (int i = 0; i < n; i++) lights.add(i);
+                java.util.Collections.shuffle(lights, random);
+                StringBuilder names = new StringBuilder();
+                for (int i = 0; i < 3; i++) {
+                    int light = lights.get(i);
+                    pieces.add(new Piece(VANES[i][0], VANES[i][1], light));
+                    answer.add((int) bearingOf(at(seed, n), at(seed, light)));
+                    names.append(i == 0 ? "" : i == 2 ? " and " : ", ").append(name(light));
+                }
+                return "Each night I sighted the other lights from the yard and set my vanes on them. From the north vane to the south one, they sighted "
+                        + names + ". Set them on those lights again, and the vault will know you.";
+            }
+            case TITHE -> {
+                // What Maren asked each station to send for the boats: three of what the island and the sea give.
+                List<Integer> kinds = new ArrayList<>(List.of(0, 1, 2, 3, 4, 5));
+                java.util.Collections.shuffle(kinds, random);
+                List<Integer> asked = new ArrayList<>(kinds.subList(0, 3));
+                for (int i = 0; i < 3; i++) pieces.add(new Piece(FRAMES[i][0], FRAMES[i][1], i));
+                String words = TITHE_WORDS[asked.get(0)] + ", " + TITHE_WORDS[asked.get(1)] + " and " + TITHE_WORDS[asked.get(2)];
+                asked.sort(null);
+                answer.addAll(asked);
+                return "Maren asked every station to send what it could spare for the boats: " + words
+                        + ". Hang them in the three frames in my hut, and the vault will open for one of us.";
+            }
+            default -> {
+                // A way across the pond in the yard on the stepping stones that hold: north from the south bank, now and then
+                // a step to one side (never back), and onto the far bank.
+                int columns = POND_X1 - POND_X0 + 1, row = POND_Z1, col = random.nextInt(columns), side = 0, run = 0;
+                int start = col;
+                StringBuilder steps = new StringBuilder();
+                pieces.add(new Piece(POND_X0 + col, row, 0));
+                while (row > POND_Z0) {
+                    List<Integer> ways = new ArrayList<>();
+                    if (run < 2) {
+                        if (col > 0 && side != 1) ways.add(-1);
+                        if (col < columns - 1 && side != -1) ways.add(1);
+                    }
+                    int step = !ways.isEmpty() && random.nextFloat() < 0.45F ? ways.get(random.nextInt(ways.size())) : 0;
+                    if (step == 0) {
+                        row--;
+                        run = 0;
+                        side = 0;
+                    } else {
+                        col += step;
+                        run++;
+                        side = step;
+                    }
+                    steps.append(steps.isEmpty() ? "" : ", ").append(step == 0 ? "ahead" : step < 0 ? "left" : "right");
+                    pieces.add(new Piece(POND_X0 + col, row, pieces.size()));
+                }
+                pieces.add(new Piece(POND_X0 + col, POND_Z0 - 1, pieces.size()));
+                return "Only some of the stepping stones across the pond in my yard will hold you; the rest sink. From the south bank, facing across"
+                        + " with the tower on your right, step onto the " + ORDINALS[start] + " stone from the left, then " + steps
+                        + ", and ahead onto the far bank. Cross it, and the vault will open.";
+            }
+        }
     }
 }

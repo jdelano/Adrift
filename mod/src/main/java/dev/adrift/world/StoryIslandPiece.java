@@ -122,11 +122,11 @@ public class StoryIslandPiece extends StructurePiece {
             }
         }
         RandomSource finds = RandomSource.create(seed * 31 + 11);
-        double landing = finds.nextDouble() * Math.PI * 2;
-        path(level, chunk, landing);
-        for (int i = 0; i < 2; i++) ruin(level, chunk, landing + Math.PI * (0.55 + i * 0.75) + finds.nextDouble() * 0.3, i);
-        grotto(level, chunk, landing + Math.PI * 1.05 + finds.nextDouble() * 0.4);
-        spring(level, chunk, landing + Math.PI * 0.2 + finds.nextDouble() * 0.3);
+        Layout layout = layout(finds);
+        path(level, chunk, layout.landing());
+        for (int i = 0; i < 2; i++) ruin(level, chunk, layout.ruins()[i], i);
+        grotto(level, chunk, layout.grotto());
+        spring(level, chunk, layout.spring());
         animals(level, chunk, finds);
         for (int i = 0; i < 4; i++) stack(level, chunk, finds.nextDouble() * Math.PI * 2, i);
     }
@@ -159,8 +159,45 @@ public class StoryIslandPiece extends StructurePiece {
         }
     }
 
+    /**
+     * Which way from the middle an island's features lie, from its seed: the path's landing, the two ruined cottages, the
+     * grotto and the spring (so a lighthouse's puzzle can use them: the Sixth's figures are scratched there).
+     */
+    public record Layout(double landing, double[] ruins, double grotto, double spring) {
+        /** The spring's middle, the first ruined cottage's, and the grotto's mouth and chamber: offsets from the middle. */
+        public int[] springAt() {
+            return toward(spring, Lighthouses.B * 0.42);
+        }
+
+        public int[] cottageAt() {
+            return toward(ruins[0], Lighthouses.B * 0.5);
+        }
+
+        public int[] grottoMouth() {
+            return toward(grotto, StoryIsland.SUMMIT_RADIUS + 10);
+        }
+
+        public int[] grottoChamber() {
+            return toward(grotto, StoryIsland.SUMMIT_RADIUS + 10 - 11);
+        }
+    }
+
+    /** An island's layout, from its seed. */
+    public static Layout layout(long seed) {
+        return layout(RandomSource.create(seed * 31 + 11));
+    }
+
+    private static Layout layout(RandomSource finds) {
+        double landing = finds.nextDouble() * Math.PI * 2;
+        double[] ruins = new double[2];
+        for (int i = 0; i < 2; i++) ruins[i] = landing + Math.PI * (0.55 + i * 0.75) + finds.nextDouble() * 0.3;
+        double grotto = landing + Math.PI * 1.05 + finds.nextDouble() * 0.4;
+        double spring = landing + Math.PI * 0.2 + finds.nextDouble() * 0.3;
+        return new Layout(landing, ruins, grotto, spring);
+    }
+
     /** An offset at an angle and a distance (in blocks) from the middle. */
-    private static int[] toward(double angle, double distance) {
+    public static int[] toward(double angle, double distance) {
         return new int[] {(int) Math.round(Math.cos(angle) * distance), (int) Math.round(Math.sin(angle) * distance)};
     }
 

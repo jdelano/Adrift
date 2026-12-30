@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "adrift:block/combination_lock", "y": 0}, "facing=east": {"model": "adrift:block/combination_lock", "y": 90}, "facing=south": {"model": "adrift:block/combination_lock", "y": 180}, "facing=west": {"model": "adrift:block/combination_lock", "y": 270}}}

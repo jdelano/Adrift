@@ -435,6 +435,16 @@ public final class TestCommands {
                             + " of them really there; " + notShown + " islands there it doesn't show; " + all + " blips in all"), false);
                     return 1;
                 }))
+                .then(Commands.literal("puzzle").then(Commands.argument("n", IntegerArgumentType.integer(0, 8)).executes(context -> {
+                            var said = Puzzles.solve(context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "n"));
+                            context.getSource().sendSuccess(() -> Component.literal(said), false);
+                            return 1;
+                        })
+                        .then(Commands.literal("view").executes(context -> {
+                            var said = Puzzles.view(context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "n"));
+                            context.getSource().sendSuccess(() -> Component.literal(said), false);
+                            return 1;
+                        }))))
                 .then(Commands.literal("board").executes(context -> {
                     // Back onto the nearest raft's deck, wherever it is (the server knows, though the player's game may not).
                     var player = context.getSource().getPlayerOrException();

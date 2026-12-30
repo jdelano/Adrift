@@ -670,12 +670,37 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   a few sheep, chickens and pigs gone wild. On the summit, a tower banded red and white, a ladder up inside to a gallery
   and a glassed lamp room with the lamp, dark; the keeper's hut beside it with their chest (their logbook, a few
   supplies, and on the first island its lens and a rain catcher's plan) and their vault, locked fast (it can't be
-  broken); and the puzzle, spread across the island (its braziers over thirty blocks out, each named by its compass way
-  from the tower; its bells about the island; its levers before the tower door).
-- **The puzzles,** one kind per island in turn, each answer different in each world and hinted at in that island's
-  logbook: three braziers to be lit in the order the keeper kept them (out of order, they all go out); three signal
-  bells, copper, iron and gold, to be rung in the keeper's evening tune (a wrong note starts it over); four levers
-  before the tower door to be set up or down as the keeper left them.
+  broken); and its puzzle, its pieces about the island, on its hills, in its yard and hut, and off its shore (below).
+  And the station's radio beacon in the hut (see the radio).
+- **The puzzles** (`world/Lighthouses.Kind`; John's call: each island its own puzzle, as many as there are islands), one
+  to each light, each answer different in each world and hinted at in that light's logbook (the hint, `{clue}`, is worked
+  out for the world; the logbooks of the First, Second and Third already speak of their fires, bells and levers):
+  - **The First: braziers.** Three braziers to be lit in the order the keeper kept them, each named by its compass way
+    from the tower (out of order, they all go out).
+  - **The Second: bells.** Three signal bells, copper, iron and gold, about the island, to be rung in the keeper's evening
+    tune (a wrong note starts it over).
+  - **The Third: levers.** Four levers before the tower door, to be set up or down as the keeper left them.
+  - **The Fourth: the signal lamp** (`story/SignalLampBlock`). Bea Lund said goodnight to her sister on a signal lamp on
+    its post above the western shore: five flashes, long and short. A touch with an empty hand flashes it short, a touch
+    while crouching long; her goodnight sent opens the vault (a wrong flash starts it over).
+  - **The Fifth: the sunken key.** Kasimir Hale's vault key went over the rocks on one side with his toolbox the night of
+    the wave: it lies in a chest on the bottom off that shore, about ten blocks down, under a red buoy with a lantern.
+    Dived for (the Third's diving mask helps), the Vault Key opens his vault and is used up; it fits no other.
+  - **The Sixth: the combination lock** (`story/CombinationLockBlock`). Nell Penhallow scratched the vault's three
+    figures on signs about the island, signed with her initials: the first by the spring, the second in the grotto, the
+    last in the old cottages. The lock over the vault has three dials, turned on its screen, and a handle to try.
+  - **The Seventh: the sighting vanes** (`story/SightingVaneBlock`). Arlo Finch sighted the other lights from the yard
+    each night and set three vanes on them; his logbook names which, north vane to south. Each vane turns an eighth of
+    the way round at a touch; set within thirty degrees of its light's bearing (worked out with the radar, or from where
+    the lights were found), all three open the vault.
+  - **The Eighth: the tithe.** Maren asked every station to send what it could spare for the boats; Sefa Moor's logbook
+    says what (three of a fleece of white wool, a feather, an egg, a raw porkchop, a raw cod and a strand of kelp: what
+    the island's animals and the sea give). Hung in the three item frames on the hut's walls, they open the vault.
+  - **The Ninth: the stepping stones** (`story/SteppingStoneBlock`). A pond in the yard west of the tower, every cell a
+    stepping stone, but only those on Maren's way hold: her logbook says which stone from the south bank to start on,
+    then each step (ahead, left or right), and onto the far bank. Any other stone sinks under the player, who drops into
+    the pond and is washed back to the south bank; the stone comes back up three seconds later. The far bank's stone,
+    marked, opens the vault.
 - **What a puzzle unlocks:** the vault, which holds the lamp lens for the next light, the keeper's chart (a book saying
   roughly where the next light stands, the way and about how far, but not the spot: that's for the radio, so it gives
   the frequency her station's beacon still sends on), and a few supplies (in the first, the paddle wheel's plan and the
