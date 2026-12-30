@@ -40,7 +40,8 @@ public class LighthousePiece extends StructurePiece {
     private final long seed;
 
     public LighthousePiece(int n, int x, int z, int water, long seed) {
-        super(ModRegistry.LIGHTHOUSE_PIECE.get(), 0, new BoundingBox(x - 9, water - 2, z - 9, x + 9, Lighthouses.towerFloor(water) + 22, z + 9));
+        super(ModRegistry.LIGHTHOUSE_PIECE.get(), 0, new BoundingBox(x - (int) (Lighthouses.A * 0.75), water - 2, z - (int) (Lighthouses.A * 0.75),
+                x + (int) (Lighthouses.A * 0.75), Lighthouses.towerFloor(water) + 22, z + (int) (Lighthouses.A * 0.75)));
         this.n = n;
         this.x = x;
         this.z = z;

@@ -24,9 +24,8 @@ import net.minecraft.core.BlockPos;
 public final class Lighthouses {
     public static final int COUNT = 9;
     public static final String[] NAMES = {"First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth"};
-    /** The island every lighthouse stands on: its radii, and how high it rises. */
-    public static final float A = 14, B = 12;
-    public static final int PEAK = 3;
+    /** The island every lighthouse stands on (big enough to explore, John's call): its half-widths (see StoryIsland). */
+    public static final float A = 60, B = 48;
     /** How far apart the lights are down the lane, and how far out from its middle, at the first and growing. */
     private static final double FIRST_ALONG = 300, STEP_ALONG = 450, FIRST_ACROSS = 650, STEP_ACROSS = 60;
 
@@ -59,7 +58,7 @@ public final class Lighthouses {
         for (int n = 0; n < COUNT; n++) {
             BlockPos at = at(seed, n);
             double dx = pos.getX() - at.getX(), dz = pos.getZ() - at.getZ();
-            if (dx * dx + dz * dz < 40 * 40) return n;
+            if (dx * dx + dz * dz < 80 * 80) return n;
         }
         return -1;
     }
@@ -69,7 +68,7 @@ public final class Lighthouses {
         for (int n = 0; n < COUNT; n++) {
             BlockPos at = at(seed, n);
             double dx = x - at.getX(), dz = z - at.getZ();
-            if (dx * dx + dz * dz < 160 * 160) return true;
+            if (dx * dx + dz * dz < 240 * 240) return true;
         }
         // The fleet's lost boats, out on the open sea.
         if (dev.adrift.story.Fleet.near(seed, new BlockPos(x, 0, z), 90) >= 0) return true;
@@ -100,19 +99,18 @@ public final class Lighthouses {
 
     // ---------------------------------------------------------------- the island's layout, from its tower's middle
 
-    /** The island's top at an offset from the middle (the same shape the island piece builds), or below water off it. */
-    public static int top(int water, int dx, int dz) {
-        double d = Math.sqrt((dx / A) * (dx / A) + (dz / B) * (dz / B));
-        return d <= 1 ? water + (int) Math.round(PEAK * (1 - d * d)) : water - 1;
+    /** Light n's island's seed, from the world's: its shape and what's on it (see StoryIsland). */
+    public static long islandSeed(long seed, int n) {
+        return seed ^ (n + 1) * 0x51ED270B27L;
     }
 
-    /** The floor of the tower, and of the keeper's hut. */
+    /** The floor of the tower, and of the keeper's hut: on the summit of the island's middle hill. */
     public static int towerFloor(int water) {
-        return water + PEAK + 1;
+        return water + StoryIsland.SUMMIT + 1;
     }
 
     public static int hutFloor(int water) {
-        return water + PEAK;
+        return water + StoryIsland.SUMMIT + 1;
     }
 
     /** Offsets from the middle: the hut's west-east and north-south spans, its chest, and its vault. */
@@ -162,10 +160,11 @@ public final class Lighthouses {
                         + COMPASS[order.get(1)] + ", and last the " + COMPASS[order.get(2)] + ". Out of order, they all go out.";
             }
             case BELLS -> {
-                // Three bells on posts round the tower, copper, iron and gold, to be rung in the evening's tune.
+                // Three bells on posts about the island, copper, iron and gold, to be rung in the evening's tune: found
+                // by exploring it.
                 List<Integer> metals = new ArrayList<>(List.of(0, 1, 2));
                 java.util.Collections.shuffle(metals, random);
-                int[][] posts = {{-5, 0}, {0, -5}, {0, 5}};
+                int[][] posts = {{(int) (-A * 0.45), 0}, {0, (int) (-B * 0.45)}, {(int) (A * 0.3), (int) (B * 0.42)}};
                 for (int i = 0; i < 3; i++) pieces.add(new Piece(posts[i][0], posts[i][1], metals.get(i)));
                 List<Integer> tune = new ArrayList<>(List.of(0, 1, 2));
                 java.util.Collections.shuffle(tune, random);

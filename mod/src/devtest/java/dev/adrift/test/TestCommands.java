@@ -338,6 +338,18 @@ public final class TestCommands {
                                             + keel + ", her chest:" + chest), false);
                                     return 1;
                                 })))))
+                .then(Commands.literal("board").executes(context -> {
+                    // Back onto the nearest raft's deck, wherever it is (the server knows, though the player's game may not).
+                    var player = context.getSource().getPlayerOrException();
+                    ServerLevel level = context.getSource().getLevel();
+                    var ship = level.getEntitiesOfClass(dev.adrift.raft.RaftEntity.class, player.getBoundingBox().inflate(512)).stream()
+                            .min(java.util.Comparator.comparingDouble(raft -> raft.distanceToSqr(player))).orElse(null);
+                    if (ship == null) return 0;
+                    var deck = ship.localToWorld(new net.minecraft.world.phys.Vec3(0, 1, 0));
+                    player.teleportTo(level, deck.x, deck.y, deck.z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);
+                    context.getSource().sendSuccess(() -> Component.literal("back aboard the raft at " + Math.round(deck.x) + ", " + Math.round(deck.z)), false);
+                    return 1;
+                }))
                 .then(Commands.literal("lab").executes(context -> {
                     // The lower lab: Dr. Varga's pass taken from the drowned tower's hall chest and swiped at its bulkhead.
                     ServerLevel level = context.getSource().getLevel();
@@ -654,17 +666,27 @@ public final class TestCommands {
     private static int buildLighthouse(net.minecraft.commands.CommandSourceStack source, int n, int x, int z) {
         ServerLevel level = source.getLevel();
         dev.adrift.world.Lighthouses.TEST_AT.put(n, new BlockPos(x, 0, z));
+        level.getChunk(x >> 4, z >> 4);
         int water = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
-        int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
-        var island = new IslandPiece(x, z, water, floor, dev.adrift.world.Lighthouses.A, dev.adrift.world.Lighthouses.B, 0,
-                dev.adrift.world.Lighthouses.PEAK, level.getSeed() ^ n);
+        var island = new dev.adrift.world.StoryIslandPiece(x, z, water, dev.adrift.world.Lighthouses.islandSeed(level.getSeed(), n));
         var lighthouse = new dev.adrift.world.LighthousePiece(n, x, z, water, level.getSeed());
-        var chunk = new net.minecraft.world.level.ChunkPos(x >> 4, z >> 4);
+        // A chunk a tick, as the world builds it (the whole island at once would stall the server past a game's patience);
+        // the island in every chunk first, then the lighthouse.
         for (var piece : java.util.List.<net.minecraft.world.level.levelgen.structure.StructurePiece>of(island, lighthouse)) {
-            piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
-                    piece.getBoundingBox(), chunk, new BlockPos(x, water, z));
+            var box = piece.getBoundingBox();
+            for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
+                for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
+                    int chunkX = cx, chunkZ = cz;
+                    LATER.add(() -> {
+                        level.getChunk(chunkX, chunkZ);
+                        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                                new net.minecraft.world.level.levelgen.structure.BoundingBox(chunkX * 16, box.minY(), chunkZ * 16, chunkX * 16 + 15, box.maxY(), chunkZ * 16 + 15),
+                                new net.minecraft.world.level.ChunkPos(chunkX, chunkZ), new BlockPos(x, water, z));
+                    });
+                }
+            }
         }
-        source.sendSuccess(() -> Component.literal("lighthouse " + n + " at " + x + ", " + z + ", water " + water), false);
+        LATER.add(() -> source.sendSuccess(() -> Component.literal("lighthouse " + n + " at " + x + ", " + z + ", water " + water), false));
         return 1;
     }
 

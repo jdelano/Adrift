@@ -60,6 +60,7 @@ public final class RaftTestDriver {
     private static FlotsamEntity aroundIsland;
     private static int[] lighthouse;
     private static int waited;
+    private static boolean clockHeld;
     private static int[] lighthouseFound;
     private static java.util.List<int[]> clicks;
     private static int clickAt;
@@ -96,6 +97,8 @@ public final class RaftTestDriver {
             riseWater = Integer.parseInt(rise.group(3));
             riseSeenAt = tick;
         }
+        var first = java.util.regex.Pattern.compile("^1\\. the First Light at (-?\\d+), (-?\\d+)").matcher(event.getMessage().getString());
+        if (first.find()) firstLight = new int[] {Integer.parseInt(first.group(1)), Integer.parseInt(first.group(2))};
         var derelict = java.util.regex.Pattern.compile("derelict 3 at (-?\\d+), (-?\\d+)").matcher(event.getMessage().getString());
         if (derelict.find()) realDerelict = new int[] {Integer.parseInt(derelict.group(1)), Integer.parseInt(derelict.group(2))};
         var real = java.util.regex.Pattern.compile("the real Rise at (-?\\d+), (-?\\d+)").matcher(event.getMessage().getString());
@@ -121,7 +124,7 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().contains("adrift:rise") || event.getMessage().getString().startsWith("the real Rise")
                 || event.getMessage().getString().startsWith("the world's Rise") || event.getMessage().getString().startsWith("Showing the epilogue")
                 || event.getMessage().getString().startsWith("lights: ") || event.getMessage().getString().contains("derelict")
-                || event.getMessage().getString().startsWith("the signal fires")
+                || event.getMessage().getString().startsWith("the signal fires") || event.getMessage().getString().startsWith("back aboard")
                 || event.getMessage().getString().startsWith("<Maren Tal>") || event.getMessage().getString().startsWith("It's untuned")
                 || event.getMessage().getString().startsWith("The resonator takes") || event.getMessage().getString().startsWith("The Fault Resonator is charged")) {
             log("chat: " + event.getMessage().getString());
@@ -149,7 +152,10 @@ public final class RaftTestDriver {
             }
             return;
         }
-        tick++;
+        // The test's clock stands still while it waits for something the server builds a chunk a tick (the lighthouse's
+        // island), so what comes later at set times doesn't start early.
+        if (!clockHeld) tick++;
+        clockHeld = false;
         // ADRIFT_TEST_ENDING=1: straight to the ending, skipping the rest (for working on it; the full run checks it too).
         if (tick == 40 && System.getenv("ADRIFT_TEST_ENDING") != null) {
             command("adrifttest flotsam off");
@@ -769,7 +775,9 @@ public final class RaftTestDriver {
             slowest = Math.min(slowest, ship.position().distanceTo(mark));
             mark = ship.position();
         }
-        if (predPhase > 0 && ship != null) predatorStep(mc, player, ship);
+        // The lighthouse's island is big and far enough off that the raft can be out of this game's sight from it: its
+        // steps don't need the raft (and bring the player back aboard by a command).
+        if (predPhase > 0 && (ship != null || predPhase == 12)) predatorStep(mc, player, ship);
         if (aroundIsland != null && island != null && tick > 5837 && tick <= 6152 && tick % 20 == 0) {
             Vec3 off = aroundIsland.position().subtract(island.getX() + 0.5, 0, island.getZ() + 0.5);
             log(String.format("the barrel by the island: %.1f past its middle, %.1f to the side, moving %.3f a tick, afloat %s", off.x * heading.x + off.z * heading.z,
@@ -784,7 +792,7 @@ public final class RaftTestDriver {
             boolean aboard = ship.isAboard(player.position(), ship.position(), ship.getYRot());
             // In the sea on purpose: swimming, respawning after being eaten, or just out by the server's teleport.
             boolean swimming = predPhase == 1 || predPhase == 3 || predPhase == 5 || predPhase == 4 && tick - phaseStart < 80
-                    || predPhase > 0 && tick - phaseStart < 6 || predPhase == 12 && tick - phaseStart < 180
+                    || predPhase > 0 && tick - phaseStart < 6 || predPhase == 12
                     || predPhase == 13 && (tick - phaseStart > 396 && tick - phaseStart < 620 || tick - phaseStart >= 910);
             log(String.format("t=%d raft %.1f %.1f %.1f yaw %.1f, %d blocks | player on it at %.2f %.2f %.2f, aboard %s, onGround %s, inWater %s",
                     tick, ship.getX(), ship.getY(), ship.getZ(), ship.getYRot(), ship.grid().size(), local.x, local.y, local.z,
@@ -951,8 +959,18 @@ public final class RaftTestDriver {
             mc.gui.getChat().clearMessages(false);
             shot("42_the_worlds_lost_boat");
         }
+        // And the world's own First Light, on its island as the world made it (trees and all): seen from off its shore.
+        if (derelictAt >= 0 && tick == derelictAt + 330) command("adrift lights");
+        if (firstLight != null && islandSeenAt < 0 && derelictAt >= 0 && tick > derelictAt + 330) {
+            islandSeenAt = tick;
+            command("tp @s " + (firstLight[0] - 52) + " 118 " + (firstLight[1] + 52) + " 225 38");
+        }
+        if (islandSeenAt >= 0 && tick == islandSeenAt + 400) {
+            mc.gui.getChat().clearMessages(false);
+            shot("43_the_first_lights_island");
+        }
         // And /adrift epilogue (operators): the cutscene shown again as a replay, wherever the player is.
-        if (derelictAt >= 0 && tick == derelictAt + 330) {
+        if (islandSeenAt >= 0 && tick == islandSeenAt + 410) {
             replayAt = tick;
             command("adrift epilogue");
         }
@@ -985,7 +1003,8 @@ public final class RaftTestDriver {
     private static int[] riseAt;
     private static int riseWater = 62, chargedAt = -1, riseSeenAt = -1, sceneSeenAt = -1, serverScene = -1, realAt = -1;
     private static int[] realRise;
-    private static int replayAt = -1, replaySeen = -1, replayBack = -1, derelictAt = -1;
+    private static int replayAt = -1, replaySeen = -1, replayBack = -1, derelictAt = -1, islandSeenAt = -1;
+    private static int[] firstLight;
     private static int[] realDerelict;
     private static BlockPos resonatorAt;
 
@@ -1447,7 +1466,7 @@ public final class RaftTestDriver {
 
     /** The height of a block of a kind in a column of the light (a puzzle piece stands on the island, whose height varies). */
     private static BlockPos findIn(Minecraft mc, int dx, int dz, net.minecraft.world.level.block.Block block) {
-        for (int y = lighthouse[2] - 2; y < lighthouse[2] + 12; y++) {
+        for (int y = lighthouse[2] - 2; y < lighthouse[2] + 40; y++) {
             BlockPos at = new BlockPos(lighthouse[0] + dx, y, lighthouse[1] + dz);
             if (mc.level.getBlockState(at).is(block)) return at;
         }
@@ -1468,19 +1487,22 @@ public final class RaftTestDriver {
 
     private static void lighthouseStep(Minecraft mc, LocalPlayer player, RaftEntity ship, int since) {
         if (since == 2) {
-            command("adrifttest lighthouse 0 upcurrent 50");
+            command("adrifttest lighthouse 0 upcurrent 125");
             command("adrifttest lighthouse answer 0");
         }
         if (lighthouse == null || clicks == null) {
-            // Building it can stall the server a moment (with the whole pack): wait for its reply, up to 20 seconds.
-            if (since > 2 && waited++ < 400) phaseStart = tick - 3;
-            if (waited >= 400) {
+            // It is built a chunk a tick (a big island): wait for its reply, up to 45 seconds, the test's clock held.
+            if (since > 2 && waited++ < 900) {
+                phaseStart = tick - 3;
+                clockHeld = true;
+            }
+            if (waited >= 900) {
                 log("the lighthouse wasn't built (or no answer)");
                 predPhase = 0;
             }
             return;
         }
-        int floor = 3;
+        int floor = dev.adrift.world.Lighthouses.hutFloor(0);
         if (since == 10) tp(lightAt(5.5, floor, 0.5));
         if (since == 16) player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(7.5, floor + 0.5, -0.5));
         if (since == 18) KeyMapping.click(mc.options.keyUse.getKey());
@@ -1508,7 +1530,7 @@ public final class RaftTestDriver {
             }
         }
         // The lamp, at the top: the lens in it.
-        int top = 4 + 17;
+        int top = dev.adrift.world.Lighthouses.towerFloor(0) + 17;
         if (since == 34) tp(lightAt(0.5, top, -0.5));
         if (since == 38) holdItem(player, dev.adrift.registry.ModRegistry.LAMP_LENS.get());
         if (since == 42) player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(0.5, top + 0.5, 0.5));
@@ -1519,9 +1541,12 @@ public final class RaftTestDriver {
         }
         if (since == 55) {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
-            tp(lightAt(-13.5, 12, 16.5));
+            // From off the island, high up: the whole of it, the lighthouse on its summit.
+            command("gamemode spectator");
+            tp(lightAt(-62.5, 52, 78.5));
         }
-        if (since == 58) player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(0.5, 12, 0.5));
+        if (since == 58) player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(0.5, 14, 0.5));
+        if (since == 61) command("gamemode survival");
         // Its turning beam, sweeping round (the road unfinished): which way it points, a few ticks apart.
         if (since == 52 || since == 59) {
             float yaw = mc.level.getBlockEntity(BlockPos.containing(lightAt(0.5, top, 0.5))) instanceof dev.adrift.story.LighthouseLampBlockEntity lamp ? lamp.beamYaw : Float.NaN;
@@ -1610,8 +1635,14 @@ public final class RaftTestDriver {
         }
         if (since == 178) {
             log("the road put back: " + RoadClient.litCount() + " lit, all lit " + RoadClient.allLit());
-            Vec3 deck = ship.localToWorld(new Vec3(0, 1, 0));
-            tp(deck);
+            command("adrifttest board");
+        }
+        // Back aboard once this game has the raft in sight again.
+        if (since >= 180 && ship != null && ship.isAboard(player.position(), ship.position(), ship.getYRot())) {
+            predPhase = 13;
+            phaseStart = tick;
+        } else if (since > 400) {
+            log("not back aboard after the lighthouse (the raft " + (ship == null ? "out of sight" : "in sight") + ")");
             predPhase = 13;
             phaseStart = tick;
         }

@@ -81,9 +81,12 @@ public final class Lights {
         }
     }
 
-    /** The block of a kind in a column, near a height (a puzzle's pieces stand on the island, whose height varies). */
+    /**
+     * The block of a kind in a column, near a height (a puzzle's pieces stand about the island, on its hills or down by
+     * the shore, and the vault on its summit: as far apart in height as the island is high).
+     */
     private static BlockPos find(ServerLevel level, BlockPos column, int nearY, Block block) {
-        for (int dy = 0; dy <= 10; dy++) {
+        for (int dy = 0; dy <= dev.adrift.world.StoryIsland.SUMMIT + 8; dy++) {
             for (int y : new int[] {nearY + dy, nearY - dy}) {
                 BlockPos at = column.atY(y);
                 if (level.getBlockState(at).is(block)) return at;

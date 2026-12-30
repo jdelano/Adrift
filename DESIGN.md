@@ -652,13 +652,23 @@ needs). Nine lighthouses stand on islands of their own, all dark.
 
 - **Where:** outside the drift lane, either side of it in turn and further down it each time, so the First Light is a
   short sail from the start (300 blocks down the current and 650 to one side) and each next one 450 blocks further on
-  and a little further out. All from the world's seed, so they're the same each time; ordinary islands keep 160 blocks
+  and a little further out. All from the world's seed, so they're the same each time; ordinary islands keep 240 blocks
   off them. The story book says where the First Light stands from the world's spawn (its `{first_light}`), and `/adrift
   lights` lists all nine for an operator.
-- **Each island:** a bigger island (28 by 24 blocks) with a tower banded red and white, a ladder up inside to a gallery
-  and a glassed lamp room with the lamp, dark; the keeper's hut beside it with their chest (their logbook, a few
-  supplies, and on the first island its lens and a rain catcher's plan) and their vault, locked fast (it can't be
-  broken); and the puzzle.
+- **Each island** (`world/StoryIsland`, `world/StoryIslandPiece`; John's call: the nine story islands big enough to
+  explore, the small ones met while drifting kept small): about 120 by 96 blocks of land, turned its own way, from the
+  island's seed: a sand beach, a rise to a low plateau eight blocks up, rolling hills on it, and in the middle a hill
+  whose flat summit, 22 blocks up and paved as the lighthouse's yard (no tree takes root there), carries the lighthouse,
+  seen from far off. Up to the plateau's height every level is an ellipse, so a raft that meets the island slides round
+  it; the hills rise only above. Grass where it's gentle, bare stone where it's steep; trees, grass and flowers from the
+  ocean biomes' features. On it, placed from its seed: a path up from the beach to the summit, two ruined cottages of
+  the keepers before (a chest of stores in each), a grotto cut into the middle hill with the station's old cache (iron,
+  gold, copper, coal, a diamond), a spring of fresh water, and a few sheep, chickens and pigs gone wild. On the summit,
+  a tower banded red and white, a ladder up inside to a gallery and a glassed lamp room with the lamp, dark; the
+  keeper's hut beside it with their chest (their logbook, a few supplies, and on the first island its lens and a rain
+  catcher's plan) and their vault, locked fast (it can't be broken); and the puzzle, spread across the island (its
+  braziers over thirty blocks out, each named by its compass way from the tower; its bells about the island; its levers
+  before the tower door).
 - **The puzzles,** one kind per island in turn, each answer different in each world and hinted at in that island's
   logbook: three braziers to be lit in the order the keeper kept them (out of order, they all go out); three signal
   bells, copper, iron and gold, to be rung in the keeper's evening tune (a wrong note starts it over); four levers

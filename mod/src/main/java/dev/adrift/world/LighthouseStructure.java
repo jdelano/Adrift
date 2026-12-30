@@ -26,9 +26,8 @@ public class LighthouseStructure extends Structure {
             if (at.getX() >> 4 != context.chunkPos().x() || at.getZ() >> 4 != context.chunkPos().z()) continue;
             var generator = context.chunkGenerator();
             int surface = generator.getBaseHeight(at.getX(), at.getZ(), Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-            int floor = generator.getBaseHeight(at.getX(), at.getZ(), Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
             int water = surface - 1;
-            IslandPiece island = new IslandPiece(at.getX(), at.getZ(), water, floor, Lighthouses.A, Lighthouses.B, 0, Lighthouses.PEAK, context.seed() ^ n);
+            StoryIslandPiece island = new StoryIslandPiece(at.getX(), at.getZ(), water, Lighthouses.islandSeed(context.seed(), n));
             LighthousePiece lighthouse = new LighthousePiece(n, at.getX(), at.getZ(), water, context.seed());
             return Optional.of(new GenerationStub(at.atY(water), builder -> {
                 builder.addPiece(island);

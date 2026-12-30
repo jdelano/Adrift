@@ -43,7 +43,7 @@ spawn-protection=0
 level-name=world
 spawn-monsters=false
 difficulty=peaceful
-view-distance=8
+view-distance=12
 PROPS
 if [ "${ADRIFT_TEST_WORLD:-flat}" = normal ]; then
     printf 'level-type=minecraft\\:normal\ngenerate-structures=true\nlevel-seed=%s\n' "${ADRIFT_TEST_SEED:-}" >> run-server/server.properties

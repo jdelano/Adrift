@@ -1,0 +1,270 @@
+package dev.adrift.world;
+
+import dev.adrift.registry.ModRegistry;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+
+/**
+ * A lighthouse's island, big enough to explore (John's call), shaped by {@link StoryIsland}: its beach, plateau, hills and
+ * summit, grass where it's gentle and bare stone where it's steep, the summit paved as the lighthouse's yard (no tree
+ * takes root there). And things to find on it, placed from the island's seed: a path up from the beach to the summit, two
+ * ruined cottages of the keepers who came before (their stores in a chest), a grotto cut into the middle hill with the
+ * station's old cache, a spring of fresh water, and a few sheep, chickens and pigs. The lighthouse, its hut and its
+ * puzzle are built after it by {@link LighthousePiece}. Trees, grass and flowers grow on it from the ocean biomes'
+ * features, as on every island.
+ */
+public class StoryIslandPiece extends StructurePiece {
+    private final int x, z, water;
+    private final long seed;
+
+    public StoryIslandPiece(int x, int z, int water, long seed) {
+        super(ModRegistry.STORY_ISLAND_PIECE.get(), 0, box(x, z, water));
+        this.x = x;
+        this.z = z;
+        this.water = water;
+        this.seed = seed;
+    }
+
+    public StoryIslandPiece(CompoundTag tag) {
+        super(ModRegistry.STORY_ISLAND_PIECE.get(), tag);
+        this.x = tag.getIntOr("X", 0);
+        this.z = tag.getIntOr("Z", 0);
+        this.water = tag.getIntOr("Water", 62);
+        this.seed = tag.getLongOr("Seed", 0);
+    }
+
+    private static BoundingBox box(int x, int z, int water) {
+        int reach = (int) Math.ceil(Lighthouses.A * StoryIsland.SKIRT) + 1;
+        return new BoundingBox(x - reach, water - 48, z - reach, x + reach, water + StoryIsland.SUMMIT + 6, z + reach);
+    }
+
+    @Override
+    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+        tag.putInt("X", x);
+        tag.putInt("Z", z);
+        tag.putInt("Water", water);
+        tag.putLong("Seed", seed);
+    }
+
+    /** The island's top at an offset from the middle. */
+    private int height(int dx, int dz) {
+        return StoryIsland.height(seed, water, dx, dz);
+    }
+
+    private void put(WorldGenLevel level, BoundingBox chunk, int dx, int y, int dz, BlockState state) {
+        BlockPos pos = new BlockPos(x + dx, y, z + dz);
+        if (chunk.isInside(pos)) level.setBlock(pos, state, 2);
+    }
+
+    @Override
+    public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
+                            BoundingBox chunk, ChunkPos chunkPos, BlockPos reference) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int bx = Math.max(chunk.minX(), boundingBox.minX()); bx <= Math.min(chunk.maxX(), boundingBox.maxX()); bx++) {
+            for (int bz = Math.max(chunk.minZ(), boundingBox.minZ()); bz <= Math.min(chunk.maxZ(), boundingBox.maxZ()); bz++) {
+                int dx = bx - x, dz = bz - z;
+                int top = height(dx, dz);
+                if (top == Integer.MIN_VALUE) continue;
+                int bottom = level.getHeight(level instanceof net.minecraft.server.level.ServerLevel ? Heightmap.Types.OCEAN_FLOOR
+                        : Heightmap.Types.OCEAN_FLOOR_WG, bx, bz);
+                if (top < bottom) continue;
+                float d = StoryIsland.distance(seed, dx, dz);
+                RandomSource column = RandomSource.create(seed ^ (bx * 341873128712L + bz * 132897987541L));
+                float roll = column.nextFloat();
+                int steep = 0;
+                for (int[] side : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) steep = Math.max(steep, Math.abs(top - height(dx + side[0], dz + side[1])));
+                BlockState surface, under;
+                if (top > water && StoryIsland.summit(dx, dz)) {
+                    // The lighthouse's yard, paved.
+                    surface = roll < 0.55F ? Blocks.STONE_BRICKS.defaultBlockState() : roll < 0.8F ? Blocks.COBBLESTONE.defaultBlockState()
+                            : Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
+                    under = Blocks.STONE.defaultBlockState();
+                } else if (top > water && steep >= 3) {
+                    // Cliffs: bare rock.
+                    surface = roll < 0.6F ? Blocks.STONE.defaultBlockState() : roll < 0.85F ? Blocks.ANDESITE.defaultBlockState() : Blocks.GRAVEL.defaultBlockState();
+                    under = Blocks.STONE.defaultBlockState();
+                } else if (top > water && d <= StoryIsland.BEACH) {
+                    surface = roll < 0.04F ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
+                    under = Blocks.DIRT.defaultBlockState();
+                } else if (top >= water) {
+                    surface = Blocks.SAND.defaultBlockState();
+                    under = Blocks.SAND.defaultBlockState();
+                } else {
+                    surface = d <= StoryIsland.SHELF && roll < 0.2F ? Blocks.CLAY.defaultBlockState()
+                            : roll > 0.9F ? Blocks.GRAVEL.defaultBlockState() : Blocks.SAND.defaultBlockState();
+                    under = Blocks.SAND.defaultBlockState();
+                }
+                for (int y = bottom; y <= top; y++) {
+                    pos.set(bx, y, bz);
+                    level.setBlock(pos, y == top ? surface : y >= top - 3 ? under : Blocks.STONE.defaultBlockState(), 2);
+                }
+            }
+        }
+        RandomSource finds = RandomSource.create(seed * 31 + 11);
+        double landing = finds.nextDouble() * Math.PI * 2;
+        path(level, chunk, landing);
+        for (int i = 0; i < 2; i++) ruin(level, chunk, landing + Math.PI * (0.55 + i * 0.75) + finds.nextDouble() * 0.3, i);
+        grotto(level, chunk, landing + Math.PI * 1.05 + finds.nextDouble() * 0.4);
+        spring(level, chunk, landing + Math.PI * 0.2 + finds.nextDouble() * 0.3);
+        animals(level, chunk, finds);
+    }
+
+    /** An offset at an angle and a distance (in blocks) from the middle. */
+    private static int[] toward(double angle, double distance) {
+        return new int[] {(int) Math.round(Math.cos(angle) * distance), (int) Math.round(Math.sin(angle) * distance)};
+    }
+
+    /** The path from the beach up to the summit, two wide, trodden into the grass. */
+    private void path(WorldGenLevel level, BoundingBox chunk, double angle) {
+        double sideX = -Math.sin(angle), sideZ = Math.cos(angle);
+        for (double along = Lighthouses.A * 1.2; along > StoryIsland.SUMMIT_RADIUS - 1; along -= 0.5) {
+            int[] at = toward(angle, along);
+            if (StoryIsland.distance(seed, at[0], at[1]) > StoryIsland.BEACH) continue;
+            for (int w = 0; w <= 1; w++) {
+                int px = at[0] + (int) Math.round(sideX * w), pz = at[1] + (int) Math.round(sideZ * w);
+                int top = height(px, pz);
+                BlockPos here = new BlockPos(x + px, top, z + pz);
+                if (!chunk.isInside(here)) continue;
+                if (level.getBlockState(here).is(Blocks.GRASS_BLOCK)) level.setBlock(here, Blocks.DIRT_PATH.defaultBlockState(), 2);
+            }
+        }
+    }
+
+    /** A keepers' cottage fallen to ruin: mossy walls, some gone, a doorway, part of a roof, and a chest of stores. */
+    private void ruin(WorldGenLevel level, BoundingBox chunk, double angle, int which) {
+        int[] at = toward(angle, Lighthouses.B * 0.5);
+        int g = height(at[0], at[1]);
+        if (g <= water + 1) return;
+        RandomSource cell = RandomSource.create(seed * 17 + which);
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                int px = at[0] + dx, pz = at[1] + dz, top = height(px, pz);
+                for (int y = Math.min(top, g) - 1; y < g; y++) put(level, chunk, px, y, pz, Blocks.DIRT.defaultBlockState());
+                boolean inside = Math.abs(dx) <= 2 && Math.abs(dz) <= 2, wall = inside && (Math.abs(dx) == 2 || Math.abs(dz) == 2);
+                put(level, chunk, px, g, pz, inside ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState());
+                for (int y = g + 1; y <= Math.max(top, g) + 4; y++) put(level, chunk, px, y, pz, Blocks.AIR.defaultBlockState());
+                if (wall) {
+                    boolean doorway = dz == 2 && dx == 0;
+                    int high = doorway ? 0 : 1 + cell.nextInt(3);
+                    for (int y = 1; y <= high; y++) {
+                        put(level, chunk, px, g + y, pz, cell.nextFloat() < 0.6F ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState());
+                    }
+                } else if (inside && cell.nextFloat() < 0.15F && !(dx == -1 && dz == -1)) {
+                    // Rubble from the fallen roof.
+                    put(level, chunk, px, g + 1, pz, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+                }
+            }
+        }
+        BlockPos chest = new BlockPos(x + at[0] - 1, g + 1, z + at[1] - 1);
+        if (chunk.isInside(chest)) {
+            level.setBlock(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH), 2);
+            fill(level, chest, which == 0
+                    ? List.of(new ItemStack(Items.BREAD, 4), new ItemStack(Items.STRING, 4), new ItemStack(Items.TORCH, 6), new ItemStack(Items.IRON_INGOT, 2))
+                    : List.of(new ItemStack(Items.WHEAT_SEEDS, 6), new ItemStack(Items.LEATHER, 3), new ItemStack(Items.COAL, 5), new ItemStack(Items.BUCKET)));
+        }
+    }
+
+    /** A grotto cut into the middle hill's side: a passage in, and a chamber with the station's old cache. */
+    private void grotto(WorldGenLevel level, BoundingBox chunk, double angle) {
+        double in = StoryIsland.SUMMIT_RADIUS + 10;
+        int[] mouth = toward(angle, in);
+        int floor = height(mouth[0], mouth[1]);
+        if (floor <= water + StoryIsland.PLATEAU) return;
+        double sideX = -Math.sin(angle), sideZ = Math.cos(angle);
+        // The passage, two wide and three high, level, straight toward the middle.
+        for (double along = in + 1; along >= in - 8; along -= 0.5) {
+            int[] at = toward(angle, along);
+            for (int w = 0; w <= 1; w++) {
+                int px = at[0] + (int) Math.round(sideX * w), pz = at[1] + (int) Math.round(sideZ * w);
+                put(level, chunk, px, floor, pz, Blocks.COBBLESTONE.defaultBlockState());
+                for (int y = floor + 1; y <= floor + 3; y++) put(level, chunk, px, y, pz, Blocks.AIR.defaultBlockState());
+            }
+        }
+        // The chamber.
+        int[] room = toward(angle, in - 11);
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                boolean edge = Math.abs(dx) == 3 || Math.abs(dz) == 3;
+                put(level, chunk, room[0] + dx, floor, room[1] + dz, Blocks.COBBLESTONE.defaultBlockState());
+                for (int y = floor + 1; y <= floor + 3; y++) {
+                    put(level, chunk, room[0] + dx, y, room[1] + dz, edge ? Blocks.STONE_BRICKS.defaultBlockState() : Blocks.AIR.defaultBlockState());
+                }
+                put(level, chunk, room[0] + dx, floor + 4, room[1] + dz, Blocks.STONE_BRICKS.defaultBlockState());
+            }
+        }
+        // Its doorway, from the passage.
+        int[] door = toward(angle, in - 8);
+        for (int w = 0; w <= 1; w++) {
+            for (int y = floor + 1; y <= floor + 2; y++) {
+                put(level, chunk, door[0] + (int) Math.round(sideX * w), y, door[1] + (int) Math.round(sideZ * w), Blocks.AIR.defaultBlockState());
+            }
+        }
+        put(level, chunk, room[0], floor + 3, room[1], Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        BlockPos chest = new BlockPos(x + room[0] + 1, floor + 1, z + room[1] + 1);
+        if (chunk.isInside(chest)) {
+            level.setBlock(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH), 2);
+            fill(level, chest, List.of(new ItemStack(Items.IRON_INGOT, 5), new ItemStack(Items.GOLD_INGOT, 2), new ItemStack(Items.COAL, 10),
+                    new ItemStack(Items.COPPER_INGOT, 6), new ItemStack(Items.DIAMOND), new ItemStack(Items.REDSTONE, 4)));
+        }
+    }
+
+    /** A spring: a little pool of fresh water, sunk into the plateau, with a stone rim. */
+    private void spring(WorldGenLevel level, BoundingBox chunk, double angle) {
+        int[] at = toward(angle, Lighthouses.B * 0.42);
+        int g = height(at[0], at[1]);
+        if (g <= water + 1) return;
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                int px = at[0] + dx, pz = at[1] + dz, top = height(px, pz);
+                boolean pool = Math.abs(dx) <= 2 && Math.abs(dz) <= 1, rim = !pool;
+                for (int y = Math.min(top, g) - 2; y < g; y++) put(level, chunk, px, y, pz, Blocks.STONE.defaultBlockState());
+                put(level, chunk, px, g, pz, rim ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : ModRegistry.FRESH_WATER_BLOCK.get().defaultBlockState());
+                if (pool) put(level, chunk, px, g - 1, pz, ModRegistry.FRESH_WATER_BLOCK.get().defaultBlockState());
+                for (int y = g + 1; y <= Math.max(top, g) + 3; y++) put(level, chunk, px, y, pz, Blocks.AIR.defaultBlockState());
+            }
+        }
+    }
+
+    /** A few animals gone wild since the keepers left: sheep, chickens and pigs, on the grass. */
+    private void animals(WorldGenLevel level, BoundingBox chunk, RandomSource finds) {
+        List<EntityType<? extends Mob>> kinds = List.of(EntityType.SHEEP, EntityType.SHEEP, EntityType.CHICKEN, EntityType.CHICKEN, EntityType.PIG, EntityType.PIG);
+        for (EntityType<? extends Mob> kind : kinds) {
+            int[] at = toward(finds.nextDouble() * Math.PI * 2, Lighthouses.B * (0.25 + finds.nextDouble() * 0.35));
+            int top = height(at[0], at[1]);
+            BlockPos spot = new BlockPos(x + at[0], top + 1, z + at[1]);
+            if (!chunk.isInside(spot) || top <= water || StoryIsland.summit(at[0], at[1])) continue;
+            Mob animal = kind.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+            if (animal == null) continue;
+            animal.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, finds.nextFloat() * 360, 0);
+            animal.setPersistenceRequired();
+            level.addFreshEntity(animal);
+        }
+    }
+
+    private static void fill(WorldGenLevel level, BlockPos pos, List<ItemStack> items) {
+        if (level.getBlockEntity(pos) instanceof Container container) {
+            for (int i = 0; i < items.size() && i < container.getContainerSize(); i++) container.setItem(i * 2, items.get(i));
+        }
+    }
+}

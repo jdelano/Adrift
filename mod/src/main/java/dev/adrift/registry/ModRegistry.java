@@ -76,6 +76,8 @@ public final class ModRegistry {
             () -> () -> dev.adrift.world.LighthouseStructure.CODEC);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> ISLAND_PIECE = STRUCTURE_PIECES.register("island",
             () -> (StructurePieceType.ContextlessType) IslandPiece::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> STORY_ISLAND_PIECE = STRUCTURE_PIECES.register("story_island",
+            () -> (StructurePieceType.ContextlessType) dev.adrift.world.StoryIslandPiece::new);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> LIGHTHOUSE_PIECE = STRUCTURE_PIECES.register("lighthouse",
             () -> (StructurePieceType.ContextlessType) dev.adrift.world.LighthousePiece::new);
     public static final DeferredHolder<StructureType<?>, StructureType<dev.adrift.world.DrownedTowerStructure>> DROWNED_TOWER = STRUCTURE_TYPES.register("drowned_tower",
