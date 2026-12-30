@@ -55,7 +55,7 @@ generate-structures=false
 PROPS
 fi
 echo '[{"uuid":"380df991-f603-344c-a090-369bad2a924a","name":"Dev","level":4,"bypassesPlayerLimit":false}]' > run-server/ops.json
-[ -f run/options.txt ] || printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\njoinedFirstServer:true\npauseOnLostFocus:false\ntutorialStep:none\nguiScale:2\nrenderDistance:8\n' > run/options.txt
+[ -f run/options.txt ] || printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\njoinedFirstServer:true\npauseOnLostFocus:false\ntutorialStep:none\nguiScale:2\nrenderDistance:12\n' > run/options.txt
 
 if [ "${1:-}" = "--pack" ]; then
     python3 -I ../tools/pack_mods.py || exit 1

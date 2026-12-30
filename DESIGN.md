@@ -96,7 +96,7 @@ old fault like a door on a hinge, and the hinge is under the Rise, where the roa
 one survivors are camped. The resonator, made from the nine parts, tuned with the readings, set on the Rise and fed its
 campfire, drives one pulse into the fault: the old rock comes back up and the sea runs off it. The epilogue shows the
 sea going down round the Rise, the survivors and the player watching, and the years after: green, trees, villages and a
-town by a river in the valley where the sea was.
+town by a river across the plain where the sea was.
 
 ### 3. The predator
 
@@ -656,19 +656,21 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   off them. The story book says where the First Light stands from the world's spawn (its `{first_light}`), and `/adrift
   lights` lists all nine for an operator.
 - **Each island** (`world/StoryIsland`, `world/StoryIslandPiece`; John's call: the nine story islands big enough to
-  explore, the small ones met while drifting kept small): about 120 by 96 blocks of land, turned its own way, from the
-  island's seed: a sand beach, a rise to a low plateau eight blocks up, rolling hills on it, and in the middle a hill
-  whose flat summit, 22 blocks up and paved as the lighthouse's yard (no tree takes root there), carries the lighthouse,
-  seen from far off. Up to the plateau's height every level is an ellipse, so a raft that meets the island slides round
-  it; the hills rise only above. Grass where it's gentle, bare stone where it's steep; trees, grass and flowers from the
-  ocean biomes' features. On it, placed from its seed: a path up from the beach to the summit, two ruined cottages of
-  the keepers before (a chest of stores in each), a grotto cut into the middle hill with the station's old cache (iron,
-  gold, copper, coal, a diamond), a spring of fresh water, and a few sheep, chickens and pigs gone wild. On the summit,
-  a tower banded red and white, a ladder up inside to a gallery and a glassed lamp room with the lamp, dark; the
-  keeper's hut beside it with their chest (their logbook, a few supplies, and on the first island its lens and a rain
-  catcher's plan) and their vault, locked fast (it can't be broken); and the puzzle, spread across the island (its
-  braziers over thirty blocks out, each named by its compass way from the tower; its bells about the island; its levers
-  before the tower door).
+  explore, the small ones met while drifting kept small and round): about 120 by 96 blocks of land, turned its own way,
+  its coast pushed in and out into coves and headlands (John's call: not round, since by then the player steers round
+  anywhere a raft might stick), from the island's seed: a sand beach, a rise to a low plateau eight blocks up, rolling
+  hills on it, and in the middle a hill whose flat summit, 22 blocks up and paved as the lighthouse's yard (no tree
+  takes root there), carries the lighthouse, seen from far off. The coves bite in a fifth of the way at most, so the
+  puzzle's pieces, the ruins and the spring stay on land; the headlands reach out an eighth at most, so the Fifth's
+  keeps clear of the drowned tower. A few sea stacks rise off the coast to steer round. Grass where it's gentle, bare
+  stone where it's steep; trees, grass and flowers from the ocean biomes' features. On it, placed from its seed: a path
+  up from the beach to the summit, two ruined cottages of the keepers before (a chest of stores in each), a grotto cut
+  into the middle hill with the station's old cache (iron, gold, copper, coal, a diamond), a spring of fresh water, and
+  a few sheep, chickens and pigs gone wild. On the summit, a tower banded red and white, a ladder up inside to a gallery
+  and a glassed lamp room with the lamp, dark; the keeper's hut beside it with their chest (their logbook, a few
+  supplies, and on the first island its lens and a rain catcher's plan) and their vault, locked fast (it can't be
+  broken); and the puzzle, spread across the island (its braziers over thirty blocks out, each named by its compass way
+  from the tower; its bells about the island; its levers before the tower door).
 - **The puzzles,** one kind per island in turn, each answer different in each world and hinted at in that island's
   logbook: three braziers to be lit in the order the keeper kept them (out of order, they all go out); three signal
   bells, copper, iron and gold, to be rung in the keeper's evening tune (a wrong note starts it over); four levers
@@ -749,22 +751,29 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   the Four" and its journal entry; Oren tells of the Kittiwake's three rowing in a week late.
 - **The epilogue** (`story/Epilogue`, `story/EpilogueScene`, `client/CutsceneScreen`; John's call: made in Minecraft):
   the resonator fired, the ground shakes for five seconds (the camera jolts, the deep rumble), the screen fades to black
-  between cinema bars, and while it's dark the scene is built in the epilogue's own dimension (`adrift:epilogue`,
-  plains, on a clock of its own held in the late afternoon): a valley the sea drowned to sea level, the Rise above it
-  with the survivors' camp, highlands to either side. Everyone watching is moved there as a spectator looking through
-  the scene's camera, and sees the survivors and themselves (mannequins with their skins) in a row on the Rise; the sea
-  drains away a layer at a time round them as the camera pulls back; then it pans along the valley while the sun goes
-  over toward evening, and the old seabed greens, trees grow, and three villages and a town with a bell tower rise along
-  a river with bridges, villagers in the streets. The camera's path (`story/EpilogueCamera`) is one smooth curve through
-  its key shots, easing in only at its start and out only at its end; each player's game films it itself every frame, by
-  its own clock eased toward the server's, as the camera is set up, so the shot glides however the server or the
-  connection is doing (John: "smooth as silk"); the server's copy of the camera only keeps the right chunks loaded. The
-  sea drains a slice of a layer a tick and the villages go up a part at a time, so no tick or frame has a burst of work.
-  Captions under the picture (`survivors.txt`, "== epilogue"), a title ("The Rise"), a fade, and everyone is back where
-  they stood, in their own game mode, given the last advancement and its journal entry. A fired resonator shows it again
-  to whoever right-clicks it, and `/adrift epilogue [players]` (operators) shows it anywhere; both are replays, which
-  end nothing and award nothing. Each showing is built afresh, further along its dimension; leaving mid-showing puts a
-  player back at once, and one who joins in that dimension is sent to the Rise.
+  between cinema bars, and meanwhile (from the quake's start, each chunk as the server has it loaded, so it never waits
+  for one) the scene is built in the epilogue's own dimension (`adrift:epilogue`, plains, on a clock of its own held in
+  the late afternoon): a vast plain the sea drowned (John's call: the panorama a vast valley emerging from the receding
+  water and plant life spreading across a vast plain, with no hill closing it in), the Rise above it with the survivors'
+  camp. The plain lies just under the sea far out and slopes gently, by less and less, down to a river winding along its
+  middle, in low swells, with hollows that keep lakes. It's built far past what the camera sees, about 690 by 350
+  blocks, and the dimension beyond is a grass plain level with the sea's top, so no edge of it shows. Everyone watching
+  is moved there as a spectator looking through the scene's camera, and sees the survivors and themselves (mannequins
+  with their skins) in a row on the Rise; the sea drains away a layer at a time round them as the camera pulls back, the
+  far plain emerging first and the shore moving in across it toward the river, leaving its lakes; then the camera pans
+  out over the plain toward its horizon while the sun goes over toward evening, and plant life spreads out from the
+  Rise, along the river first and on across the whole plain: the old seabed (sand, flats of clay, gravel) greens, with
+  grasses and meadows of flowers, lone trees and groves grow, and three villages and a town with a bell tower rise along
+  the river with bridges, villagers in the streets. The camera's path (`story/EpilogueCamera`) is one smooth curve
+  through its key shots, easing in only at its start and out only at its end; each player's game films it itself every
+  frame, by its own clock eased toward the server's, as the camera is set up, so the shot glides however the server or
+  the connection is doing (John: "smooth as silk"); the server's copy of the camera only keeps the right chunks loaded.
+  The sea drains a slice of a layer a tick and the villages go up a part at a time, so no tick or frame has a burst of
+  work. Captions under the picture (`survivors.txt`, "== epilogue"), a title ("The Rise"), a fade, and everyone is back
+  where they stood, in their own game mode, given the last advancement and its journal entry. A fired resonator shows it
+  again to whoever right-clicks it, and `/adrift epilogue [players]` (operators) shows it anywhere; both are replays,
+  which end nothing and award nothing. Each showing is built afresh, further along its dimension; leaving mid-showing
+  puts a player back at once, and one who joins in that dimension is sent to the Rise.
 - **The ending's advancements**: What the Ground Is Doing (the lower lab), The Last Resort (the resonator made), Where
   the Road Ends (reaching the Rise) and The Rise (the resonator fired), each with its journal entry. When all nine
   lights burn, everyone sees "The road is lit", and the chart table points to the Rise.

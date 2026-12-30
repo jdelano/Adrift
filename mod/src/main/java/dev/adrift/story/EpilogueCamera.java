@@ -4,7 +4,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The epilogue's camera path (see {@link Epilogue}): through its key shots, close on the survivors on the Rise, pulling
- * back as the sea drains, the pan along the valley, and the push in on the town. One smooth curve through them all
+ * back as the sea drains, the pan along the valley looking out over the plain to its horizon, and the push in on the town. One smooth curve through them all
  * (a cubic Hermite spline, each key's speed taken from its neighbours), easing in only at its start and out only at its
  * end, so it never stops between shots; where it looks follows a curve of its own. Each player's game works it out
  * every frame ({@code client/EpilogueClient}), so the shot glides however the server is doing; the server works out the
@@ -21,15 +21,15 @@ public final class EpilogueCamera {
     private static final Vec3[] AT = {
             new Vec3(IX + 0.5, TOP + 2.6, IZ + 9.5),
             new Vec3(IX - 4, TOP + 7, IZ + 21),
-            new Vec3(IX + 8, 100, 62),
-            new Vec3(200, 90, 62),
-            new Vec3(204, 82, 50)};
+            new Vec3(IX + 8, 86, 66),
+            new Vec3(196, 84, 64),
+            new Vec3(204, 76, 46)};
     private static final Vec3[] LOOK = {
             new Vec3(IX + 0.5, TOP + 2.4, IZ + 1.5),
             new Vec3(IX + 0.5, TOP + 1.8, IZ + 1.5),
-            new Vec3(IX + 30, 46, -10),
-            new Vec3(210, 44, -6),
-            new Vec3(206, 47, -10)};
+            new Vec3(IX + 52, 46, -40),
+            new Vec3(238, 45, -40),
+            new Vec3(208, 45, -12)};
 
     private EpilogueCamera() {}
 

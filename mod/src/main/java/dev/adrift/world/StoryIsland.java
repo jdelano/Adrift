@@ -3,17 +3,19 @@ package dev.adrift.world;
 import net.minecraft.util.Mth;
 
 /**
- * The shape of a lighthouse's island (John's call: the nine story islands are big enough to explore, as the small ones
- * met while drifting are not): an ellipse {@link Lighthouses#A} by {@link Lighthouses#B} blocks across its half-widths,
- * turned its own way for each light, its height worked out column by column from the island's seed alone, so every chunk
- * that builds a part of it builds the same island.
+ * The shape of a lighthouse's island (John's calls: the nine story islands are big enough to explore, as the small ones
+ * met while drifting are not; and they needn't be round, since by the time a player reaches one they can steer round
+ * anywhere a raft might stick): an ellipse {@link Lighthouses#A} by {@link Lighthouses#B} blocks across its
+ * half-widths, turned its own way for each light, its coast pushed in and out by slow noise into coves and headlands,
+ * its height worked out column by column from the island's seed alone, so every chunk that builds a part of it builds
+ * the same island.
  *
- * <p>From the shore in: a sand beach level with the water, a rise to a low plateau {@link #PLATEAU} blocks up, and on the
- * plateau rolling hills, and in the middle a hill whose flat top, {@link #SUMMIT} blocks up, carries the lighthouse and
- * the keeper's hut. Out from the shore, a shallow shelf, then a slope down to the seafloor. Up to the plateau's height
- * every column's height depends only on how far out it is on the ellipse, never rising going outward, so every level
- * a raft can meet (the water's and the few above it) is an ellipse: convex, with no bay for a raft to stick in. The hills
- * rise only on the plateau, above any raft.
+ * <p>From the shore in: a sand beach level with the water, a rise to a low plateau {@link #PLATEAU} blocks up, and on
+ * the plateau rolling hills, and in the middle a hill whose flat top, {@link #SUMMIT} blocks up, carries the lighthouse
+ * and the keeper's hut. Out from the shore, a shallow shelf, then a slope down to the seafloor. The coves bite in a
+ * fifth of the way at most, so everything set inland (the puzzle's pieces, the ruins, the spring) stays on land; the
+ * headlands reach out an eighth at most, so the island's slope keeps clear of the drowned tower west of the Fifth Light
+ * (its wall 114 blocks off).
  */
 public final class StoryIsland {
     /** The plateau's height above the water, the summit's, the summit's flat top's radius and the middle hill's. */
@@ -22,6 +24,8 @@ public final class StoryIsland {
     public static final float BEACH = 0.9F, EDGE = 0.7F, SHELF = 1.12F, SKIRT = 1.6F;
     /** How high the rolling hills rise above the plateau, at most. */
     private static final int ROLL = 13;
+    /** How far the coast is pushed in (coves) and out (headlands), as a share of the way out: from -OUT to +IN. */
+    private static final float OUT = 0.12F, IN = 0.22F;
 
     private StoryIsland() {}
 
@@ -30,11 +34,20 @@ public final class StoryIsland {
         return (float) (Math.floorMod(seed * 0x9E3779B97F4A7C15L >>> 20, 6283L) / 1000.0);
     }
 
-    /** How far out an offset from the middle is on the island's ellipse: 0 there, 1 at the shoreline. */
+    /**
+     * How far out an offset from the middle is on the island's shape: 0 there, 1 at the shoreline. The ellipse's measure,
+     * stretched or shrunk by the coast's noise: stretched, the shore comes in (a cove); shrunk, it goes out (a headland).
+     */
     public static float distance(long seed, int dx, int dz) {
         float rotation = rotation(seed), cos = Mth.cos(rotation), sin = Mth.sin(rotation);
         float u = (dx * cos + dz * sin) / Lighthouses.A, v = (-dx * sin + dz * cos) / Lighthouses.B;
-        return Mth.sqrt(u * u + v * v);
+        double coast = 0.7 * octave(seed ^ 0x6A09E667F3BCC908L, dx / 34.0, dz / 34.0) + 0.3 * octave(seed ^ 0x3C6EF372FE94F82BL, dx / 15.0, dz / 15.0);
+        return Mth.sqrt(u * u + v * v) * (float) (1 - OUT + (OUT + IN) * coast);
+    }
+
+    /** How far out (in blocks, on its longer half-width) the island's slope can reach at most, its headlands included. */
+    public static int reach() {
+        return (int) Math.ceil(Lighthouses.A * SKIRT / (1 - OUT)) + 1;
     }
 
     /**

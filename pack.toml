@@ -1,12 +1,12 @@
 name = "Adrift"
 author = "jdelano"
-version = "0.26.0"
+version = "0.27.0"
 pack-format = "packwiz:1.1.0"
 
 [index]
 file = "index.toml"
 hash-format = "sha256"
-hash = "5d0e48112b3d754bfa1579740bd325fb67a2b2231ecc2d9b0d4fb147e6e7b3bc"
+hash = "3d4a853cac1c527d26291aaaae6f880d4344e3ec1367e1b967fbe6543508a620"
 
 [versions]
 minecraft = "26.1.2"

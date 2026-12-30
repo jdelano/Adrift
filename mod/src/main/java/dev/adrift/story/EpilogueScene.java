@@ -28,78 +28,182 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
 /**
- * The epilogue's scene (John's calls: the closing cutscene, made in Minecraft): a valley the sea drowned, built in blocks
- * in the epilogue's own dimension, around {@code origin}. At first the sea fills it to {@link #SEA}, the Rise's island
- * above the water with the survivors on it, and highlands to either side. Then the water goes down a layer at a time
- * ({@link #drain}), leaving only the river winding along the valley's floor; and as the camera pans along it, the old
- * seabed greens ({@link #green}), trees grow, and villages and a town are built by the river ({@link #build}).
+ * The epilogue's scene (John's calls: the closing cutscene, made in Minecraft; and its panorama a vast valley emerging
+ * from the receding water, plant life spreading across a vast plain, with no hill closing it in): a plain the sea
+ * drowned, built in blocks in the epilogue's own dimension, around {@code origin}. At first the sea fills it to
+ * {@link #SEA}, only the Rise's island above the water with the survivors on it. The plain lies just under the sea far
+ * out and slopes gently down to a river winding along its middle, so as the water goes down a layer at a time
+ * ({@link #drainStep}) the far plain emerges first, and the shore moves in across it toward the river, leaving lakes in
+ * its hollows. Then, as the camera pans across it, the years pass: plant life spreads out from the Rise, along the river
+ * first and on across the whole plain ({@link #years}): grass and meadows of flowers, lone trees and groves, and villages
+ * and a town by the river.
  *
- * <p>Coordinates here are relative to the origin: x runs along the valley (the camera pans toward +x), z across it (north
- * is -z), y is height.
+ * <p>It's built far past what the camera can see, and the dimension beyond it is a grass plain level with the sea's top
+ * (its generator's), so no edge of it shows. Coordinates here are relative to the origin: x runs along the valley (the
+ * camera pans toward +x), z across it (north is -z), y is height.
  */
 final class EpilogueScene {
-    static final int SEA = 63, RIVER = 41, X0 = -64, X1 = 264, Z0 = -88, Z1 = 88;
+    static final int SEA = 56, RIVER = 41, X0 = -230, X1 = 460, Z0 = -260, Z1 = 90;
+    private static final int WIDTH = X1 - X0 + 1, DEPTH = Z1 - Z0 + 1;
+    /** Half the river's width; and how far in from the scene's edges its plain rises to meet the land beyond. */
+    private static final double HALF = 4.5, RIM = 56;
+    /** How far the years' greening has reached (see {@link #greening}) when the pan is nearly over. */
+    private static final double REACH = 430;
     /** The Rise: its middle, and the height of its flat top. */
     static final int ISLAND_X = 10, ISLAND_Z = -30, ISLAND_TOP = 71;
     /** Where villages are built (x along the valley), the last being the town. */
     static final int[] SITES = {52, 104, 152, 204};
+    /** The lakes the sea leaves in the plain's hollows: their middles and sizes (the water's height worked out). */
+    private static final Lake[] LAKES = lakes(new int[][] {{70, -78, 17}, {168, -112, 24}, {-62, -104, 21}, {268, -72, 15}, {345, -135, 28},
+            {22, -172, 26}, {-150, -40, 18}});
     private static final BlockState AIR = Blocks.AIR.defaultBlockState(), WATER = Blocks.WATER.defaultBlockState();
     /** setBlock's flags: send to clients, and no neighbour shape updates (so the water never flows). */
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
     private final ServerLevel level;
     private final BlockPos origin;
-    /** Where building has got to: the next column, counted along x then z. */
-    private int nextColumn;
+    /** Each column's ground, and the height its water stays at once the sea's gone (the river's, a lake's, or none). */
+    private final int[] grounds = new int[WIDTH * DEPTH], kept = new int[WIDTH * DEPTH];
+    /** The columns, and the trees' places, in the order the years green them (see {@link #greening}), and how far each has got. */
+    private final long[] order;
+    private final long[] trees;
+    private int greened, grown;
+    /** The chunks not yet built, and whether the whole scene is. */
+    private java.util.ArrayDeque<net.minecraft.world.level.ChunkPos> unbuilt;
+    private boolean builtAll;
     /** The next layer of water to drain, from the sea's top down, and the slice of it next. */
     int drainLayer = SEA;
     private int drainSlice;
     /** What's waiting to be built, a part a tick (see {@link #work}). */
     private final java.util.ArrayDeque<Runnable> pending = new java.util.ArrayDeque<>();
-    private final int[] greenX = new int[Z1 - Z0 + 1];
-    private int treeX = X0;
-    private final List<BlockPos> trees = new ArrayList<>();
     private int sitesBuilt;
 
     EpilogueScene(ServerLevel level, BlockPos origin) {
         this.level = level;
         this.origin = origin;
-        java.util.Arrays.fill(greenX, X0);
+        order = new long[WIDTH * DEPTH];
+        for (int c = 0; c < WIDTH * DEPTH; c++) {
+            int x = X0 + c % WIDTH, z = Z0 + c / WIDTH;
+            grounds[c] = shape(x, z);
+            Lake lake = lake(x, z, 1);
+            kept[c] = fromRiver(x, z) < HALF ? RIVER : lake != null ? lake.level : Integer.MIN_VALUE;
+            order[c] = (long) (greening(x, z) * 8) << 32 | c;
+        }
+        java.util.Arrays.sort(order);
+        // Trees: one in some of the plain's five-block cells, few in its meadows and many in its groves.
+        List<Long> placed = new ArrayList<>();
         RandomSource random = RandomSource.create(1234);
         for (int x = X0 + 4; x < X1 - 4; x += 5) {
             for (int z = Z0 + 4; z < Z1 - 4; z += 5) {
                 int tx = x + random.nextInt(4), tz = z + random.nextInt(4);
-                if (random.nextFloat() < 0.42F && treeAllowed(tx, tz)) trees.add(new BlockPos(tx, 0, tz));
+                double grove = soft(tx, tz, 38, 10);
+                float chance = grove > 0.62 ? 0.9F : grove > 0.52 ? 0.35F : 0.09F;
+                if (random.nextFloat() < chance && treeAllowed(tx, tz)) placed.add((long) (greening(tx, tz) * 8) << 32 | index(tx, tz));
             }
         }
+        trees = placed.stream().mapToLong(Long::longValue).sorted().toArray();
     }
 
     // ---------------------------------------------------------------- the shape of it
+
+    /** A lake: its middle, its size (its shore wavering round it), and its water's height. */
+    private record Lake(int x, int z, double size, int salt, int level) {
+        /** How far out a place is, toward its shore: under 1 in the lake. */
+        double out(int px, int pz) {
+            double dx = px - x, dz = pz - z, angle = Math.atan2(dz, dx);
+            return Math.sqrt(dx * dx + dz * dz) / (size * (1 + 0.22 * Math.sin(3 * angle + salt) + 0.12 * Math.sin(5 * angle + 2 * salt)));
+        }
+    }
+
+    /** The lakes, each one's water a block below the lowest of the plain round it, so it never stands higher than its banks. */
+    private static Lake[] lakes(int[][] places) {
+        Lake[] lakes = new Lake[places.length];
+        for (int i = 0; i < places.length; i++) {
+            Lake shape = new Lake(places[i][0], places[i][1], places[i][2], i, 0);
+            double lowest = Double.MAX_VALUE;
+            for (int k = 0; k < 96; k++) {
+                double angle = k / 96.0 * Math.PI * 2;
+                double radius = shape.size * (1 + 0.22 * Math.sin(3 * angle + i) + 0.12 * Math.sin(5 * angle + 2 * i));
+                for (double reach : new double[] {1.0, 1.08, 1.16, 1.25}) {
+                    lowest = Math.min(lowest, plain(shape.x + Math.cos(angle) * radius * reach, shape.z + Math.sin(angle) * radius * reach));
+                }
+            }
+            lakes[i] = new Lake(shape.x, shape.z, shape.size, i, (int) Math.floor(lowest) - 1);
+        }
+        return lakes;
+    }
+
+    /** The lake a place is in (within its shore times reach), if any. */
+    private static Lake lake(int x, int z, double reach) {
+        for (Lake lake : LAKES) if (Math.abs(x - lake.x) < lake.size * 1.6 && Math.abs(z - lake.z) < lake.size * 1.6 && lake.out(x, z) < reach) return lake;
+        return null;
+    }
 
     /** Where the river winds: its middle across the valley at x. */
     static double riverZ(double x) {
         return 12 + 14 * Math.sin(x / 37.0) + 7 * Math.sin(x / 17.0 + 1);
     }
 
-    static double fromRiver(int x, int z) {
+    static double fromRiver(double x, double z) {
         return Math.abs(z - riverZ(x));
     }
 
-    /** The ground's top at x, z: the river's bed, the valley's floor rising gently from it, highlands at its sides and ends, and the Rise. */
-    static int ground(int x, int z) {
+    /**
+     * The plain, before its lakes and the Rise: the river's bed, and from its banks the ground rising slowly, by less and
+     * less, to just under the sea's top far out, in low swells; and near the scene's edges, up to meet the land beyond.
+     */
+    private static double plain(double x, double z) {
         double d = fromRiver(x, z);
-        double h;
-        if (d < 3.5) {
-            h = 38;
-        } else {
-            h = 42 + Math.max(0, d - 6) * 0.14 + 1.2 * Math.sin(x / 9.0 + z / 13.0) * Math.min(1, (d - 3.5) / 6);
-            h = Math.max(h, 42);
+        if (d < HALF) return RIVER - 3;
+        double away = d - HALF;
+        double swell = 1.1 * Math.sin(x / 27.0 + 1.1 * Math.sin(z / 43.0)) * Math.cos(z / 23.0 - x / 61.0)
+                + 0.7 * Math.sin((x + z) / 19.0) * Math.sin((x - z) / 31.0);
+        double h = RIVER + 1 + 13 * (1 - Math.exp(-away / 85.0)) + swell * Math.min(1, away / 10.0);
+        // Two blocks under the sea at least, so no shoal breaks the water before it begins to fall.
+        if (h > SEA - 2.5) h = SEA - 2.5 + (h - (SEA - 2.5)) * 0.3;
+        double edge = Math.min(Math.min(x - X0, X1 - x), Math.min(z - Z0, Z1 - z));
+        if (edge < RIM) {
+            double t = 1 - Math.max(0, edge) / RIM;
+            h += (SEA - 1 - h) * t * t * (3 - 2 * t);
         }
-        double edge = Math.max(Math.max(0, Math.abs(z) - 58) * 1.3, Math.max(Math.max(0, -26 - x), Math.max(0, x - 230)) * 1.3);
-        h += edge;
+        return h;
+    }
+
+    /** The ground's top at x, z: the plain, its lakes' beds, and the Rise. */
+    static int shape(int x, int z) {
+        double h = plain(x, z);
+        Lake lake = lake(x, z, 1);
+        if (lake != null) h = Math.min(h, lake.level - 1 - 3 * (1 - lake.out(x, z)));
         double r2 = (x - ISLAND_X) * (x - ISLAND_X) + (z - ISLAND_Z) * (z - ISLAND_Z);
-        h = Math.max(h, r2 <= 25 ? ISLAND_TOP : ISLAND_TOP + 25 / 55.0 - r2 / 55.0);
+        h = Math.max(h, r2 <= 25 ? ISLAND_TOP : ISLAND_TOP + 25 / 40.0 - r2 / 40.0);
         return (int) Math.floor(h);
+    }
+
+    private static int index(int x, int z) {
+        return (z - Z0) * WIDTH + (x - X0);
+    }
+
+    private static boolean inside(int x, int z) {
+        return x >= X0 && x <= X1 && z >= Z0 && z <= Z1;
+    }
+
+    /** The ground's top at x, z (worked out once for the scene's columns). */
+    int ground(int x, int z) {
+        return inside(x, z) ? grounds[index(x, z)] : shape(x, z);
+    }
+
+    /** Whether a column's ground lies under water once the sea's gone (the river's or a lake's). */
+    private boolean wet(int x, int z) {
+        return inside(x, z) && kept[index(x, z)] >= grounds[index(x, z)];
+    }
+
+    /**
+     * When the years green a place (in blocks of the greening's reach): out from the Rise, where the survivors stand, along
+     * the river sooner than away from it, its edge ragged.
+     */
+    private static double greening(int x, int z) {
+        double fromRise = Math.sqrt((x - ISLAND_X) * (double) (x - ISLAND_X) + (z - ISLAND_Z) * (double) (z - ISLAND_Z));
+        return fromRise + 0.45 * fromRiver(x, z) + 26 * soft(x, z, 11, 9) + 6 * roll(x, z, 8);
     }
 
     private static long hash(int x, int z) {
@@ -111,14 +215,26 @@ final class EpilogueScene {
         return (float) ((hash(x + salt * 7919, z - salt * 104729) >>> 16 & 0xFFFF) / 65536.0);
     }
 
+    /** Smooth noise from 0 to 1, changing over about {@code scale} blocks. */
+    private static double soft(double x, double z, double scale, int salt) {
+        double fx = x / scale, fz = z / scale;
+        int ix = (int) Math.floor(fx), iz = (int) Math.floor(fz);
+        double tx = fx - ix, tz = fz - iz;
+        tx = tx * tx * (3 - 2 * tx);
+        tz = tz * tz * (3 - 2 * tz);
+        double north = roll(ix, iz, salt) + (roll(ix + 1, iz, salt) - roll(ix, iz, salt)) * tx;
+        double south = roll(ix, iz + 1, salt) + (roll(ix + 1, iz + 1, salt) - roll(ix, iz + 1, salt)) * tx;
+        return north + (south - north) * tz;
+    }
+
     private static int siteZ(int site, boolean north) {
         return (int) Math.round(riverZ(SITES[site]) + (north ? -17 : 15));
     }
 
     private boolean treeAllowed(int x, int z) {
-        if (fromRiver(x, z) < 6) return false;
+        if (fromRiver(x, z) < 8 || !inside(x, z) || lake(x, z, 1.2) != null) return false;
         int g = ground(x, z);
-        if (g > SEA + 14 || g < 42) return false;
+        if (g >= SEA || g < RIVER + 1) return false;
         if ((x - ISLAND_X) * (x - ISLAND_X) + (z - ISLAND_Z) * (z - ISLAND_Z) < 64) return false;
         for (int site = 0; site < SITES.length; site++) {
             int reach = site == SITES.length - 1 ? 22 : 15;
@@ -154,44 +270,64 @@ final class EpilogueScene {
         return chunks;
     }
 
-    /** Builds columns until the time is up (nanoseconds from now); whether the whole scene is built. */
+    /**
+     * Builds the scene's chunks the server has loaded (they load in the background, forced), until the time is up
+     * (nanoseconds from now), so it never waits for one; whether the whole scene is built.
+     */
     boolean buildSome(long budgetNanos) {
+        if (unbuilt == null) unbuilt = new java.util.ArrayDeque<>(chunks());
         long end = System.nanoTime() + budgetNanos;
-        int width = Z1 - Z0 + 1, columns = (X1 - X0 + 1) * width;
-        while (nextColumn < columns && System.nanoTime() < end) {
-            for (int i = 0; i < 64 && nextColumn < columns; i++, nextColumn++) {
-                column(X0 + nextColumn / width, Z0 + nextColumn % width);
+        int passed = 0;
+        while (!unbuilt.isEmpty() && passed < unbuilt.size() && System.nanoTime() < end) {
+            net.minecraft.world.level.ChunkPos chunk = unbuilt.poll();
+            if (level.getChunkSource().getChunkNow(chunk.x(), chunk.z()) == null) {
+                unbuilt.add(chunk);
+                passed++;
+                continue;
+            }
+            passed = 0;
+            int ox = chunk.getMinBlockX() - origin.getX(), oz = chunk.getMinBlockZ() - origin.getZ();
+            for (int dx = 0; dx < 16; dx++) {
+                for (int dz = 0; dz < 16; dz++) if (inside(ox + dx, oz + dz)) column(ox + dx, oz + dz);
             }
         }
-        if (nextColumn >= columns && nextColumn != Integer.MAX_VALUE) {
+        if (unbuilt.isEmpty() && !builtAll) {
             camp();
-            nextColumn = Integer.MAX_VALUE;
+            builtAll = true;
         }
-        return nextColumn == Integer.MAX_VALUE;
+        return builtAll;
     }
 
     private void column(int x, int z) {
         int g = ground(x, z);
         int low = g;
         for (Direction side : Direction.Plane.HORIZONTAL) low = Math.min(low, ground(x + side.getStepX(), z + side.getStepZ()));
-        int bottom = Math.min(g - 3, low - 1);
         double d = fromRiver(x, z);
         float r = roll(x, z, 1);
         BlockState top, under;
         if (g >= SEA) {
             top = Blocks.GRASS_BLOCK.defaultBlockState();
             under = Blocks.DIRT.defaultBlockState();
-        } else if (d < 3.5) {
+        } else if (d < HALF) {
             top = r < 0.3F ? Blocks.CLAY.defaultBlockState() : Blocks.GRAVEL.defaultBlockState();
             under = Blocks.GRAVEL.defaultBlockState();
+        } else if (wet(x, z)) {
+            top = r < 0.4F ? Blocks.CLAY.defaultBlockState() : r < 0.55F ? Blocks.GRAVEL.defaultBlockState() : Blocks.SAND.defaultBlockState();
+            under = Blocks.SAND.defaultBlockState();
         } else {
-            top = r < 0.08F ? Blocks.GRAVEL.defaultBlockState() : r < 0.12F ? Blocks.CLAY.defaultBlockState() : Blocks.SAND.defaultBlockState();
+            // The old seabed: sand, with flats of clay, and gravel strewn on it.
+            double flats = soft(x, z, 21, 14);
+            top = r < 0.07F ? Blocks.GRAVEL.defaultBlockState() : flats > 0.7 || flats < 0.24 ? Blocks.CLAY.defaultBlockState()
+                    : Blocks.SAND.defaultBlockState();
             under = Blocks.SAND.defaultBlockState();
         }
-        for (int y = bottom; y < g; y++) set(x, y, z, y >= g - 2 ? under : Blocks.STONE.defaultBlockState());
+        // The dimension's own ground (stone, dirt and grass up to the sea's top) lies beneath: only the top few blocks are
+        // laid, down the side wherever a neighbour's lower, and the Rise's stone above it.
+        int from = g < SEA ? Math.min(g - 2, low + 1) : Math.min(SEA + 1, g - 2);
+        for (int y = from; y < g; y++) set(x, y, z, y >= g - 2 || g < SEA ? under : Blocks.STONE.defaultBlockState());
         set(x, g, z, top);
         for (int y = g + 1; y <= SEA; y++) set(x, y, z, WATER);
-        // The old islands' highlands, above the sea all along, have grass and a few trees of their own.
+        // The Rise, above the sea all along, has grass and a few trees of its own.
         if (g >= SEA && g < SEA + 12 && roll(x, z, 2) < 0.015F && (x - ISLAND_X) * (x - ISLAND_X) + (z - ISLAND_Z) * (z - ISLAND_Z) > 49) {
             tree(x, g + 1, z, roll(x, z, 3));
         } else if (g >= SEA && roll(x, z, 4) < 0.25F) {
@@ -232,16 +368,17 @@ final class EpilogueScene {
     // ---------------------------------------------------------------- the sea going down
 
     /**
-     * Takes away one slice of a layer of the sea (all but the river's), from the top down: a layer in {@code slices}
-     * calls, a band across the valley at a time, so the work (and the games' redrawing) is spread evenly; whether any is
-     * left to drain.
+     * Takes away one slice of a layer of the sea (all but the river's and the lakes'), from the top down: a layer in
+     * {@code slices} calls, a band across the plain at a time, so the work (and the games' redrawing) is spread evenly;
+     * whether any is left to drain.
      */
     boolean drainStep(int slices) {
         if (drainLayer <= RIVER) return false;
-        int y = drainLayer, width = (X1 - X0 + slices) / slices;
-        for (int x = X0 + drainSlice * width; x < Math.min(X1 + 1, X0 + (drainSlice + 1) * width); x++) {
-            for (int z = Z0; z <= Z1; z++) {
-                if (ground(x, z) < y && get(x, y, z).is(Blocks.WATER)) set(x, y, z, AIR);
+        int y = drainLayer, width = (WIDTH + slices - 1) / slices;
+        for (int i = drainSlice * width; i < Math.min(WIDTH, (drainSlice + 1) * width); i++) {
+            for (int j = 0; j < DEPTH; j++) {
+                int c = j * WIDTH + i;
+                if (grounds[c] < y && kept[c] < y && get(X0 + i, y, Z0 + j).is(Blocks.WATER)) set(X0 + i, y, Z0 + j, AIR);
             }
         }
         if (++drainSlice >= slices) {
@@ -264,41 +401,45 @@ final class EpilogueScene {
     // ---------------------------------------------------------------- years passing
 
     /**
-     * Greens the old seabed as far as x (sand and gravel to grass, with grasses and flowers; the river's banks stay sand),
-     * its edge ragged: each column turns a little ahead of the front or behind it, so the green creeps in.
+     * The years, a share {@code f} of the way through: the plant life spreads as far as that, out from the Rise and along
+     * the river first (see {@link #greening}): the old seabed greens, with grasses and meadows of flowers (the river's
+     * banks stay sand), trees grow a little behind, and the villages the green has passed are built.
      */
-    void green(int toX) {
-        for (int z = Z0; z <= Z1; z++) {
-            int i = z - Z0;
-            while (greenX[i] <= X1 && greenX[i] + 14 * Math.sin(z / 9.0) + 18 * roll(greenX[i] >> 2, z >> 2, 8) < toX) {
-                greenColumn(greenX[i]++, z);
-            }
+    void years(double f) {
+        double front = f * REACH;
+        while (greened < order.length && (order[greened] >> 32) < front * 8) {
+            int c = (int) order[greened++];
+            greenColumn(X0 + c % WIDTH, Z0 + c / WIDTH);
+        }
+        while (grown < trees.length && (trees[grown] >> 32) < (front - 30) * 8) {
+            int c = (int) trees[grown++];
+            int x = X0 + c % WIDTH, z = Z0 + c / WIDTH;
+            tree(x, ground(x, z) + 1, z, roll(x, z, 7));
+        }
+        while (sitesBuilt < SITES.length && greening(SITES[sitesBuilt], (int) riverZ(SITES[sitesBuilt])) + 40 < front) {
+            village(sitesBuilt, sitesBuilt == SITES.length - 1);
+            sitesBuilt++;
         }
     }
 
     private void greenColumn(int x, int z) {
         int g = ground(x, z);
-        if (g >= SEA || fromRiver(x, z) < 5) return;
+        if (g >= SEA || fromRiver(x, z) < HALF + 1.5 || wet(x, z)) return;
         set(x, g, z, Blocks.GRASS_BLOCK.defaultBlockState());
         set(x, g - 1, z, Blocks.DIRT.defaultBlockState());
         float r = roll(x, z, 5);
-        if (r < 0.28F) {
+        // Meadows here and there, thick with flowers.
+        float flowers = 0.025F + 0.16F * (float) Math.max(0, soft(x, z, 17, 12) - 0.56) / 0.44F;
+        if (r < 0.26F) {
             set(x, g + 1, z, Blocks.SHORT_GRASS.defaultBlockState());
-        } else if (r < 0.31F) {
+        } else if (r < 0.29F) {
             set(x, g + 1, z, Blocks.TALL_GRASS.defaultBlockState().setValue(DoublePlantBlock.HALF, DoubleBlockHalf.LOWER));
             set(x, g + 2, z, Blocks.TALL_GRASS.defaultBlockState().setValue(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER));
-        } else if (r < 0.355F) {
-            Block[] flowers = {Blocks.POPPY, Blocks.DANDELION, Blocks.CORNFLOWER, Blocks.AZURE_BLUET, Blocks.OXEYE_DAISY};
-            set(x, g + 1, z, flowers[(int) (roll(x, z, 6) * flowers.length)].defaultBlockState());
+        } else if (r < 0.29F + flowers) {
+            Block[] kinds = {Blocks.POPPY, Blocks.DANDELION, Blocks.CORNFLOWER, Blocks.AZURE_BLUET, Blocks.OXEYE_DAISY};
+            // Each meadow mostly of one or two kinds.
+            set(x, g + 1, z, kinds[(int) ((soft(x, z, 23, 13) * 2 + roll(x, z, 6) * 0.9) * kinds.length / 2.9) % kinds.length].defaultBlockState());
         }
-    }
-
-    /** Grows the trees standing before x. */
-    void growTrees(int toX) {
-        for (BlockPos tree : trees) {
-            if (tree.getX() >= treeX && tree.getX() < toX) tree(tree.getX(), ground(tree.getX(), tree.getZ()) + 1, tree.getZ(), roll(tree.getX(), tree.getZ(), 7));
-        }
-        treeX = Math.max(treeX, toX);
     }
 
     private void tree(int x, int y, int z, float kind) {
@@ -311,17 +452,6 @@ final class EpilogueScene {
     }
 
     // ---------------------------------------------------------------- villages and the town
-
-    /** Starts building the villages the trees have passed (built a part at a time by {@link #work}): whether another was. */
-    boolean build(int toX) {
-        boolean built = false;
-        while (sitesBuilt < SITES.length && SITES[sitesBuilt] + 10 < toX) {
-            village(sitesBuilt, sitesBuilt == SITES.length - 1);
-            sitesBuilt++;
-            built = true;
-        }
-        return built;
-    }
 
     /** A village on both banks at a site, with a bridge between them; the last, a town, bigger, with a bell tower. */
     private void village(int site, boolean town) {

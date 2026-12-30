@@ -55,7 +55,7 @@ public class StoryIslandPiece extends StructurePiece {
     }
 
     private static BoundingBox box(int x, int z, int water) {
-        int reach = (int) Math.ceil(Lighthouses.A * StoryIsland.SKIRT) + 1;
+        int reach = StoryIsland.reach();
         return new BoundingBox(x - reach, water - 48, z - reach, x + reach, water + StoryIsland.SUMMIT + 6, z + reach);
     }
 
@@ -128,6 +128,35 @@ public class StoryIslandPiece extends StructurePiece {
         grotto(level, chunk, landing + Math.PI * 1.05 + finds.nextDouble() * 0.4);
         spring(level, chunk, landing + Math.PI * 0.2 + finds.nextDouble() * 0.3);
         animals(level, chunk, finds);
+        for (int i = 0; i < 4; i++) stack(level, chunk, finds.nextDouble() * Math.PI * 2, i);
+    }
+
+    /** A sea stack off the coast: a pillar of rock from the seafloor up out of the water, to steer round. */
+    private void stack(WorldGenLevel level, BoundingBox chunk, double angle, int which) {
+        int[] at = null;
+        for (double out = Lighthouses.B * 0.8; out < StoryIsland.reach(); out += 1) {
+            int[] here = toward(angle, out);
+            if (StoryIsland.distance(seed, here[0], here[1]) >= 1.3F) {
+                at = here;
+                break;
+            }
+        }
+        if (at == null) return;
+        RandomSource cell = RandomSource.create(seed * 13 + which);
+        int high = water + 5 + cell.nextInt(6);
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                if (Math.abs(dx) + Math.abs(dz) >= 3 && (Math.abs(dx) + Math.abs(dz) == 4 || cell.nextBoolean())) continue;
+                BlockPos column = new BlockPos(x + at[0] + dx, 0, z + at[1] + dz);
+                if (!chunk.isInside(column.atY(water))) continue;
+                int bottom = level.getHeight(level instanceof net.minecraft.server.level.ServerLevel ? Heightmap.Types.OCEAN_FLOOR
+                        : Heightmap.Types.OCEAN_FLOOR_WG, column.getX(), column.getZ());
+                int top = high - 2 * (Math.abs(dx) + Math.abs(dz)) - cell.nextInt(2);
+                for (int y = bottom; y <= top; y++) {
+                    level.setBlock(column.atY(y), y > water && cell.nextFloat() < 0.3F ? Blocks.ANDESITE.defaultBlockState() : Blocks.STONE.defaultBlockState(), 2);
+                }
+            }
+        }
     }
 
     /** An offset at an angle and a distance (in blocks) from the middle. */

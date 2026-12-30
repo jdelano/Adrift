@@ -41,11 +41,11 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 /**
  * The ending (John's calls, from his wife's idea: the nine parts make a machine that sets off a quake under the sea, and
  * the sea drains away; a closing cutscene in Minecraft): the Fault Resonator fired on the Rise. The ground shakes for five
- * seconds, the screen fades to black between cinema bars, and while it's dark the epilogue's scene is built in its own
+ * seconds, the screen fades to black between cinema bars, and meanwhile the epilogue's scene is built in its own
  * dimension ({@link EpilogueScene}). Then everyone watching sees, through its camera ({@link SceneCamera}), the survivors
- * and themselves (mannequins wearing their skins) standing on the Rise as the sea drains away round it; the camera pulls
- * back, and pans along the valley the sea leaves while the years pass in a minute: the seabed greens, trees grow, and
- * villages and a town rise by the river. A title, a fade, and everyone is back where they stood, the story's last
+ * and themselves (mannequins wearing their skins) standing on the Rise as the sea drains away round it, a vast plain
+ * emerging; the camera pulls back, and pans out over it while the years pass in a minute: plant life spreads out from the
+ * Rise across the plain, trees grow, and villages and a town rise by the river. A title, a fade, and everyone is back where they stood, the story's last
  * advancement theirs. Its captions are drafts for John ({@code survivors.txt}, "== epilogue").
  *
  * <p>Each showing is built afresh, further along the dimension; a fired resonator shows it again to whoever asks.
@@ -56,7 +56,7 @@ public final class Epilogue {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, Adrift.id("epilogue"));
     private static final ResourceKey<WorldClock> CLOCK = ResourceKey.create(Registries.WORLD_CLOCK, Adrift.id("epilogue"));
     /** The quake's length, before the scene; and the scene's marks, in ticks from its start. */
-    public static final int QUAKE = 100, DRAIN = 60, DRAIN_EVERY = 24, PAN = 640, PAN_END = 1400, TITLE = 1410, FADE = 1530, END = 1580;
+    public static final int QUAKE = 100, DRAIN = 60, DRAIN_EVERY = 36, PAN = 640, PAN_END = 1400, TITLE = 1410, FADE = 1530, END = 1580;
     private static final int[] CAPTIONS = {90, 670, 960, 1220};
     private static Run run;
 
@@ -199,10 +199,12 @@ public final class Epilogue {
                     player.connection.send(new Fade(1.0F, 30));
                 }
             }
-            if (tick == QUAKE) {
-                for (ChunkPos chunk : scene.chunks()) level.setChunkForced(chunk.x(), chunk.z(), true);
+            // The scene is built from the quake's start (it's big: a plain past what the camera sees), out of sight.
+            // Kept loaded, and loading in the background (not at once, as setChunkForced would, all of them).
+            if (tick == 0) {
+                for (ChunkPos chunk : scene.chunks()) level.getChunkSource().updateChunkForced(chunk, true);
             }
-            if (tick >= QUAKE && !built) built = scene.buildSome(35_000_000L);
+            if (!built) built = scene.buildSome(35_000_000L);
             if (built && waiting < 0 && tick >= QUAKE + 2) arrive();
             // Everyone's game loads the scene's dimension (a few seconds, while it's dark) before it begins.
             if (waiting >= 0 && (players.stream().allMatch(player -> player.connection.hasClientLoaded()) || waiting > 600)) start();
@@ -276,11 +278,7 @@ public final class Epilogue {
                     server.clockManager().setRate(clock, 4.5F);
                     server.clockManager().setPaused(clock, false);
                 }
-                double f = (sceneTick - PAN) / (double) (PAN_END - PAN - 120);
-                int front = (int) (EpilogueScene.X0 + Math.min(1, f) * (EpilogueScene.X1 + 44 - EpilogueScene.X0));
-                scene.green(front);
-                scene.growTrees(front - 26);
-                scene.build(front - 26);
+                scene.years(Math.min(1, (sceneTick - PAN) / (double) (PAN_END - PAN - 120)));
             }
             for (int i = 0; i < CAPTIONS.length; i++) {
                 if (sceneTick == CAPTIONS[i]) {

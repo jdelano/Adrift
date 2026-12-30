@@ -58,8 +58,9 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   and a hook a carbon hook, and at the end the Rise built off the raft's course (`/adrifttest rise`) has its six
   survivors round the fire and its signal fires unlit, Maren talks, the Fault Resonator set down there is tuned with the
   data, fed and charged, two clicks fire it, the epilogue runs through (its camera drawn exactly on its path every
-  frame, with no stalls or jumps in speed, its scene built in its own dimension, the sea drained round the Rise, the
-  valley greened with villages, the title) and everyone ends back where they stood with "The Rise" awarded, its journal
+  frame, with no stalls or jumps in speed, its scene built in its own dimension, the sea drained round the Rise off a
+  vast plain, the plain greened with villages, the title; the test's game draws twelve chunks, as players do, so its
+  screenshots show the plain's horizon) and everyone ends back where they stood with "The Rise" awarded, its journal
   entry written and the camp's signal fires lit (and in the ocean world, the world's own Rise, far past the Ninth, has
   generated with its camp and survivors), the camp's signal fires, put out, light again in answer once all nine burn, a
   lost boat built beside the Rise (`/adrifttest derelict`) has her hull and her log saying the way to the Rise (and in
@@ -89,8 +90,11 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   overrides under `data/minecraft/advancement/recipes` and `data/minecraft/recipe`: change it, not them, run it, and
   raise `craft/Learned`'s VERSION when its list shrinks.
 - The ocean world's data (terrain, oceans, the island structure's spread, what grows on islands) is written by
-  `tools/ocean_world.py`: change it, not the JSON. Islands must stay convex at every height (`world/IslandPiece`), and
-  out of the drift lane (`world/Current`), so a raft never sticks and an idle one never meets an island.
+  `tools/ocean_world.py`: change it, not the JSON. The small islands met while drifting must stay convex at every height
+  (`world/IslandPiece`), so a raft never sticks; every island stays out of the drift lane (`world/Current`), so an idle
+  raft never meets one. The nine lighthouse islands needn't be convex (John's call: by then the player steers round
+  them): their coves bite in a fifth of the way at most, so what's set inland stays on land, and their headlands reach
+  out an eighth at most, so the Fifth's keeps clear of the drowned tower (`world/StoryIsland`).
 - Corail Tombstone is cut down to its graves by `tools/tombstone.py` (configs, and data in the companion mod): run it
   again after changing Tombstone's version.
 - The pack: after changing anything under `config/`, `mods/` or the other pack files, refresh `index.toml` and
