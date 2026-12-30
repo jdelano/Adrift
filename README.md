@@ -28,6 +28,7 @@ same version.
 
 | Version | Minecraft | NeoForge | What's new | Pack | Companion mod |
 |---|---|---|---|---|---|
+| 0.29.0 | 26.1.2 | 26.1.2.130 | The direction finder's radar: islands as blips round the raft with their distances; the tuned station glows and closes on the middle as you steer to it | [Adrift-0.29.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.29.0.zip) | [adrift-0.29.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.29.0.jar) |
 | 0.28.0 | 26.1.2 | 26.1.2.130 | The radio: find each lighthouse by tuning a direction finder to its beacon's frequency, with aerial masts and brine cells | [Adrift-0.28.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.28.0.zip) | [adrift-0.28.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.28.0.jar) |
 | 0.27.0 | 26.1.2 | 26.1.2.130 | Coves and sea stacks on the lighthouse islands; the closing cutscene's panorama is a vast plain emerging from the sea and greening | [Adrift-0.27.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.27.0.zip) | [adrift-0.27.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.27.0.jar) |
 | 0.26.0 | 26.1.2 | 26.1.2.130 | The nine lighthouse islands are big enough to explore: beaches, hills and woods, ruins, a grotto, a spring, animals, and the puzzle spread across them | [Adrift-0.26.0.zip](https://github.com/jdelano/adrift/raw/downloads/Adrift-0.26.0.zip) | [adrift-0.26.0.jar](https://github.com/jdelano/adrift/raw/downloads/adrift-0.26.0.jar) |
