@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["PGP", "CIC", "SSS"], "key": {"P": "adrift:plastic", "G": "minecraft:glass_pane", "C": "minecraft:copper_ingot", "I": "minecraft:iron_ingot", "S": "adrift:scrap"}, "result": {"id": "adrift:direction_finder"}}

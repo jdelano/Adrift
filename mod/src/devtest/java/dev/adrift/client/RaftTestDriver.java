@@ -97,6 +97,12 @@ public final class RaftTestDriver {
             riseWater = Integer.parseInt(rise.group(3));
             riseSeenAt = tick;
         }
+        var radio = java.util.regex.Pattern.compile("^radio: the Second Light on (\\d+), bearing (\\d+), about (\\d+) blocks").matcher(event.getMessage().getString());
+        if (radio.find()) {
+            radioFrequency = Integer.parseInt(radio.group(1));
+            radioBearing = Integer.parseInt(radio.group(2));
+            radioDistance = Integer.parseInt(radio.group(3));
+        }
         var first = java.util.regex.Pattern.compile("^1\\. the First Light at (-?\\d+), (-?\\d+)").matcher(event.getMessage().getString());
         if (first.find()) firstLight = new int[] {Integer.parseInt(first.group(1)), Integer.parseInt(first.group(2))};
         var derelict = java.util.regex.Pattern.compile("derelict 3 at (-?\\d+), (-?\\d+)").matcher(event.getMessage().getString());
@@ -114,6 +120,7 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().contains("story: ")
                 || event.getMessage().getString().startsWith("1. the First Light")
                 || event.getMessage().getString().contains("lights burn") || event.getMessage().getString().startsWith("wreck at ")
+                || event.getMessage().getString().startsWith("radio: ")
                 || event.getMessage().getString().startsWith("no wreck") || event.getMessage().getString().startsWith("drowned tower at ")
                 || event.getMessage().getString().startsWith("the drowned tower's") || event.getMessage().getString().startsWith("warding: ")
                 || event.getMessage().getString().startsWith("bites:") || event.getMessage().getString().startsWith("bitten through:")
@@ -1518,6 +1525,7 @@ public final class RaftTestDriver {
                 }
             }
             log("the keeper's chest: screen " + screenName(mc) + ", holding" + held);
+            log("the station's beacon in the hut: " + mc.level.getBlockState(BlockPos.containing(lightAt(7.5, floor, 0.5))));
         }
         if (since == 30) {
             player.closeContainer();
@@ -2336,7 +2344,100 @@ public final class RaftTestDriver {
             command("execute in adrift:hold run setblock " + at.getX() + " " + at.getY() + " " + at.getZ() + " air");
             command("clear @s");
         }
-        if (since == 1562) predPhase = 0;
+        // The radio (John's call: the way to each island found by tuning in a code on a set with a battery and aerials):
+        // its plan studied teaches the set; a direction finder on the deck with two aerial masts near and a brine cell in,
+        // switched on, wants a third; with it, its dials turned to the Second Light's frequency, its needle points to her
+        // from the raft; a frequency nobody sends on is static; its cell run down switches it off; and the cell's recipes
+        // make a charged cell from seawater, a bottle's or a cup's, leaving the bottle or cup.
+        if (since == 1562) {
+            command("adrifttest radio");
+            command("adrifttest radio craft");
+            command("item replace entity @s hotbar.0 with adrift:plan_direction_finder");
+            command("item replace entity @s hotbar.1 with adrift:brine_cell");
+            select(player, 0);
+            stand(player, ship, standAt.getX(), standAt.getZ());
+            player.setXRot(80);
+        }
+        if (since == 1564) KeyMapping.click(mc.options.keyUse.getKey());
+        if (since == 1570 && free.size() == 2) {
+            var learned = learnedResults(mc, player);
+            log("the direction finder's plan studied: the finder learned " + learned.contains("direction_finder") + ", the aerial mast " + learned.contains("aerial_mast")
+                    + ", the brine cell " + learned.contains("brine_cell") + "; the plan left " + player.getInventory().countItem(dev.adrift.registry.ModRegistry.PLAN_DIRECTION_FINDER.get()));
+            BlockPos finder = ship.origin().offset(free.get(0)), mast = ship.origin().offset(free.get(1));
+            command("execute in adrift:hold run setblock " + finder.getX() + " " + finder.getY() + " " + finder.getZ() + " adrift:direction_finder[facing=south]");
+            for (int up = 0; up < 2; up++) command("execute in adrift:hold run setblock " + mast.getX() + " " + (mast.getY() + up) + " " + mast.getZ() + " adrift:aerial_mast");
+            select(player, 1);
+        }
+        if (since == 1574 && free.size() == 2) useAt(mc, player, ship, Vec3.atLowerCornerOf(free.get(0)).add(0, 0.5, 0));
+        if (since == 1578 && mc.player.containerMenu instanceof dev.adrift.story.DirectionFinderMenu menu) {
+            // The cell shift-clicked in (the hotbar's slots follow the finder's one and the inventory's twenty-seven), switched on.
+            mc.gameMode.handleContainerInput(menu.containerId, 29, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+            mc.gameMode.handleInventoryButtonClick(menu.containerId, dev.adrift.story.DirectionFinderMenu.SWITCH);
+        }
+        if (since == 1590) {
+            log("the direction finder with two aerial masts: " + (mc.player.containerMenu instanceof dev.adrift.story.DirectionFinderMenu menu
+                    ? "on " + menu.on() + ", " + menu.status() + ", aerials " + menu.aerials() + ", charge " + menu.charge() + "%, the cell " + menu.getSlot(0).getItem()
+                    : "no finder screen (" + screenName(mc) + ")"));
+            if (free.size() == 2) {
+                BlockPos mast = ship.origin().offset(free.get(1));
+                command("execute in adrift:hold run setblock " + mast.getX() + " " + (mast.getY() + 2) + " " + mast.getZ() + " adrift:aerial_mast");
+            }
+        }
+        // Its dials turned to the Second Light's frequency, each figure up from where it stands.
+        if (since == 1594 && radioFrequency > 0 && mc.player.containerMenu instanceof dev.adrift.story.DirectionFinderMenu menu) {
+            String figures = String.format("%04d", radioFrequency), now = String.format("%04d", menu.frequency());
+            for (int digit = 0; digit < 4; digit++) {
+                int turns = Math.floorMod((figures.charAt(digit) - '0') - (now.charAt(digit) - '0'), 10);
+                for (int i = 0; i < turns; i++) mc.gameMode.handleInventoryButtonClick(menu.containerId, digit);
+            }
+        }
+        if (since == 1606) {
+            if (mc.player.containerMenu instanceof dev.adrift.story.DirectionFinderMenu menu) {
+                int off = Math.abs(Math.floorMod(menu.bearing() - radioBearing + 180, 360) - 180);
+                log("the direction finder tuned to " + menu.frequency() + " (the Second Light's " + radioFrequency + "): " + menu.status() + ", the station "
+                        + (menu.station() < 0 ? "none" : dev.adrift.world.Lighthouses.stationName(menu.station())) + ", bearing " + menu.bearing()
+                        + " (truly " + radioBearing + ", " + off + " off), signal " + menu.strength() + " of 5 at about " + radioDistance + " blocks, aerials " + menu.aerials());
+            } else {
+                log("no finder screen to tune (" + screenName(mc) + ")");
+            }
+            mc.gui.getChat().clearMessages(false);
+        }
+        if (since == 1608) shot("44_the_direction_finder");
+        // A frequency nobody sends on: the units turned up (twice, if once lands on another station).
+        if (since == 1612 && mc.player.containerMenu instanceof dev.adrift.story.DirectionFinderMenu menu) {
+            mc.gameMode.handleInventoryButtonClick(menu.containerId, 3);
+        }
+        if (since == 1618 && mc.player.containerMenu instanceof dev.adrift.story.DirectionFinderMenu menu
+                && menu.status() == dev.adrift.story.DirectionFinderBlockEntity.Status.TUNED) {
+            mc.gameMode.handleInventoryButtonClick(menu.containerId, 3);
+        }
+        if (since == 1624) {
+            if (mc.player.containerMenu instanceof dev.adrift.story.DirectionFinderMenu menu) {
+                log("the direction finder off its station, on " + menu.frequency() + ": " + menu.status());
+            }
+            if (free.size() == 2) {
+                BlockPos finder = ship.origin().offset(free.get(0));
+                command("adrifttest radio drain " + finder.getX() + " " + finder.getY() + " " + finder.getZ());
+            }
+        }
+        if (since == 1640) {
+            log("the direction finder's cell run down: " + (mc.player.containerMenu instanceof dev.adrift.story.DirectionFinderMenu menu
+                    ? "on " + menu.on() + ", " + menu.status() + ", charge " + menu.charge() + "%" : "no finder screen"));
+            mc.setScreen(null);
+            // Seen on the deck from the raft's middle: the set and its masts.
+            stand(player, ship, 0, 0);
+        }
+        if (since == 1642 && free.size() == 2) {
+            aimAt(player, ship, Vec3.atLowerCornerOf(free.get(0)).add(0.5, 0.8, 0.5));
+        }
+        if (since == 1644) shot("45_the_radio_on_the_deck");
+        if (since == 1648 && free.size() == 2) {
+            BlockPos finder = ship.origin().offset(free.get(0)), mast = ship.origin().offset(free.get(1));
+            command("execute in adrift:hold run setblock " + finder.getX() + " " + finder.getY() + " " + finder.getZ() + " air");
+            for (int up = 2; up >= 0; up--) command("execute in adrift:hold run setblock " + mast.getX() + " " + (mast.getY() + up) + " " + mast.getZ() + " air");
+            command("clear @s");
+        }
+        if (since == 1652) predPhase = 0;
     }
 
     /** What the player has learned to make: the results of the recipes in their book. */
@@ -2358,6 +2459,7 @@ public final class RaftTestDriver {
     private static BlockPos wreck, wreckIsland = BlockPos.ZERO, pocket;
     private static int airBefore, wheatBefore;
     private static boolean infuserShot;
+    private static int radioFrequency, radioBearing, radioDistance;
     private static float yawMark;
     private static Vec3 drift = Vec3.ZERO;
     private static Vec3 sleepLast;

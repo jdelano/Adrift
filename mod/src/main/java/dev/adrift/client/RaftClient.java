@@ -30,6 +30,7 @@ public final class RaftClient {
     @SubscribeEvent
     public static void onRegisterScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
         event.register(ModRegistry.INFUSER_MENU.get(), InfuserScreen::new);
+        event.register(ModRegistry.DIRECTION_FINDER_MENU.get(), DirectionFinderScreen::new);
     }
 
     @SubscribeEvent

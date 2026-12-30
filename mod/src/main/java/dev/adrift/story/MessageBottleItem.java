@@ -59,8 +59,9 @@ public class MessageBottleItem extends Item {
         for (int n = 0; n < Lighthouses.COUNT; n++) {
             if (state.lit(n)) continue;
             String name = Lighthouses.name(n);
-            pages.add("On the back, in another hand:\n\n" + Character.toUpperCase(name.charAt(0)) + name.substring(1) + " is still dark. It stands "
-                    + Lighthouses.bearing(player.blockPosition(), Lighthouses.at(level.getSeed(), n)) + ".");
+            pages.add("On the back, in another hand:\n\n" + Character.toUpperCase(name.charAt(0)) + name.substring(1) + " is still dark, "
+                    + Lighthouses.way(player.blockPosition(), Lighthouses.at(level.getSeed(), n)) + ". Her beacon sends on "
+                    + Lighthouses.frequency(level.getSeed(), n) + ".");
             break;
         }
         return Lights.book(letter.title(), letter.author(), pages);

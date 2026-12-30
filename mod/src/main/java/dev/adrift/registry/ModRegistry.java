@@ -180,13 +180,14 @@ public final class ModRegistry {
             properties -> new BucketItem(FRESH_WATER.get(), properties.craftRemainder(Items.BUCKET).stacksTo(1)));
     /** Seawater in a bottle: drinking it makes thirst worse. Boil it (a furnace, smoker or campfire) for fresh water. */
     public static final DeferredItem<Item> SALT_WATER_BOTTLE = ITEMS.registerItem("salt_water_bottle", properties -> new Item(properties
-            .stacksTo(16).component(DataComponents.CONSUMABLE, Consumables.defaultDrink().build()).usingConvertsTo(Items.GLASS_BOTTLE)));
+            .stacksTo(16).component(DataComponents.CONSUMABLE, Consumables.defaultDrink().build()).usingConvertsTo(Items.GLASS_BOTTLE)
+            .craftRemainder(Items.GLASS_BOTTLE)));
     /** A driftwood cup: dipped in the sea, drunk from, poured into a still or cauldron, or tipped out (see {@link dev.adrift.survival.CupItem}). */
     public static final DeferredItem<dev.adrift.survival.CupItem> CUP = ITEMS.registerItem("cup",
             properties -> new dev.adrift.survival.CupItem(dev.adrift.survival.CupItem.Water.NONE, properties.stacksTo(16)));
     public static final DeferredItem<dev.adrift.survival.CupItem> SEAWATER_CUP = ITEMS.registerItem("seawater_cup",
             properties -> new dev.adrift.survival.CupItem(dev.adrift.survival.CupItem.Water.SALT, properties.stacksTo(1)
-                    .component(DataComponents.CONSUMABLE, Consumables.defaultDrink().build()).usingConvertsTo(CUP.get())));
+                    .component(DataComponents.CONSUMABLE, Consumables.defaultDrink().build()).usingConvertsTo(CUP.get()).craftRemainder(CUP.get())));
     public static final DeferredItem<dev.adrift.survival.CupItem> FRESH_WATER_CUP = ITEMS.registerItem("fresh_water_cup",
             properties -> new dev.adrift.survival.CupItem(dev.adrift.survival.CupItem.Water.FRESH, properties.stacksTo(1)
                     .component(DataComponents.CONSUMABLE, Consumables.defaultDrink().build()).usingConvertsTo(CUP.get())));
@@ -351,6 +352,32 @@ public final class ModRegistry {
     public static final DeferredItem<BlockItem> CHART_TABLE_ITEM = ITEMS.registerSimpleBlockItem(CHART_TABLE);
     public static final DeferredItem<dev.adrift.story.PlanItem> PLAN_CHART_TABLE = ITEMS.registerItem("plan_chart_table",
             properties -> new dev.adrift.story.PlanItem(properties.stacksTo(1), "block.adrift.chart_table", "adrift:chart_table"));
+    /**
+     * The radio (John's call: the way to each island found by tuning in a code on a set the player makes, with a battery
+     * and aerials): the direction finder, its aerial masts and its brine cells, all from one plan in the First Light's
+     * vault (see {@link dev.adrift.story.DirectionFinderBlock}).
+     */
+    public static final DeferredBlock<dev.adrift.story.DirectionFinderBlock> DIRECTION_FINDER = BLOCKS.registerBlock("direction_finder",
+            dev.adrift.story.DirectionFinderBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(2.0F)
+                    .sound(SoundType.COPPER).noOcclusion().lightLevel(state -> state.getValue(dev.adrift.story.DirectionFinderBlock.ON) ? 4 : 0));
+    public static final DeferredItem<BlockItem> DIRECTION_FINDER_ITEM = ITEMS.registerSimpleBlockItem(DIRECTION_FINDER);
+    public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<dev.adrift.story.DirectionFinderBlockEntity>> DIRECTION_FINDER_ENTITY =
+            BLOCK_ENTITY_TYPES.register("direction_finder", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(dev.adrift.story.DirectionFinderBlockEntity::new, DIRECTION_FINDER.get()));
+    public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<dev.adrift.story.DirectionFinderMenu>> DIRECTION_FINDER_MENU =
+            MENUS.register("direction_finder", () -> new net.minecraft.world.inventory.MenuType<>(dev.adrift.story.DirectionFinderMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
+    public static final DeferredBlock<dev.adrift.story.AerialMastBlock> AERIAL_MAST = BLOCKS.registerBlock("aerial_mast",
+            dev.adrift.story.AerialMastBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1.0F)
+                    .sound(SoundType.COPPER).noOcclusion());
+    public static final DeferredItem<BlockItem> AERIAL_MAST_ITEM = ITEMS.registerSimpleBlockItem(AERIAL_MAST);
+    public static final DeferredItem<dev.adrift.story.BrineCellItem> BRINE_CELL = ITEMS.registerItem("brine_cell",
+            properties -> new dev.adrift.story.BrineCellItem(properties.durability(dev.adrift.story.BrineCellItem.CHARGE)));
+    /** A station's beacon, in each keeper's hut, sending on its frequency (see {@link dev.adrift.story.StationBeaconBlock}). */
+    public static final DeferredBlock<dev.adrift.story.StationBeaconBlock> STATION_BEACON = BLOCKS.registerBlock("station_beacon",
+            dev.adrift.story.StationBeaconBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.METAL).noOcclusion().lightLevel(state -> 5));
+    public static final DeferredItem<dev.adrift.story.PlanItem> PLAN_DIRECTION_FINDER = ITEMS.registerItem("plan_direction_finder",
+            properties -> new dev.adrift.story.PlanItem(properties.stacksTo(1), "gui.adrift.radio_set", "adrift:direction_finder",
+                    "adrift:aerial_mast", "adrift:brine_cell", "adrift:brine_cell_refill"));
 
     /** A player's thirst, 0 to {@link Survival#MAX_THIRST}, sent to their client for the thirst bar. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> THIRST = ATTACHMENTS.register("thirst", () -> AttachmentType

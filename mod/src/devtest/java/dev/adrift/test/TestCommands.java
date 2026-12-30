@@ -60,8 +60,10 @@ public final class TestCommands {
         }
         int fires = unlit;
         String names = survivors.stream().map(entity -> entity.getName().getString()).sorted().toList().toString();
+        var set = level.getBlockState(new BlockPos(x + 1, y - 2, z - 7));
         source.sendSuccess(() -> Component.literal("the Rise at " + x + ", " + z + " (water " + water + "): survivors "
-                + survivors.size() + " " + names + ", the camp's ground at " + dev.adrift.world.RisePiece.ground(water) + ", signal fires unlit " + fires), false);
+                + survivors.size() + " " + names + ", the camp's ground at " + dev.adrift.world.RisePiece.ground(water) + ", signal fires unlit " + fires
+                + ", Maren's set " + set), false);
     }
 
     /** The test Rise's signal fires: counted lit (light null), or each set lit or out (and counted). */
@@ -338,6 +340,64 @@ public final class TestCommands {
                                             + keel + ", her chest:" + chest), false);
                                     return 1;
                                 })))))
+                .then(Commands.literal("radio").executes(context -> {
+                    // The truth for the direction finder's check: the Second Light's frequency, and its bearing and distance
+                    // from the nearest raft (0 north, clockwise), and the Rise's frequency.
+                    var player = context.getSource().getPlayerOrException();
+                    long seed = context.getSource().getServer().overworld().getSeed();
+                    var ship = player.level().getEntitiesOfClass(dev.adrift.raft.RaftEntity.class, player.getBoundingBox().inflate(64)).stream()
+                            .min(java.util.Comparator.comparingDouble(raft -> raft.distanceToSqr(player))).orElse(null);
+                    BlockPos from = ship != null ? ship.blockPosition() : player.blockPosition(), to = dev.adrift.world.Lighthouses.at(seed, 1);
+                    double dx = to.getX() - from.getX(), dz = to.getZ() - from.getZ();
+                    int bearing = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(dx, -dz))), 360);
+                    String said = "radio: the Second Light on " + dev.adrift.world.Lighthouses.frequency(seed, 1) + ", bearing " + bearing + ", about "
+                            + Math.round(Math.sqrt(dx * dx + dz * dz)) + " blocks; the First on " + dev.adrift.world.Lighthouses.frequency(seed, 0)
+                            + ", the Rise on " + dev.adrift.world.Lighthouses.frequency(seed, dev.adrift.world.Lighthouses.RISE);
+                    context.getSource().sendSuccess(() -> Component.literal(said), false);
+                    return 1;
+                })
+                        .then(Commands.literal("drain").then(Commands.argument("x", IntegerArgumentType.integer()).then(Commands.argument("y", IntegerArgumentType.integer())
+                                .then(Commands.argument("z", IntegerArgumentType.integer()).executes(context -> {
+                                    // The finder's cell, in the raft's hold at x y z, left with five ticks of charge.
+                                    var hold = context.getSource().getServer().getLevel(dev.adrift.hold.Hold.HOLD);
+                                    BlockPos at = new BlockPos(IntegerArgumentType.getInteger(context, "x"), IntegerArgumentType.getInteger(context, "y"),
+                                            IntegerArgumentType.getInteger(context, "z"));
+                                    if (hold == null || !(hold.getBlockEntity(at) instanceof dev.adrift.story.DirectionFinderBlockEntity finder)) return 0;
+                                    var cell = finder.getItem(0);
+                                    cell.setDamageValue(cell.getMaxDamage() - 5);
+                                    finder.setChanged();
+                                    context.getSource().sendSuccess(() -> Component.literal("radio: the finder's cell left with " + (cell.getMaxDamage() - cell.getDamageValue())
+                                            + " ticks of charge"), false);
+                                    return 1;
+                                })))))
+                        .then(Commands.literal("craft").executes(context -> {
+                            // The brine cell's two recipes, as a crafting grid would match them: what each makes and leaves.
+                            var level = context.getSource().getLevel();
+                            var spent = new net.minecraft.world.item.ItemStack(dev.adrift.registry.ModRegistry.BRINE_CELL.get());
+                            spent.setDamageValue(spent.getMaxDamage());
+                            StringBuilder said = new StringBuilder("radio: crafting");
+                            for (var grid : java.util.List.of(
+                                    java.util.List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COPPER_INGOT),
+                                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_NUGGET),
+                                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_NUGGET),
+                                            new net.minecraft.world.item.ItemStack(dev.adrift.registry.ModRegistry.SALT_WATER_BOTTLE.get())),
+                                    java.util.List.of(spent, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_NUGGET),
+                                            new net.minecraft.world.item.ItemStack(dev.adrift.registry.ModRegistry.SEAWATER_CUP.get()),
+                                            net.minecraft.world.item.ItemStack.EMPTY))) {
+                                var input = net.minecraft.world.item.crafting.CraftingInput.of(2, 2, grid);
+                                var found = context.getSource().getServer().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level);
+                                if (found.isEmpty()) {
+                                    said.append("; nothing from ").append(grid.get(0).getItem());
+                                    continue;
+                                }
+                                var made = found.get().value().assemble(input);
+                                said.append("; ").append(found.get().id().identifier()).append(" makes ").append(made).append(" at ")
+                                        .append(dev.adrift.story.BrineCellItem.percent(made)).append("%, leaving");
+                                for (var left : found.get().value().getRemainingItems(input)) if (!left.isEmpty()) said.append(" ").append(left);
+                            }
+                            context.getSource().sendSuccess(() -> Component.literal(said.toString()), false);
+                            return 1;
+                        })))
                 .then(Commands.literal("board").executes(context -> {
                     // Back onto the nearest raft's deck, wherever it is (the server knows, though the player's game may not).
                     var player = context.getSource().getPlayerOrException();
@@ -430,16 +490,17 @@ public final class TestCommands {
                             BlockPos at = dev.adrift.story.Survivors.at(level.getSeed());
                             var survivors = level.getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(at.getX() - 24, level.getMinY(), at.getZ() - 24,
                                     at.getX() + 24, level.getMaxY(), at.getZ() + 24), entity -> entity.entityTags().contains(dev.adrift.story.Survivors.TAG));
-                            int fires = 0, markers = 0;
+                            int fires = 0, markers = 0, sets = 0;
                             for (BlockPos pos : BlockPos.betweenClosed(at.getX() - 12, 40, at.getZ() - 12, at.getX() + 12, 100, at.getZ() + 12)) {
                                 var state = level.getBlockState(pos);
+                                if (state.is(ModRegistry.STATION_BEACON.get())) sets++;
                                 if (state.is(net.minecraft.world.level.block.Blocks.CAMPFIRE) && state.getValue(net.minecraft.world.level.block.CampfireBlock.SIGNAL_FIRE)) fires++;
                                 if (state.is(net.minecraft.world.level.block.Blocks.LODESTONE)) markers++;
                             }
-                            int signals = fires, marked = markers;
+                            int signals = fires, marked = markers, beacons = sets;
                             String names = survivors.stream().map(entity -> entity.getName().getString()).sorted().toList().toString();
                             context.getSource().sendSuccess(() -> Component.literal("the world's Rise: survivors " + survivors.size() + " " + names + ", signal fires "
-                                    + signals + ", survey markers " + marked), false);
+                                    + signals + ", survey markers " + marked + ", station beacons " + beacons), false);
                             return 1;
                         }))
                         .then(Commands.literal("douse").executes(context -> {

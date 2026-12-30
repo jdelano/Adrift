@@ -266,8 +266,9 @@ a chore; and health comes back slowly, from bandages and from sleep, not from a 
 - **Finding your way:** a compass and a sea chart. The chart fills in as you explore, and story places appear on it once
   a logbook or letter mentions them. Built so far: the **chart table** (`story/ChartTableBlock`, from its plan in the
   Second Light's vault: three paper, three planks and two sticks), which, right-clicked, says how many of the nine
-  lights burn and where the next dark one stands from where the table is (from the raft's place on the ocean, on a
-  raft).
+  lights burn and lists the keepers' stations' beacons with their frequencies, as far as the next dark one (with all
+  nine lit, the Rise's camp's): the frequencies to tune the radio to, for a crew that's lost a chart. And the **radio**
+  (below, with the lighthouses).
 
 ## Getting better gear
 
@@ -284,7 +285,7 @@ Gear comes in tiers, each opening up more of the sea:
 | Metal | A smelter for scrap, metal tools, the anchor, the sail |
 | Island goods | Clay, glass and stone: bottles, a kiln, planters, lanterns |
 | Mechanisms | Gears and pulleys: an engine, a winch, automatic nets |
-| Navigation | The chart table, a spyglass, a signal beacon |
+| Navigation | The chart table, the direction finder (the radio), a spyglass, a signal beacon |
 | The deep | Air bottles, the diving helmet, lights for the dark water |
 | The end | Whatever the story needs at its end |
 
@@ -676,11 +677,31 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   bells, copper, iron and gold, to be rung in the keeper's evening tune (a wrong note starts it over); four levers
   before the tower door to be set up or down as the keeper left them.
 - **What a puzzle unlocks:** the vault, which holds the lamp lens for the next light, the keeper's chart (a book saying
-  where the next light stands: the way, about how far, and near what coordinates), and a few supplies (in the first, the
-  paddle wheel's plan; the second, the chart table's; the third, the diving mask's; the fourth, the fish trap's; the
+  roughly where the next light stands, the way and about how far, but not the spot: that's for the radio, so it gives
+  the frequency her station's beacon still sends on), and a few supplies (in the first, the paddle wheel's plan and the
+  direction finder's; the second, the chart table's; the third, the diving mask's; the fourth, the fish trap's; the
   fifth, the infuser's; the sixth, the planter's; the seventh, the warding lantern's). A lens set in a lamp relights it
   (light 15), and everyone is told "the Nth Light burns again (k of 9)". The ninth vault holds Maren's letter: the
   survivors have gone on to where the beams meet.
+- **The radio** (`story/DirectionFinderBlock`, `story/AerialMastBlock`, `story/BrineCellItem`, `story/StationBeaconBlock`;
+  John's call: the way to each island is found by radio, a four-figure code tuned in on a set the player makes, powered
+  by a battery they make, with aerials of their own; our own take, after the radio beacons real lighthouses kept and the
+  direction finders ships homed in on them with): when the keepers went, they left their stations' radio beacons
+  sending, each on its own four-figure frequency from the world's seed (`Lighthouses.frequency`; the Rise's camp, where
+  Maren keeps a set listening, has one too). Each keeper's hut has its beacon, a grey cabinet with a blinking lamp that
+  can't be broken; right-clicked, its dial reads the station's frequency. The **direction finder** (its plan in the
+  First Light's vault, with the paddle wheel's; also, rarely, in an island's crate) goes on the deck: two plastic, a
+  glass pane, two copper, an iron ingot and three scrap. It needs three **aerial masts** (a copper rod on a pole with a
+  crossbar: a copper ingot and two sticks make two) within six blocks of it and three up or down, and a **brine cell**:
+  copper and iron in a jar of seawater (a copper ingot, two iron nuggets and a bottle or cup of seawater, which is left
+  over), a weak battery that runs it ten minutes, its bar showing what's left; spent, it's filled again with seawater
+  and an iron nugget. Its screen: the cell's slot and the switch; four dials, a figure of the frequency each, turned up
+  and down; a compass card whose needle points to the station it's tuned to from where the raft is, turned to the way
+  the player faces (straight up is straight ahead); and a readout: which station, its way, and how strong its signal
+  comes in (very strong within 200 blocks, faint past 2,000). Switched on, it draws a charge a tick and switches itself
+  off when its cell's spent; without three masts it says how many it has; on a frequency nobody sends on it gets
+  static, its needle wandering. The keepers' charts give the next station's frequency, the bottles' letters the next
+  dark one's, the chart table all those reached and the next, and Maren's letter the camp's.
 - **The beams** (`client/LampRenderer`): a relit lamp sends a pillar of warm lamp light up into the sky, drawn as a
   beacon's is and widening with distance, so a lit light is seen from as far as the world is drawn. And its turning
   beam: the same light laid on its side, reaching 160 blocks out across the sea at the lamp's height. While the road is
@@ -695,7 +716,8 @@ needs). Nine lighthouses stand on islands of their own, all dark.
 - **Messages in bottles** (`story/MessageBottleItem`, letters in `data/adrift/story/bottles.txt`, drafts for John to
   rewrite): one piece of flotsam in fifty is a message in a bottle. Opened, it gives a letter from someone else the
   rising sea caught (a ship's cook, a keeper, a child on the boats to the Ninth) and the bottle; on the letter's back,
-  in another hand, is where the next dark light stands from there, so a crew that's lost its chart still finds the way.
+  in another hand, is which light is still dark, roughly which way from there, and the frequency her beacon sends on, so
+  a crew that's lost its chart still finds the way.
 - **The drowned tower** (`story/DrownedTower`, `world/DrownedTowerPiece`; the Fifth Light's log: the institute's old
   deep-sea observatory, "its top just under the surface now. On calm nights its emergency lights still glow down there,
   and the swell rings its warning bells"): the observatory, flooded when the coast fell, 120 blocks west of the Fifth
@@ -738,7 +760,7 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   technician), and the keepers Ida Vell, Oren Sallow, Sefa Moor and Arlo Finch. Right-clicked, each says their next line
   (`data/adrift/story/survivors.txt`, drafts for John): Maren tells what the Rise is and what the resonator needs, and
   has more to say to someone carrying the data or the resonator; after the ending they all say so. Maren's letter (the
-  Ninth's vault) and the chart table, once all nine burn, give the way to the Rise.
+  Ninth's vault) gives the way to the Rise and the camp's frequency, as the chart table does once all nine burn.
 - **The fleet's lost boats** (`story/Fleet`, `world/DerelictStructure`, `world/DerelictPiece`; the story, further:
   Oren's "There were forty boats the day we left the Ninth. Thirty-six came in"): the four that didn't come in lie
   derelict along the way from the Ninth Light to the Rise, two nearer each (from the seed, never in the drift lane;
@@ -776,7 +798,7 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   puts a player back at once, and one who joins in that dimension is sent to the Rise.
 - **The ending's advancements**: What the Ground Is Doing (the lower lab), The Last Resort (the resonator made), Where
   the Road Ends (reaching the Rise) and The Rise (the resonator fired), each with its journal entry. When all nine
-  lights burn, everyone sees "The road is lit", and the chart table points to the Rise.
+  lights burn, everyone sees "The road is lit", and the chart table gives the Rise's camp's frequency.
 - **The logbooks** (`data/adrift/story/lighthouses.txt`, a draft for John to rewrite, like the story book): nine
   keepers' logs: the coast falling, seen from the islands; the sea rising round them; the lights failing one by one as
   the keepers leave for the Ninth, where Maren gathers everyone before they set out for where the road was meant to end.

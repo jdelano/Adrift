@@ -157,23 +157,30 @@ public final class Lights {
         String author = section == null ? "the Keeper" : section.author();
         if (n + 1 < Lighthouses.COUNT) {
             items.add(new ItemStack(ModRegistry.LAMP_LENS.get()));
-            String where = Lighthouses.bearing(Lighthouses.at(seed, n), Lighthouses.at(seed, n + 1));
+            // The way, roughly, and her beacon's frequency (John's call: the way to each island is found by radio): the
+            // chart says no more of where she stands, so it's the direction finder that brings a crew to her.
+            String where = Lighthouses.way(Lighthouses.at(seed, n), Lighthouses.at(seed, n + 1));
             String name = Lighthouses.name(n + 1);
             items.add(book("Keeper's Chart", author, List.of(
-                    capitalise(name) + " stands " + where + ".\n\nHer lens was in my keeping. It's here with this chart: set it in her lamp.",
+                    capitalise(name) + " stands " + where + ".\n\nWe left the stations' beacons sending when we went. Hers is on "
+                            + Lighthouses.frequency(seed, n + 1) + ": tune a direction finder to it, and its needle will bring you to her.",
+                    "Her lens was in my keeping. It's here with this chart: set it in her lamp.",
                     "Watch the water on the way. Something follows the boats out here, and it doesn't like the light.",
                     "The protocol left me one more thing: a part of the institute's last resort. It's here too. Keep it with the others.")));
         } else {
             items.add(book("A Letter", author, List.of(
                     "If you're reading this, you came all this way, and lit what I couldn't.",
                     "When the last lamp turns, look along the beams. Where they meet is where we've gone.\n\nCome and find us.\n\n- M.",
-                    "The road ends at the Rise, " + Lighthouses.bearing(Lighthouses.at(seed, n), Survivors.at(seed))
+                    "The road ends at the Rise, " + Lighthouses.way(Lighthouses.at(seed, n), Survivors.at(seed))
+                            + ". We keep a set listening at the camp, on " + Lighthouses.frequency(seed, Lighthouses.RISE)
                             + ". The ninth part's with this letter. Bring them all.")));
         }
         // And each keeper's part of the Fault Resonator (John's call: nine parts, one on each island).
         items.add(new ItemStack(ModRegistry.RESONATOR_PARTS.get(n).get()));
         // Each vault's plan: what helps reach the next light (the first, an engine, for the long sail to the second).
         if (n == 0) items.add(new ItemStack(ModRegistry.PLAN_PADDLE_WHEEL.get()));
+        // And a direction finder's, for the chart's frequency: the radio that finds each next station.
+        if (n == 0) items.add(new ItemStack(ModRegistry.PLAN_DIRECTION_FINDER.get()));
         // The second, a chart table: the way to the next dark light from wherever the raft is.
         if (n == 1) items.add(new ItemStack(ModRegistry.PLAN_CHART_TABLE.get()));
         // The third, a diving mask: for the drowned tower west of the Fifth.

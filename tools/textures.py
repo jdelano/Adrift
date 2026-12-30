@@ -797,6 +797,237 @@ def infuser_screen():
 
 save(infuser_screen(), "gui/infuser.png")
 
+# ---------------------------------------------------------------- the radio: the direction finder, its aerial mast, its brine cell
+
+# The direction finder's front: a copper-cased set, a round dial on the left with its needle, a frequency window and a
+# speaker grille on the right (the model shows its lower ten rows); lit, the window glows green.
+FINDER_FRONT = [
+    "kkkkkkkkkkkkkkkk",
+    "kCCCCCCCCCCCCCCk",
+    "kCCCCCCCCCCCCCCk",
+    "kCCCCCCCCCCCCCCk",
+    "kCCCCCCCCCCCCCCk",
+    "kcccccccccccccck",
+    "kkkkkkkkkkkkkkkk",
+    "kChhhhhhhhhhhhCk",
+    "kCCddddCkkkkkkCk",
+    "kCdDwDDdklLlLlkk",
+    "kCdDDnDdkkkkkkCk",
+    "kCdwDnwdCGgGgGCk",
+    "kCdDDDDdCGgGgGCk",
+    "kCCddddCCGgGgGCk",
+    "kCCCCCCCCGgGgGCk",
+    "kkkkkkkkkkkkkkkk",
+]
+COPPER = {"k": 0x4a2a14, "C": 0xc87b4a, "c": 0x8f4f2c, "h": 0xe8a070, "d": 0x7a7a7a, "w": 0xb8c8b0, "n": 0xd04030,
+          "G": 0x6a3c22, "g": 0x1a110b}
+save(from_rows(FINDER_FRONT, {**COPPER, "D": 0x1e2a22, "l": 0x26402a, "L": 0x2f5236}), "block/direction_finder_front.png")
+save(from_rows(FINDER_FRONT, {**COPPER, "D": 0x24402c, "l": 0x6fc078, "L": 0xb4f5b8, "n": 0xff5a40}), "block/direction_finder_front_on.png")
+save(from_rows([
+    "kkkkkkkkkkkkkkkk",
+    "kCCCCCCCCCCCCCCk",
+    "kCrCCCCCCCCCCrCk",
+    "kCCCCCCCCCCCCCCk",
+    "kCCcgcgcgcgcgCCk",
+    "kCCcgcgcgcgcgCCk",
+    "kCCCCCCCCCCCCCCk",
+    "kCrCCCCCCCCCCrCk",
+    "kCCCCCCCCCCCCCCk",
+    "kCCcgcgcgcgcgCCk",
+    "kCCcgcgcgcgcgCCk",
+    "kCCCCCCCCCCCCCCk",
+    "kCCCCCCCCCCCCCCk",
+    "kCrCCCCCCCCCCrCk",
+    "kcccccccccccccck",
+    "kkkkkkkkkkkkkkkk",
+], {**COPPER, "r": 0xf0c090}), "block/direction_finder_side.png")
+save(from_rows([
+    "kkkkkkkkkkkkkkkk",
+    "kChhhhhhhhhhhhCk",
+    "kCrCCCCCCCCCCrCk",
+    "kCCCCCCCCCCCCCCk",
+    "kCCccccccccccCCk",
+    "kCCcCCCCCCCCcCCk",
+    "kCCcCCCCCCCCcCCk",
+    "kCCcCCCCCCCCcCCk",
+    "kCCcCCCCCCCCcCCk",
+    "kCCcCCCCCCCCcCCk",
+    "kCCcCCCCCCCCcCCk",
+    "kCCccccccccccCCk",
+    "kCCCCCCCCCCCCCCk",
+    "kCrCCCCCCCCCCrCk",
+    "kcccccccccccccck",
+    "kkkkkkkkkkkkkkkk",
+], {**COPPER, "r": 0xf0c090}), "block/direction_finder_top.png")
+
+# The aerial mast's texture, read in parts by its model: the crossbar along the top row, the rod down the middle, its red
+# tip, and its iron foot.
+save(from_rows([
+    "..CCCCCCCCCCCC..",
+    ".......Ch.......",
+    ".......Ch.......",
+    ".......Ch.......",
+    ".......Ch...R...",
+    ".......Ch...R...",
+    ".......Ch.......",
+    ".......Ch.......",
+    ".......Ch.......",
+    ".......Ch.......",
+    ".......Ch.......",
+    ".......Ch.......",
+    "IIII...Ch.......",
+    "iiii...Ch.......",
+    ".......Ch.......",
+    ".......Ch.......",
+], {"C": 0xb86e40, "h": 0xe0a070, "R": 0xd83a2a, "I": 0x6a6d72, "i": 0x45484c}), "block/aerial_mast.png")
+save(from_rows([
+    "................",
+    ".......R........",
+    ".......h........",
+    "..cCCCCCCCCCCc..",
+    ".......C........",
+    ".......h........",
+    ".......C........",
+    ".......h........",
+    ".......C........",
+    ".......h........",
+    ".......C........",
+    ".......h........",
+    ".......C........",
+    "......iIi.......",
+    ".....iIIIi......",
+    "................",
+], {"C": 0xb86e40, "c": 0x8f4f2c, "h": 0xe0a070, "R": 0xd83a2a, "I": 0x6a6d72, "i": 0x45484c}), "item/aerial_mast.png")
+
+# The brine cell: a glass jar of seawater with a copper plate and an iron one in it, under a wooden lid with terminals.
+save(from_rows([
+    "................",
+    "....r......m....",
+    "....r......m....",
+    "...wwwwwwwwwww..",
+    "...wWWWWWWWWWw..",
+    "...gCbbbbbbbIg..",
+    "...gCbBbbbbbIg..",
+    "...gCbbbbBbbIg..",
+    "...gCbbbbbbbIg..",
+    "...gCbbBbbbbIg..",
+    "...gCbbbbbbBIg..",
+    "...gCbbbbbbbIg..",
+    "...gCbbbBbbbIg..",
+    "...gggggggggggg.",
+    "................",
+    "................",
+], {"r": 0xd08a52, "m": 0x6a6d72, "w": 0x6b4f2e, "W": 0x8a6a40, "g": 0xb8d4dc, "C": 0xc87b4a, "I": 0x8a8d92,
+    "b": 0x3a7a8a, "B": 0x7ab8c4}), "item/brine_cell.png")
+
+
+def finder_screen():
+    """The direction finder's screen (176 by 186 of 256 by 256): the panel, the cell's slot, the four dials' windows,
+    the compass card (its top, straight ahead, marked), the readout's dark window, and the inventory's slots."""
+    image = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    W, H = 176, 186
+    panel, light, shadow, edge = rgb(0xC6C6C6), rgb(0xFFFFFF), rgb(0x555555), rgb(0x000000)
+    for x in range(W):
+        for y in range(H):
+            corner = (x in (0, W - 1) and y in (0, 1, H - 2, H - 1)) or (y in (0, H - 1) and x in (0, 1, W - 2, W - 1))
+            if corner:
+                continue
+            if x == 0 or y == 0 or x == W - 1 or y == H - 1:
+                c = edge
+            elif x <= 2 and y <= H - 4 or y <= 2 and x <= W - 4:
+                c = light
+            elif x >= W - 3 or y >= H - 3:
+                c = shadow
+            else:
+                c = panel
+            image.putpixel((x, y), c)
+
+    def frame(x0, y0, w, h, inner=rgb(0x8B8B8B)):
+        for x in range(x0, x0 + w):
+            for y in range(y0, y0 + h):
+                top_left = x == x0 or y == y0
+                bottom_right = x == x0 + w - 1 or y == y0 + h - 1
+                image.putpixel((x, y), rgb(0x373737) if top_left and not (x == x0 + w - 1 and y == y0) and not (y == y0 + h - 1 and x == x0)
+                               else light if bottom_right else inner)
+
+    frame(11, 39, 18, 18)  # the brine cell
+    for i in range(4):     # the dials' windows, dark glass
+        frame(43 + i * 16, 35, 14, 16, rgb(0x14201A))
+    frame(7, 68, 162, 24, rgb(0x14201A))  # the readout
+    # The compass card: a dark face in a brass ring, ticks every eighth of the way round, and a mark at its top.
+    cx, cy, r = 140, 44, 21
+    for x in range(cx - r - 2, cx + r + 3):
+        for y in range(cy - r - 2, cy + r + 3):
+            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+            if d <= r - 1:
+                image.putpixel((x, y), rgb(0x1E2A22))
+            elif d <= r + 1:
+                image.putpixel((x, y), rgb(0xB08A3A) if d <= r else rgb(0x6E5420))
+    import math
+    for k in range(8):
+        a = k * math.pi / 4
+        for t in range(r - 4 if k % 2 else r - 6, r - 1):
+            image.putpixel((cx + round(math.sin(a) * t), cy - round(math.cos(a) * t)), rgb(0xB8C8B0))
+    for i in range(3):
+        for x in range(cx - i, cx + i + 1):
+            image.putpixel((x, cy - r + 2 + i), rgb(0xD04030))
+    for row in range(3):
+        for col in range(9):
+            frame(7 + col * 18, 103 + row * 18, 18, 18)
+    for col in range(9):
+        frame(7 + col * 18, 161, 18, 18)
+    return image
+
+
+save(finder_screen(), "gui/direction_finder.png")
+
+# ---------------------------------------------------------------- a station's beacon: a grey cabinet with a dial and a lamp
+# that blinks (two frames, an animated texture), in each keeper's hut
+
+BEACON_FRONT = [
+    "kkkkkkkkkkkkkkkk",
+    "kSSSSSSSSSSSSSSk",
+    "kSsssssssssssSSk",
+    "kSs..LL..sSSSSSk",
+    "kSs.LLLL.sSddSSk",
+    "kSs.LLLL.sSDDSSk",
+    "kSs..LL..sSddSSk",
+    "kSsssssssssssSSk",
+    "kSSSSSSSSSSSSSSk",
+    "kSddddddddddddSk",
+    "kSdwDwDwDwDwDdSk",
+    "kSddddddddddddSk",
+    "kSSSSSSSSSSSSSSk",
+    "kSGgGgGgGgGgGgSk",
+    "kSSSSSSSSSSSSSSk",
+    "kkkkkkkkkkkkkkkk",
+]
+GREY = {"k": 0x2a2c2e, "S": 0x7d8286, "s": 0x5a5e62, ".": 0x3a3e42, "d": 0x4a4e52, "D": 0x1e2a22, "w": 0x9ee8a0,
+        "G": 0x5a5e62, "g": 0x202224}
+frames = Image.new("RGBA", (16, 32), (0, 0, 0, 0))
+frames.paste(from_rows([row.replace(".", "_") for row in BEACON_FRONT], {**GREY, "_": 0x3a3e42, "L": 0xff5a40}), (0, 0))
+frames.paste(from_rows([row.replace(".", "_") for row in BEACON_FRONT], {**GREY, "_": 0x3a3e42, "L": 0x5a2018}), (0, 16))
+save(frames, "block/station_beacon_front.png")
+(OUT / "block/station_beacon_front.png.mcmeta").write_text('{"animation": {"frametime": 12}}\n')
+save(from_rows([
+    "kkkkkkkkkkkkkkkk",
+    "kSSSSSSSSSSSSSSk",
+    "kSrSSSSSSSSSSrSk",
+    "kSSSSSSSSSSSSSSk",
+    "kSSgSgSgSgSgSSSk",
+    "kSSgSgSgSgSgSSSk",
+    "kSSSSSSSSSSSSSSk",
+    "kSSSSSSSSSSSSSSk",
+    "kSSgSgSgSgSgSSSk",
+    "kSSgSgSgSgSgSSSk",
+    "kSSSSSSSSSSSSSSk",
+    "kSSSSSSSSSSSSSSk",
+    "kSrSSSSSSSSSSrSk",
+    "kSSSSSSSSSSSSSSk",
+    "kssssssssssssssk",
+    "kkkkkkkkkkkkkkkk",
+], {**GREY, "r": 0xa8acb0}), "block/station_beacon_side.png")
+
 # ---------------------------------------------------------------- a lamp lens: a round glass lens in a brass ring
 
 save(from_rows([

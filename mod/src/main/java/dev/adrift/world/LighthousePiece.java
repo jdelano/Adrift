@@ -137,6 +137,9 @@ public class LighthousePiece extends StructurePiece {
             }
         }
         put(level, chunk, 5, floor, 1, Blocks.LANTERN.defaultBlockState());
+        // The station's radio beacon, against the back wall between the chest and the vault, still sending.
+        put(level, chunk, 7, floor, 0, ModRegistry.STATION_BEACON.get().defaultBlockState().setValue(dev.adrift.story.StationBeaconBlock.FACING, Direction.WEST)
+                .setValue(dev.adrift.story.StationBeaconBlock.STATION, n));
         if (put(level, chunk, Lighthouses.CHEST.getX(), floor, Lighthouses.CHEST.getZ(), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST))) {
             fill(level, new BlockPos(x + Lighthouses.CHEST.getX(), floor, z + Lighthouses.CHEST.getZ()), Lights.chest(seed, n));
         }

@@ -158,6 +158,9 @@ public class RisePiece extends StructurePiece {
                 for (int i = 0; i < stores.size(); i++) container.setItem(i * 2, stores.get(i));
             }
         }
+        // Maren's set, by the stores, listening (and sending) on the camp's frequency, for the radio to find the Rise by.
+        put(level, chunk, 1, y, -7, ModRegistry.STATION_BEACON.get().defaultBlockState().setValue(dev.adrift.story.StationBeaconBlock.FACING, Direction.SOUTH)
+                .setValue(dev.adrift.story.StationBeaconBlock.STATION, dev.adrift.world.Lighthouses.RISE));
         // The signal fires, on hay (for the tall smoke), not yet lit.
         for (int[] at : new int[][] {{-7, -7}, {7, -7}, {-7, 7}, {7, 7}}) {
             put(level, chunk, at[0], y, at[1], Blocks.STONE_BRICK_WALL.defaultBlockState());

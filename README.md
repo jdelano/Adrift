@@ -33,29 +33,35 @@ enough to explore (beaches and coves, sea stacks offshore, hills and woods, a pa
 grotto with a cache, a freshwater spring, animals gone wild), with a striped tower on its summit, its lamp at the top,
 the keeper's hut with their logbook and a locked vault, and a puzzle the logbook hints at: braziers to light in the
 right order, signal bells to ring in the right tune, or levers to set the right way. Solving it opens the vault, which
-holds the lamp lens for the next light and the keeper's chart of where it stands. A lens relights a lamp (the first
-island's lens is in its hut), and the keepers left plans for things nothing else teaches you to make (a Rain Catcher's
-in the first hut, a Paddle Wheel's in its vault, the engine that burns fuel to drive the raft, then a Chart Table, a
-Diving Mask, a Fish Trap that catches fish on the water beside the raft, a Planter to grow food on the deck, and a
-Warding Lantern whose light the eel won't come near, in the vaults after): right-click a plan to study it. A Chart Table
-says where the next dark light is from wherever the raft is. West of the Fifth Light, the top of a drowned tower lies
-just under the water: dive down it floor by floor, breathing in the pockets of air under each floor (a Diving Mask, from
-the Third Light's vault, makes a breath last three times as long), to the hall at the bottom and the observatory's last
-records of how the coast fell, and the sealed lower lab behind its bulkhead (Dr. Varga's pass is in the hall's chest).
-One island in three has a wreck on the rocks beside it, a dozen blocks down: dive for her cargo, and the captain's chest
-with her log and a plan (most often for an Iron Hook, whose line reaches much further). and a relit lamp sends a beam of
-light into the sky that's seen from far off, and sweeps its own beam round across the sea; when all nine burn, every
-beam turns and holds, pointing the way to the Rise. The advancements screen has a tab for the voyage, The Dark
-Lighthouses. Now and then a Message in a Bottle floats by: open it for a letter, and on its back, where the next dark
-light stands. Relight all nine and the road is lit: it ends at the Rise, past the Ninth, where the survivors are camped
-(Maren's letter, in the Ninth's vault, and the Chart Table give the way). Each keeper's vault also holds a part of the
-institute's last resort, the Fault Resonator: the nine parts in a crafting grid make it. Tune it with the observatory's
-data (right-click it with the data), set it on the Rise, feed its campfire driftwood, and when it's charged, right-click
-it twice: the ending, a cutscene of the sea going down off a vast plain and life spreading back across it. Right-click
-the survivors to talk to them. On the long way from the Ninth to the Rise lie four of the survivors' boats that never
-came in: their logs tell of the crossing. `/adrift lights` (operators) lists where all nine stand and which are lit, and
-`/adrift epilogue` (operators) shows the closing cutscene, to you or to the players named, as a replay that ends nothing
-and awards nothing.
+holds the lamp lens for the next light and the keeper's chart: roughly where the next light stands, and the frequency
+her station's beacon still sends on. A lens relights a lamp (the first island's lens is in its hut), and the keepers
+left plans for things nothing else teaches you to make (a Rain Catcher's in the first hut, a Paddle Wheel's in its
+vault, the engine that burns fuel to drive the raft, and a Direction Finder's, then a Chart Table, a Diving Mask, a Fish
+Trap that catches fish on the water beside the raft, a Planter to grow food on the deck, and a Warding Lantern whose
+light the eel won't come near, in the vaults after): right-click a plan to study it. To find each next light, build the
+radio: a Direction Finder on the deck, three Aerial Masts put up near it, and a Brine Cell in it (copper, two iron
+nuggets and a bottle or cup of seawater; spent, fill it again with seawater and an iron nugget). Turn its four dials to
+the frequency on the keeper's chart and switch it on: its needle points to that light's station from the raft, straight
+up being the way you face, and the signal grows stronger as you near it. Each keeper's hut has its station's beacon,
+which tells you its own frequency. A Chart Table lists the stations' frequencies, as far as the next dark light. West of
+the Fifth Light, the top of a drowned tower lies just under the water: dive down it floor by floor, breathing in the
+pockets of air under each floor (a Diving Mask, from the Third Light's vault, makes a breath last three times as long),
+to the hall at the bottom and the observatory's last records of how the coast fell, and the sealed lower lab behind its
+bulkhead (Dr. Varga's pass is in the hall's chest). One island in three has a wreck on the rocks beside it, a dozen
+blocks down: dive for her cargo, and the captain's chest with her log and a plan (most often for an Iron Hook, whose
+line reaches much further). A relit lamp sends a beam of light into the sky that's seen from far off, and sweeps its own
+beam round across the sea; when all nine burn, every beam turns and holds, pointing the way to the Rise. The
+advancements screen has a tab for the voyage, The Dark Lighthouses. Now and then a Message in a Bottle floats by: open
+it for a letter, and on its back, which light is still dark and her beacon's frequency. Relight all nine and the road is
+lit: it ends at the Rise, past the Ninth, where the survivors are camped (Maren's letter, in the Ninth's vault, gives
+the way and the frequency the camp listens on). Each keeper's vault also holds a part of the institute's last resort,
+the Fault Resonator: the nine parts in a crafting grid make it. Tune it with the observatory's data (right-click it with
+the data), set it on the Rise, feed its campfire driftwood, and when it's charged, right-click it twice: the ending, a
+cutscene of the sea going down off a vast plain and life spreading back across it. Right-click the survivors to talk to
+them. On the long way from the Ninth to the Rise lie four of the survivors' boats that never came in: their logs tell of
+the crossing. `/adrift lights` (operators) lists where all nine stand and which are lit, and `/adrift epilogue`
+(operators) shows the closing cutscene, to you or to the players named, as a replay that ends nothing and awards
+nothing.
 
 ## The raft
 

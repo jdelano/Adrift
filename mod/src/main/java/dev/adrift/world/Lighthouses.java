@@ -90,6 +90,47 @@ public final class Lighthouses {
         return words[(i % 8 + 8) % 8];
     }
 
+    /** The beacon of the Rise's camp (Maren's set) is numbered after the nine lights': {@link #frequency}'s tenth. */
+    public static final int RISE = COUNT;
+
+    /**
+     * The four-figure frequency a station's radio beacon sends on (John's call: the way to each island is found by radio,
+     * a code tuned in on a set the player makes): light n's, or with {@link #RISE} the survivors' camp's. Each world's
+     * own, from its seed, all ten different.
+     */
+    public static int frequency(long seed, int n) {
+        java.util.Random random = new java.util.Random(seed ^ 0x5EA5_1C0DE_B33FL);
+        java.util.List<Integer> taken = new java.util.ArrayList<>();
+        while (taken.size() <= n) {
+            int next = 1000 + random.nextInt(9000);
+            if (!taken.contains(next)) taken.add(next);
+        }
+        return taken.get(n);
+    }
+
+    /** Which station sends on a frequency: a light's number, {@link #RISE}, or -1 if none does. */
+    public static int station(long seed, int frequency) {
+        for (int n = 0; n <= RISE; n++) if (frequency(seed, n) == frequency) return n;
+        return -1;
+    }
+
+    /** Where a station stands: light n's tower, or the Rise. */
+    public static BlockPos stationAt(long seed, int n) {
+        return n == RISE ? dev.adrift.story.Survivors.at(seed) : at(seed, n);
+    }
+
+    /** A station's name: light n's, or the Rise's camp. */
+    public static String stationName(int n) {
+        return n == RISE ? "the Rise" : name(n);
+    }
+
+    /** "about 700 blocks to the north-east": the way from `from` to `to`, roughly, as a chart gives it without the spot. */
+    public static String way(BlockPos from, BlockPos to) {
+        int dx = to.getX() - from.getX(), dz = to.getZ() - from.getZ();
+        long distance = Math.round(Math.sqrt((double) dx * dx + (double) dz * dz) / 100) * 100;
+        return "about " + distance + " blocks to the " + direction(dx, dz);
+    }
+
     /** "about 700 blocks to the north-east, near 1234, -567": where `to` is from `from`. */
     public static String bearing(BlockPos from, BlockPos to) {
         int dx = to.getX() - from.getX(), dz = to.getZ() - from.getZ();
