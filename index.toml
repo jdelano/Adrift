@@ -2,7 +2,7 @@ hash-format = "sha256"
 
 [[files]]
 file = "config/bcc-common.json"
-hash = "02c7228ab71b6480ec3f8f2d031dd2777a79b63695b4850c35a606d463c35af0"
+hash = "c446cdb75055ceb26bb0eb8670fa7e6e20301e80a226dd3d893b443bbc2ff838"
 
 [[files]]
 file = "config/fancymenu/customizablemenus.txt"
@@ -50,7 +50,7 @@ hash = "4983a1d0be2d86896f416ff7ce3d303e884ca2f0cf1fd818536c622943537ac4"
 
 [[files]]
 file = "config/fancymenu/customization/adrift_title_screen.txt"
-hash = "8b48f096ca332e198d537679b171213e426f6e85a34d872a544db03c553b1cf9"
+hash = "8ceced85dedee3e11d1878226734cbacfbe011e18fff20e1e1f0c86849093be0"
 
 [[files]]
 file = "config/fancymenu/options.txt"
