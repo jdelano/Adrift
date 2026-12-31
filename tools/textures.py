@@ -1631,3 +1631,59 @@ save(from_rows([
     "................",
     "................",
 ], {"k": 0x2a1e12, "w": 0x8a5f34, "W": 0x6e4a26, "I": 0x7a8288, "R": 0xa8302a, "b": 0x1a1410}), "item/lamp_oil.png")
+
+
+# ---------------------------------------------------------------- the Fourth Light's wind charger
+
+def charger_body():
+    """The wind charger's hub: painted iron, dark green-grey, riveted along its seams."""
+    paint, dark, light, rivet = rgb(0x5a6a64), rgb(0x33403b), rgb(0x73847d), rgb(0xa8b4ae)
+    image = Image.new("RGBA", (16, 16), paint)
+    for i in range(16):
+        for edge in [(i, 0), (i, 15), (0, i), (15, i)]:
+            image.putpixel(edge, dark)
+        image.putpixel((i, 1), light)
+    for y in (5, 10):
+        for x in range(1, 15):
+            image.putpixel((x, y), dark)
+    for x, y in [(3, 3), (12, 3), (3, 8), (12, 8), (3, 12), (12, 12)]:
+        image.putpixel((x, y), rivet)
+    return image
+
+
+def charger_blade():
+    """A charger blade: a board of pale painted wood along its length (top to bottom), its tip banded red."""
+    image = Image.new("RGBA", (16, 16), rgb(0xd8d4c8))
+    for y in range(16):
+        for x in range(16):
+            if (x + y * 3) % 7 == 0:
+                image.putpixel((x, y), rgb(0xc4bfb0))
+        image.putpixel((0, y), rgb(0x9a9486))
+        image.putpixel((15, y), rgb(0x9a9486))
+    for y in range(0, 4):
+        for x in range(1, 15):
+            image.putpixel((x, y), rgb(0xb83a2e) if y != 3 else rgb(0x8e2a22))
+    return image
+
+
+save(charger_body(), "block/charger_body.png")
+save(charger_blade(), "block/charger_blade.png")
+# The blade as carried: long and pale, its tip red, lying corner to corner.
+save(from_rows([
+    "..............rr",
+    ".............rRr",
+    "............wrr.",
+    "...........wWw..",
+    "..........wWw...",
+    ".........wWw....",
+    "........wWw.....",
+    ".......wWw......",
+    "......wWw.......",
+    ".....wWw........",
+    "....wWw.........",
+    "...wWw..........",
+    "..kWw...........",
+    ".kkk............",
+    "kkk.............",
+    ".k..............",
+], {"w": 0xd8d4c8, "W": 0xb8b2a2, "r": 0x8e2a22, "R": 0xc8402e, "k": 0x4a4038}), "item/charger_blade.png")

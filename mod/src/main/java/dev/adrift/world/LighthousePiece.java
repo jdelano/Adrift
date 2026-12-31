@@ -167,6 +167,8 @@ public class LighthousePiece extends StructurePiece {
             // Bells hang where this island has their posts (a Second begun before she had her own island builds hers here:
             // a bell rung says its own metal, wherever it hangs).
             if (puzzle.kind() == Lighthouses.Kind.BELLS) piece = new Lighthouses.Piece(Lighthouses.BELL_POSTS[i][0], Lighthouses.BELL_POSTS[i][1], piece.value());
+            // Likewise the signal lamp (a Fourth begun before builds hers above the western shore).
+            if (puzzle.kind() == Lighthouses.Kind.SIGNAL) piece = new Lighthouses.Piece(Lighthouses.SIGNAL_X, Lighthouses.SIGNAL_Z, piece.value());
             int top = surface(level, chunk, piece.dx(), piece.dz());
             switch (puzzle.kind()) {
                 case BRAZIERS -> put(level, chunk, piece.dx(), top + 1, piece.dz(), ModRegistry.BRAZIER.get().defaultBlockState().setValue(BrazierBlock.LIT, false));

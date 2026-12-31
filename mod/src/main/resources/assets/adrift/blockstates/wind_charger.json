@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "adrift:block/wind_charger",
+   "y": 0
+  },
+  "facing=west": {
+   "model": "adrift:block/wind_charger",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "adrift:block/wind_charger",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "adrift:block/wind_charger",
+   "y": 270
+  }
+ }
+}

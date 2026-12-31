@@ -37,9 +37,10 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 public class StoryIslandPiece extends StructurePiece {
     /**
      * Its style: a green hill (every lighthouse island but those of their own), the First Light's rock ({@link FirstLight}),
-     * the Second's drowning island ({@link SecondLight}), or the Third's sundered island ({@link ThirdLight}).
+     * the Second's drowning island ({@link SecondLight}), the Third's sundered island ({@link ThirdLight}), or the Fourth's
+     * windswept ridge ({@link FourthLight}).
      */
-    public static final int HILL = 0, ROCK = 1, DROWNED = 2, SUNDERED = 3;
+    public static final int HILL = 0, ROCK = 1, DROWNED = 2, SUNDERED = 3, RIDGE = 4;
     private final int x, z, water, style;
     private final long seed;
 
@@ -86,6 +87,7 @@ public class StoryIslandPiece extends StructurePiece {
             case ROCK -> FirstLight.height(seed, water, dx, dz);
             case DROWNED -> SecondLight.height(seed, water, dx, dz);
             case SUNDERED -> ThirdLight.height(seed, water, dx, dz);
+            case RIDGE -> FourthLight.height(seed, water, dx, dz);
             default -> StoryIsland.height(seed, water, dx, dz);
         };
     }
@@ -150,6 +152,19 @@ public class StoryIslandPiece extends StructurePiece {
                                 : roll < 0.7F ? Blocks.COARSE_DIRT.defaultBlockState() : roll < 0.85F ? Blocks.CLAY.defaultBlockState()
                                 : roll < 0.95F ? Blocks.GRAVEL.defaultBlockState() : Blocks.SAND.defaultBlockState();
                     }
+                } else if (style == RIDGE && d <= 1 && top >= water && !(top > water && StoryIsland.summit(dx, dz))) {
+                    // Bea's ridge: grass up its sides to the crest, chalk where it's steep and in the cliffs at its ends, a
+                    // beach of sand and shingle along its foot.
+                    under = Blocks.DIRT.defaultBlockState();
+                    if (d > StoryIsland.BEACH && top <= water + 2) {
+                        surface = roll < 0.7F ? Blocks.SAND.defaultBlockState() : Blocks.GRAVEL.defaultBlockState();
+                        under = Blocks.SAND.defaultBlockState();
+                    } else if (steep >= 2) {
+                        surface = roll < 0.5F ? Blocks.CALCITE.defaultBlockState() : roll < 0.8F ? Blocks.DIORITE.defaultBlockState() : Blocks.STONE.defaultBlockState();
+                        under = Blocks.CALCITE.defaultBlockState();
+                    } else {
+                        surface = roll < 0.9F ? Blocks.GRASS_BLOCK.defaultBlockState() : roll < 0.95F ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.CALCITE.defaultBlockState();
+                    }
                 } else if (style == SUNDERED && d <= 1 && !(top > water && StoryIsland.summit(dx, dz))) {
                     // Oren's island: a moor of grass, heath and moss on both halves, bare rock where it's steep (the rift's
                     // walls, the cliffs), and gravel and stone on the rift's floor.
@@ -190,6 +205,16 @@ public class StoryIslandPiece extends StructurePiece {
                     pos.set(bx, y, bz);
                     level.setBlock(pos, y == top ? surface : y >= top - 3 ? under : Blocks.STONE.defaultBlockState(), 2);
                 }
+                if (style == RIDGE && d <= 1 && top > water + 2 && !StoryIsland.summit(dx, dz)) {
+                    // The ridge's windswept grass, and a few flowers in its lee.
+                    float plant = column.nextFloat();
+                    pos.set(bx, top + 1, bz);
+                    if (surface.is(Blocks.GRASS_BLOCK) && level.getBlockState(pos).isAir()) {
+                        if (plant < 0.3F) level.setBlock(pos, Blocks.SHORT_GRASS.defaultBlockState(), 2);
+                        else if (plant < 0.33F) level.setBlock(pos, Blocks.CORNFLOWER.defaultBlockState(), 2);
+                        else if (plant < 0.35F) level.setBlock(pos, Blocks.OXEYE_DAISY.defaultBlockState(), 2);
+                    }
+                }
                 if (style == SUNDERED && d <= 1 && top > water && !StoryIsland.summit(dx, dz)) {
                     // The moor's ferns and grass.
                     float plant = column.nextFloat();
@@ -220,6 +245,12 @@ public class StoryIslandPiece extends StructurePiece {
             double cove = FirstLight.coveAngle(seed);
             grotto(level, chunk, cove + 1.0);
             spring(level, chunk, cove - 1.1);
+        } else if (style == RIDGE) {
+            // Bea's ridge: the charger, the store and the blades are the lighthouse's (FourthLightPiece); the grotto runs
+            // into the ridge's side, the spring wells up on the other.
+            double along = StoryIsland.rotation(seed);
+            grotto(level, chunk, along + Math.PI / 2 + 0.5);
+            spring(level, chunk, along - Math.PI / 2 - 0.4);
         } else if (style == SUNDERED) {
             // Oren's island: the paths, the bridge and the landing are the lighthouse's (ThirdLightPiece); the grotto runs into
             // the moor from the north-west, the spring wells up on it to the north-east.

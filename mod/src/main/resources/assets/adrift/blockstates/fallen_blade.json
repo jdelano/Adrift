@@ -1,0 +1,32 @@
+{
+ "variants": {
+  "facing=east,mounted=false": {
+   "model": "adrift:block/fallen_blade",
+   "y": 0
+  },
+  "facing=south,mounted=false": {
+   "model": "adrift:block/fallen_blade",
+   "y": 90
+  },
+  "facing=west,mounted=false": {
+   "model": "adrift:block/fallen_blade",
+   "y": 180
+  },
+  "facing=north,mounted=false": {
+   "model": "adrift:block/fallen_blade",
+   "y": 270
+  },
+  "facing=east,mounted=true": {
+   "model": "adrift:block/fallen_blade_mounted"
+  },
+  "facing=south,mounted=true": {
+   "model": "adrift:block/fallen_blade_mounted"
+  },
+  "facing=west,mounted=true": {
+   "model": "adrift:block/fallen_blade_mounted"
+  },
+  "facing=north,mounted=true": {
+   "model": "adrift:block/fallen_blade_mounted"
+  }
+ }
+}

@@ -57,6 +57,8 @@ public final class Lights {
         // A bell rung says its own metal, wherever it hangs (a Second built before she had her own island has hers where
         // that island had them).
         if (piece == null && puzzle.kind() == Lighthouses.Kind.BELLS) piece = new Lighthouses.Piece(pos.getX() - middle.getX(), pos.getZ() - middle.getZ(), value);
+        // Likewise a signal lamp's flash, wherever its post stands (a Fourth begun before has hers above the western shore).
+        if (piece == null && puzzle.kind() == Lighthouses.Kind.SIGNAL) piece = new Lighthouses.Piece(pos.getX() - middle.getX(), pos.getZ() - middle.getZ(), 0);
         if (piece == null) return;
         switch (puzzle.kind()) {
             case BRAZIERS, BELLS, SIGNAL -> {

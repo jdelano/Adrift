@@ -115,6 +115,18 @@ public final class RaftTestDriver {
         if (sceneAt.find()) serverScene = Integer.parseInt(sceneAt.group(1));
         var resonator = java.util.regex.Pattern.compile("the Fault Resonator on the Rise at (-?\\d+) (-?\\d+) (-?\\d+)").matcher(event.getMessage().getString());
         if (resonator.find()) resonatorAt = new BlockPos(Integer.parseInt(resonator.group(1)), Integer.parseInt(resonator.group(2)), Integer.parseInt(resonator.group(3)));
+        var fourthLit = java.util.regex.Pattern.compile("^fourth light: hub (-?\\d+) (-?\\d+) (-?\\d+); blades ((?:-?\\d+,-?\\d+ ?)+); signal (-?\\d+) (-?\\d+); goodnight ([\\d ]+)$").matcher(event.getMessage().getString());
+        if (fourthLit.find()) {
+            fourthHub = new int[] {Integer.parseInt(fourthLit.group(1)), Integer.parseInt(fourthLit.group(2)), Integer.parseInt(fourthLit.group(3))};
+            fourthBlades.clear();
+            for (String blade : fourthLit.group(4).trim().split(" ")) {
+                String[] parts = blade.split(",");
+                fourthBlades.add(new int[] {Integer.parseInt(parts[0]), Integer.parseInt(parts[1])});
+            }
+            fourthSignal = new int[] {Integer.parseInt(fourthLit.group(5)), Integer.parseInt(fourthLit.group(6))};
+            fourthGoodnight.clear();
+            for (String flash : fourthLit.group(7).trim().split(" ")) fourthGoodnight.add(Integer.parseInt(flash));
+        }
         var thirdLit = java.util.regex.Pattern.compile("^third light: shore (-?\\d+); buoy (-?\\d+) (-?\\d+); tern (-?\\d+) (-?\\d+); casks ((?:-?\\d+,-?\\d+ ?)+); rift (-?\\d+) (-?\\d+); levers ([\\d ]+)$").matcher(event.getMessage().getString());
         if (thirdLit.find()) {
             thirdPlaces = new int[] {Integer.parseInt(thirdLit.group(1)), Integer.parseInt(thirdLit.group(2)), Integer.parseInt(thirdLit.group(3)),
@@ -165,6 +177,7 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().startsWith("braziers: ") || event.getMessage().getString().startsWith("brazier ")
                 || event.getMessage().getString().startsWith("first light: ") || event.getMessage().getString().startsWith("stacked: ")
                 || event.getMessage().getString().startsWith("second light: ") || event.getMessage().getString().startsWith("third light: ")
+                || event.getMessage().getString().startsWith("fourth light: ")
                 || event.getMessage().getString().startsWith("Found no open sea") || event.getMessage().getString().startsWith("The raft isn't")
                 || event.getMessage().getString().startsWith("The raft is anchored") || event.getMessage().getString().startsWith("The raft was lost")
                 || event.getMessage().getString().startsWith("no wreck") || event.getMessage().getString().startsWith("drowned tower at ")
@@ -224,6 +237,16 @@ public final class RaftTestDriver {
         }
         if (puzzleN >= 0) {
             puzzleStep(mc, player);
+            return;
+        }
+        // ADRIFT_TEST_FOURTH=1: the Fourth Light built, her chain played through, and her island photographed.
+        if (tick == 40 && System.getenv("ADRIFT_TEST_FOURTH") != null) {
+            command("adrifttest flotsam off");
+            command("adrifttest predator off");
+            fourthAt = tick;
+        }
+        if (fourthAt >= 0) {
+            fourthLight(mc, player, fourthTicks++);
             return;
         }
         // ADRIFT_TEST_THIRD=1: the Third Light built, her fog and her chain played through, and her island photographed.
@@ -1908,6 +1931,215 @@ public final class RaftTestDriver {
         }
     }
 
+    /** The Fourth Light's mode (see ADRIFT_TEST_FOURTH): when it began, its ticks and step, and where her things are. */
+    private static int fourthAt = -1, fourthTicks, fourthStep, fourthStepAt;
+    private static int[] fourthHub, fourthSignal;
+    private static final java.util.List<int[]> fourthBlades = new java.util.ArrayList<>();
+    private static final java.util.List<Integer> fourthGoodnight = new java.util.ArrayList<>();
+    private static java.util.List<Integer> flashes;
+
+    private static int bulbsLit(Minecraft mc) {
+        int lit = 0;
+        BlockPos hub = BlockPos.containing(lightAt(fourthHub[0], fourthHub[1], fourthHub[2]));
+        for (BlockPos at : BlockPos.betweenClosed(hub.offset(-6, -16, -6), hub.offset(6, 0, 6))) {
+            var state = mc.level.getBlockState(at);
+            if (state.is(net.minecraft.world.level.block.Blocks.WAXED_COPPER_BULB) && state.getValue(net.minecraft.world.level.block.CopperBulbBlock.LIT)) lit++;
+        }
+        return lit;
+    }
+
+    private static void fourthLight(Minecraft mc, LocalPlayer player, int since) {
+        if (since == 2) {
+            command("adrifttest lighthouse 3 0 300");
+            command("adrifttest fourthlight");
+        }
+        if (lighthouse == null || fourthHub == null) {
+            if (since > 2 && waited++ < 1500) clockHeld = true;
+            if (waited == 1500) log("the Fourth Light wasn't built");
+            fourthStepAt = since;
+            return;
+        }
+        clockHeld = true;
+        int t = since - fourthStepAt;
+        int floor = dev.adrift.world.Lighthouses.hutFloor(0), base = dev.adrift.world.Lighthouses.towerFloor(0);
+        Vec3 lamp = lightAt(0.5, base + 17.5, 0.5);
+        Vec3 hub = lightAt(fourthHub[0] + 0.5, fourthHub[1] + 0.5, fourthHub[2] + 0.5);
+        Vec3 hubStand = lightAt(fourthHub[0] + 0.5, fourthHub[1] - 1, fourthHub[2] + 1.5);
+        switch (fourthStep) {
+            case 0 -> {
+                // Bea's note, on the lectern in her cottage.
+                if (t == 1) tp(lightAt(6.5, floor, 2.5));
+                if (t == 6) player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(5.5, floor + 0.7, 2.5));
+                if (t == 8) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 16) {
+                    String note = "none";
+                    if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.LecternScreen screen) {
+                        var book = screen.getMenu().getBook().get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                        note = book == null ? "no book" : "\"" + book.title().raw() + "\" by " + book.author() + ", " + book.pages().size() + " pages: "
+                                + book.pages().getFirst().raw().getString().replace('\n', ' ');
+                    }
+                    log("the Fourth: the note on Bea's lectern: screen " + screenName(mc) + ", " + note);
+                    player.closeContainer();
+                    fourthStep++;
+                    fourthStepAt = since;
+                }
+            }
+            case 1 -> {
+                // The lens tried while the batteries are flat, then the bare hub by hand.
+                if (t == 1) {
+                    tp(lightAt(0.5, base + 17, -0.5));
+                    command("item replace entity @s hotbar.0 with adrift:lamp_lens");
+                }
+                if (t == 4) {
+                    select(player, 0);
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, lamp);
+                }
+                if (t == 6) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 14) {
+                    log("the Fourth: the lamp, the lens tried with the batteries flat: " + at(mc, lamp));
+                    tp(hubStand);
+                    command("item replace entity @s hotbar.4 with air");
+                    select(player, 4);
+                }
+                if (t == 17) player.lookAt(EntityAnchorArgument.Anchor.EYES, hub);
+                if (t == 19) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 26) {
+                    log("the Fourth: the charger's hub, tried by hand: " + at(mc, hub));
+                    fourthStep++;
+                    fourthStepAt = since;
+                }
+            }
+            case 2 -> {
+                // The blades, where they fell, each taken up.
+                int blade = t / 24, within = t % 24;
+                if (blade >= fourthBlades.size()) {
+                    log("the Fourth: charger blades carried: " + player.getInventory().countItem(dev.adrift.registry.ModRegistry.CHARGER_BLADE.get()));
+                    fourthStep++;
+                    fourthStepAt = since;
+                    return;
+                }
+                int[] spot = fourthBlades.get(blade);
+                BlockPos found = findDeep(mc, spot[0], spot[1], dev.adrift.registry.ModRegistry.FALLEN_BLADE.get());
+                if (found == null) {
+                    if (within == 1) log("the Fourth: no blade at " + spot[0] + ", " + spot[1]);
+                    return;
+                }
+                if (within == 1) {
+                    log("the Fourth: blade " + blade + " lying " + (found.getY() <= lighthouse[2] ? (lighthouse[2] - found.getY()) + " under the water" : (found.getY() - lighthouse[2]) + " up")
+                            + ": " + mc.level.getBlockState(found));
+                    tp(Vec3.atBottomCenterOf(found).add(0, 0, blade == 2 ? 0 : 1));
+                    if (blade == 2) {
+                        // The store: its door, boarded up.
+                        BlockPos door = null;
+                        for (BlockPos near : BlockPos.betweenClosed(found.offset(-3, 0, -3), found.offset(3, 1, 3))) {
+                            if (mc.level.getBlockState(near).is(net.minecraft.world.level.block.Blocks.OAK_PLANKS)) door = near.immutable();
+                        }
+                        log("the Fourth: the old store's doorway " + (door == null ? "open" : "boarded with oak planks"));
+                    }
+                }
+                if (within == 8) player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(found).add(0, -0.4, 0));
+                if (within == 10) KeyMapping.click(mc.options.keyUse.getKey());
+            }
+            case 3 -> {
+                // Up the mast's ladder, and the three blades fitted to the hub.
+                int fit = t / 12, within = t % 12;
+                if (fit < 3) {
+                    if (within == 1) tp(hubStand);
+                    if (within == 4) {
+                        holding(player, dev.adrift.registry.ModRegistry.CHARGER_BLADE.get());
+                        player.lookAt(EntityAnchorArgument.Anchor.EYES, hub);
+                    }
+                    if (within == 6) KeyMapping.click(mc.options.keyUse.getKey());
+                    if (within == 11) log("the Fourth: the hub, a blade fitted: " + at(mc, hub));
+                } else if (within == 6) {
+                    log("the Fourth: the battery house's bulbs lit: " + bulbsLit(mc) + " of 3");
+                    fourthStep++;
+                    fourthStepAt = since;
+                }
+            }
+            case 4 -> {
+                // Now the lens lights the lamp.
+                if (t == 1) tp(lightAt(0.5, base + 17, -0.5));
+                if (t == 4) {
+                    holding(player, dev.adrift.registry.ModRegistry.LAMP_LENS.get());
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, lamp);
+                }
+                if (t == 6) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 14) {
+                    log("the Fourth: the lamp, the lens set with the charger turning: " + at(mc, lamp));
+                    flashes = new java.util.ArrayList<>();
+                    flashes.add(1 - fourthGoodnight.getFirst());
+                    flashes.addAll(fourthGoodnight);
+                    fourthStep++;
+                    fourthStepAt = since;
+                }
+            }
+            case 5 -> {
+                // Her goodnight on the signal lamp: a wrong flash first, then hers (crouching for a long one).
+                BlockPos signal = findIn(mc, fourthSignal[0], fourthSignal[1], dev.adrift.registry.ModRegistry.SIGNAL_LAMP.get());
+                BlockPos vault = findIn(mc, dev.adrift.world.Lighthouses.VAULT.getX(), dev.adrift.world.Lighthouses.VAULT.getZ(), dev.adrift.registry.ModRegistry.KEEPER_VAULT.get());
+                if (signal == null) {
+                    log("the Fourth: no signal lamp at " + fourthSignal[0] + ", " + fourthSignal[1]);
+                    fourthStep++;
+                    fourthStepAt = since;
+                    return;
+                }
+                int flash = t / 14, within = t % 14;
+                if (flash < flashes.size()) {
+                    if (within == 1) {
+                        tp(Vec3.atBottomCenterOf(signal).add(0, -2, 1.3));
+                        command("item replace entity @s hotbar.4 with air");
+                        select(player, 4);
+                    }
+                    // Crouched first for a long flash, then aimed once the eye has come down.
+                    if (within == 2) mc.options.keyShift.setDown(flashes.get(flash) == 1);
+                    if (within == 7) player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(signal));
+                    if (within == 9) KeyMapping.click(mc.options.keyUse.getKey());
+                    if (within == 11) mc.options.keyShift.setDown(false);
+                    if (within == 13 && flash == 0) log("the Fourth: a wrong first flash (" + (flashes.getFirst() == 1 ? "long" : "short") + "): the vault "
+                            + (vault == null ? "missing" : mc.level.getBlockState(vault)));
+                } else if (within == 4) {
+                    log("the Fourth: her goodnight sent " + fourthGoodnight + " (1 long, 0 short), the post " + (signal.getY() - lighthouse[2]) + " up: the vault "
+                            + (vault == null ? "missing" : mc.level.getBlockState(vault)));
+                    command("gamemode spectator");
+                    fourthStep++;
+                    fourthStepAt = since;
+                }
+            }
+            case 6 -> {
+                int hx = fourthHub[0], hy = fourthHub[1], hz = fourthHub[2];
+                double length = Math.max(1, Math.sqrt(hx * hx + hz * hz));
+                BlockPos post = findIn(mc, fourthSignal[0], fourthSignal[1], dev.adrift.registry.ModRegistry.SIGNAL_LAMP.get());
+                int postUp = post == null ? 10 : post.getY() - lighthouse[2];
+                java.util.List<View> views = java.util.List.of(
+                        new View("overview", -60, 55, 75, 0, 8, 0),
+                        new View("the_charger", hx - 7, hy - 1, hz + 9, hx, hy, hz),
+                        new View("the_battery_house", hx + 3.5, hy - 9.4, hz - 0.5, hx + 5.5, hy - 9.4, hz - 0.5),
+                        new View("the_signal_lamp", fourthSignal[0] + 4, postUp + 1, fourthSignal[1] + 5, fourthSignal[0] + 0.5, postUp - 1, fourthSignal[1] + 0.5),
+                        new View("the_crest", hx / length * 2.4 + 0.5, base + 18.6, hz / length * 2.4 + 0.5, hx, hy - 4, hz),
+                        new View("beas_cottage", -6, base + 4, -10, 6, base + 2, 0),
+                        new View("inside_beas_cottage", 6.5, base + 0.8, 1.6, 7, base + 0.6, -2));
+                int view = t / 72, within = t % 72;
+                if (view >= views.size()) {
+                    if (within == 10) {
+                        report(mc, player, "done");
+                        mc.stop();
+                    }
+                    return;
+                }
+                View v = views.get(view);
+                if (within == 1) {
+                    Vec3 eye = lightAt(v.ex(), v.ey(), v.ez()), focus = lightAt(v.fx(), v.fy(), v.fz());
+                    command(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f facing %.2f %.2f %.2f", eye.x, eye.y - 1.62, eye.z, focus.x, focus.y - 1.62, focus.z));
+                    mc.options.hideGui = true;
+                }
+                if (within == 66) shot("55_fourth_light_" + v.name());
+                if (within == 68) mc.options.hideGui = false;
+            }
+            default -> { }
+        }
+    }
+
     private static net.minecraft.world.level.block.state.BlockState at(Minecraft mc, Vec3 pos) {
         return mc.level.getBlockState(BlockPos.containing(pos));
     }
@@ -3393,7 +3625,7 @@ public final class RaftTestDriver {
     private static int journeyAt = -1, journeyIndex, journeySince, journeyPhase;
     private static int[] journeyTarget;
     private static final String[] JOURNEYS = System.getenv("ADRIFT_TEST_JOURNEYS") != null ? System.getenv("ADRIFT_TEST_JOURNEYS").split(",")
-            : new String[] {"light 1", "light 2", "light 3", "light 6", "tower", "rise"};
+            : new String[] {"light 1", "light 2", "light 3", "light 4", "light 6", "tower", "rise"};
 
     /**
      * The journey commands (see ADRIFT_TEST_JOURNEY), to each stage in turn: the raft berthed off the place and the player

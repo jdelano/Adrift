@@ -462,6 +462,25 @@ public final class TestCommands {
                     context.getSource().sendSuccess(() -> Component.literal(report), false);
                     return 1;
                 }))
+                .then(Commands.literal("fourthlight").executes(context -> {
+                    // Where the Fourth Light's things are, as offsets from her tower: the charger's hub (and its height over
+                    // the water), the blades, the signal lamp's post, and her goodnight.
+                    ServerLevel level = context.getSource().getLevel();
+                    long seed = level.getSeed();
+                    long island = dev.adrift.world.Lighthouses.islandSeed(seed, 3);
+                    BlockPos middle = dev.adrift.world.Lighthouses.at(seed, 3);
+                    int water = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, middle.getX() + 200, middle.getZ() + 200) - 1;
+                    int[] hub = dev.adrift.world.FourthLightPiece.hub(seed, water);
+                    StringBuilder blades = new StringBuilder();
+                    for (int[] blade : dev.adrift.world.FourthLight.blades(island, water)) blades.append(' ').append(blade[0]).append(',').append(blade[1]);
+                    var puzzle = dev.adrift.world.Lighthouses.puzzle(seed, 3);
+                    StringBuilder flashes = new StringBuilder();
+                    for (int flash : puzzle.answer()) flashes.append(' ').append(flash);
+                    String report = "fourth light: hub " + hub[0] + " " + hub[1] + " " + hub[2] + "; blades" + blades + "; signal " + puzzle.pieces().getFirst().dx()
+                            + " " + puzzle.pieces().getFirst().dz() + "; goodnight" + flashes;
+                    context.getSource().sendSuccess(() -> Component.literal(report), false);
+                    return 1;
+                }))
                 .then(Commands.literal("thirdlight").executes(context -> {
                     // Where the Third Light's things are, as offsets from her tower: her landing's shore, the fog bell, the
                     // Tern, her casks, the rift's sides on the tower's line, and how the levers are to be set.

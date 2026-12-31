@@ -283,7 +283,9 @@ public final class Lighthouses {
                     answer.clear();
                     for (int i = 0; i < 5; i++) answer.add(random.nextInt(2));
                 } while (answer.stream().distinct().count() < 2);
-                pieces.add(new Piece(SIGNAL_X, SIGNAL_Z, 0));
+                // The Fourth's own island has her lamp on the cliff at the western end of her ridge.
+                int[] post = n == 3 ? FourthLight.signal(islandSeed(seed, n)) : new int[] {SIGNAL_X, SIGNAL_Z};
+                pieces.add(new Piece(post[0], post[1], 0));
                 StringBuilder words = new StringBuilder();
                 for (int i = 0; i < answer.size(); i++) words.append(i == 0 ? "" : i == answer.size() - 1 ? " and " : ", ").append(answer.get(i) == 1 ? "long" : "short");
                 return "My sister and I said goodnight on the signal lamp on its post above the western shore, always the same: " + words

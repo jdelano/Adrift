@@ -39,8 +39,8 @@ public class LighthouseStructure extends Structure {
     /**
      * Light n's island and lighthouse, in the order they're built: the First Light's her own (Tomas's rock and his station,
      * {@link FirstLightPiece}), the Second's (Ida's drowning island, {@link SecondLightPiece}) and the Third's (Oren's
-     * sundered island, {@link ThirdLightPiece}, with the Tern on its reef); every other a green hill and a lighthouse alike
-     * but for its puzzle ({@link LighthousePiece}).
+     * sundered island, {@link ThirdLightPiece}, with the Tern on its reef) and the Fourth's (Bea's ridge,
+     * {@link FourthLightPiece}); every other a green hill and a lighthouse alike but for its puzzle ({@link LighthousePiece}).
      */
     public static List<StructurePiece> pieces(long seed, int n, int x, int z, int water) {
         if (n == 0) {
@@ -48,6 +48,9 @@ public class LighthouseStructure extends Structure {
         }
         if (n == 1) {
             return List.of(new StoryIslandPiece(x, z, water, Lighthouses.islandSeed(seed, n), StoryIslandPiece.DROWNED), new SecondLightPiece(x, z, water, seed));
+        }
+        if (n == 3) {
+            return List.of(new StoryIslandPiece(x, z, water, Lighthouses.islandSeed(seed, n), StoryIslandPiece.RIDGE), new FourthLightPiece(x, z, water, seed));
         }
         if (n == 2) {
             // Oren's sundered island, his station, and the supply ship Tern wrecked on its reef with her log.

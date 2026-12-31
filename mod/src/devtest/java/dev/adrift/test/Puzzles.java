@@ -58,7 +58,7 @@ final class Puzzles {
         boolean wrongHeld;
         switch (puzzle.kind()) {
             case SIGNAL -> {
-                BlockPos lamp = find(level, middle.offset(Lighthouses.SIGNAL_X, 0, Lighthouses.SIGNAL_Z), ModRegistry.SIGNAL_LAMP.get());
+                BlockPos lamp = find(level, middle.offset(Lighthouses.puzzle(level.getSeed(), n).pieces().getFirst().dx(), 0, Lighthouses.puzzle(level.getSeed(), n).pieces().getFirst().dz()), ModRegistry.SIGNAL_LAMP.get());
                 if (lamp == null) return said.append("no signal lamp").toString();
                 said.append("the lamp at ").append(lamp.getY() - middle.getY()).append(" up; ");
                 // Wrong: the first flash the other way.
@@ -200,7 +200,7 @@ final class Puzzles {
         Vec3 focus, eye;
         switch (puzzle.kind()) {
             case SIGNAL -> {
-                BlockPos lamp = find(level, middle.offset(Lighthouses.SIGNAL_X, 0, Lighthouses.SIGNAL_Z), ModRegistry.SIGNAL_LAMP.get());
+                BlockPos lamp = find(level, middle.offset(Lighthouses.puzzle(level.getSeed(), n).pieces().getFirst().dx(), 0, Lighthouses.puzzle(level.getSeed(), n).pieces().getFirst().dz()), ModRegistry.SIGNAL_LAMP.get());
                 focus = Vec3.atCenterOf(lamp == null ? middle : lamp);
                 eye = focus.add(2.6, 0.4, 1.8);
             }

@@ -101,6 +101,8 @@ public final class ModRegistry {
             () -> (StructurePieceType.ContextlessType) dev.adrift.world.WreckPiece::new);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> THIRD_LIGHT_PIECE = STRUCTURE_PIECES.register("third_light",
             () -> (StructurePieceType.ContextlessType) dev.adrift.world.ThirdLightPiece::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> FOURTH_LIGHT_PIECE = STRUCTURE_PIECES.register("fourth_light",
+            () -> (StructurePieceType.ContextlessType) dev.adrift.world.FourthLightPiece::new);
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Adrift.MODID);
     public static final DeferredRegister<net.minecraft.world.level.block.entity.BlockEntityType<?>> BLOCK_ENTITY_TYPES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Adrift.MODID);
@@ -151,6 +153,14 @@ public final class ModRegistry {
                     .sound(SoundType.METAL).noLootTable().lightLevel(state -> state.getValue(dev.adrift.story.StationGeneratorBlock.RUNNING) ? 7 : 0));
     /** The key to a lighthouse's tower door (the First's lies in its flooded boathouse). */
     public static final DeferredItem<Item> TOWER_KEY = ITEMS.registerSimpleItem("tower_key", () -> new Item.Properties().stacksTo(1));
+    /** The Fourth's wind charger, on its mast on her ridge, and its blades: lying where the gale threw them, and taken up. */
+    public static final DeferredBlock<dev.adrift.story.WindChargerBlock> WIND_CHARGER = BLOCKS.registerBlock("wind_charger",
+            dev.adrift.story.WindChargerBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.METAL).noOcclusion().noLootTable());
+    public static final DeferredBlock<dev.adrift.story.FallenBladeBlock> FALLEN_BLADE = BLOCKS.registerBlock("fallen_blade",
+            dev.adrift.story.FallenBladeBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.WOOD).noOcclusion().noLootTable());
+    public static final DeferredItem<Item> CHARGER_BLADE = ITEMS.registerSimpleItem("charger_blade", () -> new Item.Properties().stacksTo(3));
     /** A cask of lamp oil (the Third's, from the Tern's cargo on the reef), which fills an oil lamp's reservoir. */
     public static final DeferredItem<Item> LAMP_OIL = ITEMS.registerSimpleItem("lamp_oil", () -> new Item.Properties().stacksTo(4));
     public static final DeferredBlock<dev.adrift.story.CombinationLockBlock> COMBINATION_LOCK = BLOCKS.registerBlock("combination_lock",
@@ -262,6 +272,8 @@ public final class ModRegistry {
     /** What relights a lighthouse's lamp: each island's puzzle unlocks the next one's (see {@link dev.adrift.story.Lights}). */
     public static final DeferredItem<Item> LAMP_LENS = ITEMS.registerSimpleItem("lamp_lens", () -> new Item.Properties().stacksTo(1));
     public static final DeferredItem<BlockItem> LIGHTHOUSE_LAMP_ITEM = ITEMS.registerSimpleBlockItem(LIGHTHOUSE_LAMP);
+    public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<dev.adrift.story.WindChargerBlockEntity>> WIND_CHARGER_ENTITY =
+            BLOCK_ENTITY_TYPES.register("wind_charger", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(dev.adrift.story.WindChargerBlockEntity::new, WIND_CHARGER.get()));
     public static final DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<dev.adrift.story.LighthouseLampBlockEntity>> LIGHTHOUSE_LAMP_ENTITY =
             BLOCK_ENTITY_TYPES.register("lighthouse_lamp", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(dev.adrift.story.LighthouseLampBlockEntity::new, LIGHTHOUSE_LAMP.get()));
     /** A letter in a bottle, now and then afloat: opened, it gives the letter, which says where the next dark light is (see {@link dev.adrift.story.MessageBottleItem}). */

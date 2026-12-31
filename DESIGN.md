@@ -808,6 +808,33 @@ needs). Nine lighthouses stand on islands of their own, all dark.
     the Second's vault (and the fog lifts); his levers, set as his logbook says, open the vault (the Fourth's lens, his
     chart, the diving mask's plan). The story keeps an oil lamp in step: lit by it, it has its oil; put out by a journey
     back, it's dry again.
+- **The Fourth Light, her own** (`world/FourthLight`, `world/FourthLightPiece`; the same calls, from Bea Lund's logbook:
+  she signalled goodnight across the water to her sister every night, and the nine beams were "the road"; and from the
+  Fifth's keeper: her light went out "not all at once, but slowly, like a battery dying"). Bea's windswept ridge: the
+  outline as ever, raised along its long axis into a hogback, steep grass sides (short grass, a few cornflowers and
+  daisies) up to a crest running end to end, falling at each end to low chalk cliffs (calcite and diorite), a beach of
+  sand and shingle along its foot, the summit's flat top the yard as ever in the middle of the crest. The grotto runs into
+  one side of the ridge and the spring wells up on the other.
+  - **The station:** her tower white (smooth quartz on a diorite foot) with a sea-green band, a diorite gallery, the lamp
+    room roofed in prismarine, a sea-green door; its lamp wired to the batteries her wind charger keeps
+    (`story/LighthouseLampBlock`'s `wired`, as the Second's: it takes the lens only once the charger turns). Her cottage
+    beside it: whitewashed on oak corner posts, a thatched roof of hay, a sea-green door; inside, her bed, a workbench,
+    her note on the lectern, a shelf, a lantern, and her chest, the beacon and her vault where every keeper's are. A path
+    worn along the crest runs east to the charger and west to her signal lamp, on its post on the cliff top at the ridge's
+    western end (its own spot on her island: a flash says what it is wherever the lamp stands, so a Fourth begun before
+    keeps hers above the western shore).
+  - **The wind charger** (`story/WindChargerBlock`, drawn by `client/ChargerRenderer`): on the crest 27 blocks east of the
+    tower, a wooden mast ten blocks tall with a ladder up it and iron legs braced to it, its hub on top (a painted iron
+    nacelle with a tail vane; unbreakable), and at its foot the battery house, brick, its three copper bulbs dark. The
+    gale tore off its three blades (`story/FallenBladeBlock`: right-click one to take it up, as a Charger Blade;
+    unbreakable): one on the beach below the cottage's side of the ridge, one on the seabed in the shallows off the other
+    side (four or so under), one through the roof of the old store on the ridge's side, whose door is boarded up with
+    planks (broken by hand, or dropped into through the hole in the roof). Each fitted shows on the hub; with all three it
+    turns, a turn in two seconds, the battery house's bulbs light, and the story has the Fourth powered (a click on it
+    turning again says so again, so a journey back before her doesn't strand her).
+  - **The chain:** her note says the gale took the blades and the batteries ran down, and where she saw them go; the
+    blades found and fitted, the charger turns; the lens from the Third's vault lights the lamp; her goodnight, sent on
+    the signal lamp as her logbook gives it (an empty hand a short flash, crouching a long one), opens the vault.
 - **The puzzles** (`world/Lighthouses.Kind`; John's call: each island its own puzzle, as many as there are islands), one
   to each light, each answer different in each world and hinted at in that light's logbook (the hint, `{clue}`, is worked
   out for the world; the logbooks of the First, Second and Third already speak of their fires, bells and levers):
@@ -820,7 +847,8 @@ needs). Nine lighthouses stand on islands of their own, all dark.
     island, the same).
   - **The Fourth: the signal lamp** (`story/SignalLampBlock`). Bea Lund said goodnight to her sister on a signal lamp on
     its post above the western shore: five flashes, long and short. A touch with an empty hand flashes it short, a touch
-    while crouching long; her goodnight sent opens the vault (a wrong flash starts it over).
+    while crouching long; her goodnight sent opens the vault (a wrong flash starts it over). On her own island the post
+    stands on the cliff at the western end of her ridge.
   - **The Fifth: the sunken key.** Kasimir Hale's vault key went over the rocks on one side with his toolbox the night of
     the wave: it lies in a chest on the bottom off that shore, about ten blocks down, under a red buoy with a lantern.
     Dived for (the Third's diving mask helps), the Vault Key opens his vault and is used up; it fits no other.
