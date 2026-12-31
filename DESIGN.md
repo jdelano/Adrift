@@ -772,6 +772,42 @@ needs). Nine lighthouses stand on islands of their own, all dark.
     grid), goes in; the starter pulled, the lamp has its current; the lens from the First's vault lights it; her bells,
     rung in her evening tune, open the vault. The story keeps her generator in step (`story/Lights.sync`): a journey to a
     stage before her sets it salted again. Her journey berths off the end of her quay.
+- **The Third Light, her own** (`world/ThirdLight`, `world/ThirdLightPiece`, `client/ThirdFog`; the same calls, from Oren
+  Sallow's logbook: the fog since the fall that "smells of struck matches", the seabed settling and the low islands going
+  down with it, his levers; and from the Tern's log in `wrecks.txt`: "Oil and flour for the Third Light, as every month.
+  Oren didn't come down to the jetty. The jetty wasn't there", her casks put over the side as she drifted onto the rocks).
+  - **The fog:** round her while she's dark, smoke-grey, closing in from 170 blocks off to 32 blocks of sight within 80
+    (drawn by each game: the road's message, `story/StoryProgress.Road`, now says where she stands); lit, it lifts. Her
+    beacon on the radio finds her through it, and her fog bell, on its buoy off her landing, rings on the swell (rung by
+    `story/Lights` every five or so seconds while a player's near enough for its chunk to tick, loud enough to steer for
+    from 80 blocks; it swings as it rings). A Third begun before (on the green hill) has the fog but no bell.
+  - **The island:** the outline as ever, split across by a rift the sea runs through, seven blocks deep and five to nine
+    wide, its sides ragged and wandering, crossing the tower's line twenty blocks south of it. North of it the high moor
+    (grass, heath, moss and ferns, bare rock where it's steep) rising to the summit, cliffs all round; south of it the
+    half that slumped when the seabed settled, lower by a third, its cliffs lower, so the rift's south wall stands ten
+    blocks under its north wall. The grotto runs into the moor from the north-west and the spring wells up on it to the
+    north-east.
+  - **The station:** his tower in a red and white spiral (terracotta and calcite, the bands climbing a twelfth of the way
+    round a course) on a stone foot, a deepslate gallery, the lamp room roofed in green copper; its lamp an oil lamp, dry
+    (`story/LighthouseLampBlock`'s `oil` and `fuelled`: dry, it refuses the lens; a cask of lamp oil fills it; lamps built
+    before lack the properties and need none); his four levers before its door. His house east of it: grey stone on spruce
+    corner posts under a red tiled roof, a chimney; inside, his bed, his chart table, a shelf, a barrel of the last flour,
+    a lantern, and his chest, the beacon and his vault where every keeper's are.
+  - **The way:** his path down from the summit to the rift and up from the landing to it, three wide, never more than a
+    block up or down a row. The bridge broke when the south half slumped: its two ends stand out over the rift at their
+    heights, ten blocks apart; its span lies fallen just under the water between them (a way across, wading knee-deep,
+    gapped), and rungs climb each cliff beside the ends. The landing on the south shore: steps cut down the cliff to a
+    stage at the water, the jetty's stumps beside it, his boat shed by the steps' head with his note and the empty oil
+    barrels, and his fog bell off the stage on a red float, moored by a chain.
+  - The Tern:** wrecked on the reef off the north half's east side, her keel seven under the water (`world/WreckPiece`,
+    with her own log now: a wreck can be given one by title, and the wrecks met at random carry the other logs only), her
+    captain's chest holding her log; round her on the seabed, her three casks (barrels), the two inshore still holding a
+    cask of lamp oil each, the one in the deep stove in. Her journey berths off the Third's landing, in the fog.
+  - **The chain:** his note says the bridge is down, the lamp's dry and the Tern was bringing the oil, and to steer for
+    the bell; a dive to the Tern for a cask; the rift crossed on the fallen span; the oil in the lamp, then the lens from
+    the Second's vault (and the fog lifts); his levers, set as his logbook says, open the vault (the Fourth's lens, his
+    chart, the diving mask's plan). The story keeps an oil lamp in step: lit by it, it has its oil; put out by a journey
+    back, it's dry again.
 - **The puzzles** (`world/Lighthouses.Kind`; John's call: each island its own puzzle, as many as there are islands), one
   to each light, each answer different in each world and hinted at in that light's logbook (the hint, `{clue}`, is worked
   out for the world; the logbooks of the First, Second and Third already speak of their fires, bells and levers):
@@ -780,7 +816,8 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   - **The Second: bells.** Three signal bells, copper, iron and gold, about the island, to be rung in the keeper's evening
     tune (a wrong note starts it over); on her own island, by her door, at the drowned row's end and at the quay's end. A
     bell rung says its own metal wherever it hangs, so a Second built before keeps hers where they stand.
-  - **The Third: levers.** Four levers before the tower door, to be set up or down as the keeper left them.
+  - **The Third: levers.** Four levers before the tower door, to be set up or down as the keeper left them (on his own
+    island, the same).
   - **The Fourth: the signal lamp** (`story/SignalLampBlock`). Bea Lund said goodnight to her sister on a signal lamp on
     its post above the western shore: five flashes, long and short. A touch with an empty hand flashes it short, a touch
     while crouching long; her goodnight sent opens the vault (a wrong flash starts it over).

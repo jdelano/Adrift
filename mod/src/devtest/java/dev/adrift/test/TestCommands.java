@@ -462,6 +462,25 @@ public final class TestCommands {
                     context.getSource().sendSuccess(() -> Component.literal(report), false);
                     return 1;
                 }))
+                .then(Commands.literal("thirdlight").executes(context -> {
+                    // Where the Third Light's things are, as offsets from her tower: her landing's shore, the fog bell, the
+                    // Tern, her casks, the rift's sides on the tower's line, and how the levers are to be set.
+                    ServerLevel level = context.getSource().getLevel();
+                    long seed = level.getSeed();
+                    long island = dev.adrift.world.Lighthouses.islandSeed(seed, 2);
+                    BlockPos middle = dev.adrift.world.Lighthouses.at(seed, 2);
+                    int water = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, middle.getX() + 200, middle.getZ() + 200) - 1;
+                    int[] buoy = dev.adrift.world.ThirdLight.buoy(island), tern = dev.adrift.world.ThirdLight.tern(island, water);
+                    int[] edges = dev.adrift.world.ThirdLight.riftEdges(island);
+                    StringBuilder casks = new StringBuilder();
+                    for (int[] cask : dev.adrift.world.ThirdLightPiece.casks(seed, water)) casks.append(' ').append(cask[0]).append(',').append(cask[1]);
+                    StringBuilder levers = new StringBuilder();
+                    for (int up : dev.adrift.world.Lighthouses.puzzle(seed, 2).answer()) levers.append(' ').append(up);
+                    String report = "third light: shore " + dev.adrift.world.ThirdLight.southShore(island) + "; buoy " + buoy[0] + " " + buoy[1]
+                            + "; tern " + tern[0] + " " + tern[1] + "; casks" + casks + "; rift " + edges[0] + " " + edges[1] + "; levers" + levers;
+                    context.getSource().sendSuccess(() -> Component.literal(report), false);
+                    return 1;
+                }))
                 .then(Commands.literal("secondlight").executes(context -> {
                     // Where the Second Light's things are, as offsets from her tower: the quay's end, the bells (and their
                     // metals), and her tune.
@@ -943,7 +962,11 @@ public final class TestCommands {
                 }
             }
         }
-        LATER.add(() -> source.sendSuccess(() -> Component.literal("lighthouse " + n + " at " + x + ", " + z + ", water " + water), false));
+        LATER.add(() -> {
+            // The players' games told where the lights now stand (the Third's fog is drawn round her).
+            dev.adrift.story.StoryProgress.sendRoad(level.getServer());
+            source.sendSuccess(() -> Component.literal("lighthouse " + n + " at " + x + ", " + z + ", water " + water), false);
+        });
         return 1;
     }
 

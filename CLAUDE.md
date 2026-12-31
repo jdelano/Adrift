@@ -100,10 +100,10 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   stays put; run it after changing the raft's weather, how players are carried, the radar, or what comes for the raft in
   a storm. The test's world has Storms' natural weather off (`tools/raft_test.sh` writes its server config), so no
   passing storm upsets a run. `ADRIFT_TEST_WORLD=normal ADRIFT_TEST_JOURNEY=1 tools/raft_test.sh` checks the journey
-  commands (`/adrift journey`, an operator's, for trying a stage) instead: to the First, the Second and the Sixth Light,
-  the drowned tower and the Rise, each with the player aboard the raft berthed off the place, its fittings and their kit
-  as at that stage, the First's lamp and vault as the story has them (`/adrifttest lamp 0`), and a picture from the
-  deck; run it after changing what the stages give, the raft's gear, or where the story's places stand.
+  commands (`/adrift journey`, an operator's, for trying a stage) instead: to the First, the Second, the Third and the
+  Sixth Light, the drowned tower and the Rise, each with the player aboard the raft berthed off the place, its fittings
+  and their kit as at that stage, the First's lamp and vault as the story has them (`/adrifttest lamp 0`), and a picture
+  from the deck; run it after changing what the stages give, the raft's gear, or where the story's places stand.
   `ADRIFT_TEST_FIRSTLIGHT=1 tools/raft_test.sh` builds the First Light on her island and photographs it from about it
   (`52_first_light_*`: from the sea, the cove, the boathouse, the cottage in and out, the tower door and inside, the
   steps, a fire), for working on her looks. `ADRIFT_TEST_SECOND=1 tools/raft_test.sh` builds the Second Light on her
@@ -113,7 +113,15 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   store's locker giving two spent cells, one filled again in the crafting grid with a nugget and a cup of seawater, the
   charged cell taken and the starter pulled (it runs), the lens then lighting the lamp, a bell rung out of her tune
   leaving the vault locked and the tune opening it; then it photographs her island (`53_second_light_*`). Run it after
-  changing her island, her generator, the lamp, the bells, or the cells.
+  changing her island, her generator, the lamp, the bells, or the cells. `ADRIFT_TEST_THIRD=1 tools/raft_test.sh` builds
+  the Third Light on her island, with the Tern on its reef, and plays her through (`/adrifttest thirdlight` says where
+  her landing, fog bell, Tern, casks, rift and levers are): off her landing her fog thick and her fog bell seen swinging
+  as it rings (photographed, `54_third_light_in_the_fog`), Oren's note read in his boat shed, the lens refused by the
+  dry lamp, the Tern's captain's chest holding her log, her casks opened (the two inshore with a cask of oil each), the
+  rift at the bridge measured (its two ends, the fallen span under the water, the rungs up each side), the oil poured
+  into the lamp and the lens lighting it, the fog then gone (`54_third_light_the_fog_lifted`), a lever thrown that his
+  log leaves down leaving the vault locked and the levers as his log says opening it; then it photographs her island.
+  Run it after changing her island, her fog, the oil lamp, the levers, or a wreck.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.

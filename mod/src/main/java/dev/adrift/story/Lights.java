@@ -186,10 +186,29 @@ public final class Lights {
     @net.neoforged.bus.api.SubscribeEvent
     public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
         ticks++;
+        if (ticks % FOG_BELL_EVERY == 0) ringFogBell(event.getServer().overworld());
         if (LATER.isEmpty()) return;
         List<Later> due = LATER.stream().filter(task -> task.due() <= ticks).toList();
         LATER.removeAll(due);
         for (Later task : due) task.task().run();
+    }
+
+    /** How often the Third's fog bell rings on the swell, in ticks. */
+    private static final int FOG_BELL_EVERY = 110;
+
+    /**
+     * Oren's fog bell, on its buoy off the Third's landing (world/ThirdLightPiece), rung on the swell while a player's near
+     * enough for its chunk to tick, loud enough to steer for through the fog round her.
+     */
+    private static void ringFogBell(ServerLevel level) {
+        long seed = level.getSeed();
+        int[] buoy = dev.adrift.world.ThirdLight.buoy(Lighthouses.islandSeed(seed, 2));
+        BlockPos column = Lighthouses.at(seed, 2).offset(buoy[0], 0, buoy[1]);
+        if (!level.isLoaded(column) || !level.shouldTickBlocksAt(column)) return;
+        BlockPos bell = column.atY(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, column.getX(), column.getZ()) - 1);
+        if (!(level.getBlockState(bell).getBlock() instanceof net.minecraft.world.level.block.BellBlock block)) return;
+        block.attemptToRing(level, bell, net.minecraft.core.Direction.SOUTH);
+        level.playSound(null, bell, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 5.0F, 0.75F);
     }
 
     /** Something hung in an item frame: the Eighth's tithe checked, a tick later, once it's in. */
@@ -245,7 +264,10 @@ public final class Lights {
             int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, middle.getX(), middle.getZ());
             BlockPos lamp = find(level, middle, top, ModRegistry.LIGHTHOUSE_LAMP.get());
             if (lamp != null && level.getBlockState(lamp).getValue(LighthouseLampBlock.LIT) != state.lit(n)) {
-                level.setBlock(lamp, level.getBlockState(lamp).setValue(LighthouseLampBlock.LIT, state.lit(n)), Block.UPDATE_ALL);
+                // An oil lamp lit by the story has its oil; put out by it (a journey back), it's dry again.
+                BlockState burning = level.getBlockState(lamp).setValue(LighthouseLampBlock.LIT, state.lit(n));
+                if (burning.getValue(LighthouseLampBlock.OIL)) burning = burning.setValue(LighthouseLampBlock.FUELLED, state.lit(n));
+                level.setBlock(lamp, burning, Block.UPDATE_ALL);
             }
         }
         BlockPos column = middle.offset(Lighthouses.VAULT.getX(), 0, Lighthouses.VAULT.getZ());

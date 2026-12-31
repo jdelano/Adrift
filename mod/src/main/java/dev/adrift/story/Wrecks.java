@@ -22,15 +22,25 @@ public final class Wrecks {
 
     record Log(String title, String author, List<String> pages) {}
 
+    /** The logs of wrecks the story places itself (world/LighthouseStructure: the Tern, on the Third's reef). */
+    public static final java.util.Set<String> OWN = java.util.Set.of("Log of the Tern");
+
     private Wrecks() {}
 
     /** The captain's chest of the wreck with this seed. */
     public static List<ItemStack> captainsChest(long seed) {
+        return captainsChest(seed, "");
+    }
+
+    /** The captain's chest of the wreck with this seed, holding the log of this title (or, with none, one by its seed). */
+    public static List<ItemStack> captainsChest(long seed, String title) {
         RandomSource random = RandomSource.create(seed * 17 + 3);
         List<ItemStack> items = new ArrayList<>();
         List<Log> all = logs();
-        if (!all.isEmpty()) {
-            Log log = all.get(Math.floorMod(seed, all.size()));
+        // A wreck of the story's own has her log; any other, one of the logs no such wreck has (the Tern lies off the Third).
+        List<Log> loose = all.stream().filter(entry -> !OWN.contains(entry.title())).toList();
+        if (!loose.isEmpty()) {
+            Log log = all.stream().filter(entry -> entry.title().equals(title)).findFirst().orElse(loose.get(Math.floorMod(seed, loose.size())));
             items.add(Lights.book(log.title(), log.author(), log.pages()));
         }
         float plan = random.nextFloat();

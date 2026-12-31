@@ -1610,3 +1610,24 @@ for face in ("side", "top", "front"):
     save(generator(face), f"block/station_generator_{face}.png")
     save(generator(face, salted=True), f"block/station_generator_{face}_salted.png")
 save(generator("front", on=True), "block/station_generator_front_on.png")
+
+
+# A cask of lamp oil (the Third's, from the Tern's cargo): a small oak cask, iron-hooped, a red band, its bung.
+save(from_rows([
+    "................",
+    "................",
+    "......kkkk......",
+    "....kkwwwwkk....",
+    "...kIIIIIIIIk...",
+    "...kwwWwwWwwk...",
+    "..kwwWwbbwWwwk..",
+    "..kRRRRRRRRRRk..",
+    "..kRRRRRRRRRRk..",
+    "..kwwWwwwwWwwk..",
+    "...kwwWwwWwwk...",
+    "...kIIIIIIIIk...",
+    "....kkwwwwkk....",
+    "......kkkk......",
+    "................",
+    "................",
+], {"k": 0x2a1e12, "w": 0x8a5f34, "W": 0x6e4a26, "I": 0x7a8288, "R": 0xa8302a, "b": 0x1a1410}), "item/lamp_oil.png")

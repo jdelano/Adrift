@@ -11,7 +11,7 @@ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlers
 /** What this game knows of the road (see {@code story/StoryProgress.Road}): which lights burn, and where the Rise is. */
 @EventBusSubscriber(modid = Adrift.MODID, value = Dist.CLIENT)
 public final class RoadClient {
-    private static int lit, riseX, riseZ;
+    private static int lit, riseX, riseZ, thirdX, thirdZ;
     private static boolean known;
 
     private RoadClient() {}
@@ -22,6 +22,8 @@ public final class RoadClient {
             lit = road.lit();
             riseX = road.riseX();
             riseZ = road.riseZ();
+            thirdX = road.thirdX();
+            thirdZ = road.thirdZ();
             known = true;
         });
     }
@@ -41,5 +43,18 @@ public final class RoadClient {
 
     public static int riseZ() {
         return riseZ;
+    }
+
+    /** Whether the Third stands dark, and where (for the fog round her: client/ThirdFog). */
+    public static boolean thirdDark() {
+        return known && (lit >> 2 & 1) == 0;
+    }
+
+    public static int thirdX() {
+        return thirdX;
+    }
+
+    public static int thirdZ() {
+        return thirdZ;
     }
 }

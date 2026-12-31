@@ -109,6 +109,11 @@ public final class Journey {
             double cove = dev.adrift.world.FirstLight.coveAngle(Lighthouses.islandSeed(seed, 0));
             from = target.offset((int) Math.round(Math.cos(cove) * 100), 0, (int) Math.round(Math.sin(cove) * 100));
             off = dev.adrift.world.FirstLight.COVE_SHORE * StoryIsland.SKIRT + 12;
+        } else if (stage.light() == 2) {
+            // The Third's: off her landing, on the south side, in her fog.
+            target = Lighthouses.at(seed, 2);
+            from = target.offset(0, 0, 100);
+            off = dev.adrift.world.ThirdLight.southShore(Lighthouses.islandSeed(seed, 2)) + 22;
         } else if (stage.light() == 1) {
             // The Second's: off the end of her quay, on the south side.
             target = Lighthouses.at(seed, 1);

@@ -23,13 +23,15 @@ public final class StoryProgress {
 
     /**
      * The road's state, for the players' games to draw the lamps' beams (client/LampRenderer): which lights burn, and where
-     * the Rise is (where every beam points once all nine burn: Maren's "look along the beams").
+     * the Rise is (where every beam points once all nine burn: Maren's "look along the beams"); and where the Third stands,
+     * for the fog round her while she's dark (client/ThirdFog).
      */
-    public record Road(int lit, int riseX, int riseZ) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public record Road(int lit, int riseX, int riseZ, int thirdX, int thirdZ) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
         public static final Type<Road> TYPE = new Type<>(Adrift.id("road"));
         public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Road> STREAM_CODEC = net.minecraft.network.codec.StreamCodec.composite(
                 net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Road::lit, net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Road::riseX,
-                net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Road::riseZ, Road::new);
+                net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Road::riseZ, net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Road::thirdX,
+                net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Road::thirdZ, Road::new);
 
         @Override
         public Type<Road> type() {
@@ -39,7 +41,7 @@ public final class StoryProgress {
 
     @SubscribeEvent
     public static void onRegister(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToClient(Road.TYPE, Road.STREAM_CODEC);
+        event.registrar("2").playToClient(Road.TYPE, Road.STREAM_CODEC);
     }
 
     /** The road's state, to one player's game. */
@@ -49,7 +51,8 @@ public final class StoryProgress {
         int lit = 0;
         for (int n = 0; n < Lighthouses.COUNT; n++) if (state.lit(n)) lit |= 1 << n;
         var rise = Survivors.at(server.overworld().getSeed());
-        player.connection.send(new Road(lit, rise.getX(), rise.getZ()));
+        var third = Lighthouses.at(server.overworld().getSeed(), 2);
+        player.connection.send(new Road(lit, rise.getX(), rise.getZ(), third.getX(), third.getZ()));
     }
 
     /** The road's state, to everyone's game (a light relit). */

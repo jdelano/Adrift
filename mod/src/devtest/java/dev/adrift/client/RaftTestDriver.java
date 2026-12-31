@@ -115,6 +115,18 @@ public final class RaftTestDriver {
         if (sceneAt.find()) serverScene = Integer.parseInt(sceneAt.group(1));
         var resonator = java.util.regex.Pattern.compile("the Fault Resonator on the Rise at (-?\\d+) (-?\\d+) (-?\\d+)").matcher(event.getMessage().getString());
         if (resonator.find()) resonatorAt = new BlockPos(Integer.parseInt(resonator.group(1)), Integer.parseInt(resonator.group(2)), Integer.parseInt(resonator.group(3)));
+        var thirdLit = java.util.regex.Pattern.compile("^third light: shore (-?\\d+); buoy (-?\\d+) (-?\\d+); tern (-?\\d+) (-?\\d+); casks ((?:-?\\d+,-?\\d+ ?)+); rift (-?\\d+) (-?\\d+); levers ([\\d ]+)$").matcher(event.getMessage().getString());
+        if (thirdLit.find()) {
+            thirdPlaces = new int[] {Integer.parseInt(thirdLit.group(1)), Integer.parseInt(thirdLit.group(2)), Integer.parseInt(thirdLit.group(3)),
+                    Integer.parseInt(thirdLit.group(4)), Integer.parseInt(thirdLit.group(5)), Integer.parseInt(thirdLit.group(7)), Integer.parseInt(thirdLit.group(8))};
+            thirdCasks.clear();
+            for (String cask : thirdLit.group(6).trim().split(" ")) {
+                String[] parts = cask.split(",");
+                thirdCasks.add(new int[] {Integer.parseInt(parts[0]), Integer.parseInt(parts[1])});
+            }
+            thirdLevers.clear();
+            for (String up : thirdLit.group(9).trim().split(" ")) thirdLevers.add(Integer.parseInt(up));
+        }
         var secondLit = java.util.regex.Pattern.compile("^second light: quay (-?\\d+); bells ((?:-?\\d+,-?\\d+,\\d+ ?)+); tune ([\\d ]+)$").matcher(event.getMessage().getString());
         if (secondLit.find()) {
             secondQuay = Integer.parseInt(secondLit.group(1));
@@ -152,7 +164,7 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().startsWith("Journey to ") || event.getMessage().getString().startsWith("lamp ")
                 || event.getMessage().getString().startsWith("braziers: ") || event.getMessage().getString().startsWith("brazier ")
                 || event.getMessage().getString().startsWith("first light: ") || event.getMessage().getString().startsWith("stacked: ")
-                || event.getMessage().getString().startsWith("second light: ")
+                || event.getMessage().getString().startsWith("second light: ") || event.getMessage().getString().startsWith("third light: ")
                 || event.getMessage().getString().startsWith("Found no open sea") || event.getMessage().getString().startsWith("The raft isn't")
                 || event.getMessage().getString().startsWith("The raft is anchored") || event.getMessage().getString().startsWith("The raft was lost")
                 || event.getMessage().getString().startsWith("no wreck") || event.getMessage().getString().startsWith("drowned tower at ")
@@ -212,6 +224,16 @@ public final class RaftTestDriver {
         }
         if (puzzleN >= 0) {
             puzzleStep(mc, player);
+            return;
+        }
+        // ADRIFT_TEST_THIRD=1: the Third Light built, her fog and her chain played through, and her island photographed.
+        if (tick == 40 && System.getenv("ADRIFT_TEST_THIRD") != null) {
+            command("adrifttest flotsam off");
+            command("adrifttest predator off");
+            thirdAt = tick;
+        }
+        if (thirdAt >= 0) {
+            thirdLight(mc, player, thirdTicks++);
             return;
         }
         // ADRIFT_TEST_SECOND=1: the Second Light built, her chain played through, and her island photographed.
@@ -1603,6 +1625,288 @@ public final class RaftTestDriver {
     private static final java.util.List<int[]> secondBells = new java.util.ArrayList<>();
     private static final java.util.List<Integer> secondTune = new java.util.ArrayList<>();
     private static java.util.List<int[]> secondRings;
+
+    /** The Third Light's mode (see ADRIFT_TEST_THIRD): when it began, its own ticks and step, and where her things are. */
+    private static int thirdAt = -1, thirdTicks, thirdStep, thirdStepAt, bellSeen = -1;
+    /** Her landing's shore, the buoy (x, z), the Tern (x, z) and the rift's sides, as /adrifttest thirdlight says. */
+    private static int[] thirdPlaces;
+    private static final java.util.List<int[]> thirdCasks = new java.util.ArrayList<>();
+    private static final java.util.List<Integer> thirdLevers = new java.util.ArrayList<>();
+    private static java.util.List<Integer> leverFlips;
+
+    /** A block of a kind in a column of the light, searching from high above the water to well under it. */
+    private static BlockPos findDeep(Minecraft mc, int dx, int dz, net.minecraft.world.level.block.Block block) {
+        for (int y = lighthouse[2] + 40; y > lighthouse[2] - 40; y--) {
+            BlockPos pos = new BlockPos(lighthouse[0] + dx, y, lighthouse[1] + dz);
+            if (mc.level.getBlockState(pos).is(block)) return pos;
+        }
+        return null;
+    }
+
+    /** What a container screen holds, and everything in it shift-clicked out. */
+    private static String loot(Minecraft mc, LocalPlayer player) {
+        StringBuilder held = new StringBuilder();
+        if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen) {
+            var menu = screen.getMenu();
+            int size = menu.slots.size() - 36;
+            for (int i = 0; i < size; i++) {
+                var stack = menu.getSlot(i).getItem();
+                if (stack.isEmpty()) continue;
+                var book = stack.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                held.append(' ').append(stack.getCount()).append(' ').append(stack.getItem()).append(book == null ? "" : " \"" + book.title().raw() + "\"");
+                mc.gameMode.handleContainerInput(menu.containerId, i, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+            }
+        }
+        return "screen " + screenName(mc) + ", holding" + (held.isEmpty() ? " nothing" : held);
+    }
+
+    private static void thirdLight(Minecraft mc, LocalPlayer player, int since) {
+        if (since == 2) {
+            command("adrifttest lighthouse 2 0 300");
+            command("adrifttest thirdlight");
+        }
+        if (lighthouse == null || thirdPlaces == null) {
+            if (since > 2 && waited++ < 1500) clockHeld = true;
+            if (waited == 1500) log("the Third Light wasn't built");
+            thirdStepAt = since;
+            return;
+        }
+        clockHeld = true;
+        int t = since - thirdStepAt;
+        int base = dev.adrift.world.Lighthouses.towerFloor(0);
+        int shore = thirdPlaces[0], zn = thirdPlaces[5], zs = thirdPlaces[6];
+        Vec3 sea = lightAt(0.5, 3, shore + 34);
+        Vec3 lamp = lightAt(0.5, base + 17.5, 0.5);
+        Vec3 bellAt = lightAt(thirdPlaces[1] + 0.5, 1.5, thirdPlaces[2] + 0.5);
+        int tx = thirdPlaces[3], tz = thirdPlaces[4], keel = -dev.adrift.world.ThirdLight.TERN_KEEL;
+        String seaView = String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f facing %.2f %.2f %.2f", sea.x, sea.y - 1.62, sea.z,
+                lighthouse[0] + 0.5, lighthouse[2] + 10.0, lighthouse[1] + 10.5);
+        switch (thirdStep) {
+            case 0 -> {
+                // Off her landing, in her fog: how thick, and her fog bell heard ringing (its swing, seen).
+                if (t == 1) {
+                    command("gamemode spectator");
+                    command(seaView);
+                }
+                if (t > 20 && bellSeen < 0 && mc.level.getBlockEntity(BlockPos.containing(bellAt)) instanceof net.minecraft.world.level.block.entity.BellBlockEntity bell
+                        && bell.shaking) {
+                    bellSeen = t;
+                }
+                if (t == 60) mc.options.hideGui = true;
+                if (t == 120) shot("54_third_light_in_the_fog");
+                if (t == 260) {
+                    mc.options.hideGui = false;
+                    log("the Third: off her landing in her fog: thickness " + String.format(java.util.Locale.ROOT, "%.2f", dev.adrift.client.ThirdFog.thickness())
+                            + ", the fog bell " + at(mc, bellAt) + (bellSeen >= 0 ? " seen swinging after " + bellSeen + " ticks" : " never seen swinging"));
+                    command("gamemode survival");
+                    thirdStep++;
+                    thirdStepAt = since;
+                }
+            }
+            case 1 -> {
+                // Oren's note, on the lectern in his boat shed.
+                BlockPos lectern = findDeep(mc, -7, shore - 9, net.minecraft.world.level.block.Blocks.LECTERN);
+                if (lectern == null) {
+                    log("the Third: no lectern in the boat shed");
+                    thirdStep++;
+                    thirdStepAt = since;
+                    return;
+                }
+                if (t == 1) tp(Vec3.atBottomCenterOf(lectern).add(1, 0, 0));
+                if (t == 6) player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(lectern));
+                if (t == 8) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 16) {
+                    String note = "none";
+                    if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.LecternScreen screen) {
+                        var book = screen.getMenu().getBook().get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                        note = book == null ? "no book" : "\"" + book.title().raw() + "\" by " + book.author() + ", " + book.pages().size() + " pages: "
+                                + book.pages().getFirst().raw().getString().replace('\n', ' ');
+                    }
+                    log("the Third: the note in the boat shed: screen " + screenName(mc) + ", " + note);
+                    player.closeContainer();
+                    thirdStep++;
+                    thirdStepAt = since;
+                }
+            }
+            case 2 -> {
+                // The lens tried in the dry lamp.
+                if (t == 1) {
+                    tp(lightAt(0.5, base + 17, -0.5));
+                    command("item replace entity @s hotbar.0 with adrift:lamp_lens");
+                }
+                if (t == 6) {
+                    select(player, 0);
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, lamp);
+                }
+                if (t == 8) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 16) {
+                    log("the Third: the lamp, the lens tried while it's dry: " + at(mc, lamp));
+                    thirdStep++;
+                    thirdStepAt = since;
+                }
+            }
+            case 3 -> {
+                // Down to the Tern on the reef: her captain's chest, under her after deck.
+                Vec3 chest = lightAt(tx + 0.5, keel + 1.5, tz - 3 + 0.5);
+                if (t == 1) tp(chest.add(1, -0.5, 0));
+                if (t == 8) player.lookAt(EntityAnchorArgument.Anchor.EYES, chest);
+                if (t == 10) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 20) {
+                    log("the Third: the Tern's captain's chest, " + -(keel + 1) + " under the water: " + at(mc, chest) + ", " + loot(mc, player));
+                    player.closeContainer();
+                    thirdStep++;
+                    thirdStepAt = since;
+                }
+            }
+            case 4 -> {
+                // Her casks on the seabed round her, each opened in turn.
+                int cask = t / 24, within = t % 24;
+                if (cask >= thirdCasks.size()) {
+                    log("the Third: lamp oil carried after the casks: " + player.getInventory().countItem(dev.adrift.registry.ModRegistry.LAMP_OIL.get()));
+                    thirdStep++;
+                    thirdStepAt = since;
+                    return;
+                }
+                BlockPos barrel = findDeep(mc, thirdCasks.get(cask)[0], thirdCasks.get(cask)[1], net.minecraft.world.level.block.Blocks.BARREL);
+                if (barrel == null) {
+                    if (within == 0) log("the Third: no cask at " + thirdCasks.get(cask)[0] + ", " + thirdCasks.get(cask)[1]);
+                    return;
+                }
+                if (within == 1) tp(Vec3.atBottomCenterOf(barrel).add(0, 0, 1));
+                if (within == 8) player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(barrel));
+                if (within == 10) KeyMapping.click(mc.options.keyUse.getKey());
+                if (within == 20) {
+                    log("the Third: cask " + cask + ", " + (lighthouse[2] - barrel.getY()) + " under the water: " + loot(mc, player));
+                    player.closeContainer();
+                }
+            }
+            case 5 -> {
+                // The rift at the bridge: its two broken ends, the span fallen under the water, the rungs up each side.
+                if (t == 2) {
+                    int span = 0, rows = 0;
+                    for (int dz = zn + 1; dz < zs; dz++) {
+                        for (int dx = -1; dx <= 1; dx++) {
+                            rows++;
+                            var state = at(mc, lightAt(dx + 0.5, -0.5, dz + 0.5));
+                            if (!state.isAir() && !state.is(net.minecraft.world.level.block.Blocks.WATER)) span++;
+                        }
+                    }
+                    int northRungs = 0, southRungs = 0, northEnd = Integer.MIN_VALUE, southEnd = Integer.MIN_VALUE;
+                    for (int up = -1; up < 30; up++) {
+                        if (at(mc, lightAt(2.5, up + 0.5, zn + 1.5)).is(net.minecraft.world.level.block.Blocks.LADDER)) northRungs++;
+                        if (at(mc, lightAt(2.5, up + 0.5, zs - 0.5)).is(net.minecraft.world.level.block.Blocks.LADDER)) southRungs++;
+                        if (up > 0 && at(mc, lightAt(0.5, up + 0.5, zn + 1.5)).is(net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS)) northEnd = up;
+                        if (up > 0 && at(mc, lightAt(0.5, up + 0.5, zs - 0.5)).is(net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS)) southEnd = up;
+                    }
+                    log("the Third: the rift at the bridge, " + (zs - zn - 1) + " wide: the north end at " + northEnd + " up, the south end at " + southEnd
+                            + " up; the fallen span under the water " + span + " of " + rows + "; rungs up the north side " + northRungs + ", the south side " + southRungs);
+                }
+                if (t == 4) {
+                    thirdStep++;
+                    thirdStepAt = since;
+                }
+            }
+            case 6 -> {
+                // The oil in, then the lens: she burns.
+                if (t == 1) tp(lightAt(0.5, base + 17, -0.5));
+                if (t == 6) {
+                    holding(player, dev.adrift.registry.ModRegistry.LAMP_OIL.get());
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, lamp);
+                }
+                if (t == 8) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 14) log("the Third: the lamp, a cask of oil poured in: " + at(mc, lamp));
+                // Back up into the lamp room (standing in the ladder's hole, a player slides down it).
+                if (t == 16) tp(lightAt(0.5, base + 17, -0.5));
+                if (t == 20) {
+                    holding(player, dev.adrift.registry.ModRegistry.LAMP_LENS.get());
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, lamp);
+                }
+                if (t == 22) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 32) {
+                    log("the Third: the lamp, the lens set: " + at(mc, lamp));
+                    thirdStep++;
+                    thirdStepAt = since;
+                }
+            }
+            case 7 -> {
+                // Off her landing again: the fog lifted.
+                if (t == 1) {
+                    command("gamemode spectator");
+                    command(seaView);
+                }
+                if (t == 40) mc.options.hideGui = true;
+                if (t == 80) shot("54_third_light_the_fog_lifted");
+                if (t == 82) {
+                    mc.options.hideGui = false;
+                    log("the Third: off her landing, she burning: the fog's thickness " + String.format(java.util.Locale.ROOT, "%.2f", dev.adrift.client.ThirdFog.thickness()));
+                    command("gamemode survival");
+                    // The levers: one that stays down thrown and back (wrong, then as it was), then each that goes up.
+                    leverFlips = new java.util.ArrayList<>();
+                    int down = thirdLevers.indexOf(0);
+                    leverFlips.add(down);
+                    leverFlips.add(down);
+                    for (int i = 0; i < thirdLevers.size(); i++) if (thirdLevers.get(i) == 1) leverFlips.add(i);
+                    thirdStep++;
+                    thirdStepAt = since;
+                }
+            }
+            case 8 -> {
+                int flip = t / 16, within = t % 16;
+                BlockPos vault = findIn(mc, dev.adrift.world.Lighthouses.VAULT.getX(), dev.adrift.world.Lighthouses.VAULT.getZ(), dev.adrift.registry.ModRegistry.KEEPER_VAULT.get());
+                if (flip < leverFlips.size()) {
+                    int i = leverFlips.get(flip);
+                    BlockPos lever = findIn(mc, -1 + i, 4, dev.adrift.registry.ModRegistry.KEEPER_LEVER.get());
+                    if (lever == null) {
+                        if (within == 0) log("the Third: no lever " + i);
+                        return;
+                    }
+                    if (within == 1) {
+                        tp(Vec3.atBottomCenterOf(lever).add(0, 0, 1.2));
+                        command("item replace entity @s hotbar.5 with air");
+                        select(player, 5);
+                    }
+                    if (within == 6) player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(lever));
+                    if (within == 8) KeyMapping.click(mc.options.keyUse.getKey());
+                    if (within == 14 && flip == 0) {
+                        log("the Third: lever " + i + " thrown up (it stays down in his log): the vault " + (vault == null ? "missing" : mc.level.getBlockState(vault)));
+                    }
+                } else if (within == 4) {
+                    log("the Third: the levers set as his log says " + thirdLevers + ": the vault " + (vault == null ? "missing" : mc.level.getBlockState(vault)));
+                    command("gamemode spectator");
+                    thirdStep++;
+                    thirdStepAt = since;
+                }
+            }
+            case 9 -> {
+                java.util.List<View> views = java.util.List.of(
+                        new View("overview", -70, 50, 80, 0, 6, 12),
+                        new View("the_rift", 14, 14, zs + 8, 0, 4, zn),
+                        new View("the_bridge", -9, 12, zn - 4, 0, 2, zs),
+                        new View("the_landing", 10, 6, shore + 10, -3, 3, shore - 6),
+                        new View("the_tern", tx - 10, keel + 6, tz + 8, tx, keel + 1, tz),
+                        new View("orens_house", -8, base + 4, 10, 6, base + 2, 0),
+                        new View("the_levers", 0.5, base + 2, 9, 0.5, base, 3),
+                        new View("inside_orens_house", 5.5, base + 0.8, 1.6, 7, base + 0.6, -2));
+                int view = t / 72, within = t % 72;
+                if (view >= views.size()) {
+                    if (within == 10) {
+                        report(mc, player, "done");
+                        mc.stop();
+                    }
+                    return;
+                }
+                View v = views.get(view);
+                if (within == 1) {
+                    Vec3 eye = lightAt(v.ex(), v.ey(), v.ez()), focus = lightAt(v.fx(), v.fy(), v.fz());
+                    command(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f facing %.2f %.2f %.2f", eye.x, eye.y - 1.62, eye.z, focus.x, focus.y - 1.62, focus.z));
+                    mc.options.hideGui = true;
+                }
+                if (within == 66) shot("54_third_light_" + v.name());
+                if (within == 68) mc.options.hideGui = false;
+            }
+            default -> { }
+        }
+    }
 
     private static net.minecraft.world.level.block.state.BlockState at(Minecraft mc, Vec3 pos) {
         return mc.level.getBlockState(BlockPos.containing(pos));
@@ -3089,7 +3393,7 @@ public final class RaftTestDriver {
     private static int journeyAt = -1, journeyIndex, journeySince, journeyPhase;
     private static int[] journeyTarget;
     private static final String[] JOURNEYS = System.getenv("ADRIFT_TEST_JOURNEYS") != null ? System.getenv("ADRIFT_TEST_JOURNEYS").split(",")
-            : new String[] {"light 1", "light 2", "light 6", "tower", "rise"};
+            : new String[] {"light 1", "light 2", "light 3", "light 6", "tower", "rise"};
 
     /**
      * The journey commands (see ADRIFT_TEST_JOURNEY), to each stage in turn: the raft berthed off the place and the player

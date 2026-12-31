@@ -99,6 +99,8 @@ public final class ModRegistry {
             () -> (StructurePieceType.ContextlessType) dev.adrift.world.DerelictPiece::new);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> WRECK_PIECE = STRUCTURE_PIECES.register("wreck",
             () -> (StructurePieceType.ContextlessType) dev.adrift.world.WreckPiece::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> THIRD_LIGHT_PIECE = STRUCTURE_PIECES.register("third_light",
+            () -> (StructurePieceType.ContextlessType) dev.adrift.world.ThirdLightPiece::new);
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Adrift.MODID);
     public static final DeferredRegister<net.minecraft.world.level.block.entity.BlockEntityType<?>> BLOCK_ENTITY_TYPES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Adrift.MODID);
@@ -149,6 +151,8 @@ public final class ModRegistry {
                     .sound(SoundType.METAL).noLootTable().lightLevel(state -> state.getValue(dev.adrift.story.StationGeneratorBlock.RUNNING) ? 7 : 0));
     /** The key to a lighthouse's tower door (the First's lies in its flooded boathouse). */
     public static final DeferredItem<Item> TOWER_KEY = ITEMS.registerSimpleItem("tower_key", () -> new Item.Properties().stacksTo(1));
+    /** A cask of lamp oil (the Third's, from the Tern's cargo on the reef), which fills an oil lamp's reservoir. */
+    public static final DeferredItem<Item> LAMP_OIL = ITEMS.registerSimpleItem("lamp_oil", () -> new Item.Properties().stacksTo(4));
     public static final DeferredBlock<dev.adrift.story.CombinationLockBlock> COMBINATION_LOCK = BLOCKS.registerBlock("combination_lock",
             dev.adrift.story.CombinationLockBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.METAL).noOcclusion());

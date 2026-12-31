@@ -275,5 +275,8 @@
   "message.adrift.generator_has_cell": "It already has a cell.",
   "message.adrift.generator_started": "The generator coughs, catches and runs. Current hums up the line to the tower.",
   "message.adrift.generator_running": "It's running: the tower has its current.",
-  "message.adrift.lamp_unpowered": "The lamp is cold and dead: no current comes up the line from the engine house."
+  "message.adrift.lamp_unpowered": "The lamp is cold and dead: no current comes up the line from the engine house.",
+  "item.adrift.lamp_oil": "Cask of Lamp Oil",
+  "message.adrift.lamp_dry": "The lamp is dry: there isn't a drop of oil in its reservoir.",
+  "message.adrift.lamp_fuelled": "The oil glugs into the reservoir until it's full."
 }

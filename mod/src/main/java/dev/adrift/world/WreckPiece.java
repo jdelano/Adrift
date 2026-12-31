@@ -43,8 +43,14 @@ public class WreckPiece extends StructurePiece {
     private final int x, z, keel, floor, bow;
     private final boolean alongX;
     private final long seed;
+    /** Her log, if she's a ship of the story's own (the Tern, on the Third's reef); else one by her seed. */
+    private final String log;
 
     public WreckPiece(int x, int z, int keel, int floor, boolean alongX, int bow, long seed) {
+        this(x, z, keel, floor, alongX, bow, seed, "");
+    }
+
+    public WreckPiece(int x, int z, int keel, int floor, boolean alongX, int bow, long seed, String log) {
         super(ModRegistry.WRECK_PIECE.get(), 0, box(x, z, keel, floor, alongX));
         this.x = x;
         this.z = z;
@@ -53,6 +59,7 @@ public class WreckPiece extends StructurePiece {
         this.alongX = alongX;
         this.bow = bow;
         this.seed = seed;
+        this.log = log;
     }
 
     public WreckPiece(CompoundTag tag) {
@@ -64,6 +71,7 @@ public class WreckPiece extends StructurePiece {
         this.alongX = tag.getBooleanOr("AlongX", true);
         this.bow = tag.getIntOr("Bow", 1);
         this.seed = tag.getLongOr("Seed", 0);
+        this.log = tag.getStringOr("Log", "");
     }
 
     private static BoundingBox box(int x, int z, int keel, int floor, boolean alongX) {
@@ -80,6 +88,7 @@ public class WreckPiece extends StructurePiece {
         tag.putBoolean("AlongX", alongX);
         tag.putInt("Bow", bow);
         tag.putLong("Seed", seed);
+        if (!log.isEmpty()) tag.putString("Log", log);
     }
 
     /**
@@ -179,7 +188,7 @@ public class WreckPiece extends StructurePiece {
         if (chunk.isInside(captain) && level.getBlockState(captain).is(Blocks.WATER)) {
             level.setBlock(captain, chest.setValue(ChestBlock.FACING, alongX ? (bow > 0 ? Direction.EAST : Direction.WEST) : (bow > 0 ? Direction.SOUTH : Direction.NORTH)), 2);
             if (level.getBlockEntity(captain) instanceof Container container) {
-                List<ItemStack> items = Wrecks.captainsChest(seed);
+                List<ItemStack> items = Wrecks.captainsChest(seed, log);
                 for (int i = 0; i < items.size() && i < container.getContainerSize(); i++) container.setItem(i * 3 % container.getContainerSize(), items.get(i));
             }
         }
