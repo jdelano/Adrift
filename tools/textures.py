@@ -1687,3 +1687,46 @@ save(from_rows([
     "kkk.............",
     ".k..............",
 ], {"w": 0xd8d4c8, "W": 0xb8b2a2, "r": 0x8e2a22, "R": 0xc8402e, "k": 0x4a4038}), "item/charger_blade.png")
+
+
+# ---------------------------------------------------------------- the Fifth Light's quarry
+
+def rubble():
+    """Fallen cut stone: broken blocks of dressed stone jammed among chips and grit."""
+    import random
+    r = random.Random(55)
+    image = Image.new("RGBA", (16, 16), rgb(0x5e5e5e))
+    for y in range(16):
+        for x in range(16):
+            image.putpixel((x, y), rgb(r.choice([0x5e5e5e, 0x6a6a6a, 0x545454, 0x787878])))
+    for x0, y0, w, h in [(1, 1, 6, 4), (9, 2, 5, 5), (2, 8, 5, 5), (9, 10, 6, 4)]:
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                edge = x in (x0, x0 + w - 1) or y in (y0, y0 + h - 1)
+                image.putpixel((x, y), rgb(0x3e3e3e) if edge else rgb(0x8a8a8a if (x + y) % 5 else 0x9a9a9a))
+    return image
+
+
+def charge(face):
+    """A quarry charge: a canvas-wrapped bundle, a red band round it, cord lashed over; its fuse on top."""
+    image = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            image.putpixel((x, y), rgb(0xb8a27a if (x + 2 * y) % 6 else 0xa8926a))
+    if face == "side":
+        for x in range(16):
+            for y in (6, 7, 8):
+                image.putpixel((x, y), rgb(0xa8302a))
+            image.putpixel((x, 2), rgb(0x6a5a3a))
+            image.putpixel((x, 12), rgb(0x6a5a3a))
+    else:
+        for x, y in [(7, 7), (8, 7), (7, 8), (8, 8)]:
+            image.putpixel((x, y), rgb(0x2a2420))
+        for i in range(16):
+            image.putpixel((i, 7 if i < 7 else 8), rgb(0x6a5a3a))
+    return image
+
+
+save(rubble(), "block/rubble.png")
+save(charge("side"), "block/quarry_charge_side.png")
+save(charge("top"), "block/quarry_charge_top.png")

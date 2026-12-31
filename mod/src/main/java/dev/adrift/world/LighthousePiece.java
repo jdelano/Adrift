@@ -210,10 +210,17 @@ public class LighthousePiece extends StructurePiece {
 
     /** The Fifth's key: the keeper's toolbox on the bottom off the shore, with the vault's key, and a red buoy over it. */
     private void strongbox(WorldGenLevel level, BoundingBox chunk, int dx, int dz) {
+        strongbox(level, chunk, x, z, water, Lighthouses.islandSeed(seed, n), dx, dz);
+    }
+
+    /**
+     * The Fifth's strongbox, on the bottom at an offset from a light (at x, z, the water's top at water), under its red buoy
+     * and lantern, holding her vault's key; shared with her own island's piece (world/FifthLightPiece).
+     */
+    public static void strongbox(WorldGenLevel level, BoundingBox chunk, int x, int z, int water, long island, int dx, int dz) {
         // A sea stack stands as far out as the strongbox (StoryIslandPiece#stack): one on its spot would carry the box on its
         // top, where the buoy's lantern would take its place, and the key would be lost. The wave knocked any stack there
         // down to the seabed (the island's built first in every chunk).
-        long island = Lighthouses.islandSeed(seed, n);
         for (int sx = -3; sx <= 3; sx++) {
             for (int sz = -3; sz <= 3; sz++) {
                 BlockPos at = new BlockPos(x + dx + sx, water, z + dz + sz);

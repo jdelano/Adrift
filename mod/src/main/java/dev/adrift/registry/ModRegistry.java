@@ -103,6 +103,8 @@ public final class ModRegistry {
             () -> (StructurePieceType.ContextlessType) dev.adrift.world.ThirdLightPiece::new);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> FOURTH_LIGHT_PIECE = STRUCTURE_PIECES.register("fourth_light",
             () -> (StructurePieceType.ContextlessType) dev.adrift.world.FourthLightPiece::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> FIFTH_LIGHT_PIECE = STRUCTURE_PIECES.register("fifth_light",
+            () -> (StructurePieceType.ContextlessType) dev.adrift.world.FifthLightPiece::new);
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Adrift.MODID);
     public static final DeferredRegister<net.minecraft.world.level.block.entity.BlockEntityType<?>> BLOCK_ENTITY_TYPES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Adrift.MODID);
@@ -161,6 +163,12 @@ public final class ModRegistry {
             dev.adrift.story.FallenBladeBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.WOOD).noOcclusion().noLootTable());
     public static final DeferredItem<Item> CHARGER_BLADE = ITEMS.registerSimpleItem("charger_blade", () -> new Item.Properties().stacksTo(3));
+    /** The Fifth's rubble, heaped over her tower door, which only a quarry charge's blast clears; and the charges. */
+    public static final DeferredBlock<Block> RUBBLE = BLOCKS.registerSimpleBlock("rubble",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noLootTable());
+    public static final DeferredBlock<dev.adrift.story.QuarryChargeBlock> QUARRY_CHARGE = BLOCKS.registerBlock("quarry_charge",
+            dev.adrift.story.QuarryChargeBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).instabreak().sound(SoundType.GRASS).noOcclusion());
+    public static final DeferredItem<BlockItem> QUARRY_CHARGE_ITEM = ITEMS.registerSimpleBlockItem(QUARRY_CHARGE);
     /** A cask of lamp oil (the Third's, from the Tern's cargo on the reef), which fills an oil lamp's reservoir. */
     public static final DeferredItem<Item> LAMP_OIL = ITEMS.registerSimpleItem("lamp_oil", () -> new Item.Properties().stacksTo(4));
     public static final DeferredBlock<dev.adrift.story.CombinationLockBlock> COMBINATION_LOCK = BLOCKS.registerBlock("combination_lock",

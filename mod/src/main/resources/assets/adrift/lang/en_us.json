@@ -286,5 +286,9 @@
   "message.adrift.charger_blade_fitted": "The blade bolts onto the hub (%s of its three).",
   "message.adrift.charger_started": "The blades bite the wind and the charger turns. Down in the battery house, the bulbs come up.",
   "message.adrift.charger_running": "It's turning: the batteries are charged.",
-  "message.adrift.charger_blades": "The hub has %s of its three blades. The gale took the rest."
+  "message.adrift.charger_blades": "The hub has %s of its three blades. The gale took the rest.",
+  "block.adrift.rubble": "Rubble",
+  "block.adrift.quarry_charge": "Quarry Charge",
+  "message.adrift.charge_lit": "The fuse fizzes and spits. Stand well back!",
+  "message.adrift.charge_unlit": "Its fuse wants lighting: a torch, or a flint and steel."
 }

@@ -835,6 +835,34 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   - **The chain:** her note says the gale took the blades and the batteries ran down, and where she saw them go; the
     blades found and fitted, the charger turns; the lens from the Third's vault lights the lamp; her goodnight, sent on
     the signal lamp as her logbook gives it (an empty hand a short flash, crouching a long one), opens the vault.
+- **The Fifth Light, her own** (`world/FifthLight`, `world/FifthLightPiece`; the same calls, from Kasimir Hale's logbook
+  and his note on a chart: he watched the drowned observatory's glow from his gallery, charted the islands before the
+  water rose, knew "There's iron off the coasts, under the water, where the old quarries went down", and wouldn't dive for
+  his own vault's key). Kasimir's quarried hill: the outline and hill as ever, but on its east side (away from the
+  observatory, 120 blocks west) the old quarry, a pit cut down in benches (four blocks up every three out) to a floor two
+  blocks over the sea, its rim reaching to the edge of the yard and opening onto the slope toward the eastern shore; fresh
+  stone in its faces, gravel and chippings on its benches. No ruined cottages or path; the grotto runs into the hill from
+  the west, the spring wells up on its north side.
+  - **The station:** her tower of the island's own dressed stone (stone bricks, a chiselled course every fourth) under a
+    yellow crown, a smooth stone gallery, the lamp room roofed in blackstone; its door buried under the cut stone that was
+    stacked beside it for a new wall and came down in the shaking (`adrift:rubble`, which no hand shifts). His
+    quarrymaster's house beside it: smooth stone on tuff corners under a dark brick roof, a chimney; inside, his bed, his
+    chart table, a shelf of his charts, a lantern, his note on the lectern, and his chest, the beacon and his vault where
+    every keeper's are.
+  - **The quarry:** a haul ramp of stone steps from the yard's edge down into it, west to east, built up where the benches
+    fall away and cut where they stand, running on across the floor until it meets it; the powder store on the floor,
+    smooth stone under a slab roof, its barrel holding the last two quarry charges and three torches; the old track across
+    the floor; stacks of cut stone; the derrick on the north rim, its mast and its boom out over the pit with a crate
+    hanging from a chain; spoil heaps of gravel and cobble on the rim.
+  - **The quarry charge** (`story/QuarryChargeBlock`, an item too): set down and lit with a torch, a soul torch, a flint
+    and steel or a fire charge, its fuse fizzes three seconds, then it blasts, clearing all rubble within five blocks; the
+    blast breaks nothing else but hurts anyone who didn't stand back (an explosion that touches no blocks). Broken unlit,
+    it drops itself.
+  - **The chain:** his note says the stone came down over the tower door and there are charges in the powder store; down
+    the ramp to the quarry floor for one; set against the heap, lit, stood back from, it blasts the door clear; the lens
+    from the Fourth's vault lights the lamp; the key, dived for in the strongbox under the red buoy off the rocks his
+    logbook names (built as ever, `world/LighthousePiece.strongbox` now shared), opens the vault (the Sixth's lens, his
+    chart, the infuser's plan).
 - **The puzzles** (`world/Lighthouses.Kind`; John's call: each island its own puzzle, as many as there are islands), one
   to each light, each answer different in each world and hinted at in that light's logbook (the hint, `{clue}`, is worked
   out for the world; the logbooks of the First, Second and Third already speak of their fires, bells and levers):

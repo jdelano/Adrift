@@ -115,6 +115,11 @@ public final class RaftTestDriver {
         if (sceneAt.find()) serverScene = Integer.parseInt(sceneAt.group(1));
         var resonator = java.util.regex.Pattern.compile("the Fault Resonator on the Rise at (-?\\d+) (-?\\d+) (-?\\d+)").matcher(event.getMessage().getString());
         if (resonator.find()) resonatorAt = new BlockPos(Integer.parseInt(resonator.group(1)), Integer.parseInt(resonator.group(2)), Integer.parseInt(resonator.group(3)));
+        var fifthLit = java.util.regex.Pattern.compile("^fifth light: quarry (-?\\d+) (-?\\d+); magazine (-?\\d+) (-?\\d+) (-?\\d+); rubble (\\d+); key (-?\\d+) (-?\\d+)$").matcher(event.getMessage().getString());
+        if (fifthLit.find()) {
+            fifthPlaces = new int[8];
+            for (int i = 0; i < 8; i++) fifthPlaces[i] = Integer.parseInt(fifthLit.group(i + 1));
+        }
         var fourthLit = java.util.regex.Pattern.compile("^fourth light: hub (-?\\d+) (-?\\d+) (-?\\d+); blades ((?:-?\\d+,-?\\d+ ?)+); signal (-?\\d+) (-?\\d+); goodnight ([\\d ]+)$").matcher(event.getMessage().getString());
         if (fourthLit.find()) {
             fourthHub = new int[] {Integer.parseInt(fourthLit.group(1)), Integer.parseInt(fourthLit.group(2)), Integer.parseInt(fourthLit.group(3))};
@@ -177,7 +182,7 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().startsWith("braziers: ") || event.getMessage().getString().startsWith("brazier ")
                 || event.getMessage().getString().startsWith("first light: ") || event.getMessage().getString().startsWith("stacked: ")
                 || event.getMessage().getString().startsWith("second light: ") || event.getMessage().getString().startsWith("third light: ")
-                || event.getMessage().getString().startsWith("fourth light: ")
+                || event.getMessage().getString().startsWith("fourth light: ") || event.getMessage().getString().startsWith("fifth light: ")
                 || event.getMessage().getString().startsWith("Found no open sea") || event.getMessage().getString().startsWith("The raft isn't")
                 || event.getMessage().getString().startsWith("The raft is anchored") || event.getMessage().getString().startsWith("The raft was lost")
                 || event.getMessage().getString().startsWith("no wreck") || event.getMessage().getString().startsWith("drowned tower at ")
@@ -237,6 +242,16 @@ public final class RaftTestDriver {
         }
         if (puzzleN >= 0) {
             puzzleStep(mc, player);
+            return;
+        }
+        // ADRIFT_TEST_FIFTH=1: the Fifth Light built, her chain played through, and her island photographed.
+        if (tick == 40 && System.getenv("ADRIFT_TEST_FIFTH") != null) {
+            command("adrifttest flotsam off");
+            command("adrifttest predator off");
+            fifthAt = tick;
+        }
+        if (fifthAt >= 0) {
+            fifthLight(mc, player, fifthTicks++);
             return;
         }
         // ADRIFT_TEST_FOURTH=1: the Fourth Light built, her chain played through, and her island photographed.
@@ -2140,6 +2155,175 @@ public final class RaftTestDriver {
         }
     }
 
+    /** The Fifth Light's mode (see ADRIFT_TEST_FIFTH): when it began, its ticks and step, and where her things are. */
+    private static int fifthAt = -1, fifthTicks, fifthStep, fifthStepAt;
+    /** Her quarry's middle (x, z), the powder store's barrel (x, up, z), the rubble's blocks, and the strongbox's spot (x, z). */
+    private static int[] fifthPlaces;
+
+    private static int rubbleLeft(Minecraft mc) {
+        int base = dev.adrift.world.Lighthouses.towerFloor(0), left = 0;
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = 3; dz <= 5; dz++) {
+                for (int up = 0; up < 3; up++) if (at(mc, lightAt(dx + 0.5, base + up + 0.5, dz + 0.5)).is(dev.adrift.registry.ModRegistry.RUBBLE.get())) left++;
+            }
+        }
+        return left;
+    }
+
+    private static void fifthLight(Minecraft mc, LocalPlayer player, int since) {
+        if (since == 2) {
+            command("adrifttest lighthouse 4 0 300");
+            command("adrifttest fifthlight");
+        }
+        if (lighthouse == null || fifthPlaces == null) {
+            if (since > 2 && waited++ < 1500) clockHeld = true;
+            if (waited == 1500) log("the Fifth Light wasn't built");
+            fifthStepAt = since;
+            return;
+        }
+        clockHeld = true;
+        int t = since - fifthStepAt;
+        int floor = dev.adrift.world.Lighthouses.hutFloor(0), base = dev.adrift.world.Lighthouses.towerFloor(0);
+        Vec3 lamp = lightAt(0.5, base + 17.5, 0.5);
+        Vec3 charge = lightAt(0.5, base + 0.3, 6.5);
+        Vec3 vault = lightAt(7.5, floor + 0.5, 1.5);
+        switch (fifthStep) {
+            case 0 -> {
+                // Kasimir's note, on the lectern in his house; and the tower door, buried.
+                if (t == 1) tp(lightAt(6.5, floor, 2.5));
+                if (t == 6) player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(5.5, floor + 0.7, 2.5));
+                if (t == 8) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 16) {
+                    String note = "none";
+                    if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.LecternScreen screen) {
+                        var book = screen.getMenu().getBook().get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                        note = book == null ? "no book" : "\"" + book.title().raw() + "\" by " + book.author() + ", " + book.pages().size() + " pages: "
+                                + book.pages().getFirst().raw().getString().replace('\n', ' ');
+                    }
+                    log("the Fifth: the note on Kasimir's lectern: screen " + screenName(mc) + ", " + note);
+                    player.closeContainer();
+                    log("the Fifth: the tower door under rubble: " + rubbleLeft(mc) + " of " + fifthPlaces[5] + " blocks of it, the door " + at(mc, lightAt(0.5, base + 0.5, 2.5)));
+                    fifthStep++;
+                    fifthStepAt = since;
+                }
+            }
+            case 1 -> {
+                // Down in the quarry, the powder store's barrel.
+                Vec3 barrel = lightAt(fifthPlaces[2] + 0.5, fifthPlaces[3] + 0.5, fifthPlaces[4] + 0.5);
+                if (t == 1) tp(barrel.add(1, -0.5, 0));
+                if (t == 6) player.lookAt(EntityAnchorArgument.Anchor.EYES, barrel);
+                if (t == 8) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 16) {
+                    log("the Fifth: the powder store's barrel, " + fifthPlaces[3] + " up on the quarry floor: " + loot(mc, player));
+                    player.closeContainer();
+                    fifthStep++;
+                    fifthStepAt = since;
+                }
+            }
+            case 2 -> {
+                // A charge set down by the heap, lit, and everyone well back.
+                if (t == 1) tp(lightAt(0.5, base, 8.5));
+                if (t == 5) {
+                    holding(player, dev.adrift.registry.ModRegistry.QUARRY_CHARGE_ITEM.get());
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(0.5, base + 0.01, 6.5));
+                }
+                if (t == 7) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 12) log("the Fifth: a charge set down by the heap: " + at(mc, charge));
+                if (t == 14) {
+                    holding(player, net.minecraft.world.item.Items.TORCH);
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, charge);
+                }
+                if (t == 16) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 20) {
+                    log("the Fifth: the charge, a torch put to its fuse: " + at(mc, charge));
+                    tp(lightAt(0.5, base, 17.5));
+                }
+                if (t == 100) {
+                    log("the Fifth: after the blast: the rubble left " + rubbleLeft(mc) + ", the charge's spot " + at(mc, charge) + ", the tower door "
+                            + at(mc, lightAt(0.5, base + 0.5, 2.5)) + ", the player's health " + player.getHealth());
+                    fifthStep++;
+                    fifthStepAt = since;
+                }
+            }
+            case 3 -> {
+                // Into the tower and up: the lens.
+                if (t == 1) {
+                    tp(lightAt(0.5, base + 17, -0.5));
+                    command("item replace entity @s hotbar.0 with adrift:lamp_lens");
+                }
+                if (t == 4) {
+                    select(player, 0);
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, lamp);
+                }
+                if (t == 6) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 14) {
+                    log("the Fifth: the lamp, the lens set: " + at(mc, lamp));
+                    fifthStep++;
+                    fifthStepAt = since;
+                }
+            }
+            case 4 -> {
+                // Down to the strongbox under the buoy for the key, and the key to the vault.
+                BlockPos box = findDeep(mc, fifthPlaces[6], fifthPlaces[7], net.minecraft.world.level.block.Blocks.CHEST);
+                if (box == null) {
+                    log("the Fifth: no strongbox at " + fifthPlaces[6] + ", " + fifthPlaces[7]);
+                    fifthStep++;
+                    fifthStepAt = since;
+                    return;
+                }
+                if (t == 1) tp(Vec3.atBottomCenterOf(box).add(0, 0, 1));
+                if (t == 8) player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(box));
+                if (t == 10) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 18) {
+                    log("the Fifth: the strongbox, " + (lighthouse[2] - box.getY()) + " under the buoy: " + loot(mc, player));
+                    player.closeContainer();
+                    log("the Fifth: the vault before the key: " + at(mc, vault));
+                }
+                if (t == 20) tp(lightAt(6.5, floor, 2.5));
+                if (t == 24) {
+                    holding(player, dev.adrift.registry.ModRegistry.VAULT_KEY.get());
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, vault);
+                }
+                if (t == 26) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 34) {
+                    log("the Fifth: the vault, the key turned in it: " + at(mc, vault));
+                    command("gamemode spectator");
+                    fifthStep++;
+                    fifthStepAt = since;
+                }
+            }
+            case 5 -> {
+                int qx = fifthPlaces[0], qz = fifthPlaces[1];
+                java.util.List<View> views = java.util.List.of(
+                        new View("overview", 80, 55, -60, qx * 0.5, 6, qz * 0.5),
+                        new View("the_quarry", qx - 14, 22, qz - 14, qx, 2, qz),
+                        new View("the_haul_ramp", qx + 3, 5, qz + 1, qx - 14, 14, qz),
+                        new View("the_powder_store", qx - 1, 6, qz - 2, qx - 1, 3, qz + 4),
+                        new View("the_derrick", qx + 9, 20, qz + 4, qx, 16, qz - 10),
+                        new View("the_cleared_door", 0.5, base + 2, 9, 0.5, base + 1, 2),
+                        new View("kasimirs_house", -8, base + 4, -10, 6, base + 2, 0),
+                        new View("inside_kasimirs_house", 5.5, base + 0.8, 1.6, 7, base + 0.6, -2));
+                int view = t / 72, within = t % 72;
+                if (view >= views.size()) {
+                    if (within == 10) {
+                        report(mc, player, "done");
+                        mc.stop();
+                    }
+                    return;
+                }
+                View v = views.get(view);
+                if (within == 1) {
+                    Vec3 eye = lightAt(v.ex(), v.ey(), v.ez()), focus = lightAt(v.fx(), v.fy(), v.fz());
+                    command(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f facing %.2f %.2f %.2f", eye.x, eye.y - 1.62, eye.z, focus.x, focus.y - 1.62, focus.z));
+                    mc.options.hideGui = true;
+                }
+                if (within == 66) shot("56_fifth_light_" + v.name());
+                if (within == 68) mc.options.hideGui = false;
+            }
+            default -> { }
+        }
+    }
+
     private static net.minecraft.world.level.block.state.BlockState at(Minecraft mc, Vec3 pos) {
         return mc.level.getBlockState(BlockPos.containing(pos));
     }
@@ -3625,7 +3809,7 @@ public final class RaftTestDriver {
     private static int journeyAt = -1, journeyIndex, journeySince, journeyPhase;
     private static int[] journeyTarget;
     private static final String[] JOURNEYS = System.getenv("ADRIFT_TEST_JOURNEYS") != null ? System.getenv("ADRIFT_TEST_JOURNEYS").split(",")
-            : new String[] {"light 1", "light 2", "light 3", "light 4", "light 6", "tower", "rise"};
+            : new String[] {"light 1", "light 2", "light 3", "light 4", "light 5", "light 6", "tower", "rise"};
 
     /**
      * The journey commands (see ADRIFT_TEST_JOURNEY), to each stage in turn: the raft berthed off the place and the player

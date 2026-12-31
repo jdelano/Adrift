@@ -37,10 +37,10 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 public class StoryIslandPiece extends StructurePiece {
     /**
      * Its style: a green hill (every lighthouse island but those of their own), the First Light's rock ({@link FirstLight}),
-     * the Second's drowning island ({@link SecondLight}), the Third's sundered island ({@link ThirdLight}), or the Fourth's
-     * windswept ridge ({@link FourthLight}).
+     * the Second's drowning island ({@link SecondLight}), the Third's sundered island ({@link ThirdLight}), the Fourth's
+     * windswept ridge ({@link FourthLight}), or the Fifth's quarried hill ({@link FifthLight}).
      */
-    public static final int HILL = 0, ROCK = 1, DROWNED = 2, SUNDERED = 3, RIDGE = 4;
+    public static final int HILL = 0, ROCK = 1, DROWNED = 2, SUNDERED = 3, RIDGE = 4, QUARRY = 5;
     private final int x, z, water, style;
     private final long seed;
 
@@ -88,6 +88,7 @@ public class StoryIslandPiece extends StructurePiece {
             case DROWNED -> SecondLight.height(seed, water, dx, dz);
             case SUNDERED -> ThirdLight.height(seed, water, dx, dz);
             case RIDGE -> FourthLight.height(seed, water, dx, dz);
+            case QUARRY -> FifthLight.height(seed, water, dx, dz);
             default -> StoryIsland.height(seed, water, dx, dz);
         };
     }
@@ -152,6 +153,12 @@ public class StoryIslandPiece extends StructurePiece {
                                 : roll < 0.7F ? Blocks.COARSE_DIRT.defaultBlockState() : roll < 0.85F ? Blocks.CLAY.defaultBlockState()
                                 : roll < 0.95F ? Blocks.GRAVEL.defaultBlockState() : Blocks.SAND.defaultBlockState();
                     }
+                } else if (style == QUARRY && top > water && top < StoryIsland.height(seed, water, dx, dz)) {
+                    // The quarry, cut: fresh stone in its faces, gravel and chippings on its benches and floor.
+                    under = Blocks.STONE.defaultBlockState();
+                    surface = steep >= 2 ? (roll < 0.7F ? Blocks.STONE.defaultBlockState() : roll < 0.9F ? Blocks.ANDESITE.defaultBlockState() : Blocks.SMOOTH_STONE.defaultBlockState())
+                            : roll < 0.45F ? Blocks.GRAVEL.defaultBlockState() : roll < 0.75F ? Blocks.STONE.defaultBlockState()
+                            : roll < 0.9F ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState();
                 } else if (style == RIDGE && d <= 1 && top >= water && !(top > water && StoryIsland.summit(dx, dz))) {
                     // Bea's ridge: grass up its sides to the crest, chalk where it's steep and in the cliffs at its ends, a
                     // beach of sand and shingle along its foot.
@@ -245,6 +252,11 @@ public class StoryIslandPiece extends StructurePiece {
             double cove = FirstLight.coveAngle(seed);
             grotto(level, chunk, cove + 1.0);
             spring(level, chunk, cove - 1.1);
+        } else if (style == QUARRY) {
+            // Kasimir's quarried hill: no ruins or path where the quarry's cut; the grotto runs into the hill from the west,
+            // the spring wells up on its north side.
+            grotto(level, chunk, Math.PI);
+            spring(level, chunk, -Math.PI / 2 - 0.3);
         } else if (style == RIDGE) {
             // Bea's ridge: the charger, the store and the blades are the lighthouse's (FourthLightPiece); the grotto runs
             // into the ridge's side, the spring wells up on the other.

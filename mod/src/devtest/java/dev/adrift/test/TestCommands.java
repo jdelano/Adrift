@@ -462,6 +462,18 @@ public final class TestCommands {
                     context.getSource().sendSuccess(() -> Component.literal(report), false);
                     return 1;
                 }))
+                .then(Commands.literal("fifthlight").executes(context -> {
+                    // Where the Fifth Light's things are, as offsets from her tower: the quarry's middle, the powder store's
+                    // barrel (and its height over the water), the rubble's blocks, and the strongbox's spot.
+                    long seed = context.getSource().getLevel().getSeed();
+                    int[] quarry = dev.adrift.world.FifthLight.quarry(dev.adrift.world.Lighthouses.islandSeed(seed, 4));
+                    int[] barrel = dev.adrift.world.FifthLightPiece.magazine(seed);
+                    var key = dev.adrift.world.Lighthouses.puzzle(seed, 4).pieces().getFirst();
+                    String report = "fifth light: quarry " + quarry[0] + " " + quarry[1] + "; magazine " + barrel[0] + " " + barrel[1] + " " + barrel[2]
+                            + "; rubble " + dev.adrift.world.FifthLightPiece.rubbleCount() + "; key " + key.dx() + " " + key.dz();
+                    context.getSource().sendSuccess(() -> Component.literal(report), false);
+                    return 1;
+                }))
                 .then(Commands.literal("fourthlight").executes(context -> {
                     // Where the Fourth Light's things are, as offsets from her tower: the charger's hub (and its height over
                     // the water), the blades, the signal lamp's post, and her goodnight.
