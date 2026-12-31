@@ -103,9 +103,15 @@ public final class Journey {
             BlockPos fifth = Lighthouses.at(seed, 4);
             from = target.offset(target.getX() - fifth.getX(), 0, target.getZ() - fifth.getZ());
             off = 14;
+        } else if (stage.light() == 0) {
+            // The First's island is all cliffs but for her cove: off its mouth, just past the cove's shelf.
+            target = Lighthouses.at(seed, 0);
+            double cove = dev.adrift.world.FirstLight.coveAngle(Lighthouses.islandSeed(seed, 0));
+            from = target.offset((int) Math.round(Math.cos(cove) * 100), 0, (int) Math.round(Math.sin(cove) * 100));
+            off = dev.adrift.world.FirstLight.COVE_SHORE * StoryIsland.SKIRT + 12;
         } else {
             target = Lighthouses.at(seed, stage.light());
-            from = stage.light() == 0 ? ocean.getRespawnData().pos() : Lighthouses.at(seed, stage.light() - 1);
+            from = Lighthouses.at(seed, stage.light() - 1);
             off = StoryIsland.reach() + 12;
         }
         BlockPos berth = berth(ocean, target, from, off);

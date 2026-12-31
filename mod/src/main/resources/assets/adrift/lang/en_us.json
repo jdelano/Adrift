@@ -259,5 +259,9 @@
   "gui.adrift.direction_finder.storm.1": "Hurricane",
   "gui.adrift.direction_finder.storm.2": "Storm",
   "entity.adrift.gnawfin": "Gnawfin",
-  "message.adrift.gnawfins": "A school of gnawfins churns the water round the raft: they're after the planks!"
+  "message.adrift.gnawfins": "A school of gnawfins churns the water round the raft: they're after the planks!",
+  "block.adrift.keeper_door": "Tower Door",
+  "item.adrift.tower_key": "Tower Key",
+  "message.adrift.door_locked": "The tower door is locked. The keeper's key would open it.",
+  "message.adrift.door_unlocked": "The key turns stiffly in the lock, and the tower door swings open."
 }

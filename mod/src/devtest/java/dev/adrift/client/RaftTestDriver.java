@@ -115,6 +115,16 @@ public final class RaftTestDriver {
         if (sceneAt.find()) serverScene = Integer.parseInt(sceneAt.group(1));
         var resonator = java.util.regex.Pattern.compile("the Fault Resonator on the Rise at (-?\\d+) (-?\\d+) (-?\\d+)").matcher(event.getMessage().getString());
         if (resonator.find()) resonatorAt = new BlockPos(Integer.parseInt(resonator.group(1)), Integer.parseInt(resonator.group(2)), Integer.parseInt(resonator.group(3)));
+        var firstLit = java.util.regex.Pattern.compile("^first light: boathouse (-?\\d+) (-?\\d+); locker (-?\\d+) (-?\\d+) (-?\\d+); fires (.*)").matcher(event.getMessage().getString());
+        if (firstLit.find()) {
+            firstPlaces = new int[] {Integer.parseInt(firstLit.group(1)), Integer.parseInt(firstLit.group(2)), Integer.parseInt(firstLit.group(3)), Integer.parseInt(firstLit.group(4)),
+                    Integer.parseInt(firstLit.group(5))};
+            firstFires.clear();
+            for (String fire : firstLit.group(6).trim().split(" ")) {
+                String[] parts = fire.split(",");
+                firstFires.add(new int[] {Integer.parseInt(parts[0]), Integer.parseInt(parts[1])});
+            }
+        }
         var brazier = java.util.regex.Pattern.compile("^brazier (\\S+) .*: at (-?\\d+) (-?\\d+) (-?\\d+)").matcher(event.getMessage().getString());
         if (brazier.find()) braziersSeen.add(new String[] {brazier.group(1), brazier.group(2), brazier.group(3), brazier.group(4)});
         var journeyed = java.util.regex.Pattern.compile("^Journey to .* \\(it stands at (-?\\d+), (-?\\d+)\\)").matcher(event.getMessage().getString());
@@ -130,6 +140,7 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().startsWith("puzzle ") || event.getMessage().getString().startsWith("storm: ")
                 || event.getMessage().getString().startsWith("Journey to ") || event.getMessage().getString().startsWith("lamp ")
                 || event.getMessage().getString().startsWith("braziers: ") || event.getMessage().getString().startsWith("brazier ")
+                || event.getMessage().getString().startsWith("first light: ") || event.getMessage().getString().startsWith("stacked: ")
                 || event.getMessage().getString().startsWith("Found no open sea") || event.getMessage().getString().startsWith("The raft isn't")
                 || event.getMessage().getString().startsWith("The raft is anchored") || event.getMessage().getString().startsWith("The raft was lost")
                 || event.getMessage().getString().startsWith("no wreck") || event.getMessage().getString().startsWith("drowned tower at ")
@@ -189,6 +200,17 @@ public final class RaftTestDriver {
         }
         if (puzzleN >= 0) {
             puzzleStep(mc, player);
+            return;
+        }
+        // ADRIFT_TEST_FIRSTLIGHT=1: the First Light built and photographed from about her island, for working on her looks.
+        if (tick == 40 && System.getenv("ADRIFT_TEST_FIRSTLIGHT") != null) {
+            command("adrifttest flotsam off");
+            command("adrifttest predator off");
+            command("gamemode spectator");
+            firstAt = tick;
+        }
+        if (firstAt >= 0) {
+            firstLightViews(mc, player, tick - firstAt);
             return;
         }
         // ADRIFT_TEST_JOURNEY=1 (in the ocean world): the journey commands, to each of several stages.
@@ -1551,6 +1573,106 @@ public final class RaftTestDriver {
         if (since == at + 6) KeyMapping.click(mc.options.keyUse.getKey());
     }
 
+    private static int chainTick;
+    private static boolean chainDone;
+
+    /** The ladder in the First Light's tower: how many rungs, and the lowest's height above the tower's floor (-1 if none). */
+    private static String rungs(Minecraft mc) {
+        int base = dev.adrift.world.Lighthouses.towerFloor(0), count = 0, lowest = -1;
+        for (int up = 0; up <= 16; up++) {
+            if (mc.level.getBlockState(BlockPos.containing(lightAt(0.5, base + up, -0.5))).is(net.minecraft.world.level.block.Blocks.LADDER)) {
+                count++;
+                if (lowest < 0) lowest = up;
+            }
+        }
+        return count + " rungs, the lowest " + lowest + " up";
+    }
+
+    /**
+     * The First Light's chain, as a player would go: Tomas's note read at the lectern, the tower door found locked, the key
+     * fetched from the sunken locker in the boathouse's slip, the door unlocked with it, the torn-away rungs put back.
+     */
+    private static void firstChain(Minecraft mc, LocalPlayer player, int t) {
+        int floor = dev.adrift.world.Lighthouses.hutFloor(0), base = dev.adrift.world.Lighthouses.towerFloor(0);
+        BlockPos door = BlockPos.containing(lightAt(0.5, base, 2.5));
+        switch (t) {
+            case 0 -> command("adrifttest firstlight");
+            case 2 -> tp(lightAt(6.5, floor, -1.5));
+            case 6 -> player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(6.5, floor + 0.7, -2.5));
+            case 8 -> KeyMapping.click(mc.options.keyUse.getKey());
+            case 16 -> {
+                String note = "none";
+                if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.LecternScreen lectern) {
+                    var book = lectern.getMenu().getBook().get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                    note = book == null ? "no book" : "\"" + book.title().raw() + "\" by " + book.author() + ": " + book.pages().getFirst().raw().getString().replace('\n', ' ');
+                }
+                log("the note on the cottage's lectern: screen " + screenName(mc) + ", " + note);
+                player.closeContainer();
+            }
+            case 18 -> {
+                command("item replace entity @s hotbar.8 with air");
+                select(player, 8);
+                tp(lightAt(0.5, base, 4.5));
+            }
+            case 22 -> player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(0.5, base + 1, 2.5));
+            case 24 -> KeyMapping.click(mc.options.keyUse.getKey());
+            case 30 -> log("the tower door, tried by hand: " + mc.level.getBlockState(door) + "; " + rungs(mc) + " in the tower");
+            case 32 -> {
+                if (firstPlaces == null) {
+                    log("the First Light's places weren't reported");
+                } else {
+                    // Into the boathouse's slip, beside the sunken locker.
+                    tp(lightAt(firstPlaces[2] - 1.5, firstPlaces[3] + 0.1, firstPlaces[4] + 0.5));
+                }
+            }
+            case 38 -> {
+                if (firstPlaces != null) player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(firstPlaces[2] + 0.5, firstPlaces[3] + 0.5, firstPlaces[4] + 0.5));
+            }
+            case 40 -> KeyMapping.click(mc.options.keyUse.getKey());
+            case 48 -> {
+                StringBuilder held = new StringBuilder();
+                if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen) {
+                    var menu = screen.getMenu();
+                    for (int i = 0; i < 27; i++) {
+                        var stack = menu.getSlot(i).getItem();
+                        if (stack.isEmpty()) continue;
+                        held.append(' ').append(stack.getCount()).append(' ').append(stack.getItem());
+                        mc.gameMode.handleContainerInput(menu.containerId, i, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+                    }
+                }
+                log("the boathouse's sunken locker: screen " + screenName(mc) + ", holding" + held + "; the slip's water " + player.isInWater()
+                        + ", deep enough for the eel " + (dev.adrift.predator.Predator.swimming(player)));
+                player.closeContainer();
+            }
+            case 52 -> tp(lightAt(0.5, base, 4.5));
+            case 56 -> {
+                int slot = player.getInventory().findSlotMatchingItem(new net.minecraft.world.item.ItemStack(dev.adrift.registry.ModRegistry.TOWER_KEY.get()));
+                if (slot >= 0 && slot < 9) select(player, slot);
+                log("the tower key in hand: " + player.getMainHandItem());
+                player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(0.5, base + 1, 2.5));
+            }
+            case 58 -> KeyMapping.click(mc.options.keyUse.getKey());
+            case 66 -> log("the tower door, the key turned in it: " + mc.level.getBlockState(door) + ", keys left "
+                    + player.getInventory().countItem(dev.adrift.registry.ModRegistry.TOWER_KEY.get()));
+            case 68 -> {
+                tp(lightAt(0.5, base, 0.5));
+                command("item replace entity @s hotbar.7 with minecraft:ladder 5");
+            }
+            case 72 -> select(player, 7);
+            case 100 -> {
+                log("the tower's ladder, the rungs put back: " + rungs(mc));
+                chainDone = true;
+            }
+            default -> {
+                // The rungs put back one by one, against the wall where the wave tore them off, from the floor up.
+                if (t >= 74 && t < 74 + 5 * 5 && (t - 74) % 5 == 0) {
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(0.5, base + (t - 74) / 5 + 0.5, -1.01));
+                }
+                if (t >= 74 && t < 74 + 5 * 5 && (t - 74) % 5 == 2) KeyMapping.click(mc.options.keyUse.getKey());
+            }
+        }
+    }
+
     private static void lighthouseStep(Minecraft mc, LocalPlayer player, RaftEntity ship, int since) {
         if (since == 2) {
             command("adrifttest lighthouse 0 upcurrent 125");
@@ -1595,6 +1717,12 @@ public final class RaftTestDriver {
                     log("the logbook \"" + content.title().raw() + "\" by " + content.author() + ", " + content.pages().size() + " pages; its clue: " + clue);
                 }
             }
+        }
+        // The First Light's chain (John's call: a chain of things to do on each island), the clock held while it goes.
+        if (since == 32 && !chainDone) {
+            clockHeld = true;
+            firstChain(mc, player, chainTick++);
+            return;
         }
         // The lamp, at the top: the lens in it.
         int top = dev.adrift.world.Lighthouses.towerFloor(0) + 17;
@@ -2535,6 +2663,71 @@ public final class RaftTestDriver {
     private static int radioFrequency, radioBearing, radioDistance;
     private static int puzzleN = -1, puzzleStage, puzzleSince;
     private static int stormAt = -1, overboard;
+    /** The First Light's views (see ADRIFT_TEST_FIRSTLIGHT): when they began, where her things are, and which view's next. */
+    private static int firstAt = -1, firstView, firstSince;
+    private static int[] firstPlaces;
+    private static final java.util.List<int[]> firstFires = new java.util.ArrayList<>();
+
+    /** A camera spot and where it looks, as offsets from the light's middle and heights above its water. */
+    private record View(String name, double ex, double ey, double ez, double fx, double fy, double fz) {}
+
+    private static void firstLightViews(Minecraft mc, LocalPlayer player, int since) {
+        if (since == 2) {
+            command("adrifttest lighthouse 0 0 300");
+            command("adrifttest firstlight");
+        }
+        if (lighthouse == null || firstPlaces == null) {
+            if (since > 2 && waited++ < 1200) clockHeld = true;
+            if (waited == 1200) log("the First Light wasn't built");
+            firstSince = since;
+            return;
+        }
+        int floor = dev.adrift.world.Lighthouses.hutFloor(0), base = dev.adrift.world.Lighthouses.towerFloor(0);
+        int bx = firstPlaces[0], bz = firstPlaces[1];
+        java.util.List<View> views = new java.util.ArrayList<>(java.util.List.of(
+                new View("overview", 62, 44, -58, 6, 10, 2),
+                new View("from_the_sea", 92, 6, 26, 0, 14, 0),
+                new View("the_cove", bx + 22, 7, bz - 16, bx, 2, bz + 2),
+                new View("the_jetty", bx + 20, 4, bz + 14, bx + 6, 1, bz + 5),
+                new View("the_boathouse", bx - 3, 4, bz - 1.5, bx + 3, -1, bz + 1),
+                new View("the_cottage", -6, floor + 4, -12, 6.5, floor + 2, 0.5),
+                new View("inside_the_cottage", 6.5, floor + 0.8, 3.2, 6.5, floor + 0.6, -3),
+                new View("the_tower_door", 0.5, base + 1.6, 7.5, 0.5, base + 1, 2.5),
+                new View("inside_the_tower", 0.5, base + 0.4, 1.4, 0.5, base + 7, -1.5),
+                new View("the_steps", 13, floor + 2, 0, 34, 2, 0)));
+        if (!firstFires.isEmpty()) {
+            int[] fire = firstFires.getFirst();
+            views.add(new View("a_fire", fire[0] + 5, 0, fire[1] + 5, fire[0] + 0.5, -100, fire[1] + 0.5));
+        }
+        if (firstView >= views.size()) {
+            if (since - firstSince == 20) {
+                report(mc, player, "done");
+                mc.stop();
+            }
+            return;
+        }
+        View view = views.get(firstView);
+        int at = since - firstSince;
+        if (at == 1) {
+            double ey = view.ey(), fy = view.fy();
+            if (view.name().equals("a_fire")) {
+                // The fire stands on its plinth, wherever the rock is: find it, and look at it from beside and above.
+                BlockPos found = findIn(mc, (int) Math.floor(view.fx()), (int) Math.floor(view.fz()), dev.adrift.registry.ModRegistry.BRAZIER.get());
+                fy = found == null ? 20 : found.getY() - lighthouse[2] + 0.5;
+                ey = fy + 3;
+            }
+            Vec3 eye = lightAt(view.ex(), ey, view.ez());
+            Vec3 focus = lightAt(view.fx(), fy, view.fz());
+            command(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f facing %.2f %.2f %.2f", eye.x, eye.y - 1.62, eye.z, focus.x, focus.y - 1.62, focus.z));
+            mc.options.hideGui = true;
+        }
+        if (at == 70) shot("52_first_light_" + view.name());
+        if (at == 72) {
+            mc.options.hideGui = false;
+            firstView++;
+            firstSince = since;
+        }
+    }
     /** The journey mode: when it began, which stage it's on, since when, and where the place stands (from the command). */
     private static int journeyAt = -1, journeyIndex, journeySince, journeyPhase;
     private static int[] journeyTarget;
@@ -2941,6 +3134,8 @@ public final class RaftTestDriver {
                 }
             }
             case 4 -> {
+                // The Fifth's strongbox with a sea stack stood on it first, as one falls there in a world now and then.
+                if (since == 40 && dev.adrift.world.Lighthouses.kind(puzzleN) == dev.adrift.world.Lighthouses.Kind.KEY) command("adrifttest puzzle " + puzzleN + " stacked");
                 if (since == 60) command("adrifttest puzzle " + puzzleN);
                 if (since == 100) mc.gui.getChat().clearMessages(false);
                 if (since == 104) {

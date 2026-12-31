@@ -712,11 +712,40 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   supplies, and on the first island its lens and a rain catcher's plan) and their vault, locked fast (it can't be
   broken); and its puzzle, its pieces about the island, on its hills, in its yard and hut, and off its shore (below).
   And the station's radio beacon in the hut (see the radio).
+- **The First Light, her own** (`world/FirstLight`, `world/FirstLightPiece`; John's calls: no two lighthouse islands
+  alike, each themed from its keeper's logbook, and a chain of things to do on each taking a crew fifteen or twenty
+  minutes, its notes drafted for him to rewrite in `data/adrift/story/islands.txt`). The first island to get its own,
+  the others to follow a couple at a time. Tomas Reed's station on "the old rock": the island's outline as ever, but a
+  tall rock, cliffs from the water up (stone, andesite, tuff, a little granite), grass only well up it where it's gentle,
+  the summit's flat top as ever; on its east side (give or take ten degrees) a cove, its shore drawn in to 44 blocks out,
+  a beach and a landing flat at the water and a gully climbing from the landing to the summit, gently enough for steps.
+  The grotto and the spring lie round to either side of the cove; no ruined cottages and no path, the cove's wreckage
+  standing in for them. Islands begun before (their pieces saved without a style) keep the green hill.
+  - **The station:** the tower in its own colours (a polished granite foot, a calcite shaft, a red terracotta crown, a
+    dark gallery floor with an iron railing, the lamp room roofed in deepslate tiles), its door locked
+    (`story/KeeperDoorBlock`: unbreakable, no redstone opens it while locked; a Tower Key turned in it unlocks and opens
+    it, and stays in the lock; then it opens and shuts by hand), and the foot of its ladder torn away by the wave (five
+    rungs gone, a couple of broken rungs on the floor). Tomas's cottage east of it: stone walls on spruce corner posts,
+    glazed windows, a pitched spruce roof running north and south, a brick chimney; inside, his bed, his stove, a shelf of
+    books, a rug, a hanging lantern, his note on the lectern, and against the back wall his chest (the logbook, the lens,
+    the rain catcher's plan), the station's beacon and his vault, where every keeper's are.
+  - **The cove:** steps down the gully, three wide, a stair wherever the way drops a block; the boathouse at the cove's
+    head, its walls broken down, a few rafters left, its back door on the steps, a stone floor and the slip flooded three
+    deep (so the eel doesn't come), open to the cove, the key's hook empty on its wall, a barrel of odds and ends, and the
+    old locker sunk in the slip with the tower key; beside it the jetty, its piles standing out of the water and a few
+    planks left near the shore.
+  - **The fires:** each in an iron brazier (its own model: a dark bowl on four legs, coals in it, flames over them once
+    lit; it was Minecraft's campfire, whose unlit logs looked like the island's patches of dirt) on a stone pedestal on a
+    plinth, an apron of cobblestone and gravel seven blocks across round it so nothing grows over it (one had stood
+    inside an oak).
+  - **The chain:** Tomas's note says the key went into the boathouse's slip and the ladder's foot is gone; the key from
+    the sunken locker opens the tower; ladders (seven sticks make three, at a crafting table) put back on the wall take
+    the climb; the lens from his chest lights the lamp; the fires, lit in the logbook's order, open the vault.
 - **The puzzles** (`world/Lighthouses.Kind`; John's call: each island its own puzzle, as many as there are islands), one
   to each light, each answer different in each world and hinted at in that light's logbook (the hint, `{clue}`, is worked
   out for the world; the logbooks of the First, Second and Third already speak of their fires, bells and levers):
   - **The First: braziers.** Three braziers to be lit in the order the keeper kept them, each named by its compass way
-    from the tower (out of order, they all go out).
+    from the tower (out of order, they all go out); on the First's own island, each on a plinth (above).
   - **The Second: bells.** Three signal bells, copper, iron and gold, about the island, to be rung in the keeper's evening
     tune (a wrong note starts it over).
   - **The Third: levers.** Four levers before the tower door, to be set up or down as the keeper left them.

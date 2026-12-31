@@ -1489,6 +1489,26 @@ save(from_rows([
     "................",
 ], BRASS), "item/vault_key.png")
 
+# A lighthouse's tower key (the First's, from the flooded boathouse): a long iron key with a red cloth tag on its bow.
+save(from_rows([
+    ".rrr............",
+    "rRRrr...........",
+    "rRrr.kkkk.......",
+    ".rr.kIhhIk......",
+    "...kIk..kIk.....",
+    "...kh....dk.....",
+    "...kh....dk.....",
+    "...kIk..kIk.....",
+    "....kIddIkkkkkkk",
+    ".....kkkkIIIIIIk",
+    ".........kddddIk",
+    "..........kIk.kk",
+    "..........kIk...",
+    "..........kkk...",
+    "................",
+    "................",
+], {"k": 0x1e2226, "I": 0x8a9298, "h": 0xc8d0d6, "d": 0x555c62, "r": 0x8e1c1c, "R": 0xc8382e}), "item/tower_key.png")
+
 
 def lock_screen():
     """The combination lock's screen (176 by 84 of 256 by 256): the panel, and three brass dials' windows."""

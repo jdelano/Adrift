@@ -35,15 +35,22 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
  * features, as on every island.
  */
 public class StoryIslandPiece extends StructurePiece {
-    private final int x, z, water;
+    /** Its style: a green hill (every lighthouse island but those of their own), or the First Light's rock ({@link FirstLight}). */
+    public static final int HILL = 0, ROCK = 1;
+    private final int x, z, water, style;
     private final long seed;
 
     public StoryIslandPiece(int x, int z, int water, long seed) {
+        this(x, z, water, seed, HILL);
+    }
+
+    public StoryIslandPiece(int x, int z, int water, long seed, int style) {
         super(ModRegistry.STORY_ISLAND_PIECE.get(), 0, box(x, z, water));
         this.x = x;
         this.z = z;
         this.water = water;
         this.seed = seed;
+        this.style = style;
     }
 
     public StoryIslandPiece(CompoundTag tag) {
@@ -52,6 +59,8 @@ public class StoryIslandPiece extends StructurePiece {
         this.z = tag.getIntOr("Z", 0);
         this.water = tag.getIntOr("Water", 62);
         this.seed = tag.getLongOr("Seed", 0);
+        // Islands begun before the First had her own were all hills: those keep their style.
+        this.style = tag.getIntOr("Style", HILL);
     }
 
     private static BoundingBox box(int x, int z, int water) {
@@ -65,11 +74,12 @@ public class StoryIslandPiece extends StructurePiece {
         tag.putInt("Z", z);
         tag.putInt("Water", water);
         tag.putLong("Seed", seed);
+        tag.putInt("Style", style);
     }
 
     /** The island's top at an offset from the middle. */
     private int height(int dx, int dz) {
-        return StoryIsland.height(seed, water, dx, dz);
+        return style == ROCK ? FirstLight.height(seed, water, dx, dz) : StoryIsland.height(seed, water, dx, dz);
     }
 
     private void put(WorldGenLevel level, BoundingBox chunk, int dx, int y, int dz, BlockState state) {
@@ -89,13 +99,31 @@ public class StoryIslandPiece extends StructurePiece {
                 int bottom = level.getHeight(level instanceof net.minecraft.server.level.ServerLevel ? Heightmap.Types.OCEAN_FLOOR
                         : Heightmap.Types.OCEAN_FLOOR_WG, bx, bz);
                 if (top < bottom) continue;
-                float d = StoryIsland.distance(seed, dx, dz);
+                float d = style == ROCK ? FirstLight.distance(seed, dx, dz) : StoryIsland.distance(seed, dx, dz);
                 RandomSource column = RandomSource.create(seed ^ (bx * 341873128712L + bz * 132897987541L));
                 float roll = column.nextFloat();
                 int steep = 0;
                 for (int[] side : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) steep = Math.max(steep, Math.abs(top - height(dx + side[0], dz + side[1])));
                 BlockState surface, under;
-                if (top > water && StoryIsland.summit(dx, dz)) {
+                if (style == ROCK && top > water && !StoryIsland.summit(dx, dz)) {
+                    // Tomas's rock: bare stone, grass only well up it where it's gentle, gravel and sand down in the cove.
+                    under = Blocks.STONE.defaultBlockState();
+                    float cove = FirstLight.cove(seed, dx, dz);
+                    if (steep >= 2) {
+                        surface = roll < 0.5F ? Blocks.STONE.defaultBlockState() : roll < 0.75F ? Blocks.ANDESITE.defaultBlockState()
+                                : roll < 0.88F ? Blocks.COBBLESTONE.defaultBlockState() : roll < 0.95F ? Blocks.TUFF.defaultBlockState() : Blocks.GRANITE.defaultBlockState();
+                    } else if (cove > 0.3F && d > FirstLight.LANDING) {
+                        surface = roll < 0.6F ? Blocks.GRAVEL.defaultBlockState() : roll < 0.85F ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.SAND.defaultBlockState();
+                    } else if (FirstLight.inland(seed, dx, dz) >= 0.55F && roll < 0.85F) {
+                        surface = roll < 0.04F ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
+                        under = Blocks.DIRT.defaultBlockState();
+                    } else {
+                        surface = roll < 0.4F ? Blocks.STONE.defaultBlockState() : roll < 0.6F ? Blocks.ANDESITE.defaultBlockState()
+                                : roll < 0.7F ? Blocks.COBBLESTONE.defaultBlockState() : roll < 0.78F ? Blocks.MOSSY_COBBLESTONE.defaultBlockState()
+                                : roll < 0.86F ? Blocks.GRAVEL.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
+                        if (surface.is(Blocks.GRASS_BLOCK)) under = Blocks.DIRT.defaultBlockState();
+                    }
+                } else if (top > water && StoryIsland.summit(dx, dz)) {
                     // The lighthouse's yard, paved.
                     surface = roll < 0.55F ? Blocks.STONE_BRICKS.defaultBlockState() : roll < 0.8F ? Blocks.COBBLESTONE.defaultBlockState()
                             : Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
@@ -123,10 +151,18 @@ public class StoryIslandPiece extends StructurePiece {
         }
         RandomSource finds = RandomSource.create(seed * 31 + 11);
         Layout layout = layout(finds);
-        path(level, chunk, layout.landing());
-        for (int i = 0; i < 2; i++) ruin(level, chunk, layout.ruins()[i], i);
-        grotto(level, chunk, layout.grotto());
-        spring(level, chunk, layout.spring());
+        if (style == ROCK) {
+            // Tomas's rock: the cove's wreckage and its steps are the lighthouse's (FirstLightPiece); the grotto and the spring
+            // round to either side of the cove.
+            double cove = FirstLight.coveAngle(seed);
+            grotto(level, chunk, cove + 1.0);
+            spring(level, chunk, cove - 1.1);
+        } else {
+            path(level, chunk, layout.landing());
+            for (int i = 0; i < 2; i++) ruin(level, chunk, layout.ruins()[i], i);
+            grotto(level, chunk, layout.grotto());
+            spring(level, chunk, layout.spring());
+        }
         animals(level, chunk, finds);
         for (int i = 0; i < 4; i++) stack(level, chunk, finds.nextDouble() * Math.PI * 2, i);
     }

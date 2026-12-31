@@ -1,1 +1,1 @@
-{"variants": {"lit=false": {"model": "minecraft:block/campfire_off"}, "lit=true": {"model": "minecraft:block/campfire"}}}
+{"variants": {"lit=false": {"model": "adrift:block/brazier"}, "lit=true": {"model": "adrift:block/brazier_lit"}}}

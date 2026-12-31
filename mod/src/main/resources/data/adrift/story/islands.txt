@@ -1,0 +1,16 @@
+# The notes left on the lighthouse islands, for the chain of things to do on each (John's call: drafts for John to
+# rewrite, like the logbooks). "== key" begins a note, then title: and author:, then pages, each after a "---".
+
+== first_note
+title: A Note on the Table
+author: Tomas Reed
+---
+The wave took the jetty and half the boathouse. The tower key was on its hook by the slip, where it always hangs, and the hook's empty now.
+
+If the sea was kind, it's in the old locker down in the slip. If it wasn't, it's on the bottom. Either way it's in the water.
+---
+The wave tore the foot of the tower ladder away too: five rungs, gone. I've been going up on a rope, which is no way for a keeper to live.
+
+Whoever comes after me: bring ladders. The lens is in my chest. The fires' order is in the log.
+
+T.R.

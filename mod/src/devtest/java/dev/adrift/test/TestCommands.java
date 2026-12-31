@@ -444,7 +444,24 @@ public final class TestCommands {
                             var said = Puzzles.view(context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "n"));
                             context.getSource().sendSuccess(() -> Component.literal(said), false);
                             return 1;
+                        }))
+                        .then(Commands.literal("stacked").executes(context -> {
+                            var said = stacked(context.getSource().getLevel(), IntegerArgumentType.getInteger(context, "n"));
+                            context.getSource().sendSuccess(() -> Component.literal(said), false);
+                            return 1;
                         }))))
+                .then(Commands.literal("firstlight").executes(context -> {
+                    // Where the First Light's things are, as offsets from her tower: the boathouse, the sunken locker, the fires.
+                    long seed = context.getSource().getLevel().getSeed();
+                    int[] boathouse = dev.adrift.world.FirstLightPiece.boathouse(seed);
+                    BlockPos locker = dev.adrift.world.FirstLightPiece.locker(seed);
+                    StringBuilder fires = new StringBuilder();
+                    for (var piece : dev.adrift.world.Lighthouses.puzzle(seed, 0).pieces()) fires.append(' ').append(piece.dx()).append(',').append(piece.dz());
+                    String report = "first light: boathouse " + boathouse[0] + " " + boathouse[1] + "; locker " + locker.getX() + " " + locker.getY() + " " + locker.getZ()
+                            + "; fires" + fires;
+                    context.getSource().sendSuccess(() -> Component.literal(report), false);
+                    return 1;
+                }))
                 .then(Commands.literal("braziers").executes(context -> {
                     // The First Light's braziers in the world: where each is, what's over and under it, and a spot to see it from.
                     ServerLevel level = context.getSource().getServer().overworld();
@@ -838,17 +855,67 @@ public final class TestCommands {
                         })))));
     }
 
+    /**
+     * A sea stack stood on the Fifth's strongbox spot, as one would be in a world whose stack fell there: a pillar of stone
+     * from the seabed up out of the water, over the box and the buoy, and the lighthouse's part round it built again (as
+     * the world builds the island and then the lighthouse in each chunk). Its solving then shows the box came through.
+     */
+    private static String stacked(ServerLevel level, int n) {
+        long seed = level.getSeed();
+        var puzzle = dev.adrift.world.Lighthouses.puzzle(seed, n);
+        if (puzzle.kind() != dev.adrift.world.Lighthouses.Kind.KEY) return "stacked: light " + n + "'s puzzle has no strongbox";
+        BlockPos middle = dev.adrift.world.Lighthouses.at(seed, n);
+        var spot = puzzle.pieces().get(0);
+        BlockPos column = middle.offset(spot.dx(), 0, spot.dz());
+        int water = Integer.MIN_VALUE;
+        for (int y = level.getMaxY(); y >= level.getMinY() && water == Integer.MIN_VALUE; y--) {
+            if (level.getBlockState(column.atY(y)).is(net.minecraft.world.level.block.Blocks.RED_WOOL)) water = y;
+        }
+        if (water == Integer.MIN_VALUE) return "stacked: no buoy at light " + n;
+        int stone = 0;
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                if (Math.abs(dx) == 2 && Math.abs(dz) == 2) continue;
+                for (int y = water + 6; y > water - 40; y--) {
+                    BlockPos at = column.offset(dx, 0, dz).atY(y);
+                    var state = level.getBlockState(at);
+                    boolean ground = !state.isAir() && state.getFluidState().isEmpty() && !state.is(net.minecraft.world.level.block.Blocks.CHEST)
+                            && !state.is(net.minecraft.world.level.block.Blocks.RED_WOOL) && !state.is(net.minecraft.world.level.block.Blocks.LANTERN);
+                    if (ground) break;
+                    level.setBlock(at, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+                    stone++;
+                }
+            }
+        }
+        var lighthouse = dev.adrift.world.LighthouseStructure.pieces(seed, n, middle.getX(), middle.getZ(), water).get(1);
+        var box = lighthouse.getBoundingBox();
+        int chunks = 0;
+        for (int cx = (column.getX() - 3) >> 4; cx <= (column.getX() + 3) >> 4; cx++) {
+            for (int cz = (column.getZ() - 3) >> 4; cz <= (column.getZ() + 3) >> 4; cz++) {
+                lighthouse.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                        new net.minecraft.world.level.levelgen.structure.BoundingBox(cx * 16, box.minY(), cz * 16, cx * 16 + 15, box.maxY(), cz * 16 + 15),
+                        new net.minecraft.world.level.ChunkPos(cx, cz), middle.atY(water));
+                chunks++;
+            }
+        }
+        int left = 0;
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                if (level.getBlockState(column.offset(dx, 0, dz).atY(water + 2)).is(net.minecraft.world.level.block.Blocks.STONE)) left++;
+            }
+        }
+        return "stacked: a sea stack of " + stone + " stones stood on light " + n + "'s strongbox, its part rebuilt in " + chunks + " chunks; columns of it still above the water: " + left;
+    }
+
     /** Builds light n's island and lighthouse at x, z (for the in-game test), and makes it light n's place. */
     private static int buildLighthouse(net.minecraft.commands.CommandSourceStack source, int n, int x, int z) {
         ServerLevel level = source.getLevel();
         dev.adrift.world.Lighthouses.TEST_AT.put(n, new BlockPos(x, 0, z));
         level.getChunk(x >> 4, z >> 4);
         int water = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
-        var island = new dev.adrift.world.StoryIslandPiece(x, z, water, dev.adrift.world.Lighthouses.islandSeed(level.getSeed(), n));
-        var lighthouse = new dev.adrift.world.LighthousePiece(n, x, z, water, level.getSeed());
         // A chunk a tick, as the world builds it (the whole island at once would stall the server past a game's patience);
         // the island in every chunk first, then the lighthouse.
-        for (var piece : java.util.List.<net.minecraft.world.level.levelgen.structure.StructurePiece>of(island, lighthouse)) {
+        for (var piece : dev.adrift.world.LighthouseStructure.pieces(level.getSeed(), n, x, z, water)) {
             var box = piece.getBoundingBox();
             for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
                 for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {

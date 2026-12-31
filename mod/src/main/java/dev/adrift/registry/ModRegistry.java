@@ -80,6 +80,9 @@ public final class ModRegistry {
             () -> (StructurePieceType.ContextlessType) dev.adrift.world.StoryIslandPiece::new);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> LIGHTHOUSE_PIECE = STRUCTURE_PIECES.register("lighthouse",
             () -> (StructurePieceType.ContextlessType) dev.adrift.world.LighthousePiece::new);
+    /** The First Light's own lighthouse, cottage and cove (see {@link dev.adrift.world.FirstLightPiece}). */
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> FIRST_LIGHT_PIECE = STRUCTURE_PIECES.register("first_light",
+            () -> (StructurePieceType.ContextlessType) dev.adrift.world.FirstLightPiece::new);
     public static final DeferredHolder<StructureType<?>, StructureType<dev.adrift.world.DrownedTowerStructure>> DROWNED_TOWER = STRUCTURE_TYPES.register("drowned_tower",
             () -> () -> dev.adrift.world.DrownedTowerStructure.CODEC);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> DROWNED_TOWER_PIECE = STRUCTURE_PIECES.register("drowned_tower",
@@ -135,6 +138,11 @@ public final class ModRegistry {
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).noOcclusion()
                     .lightLevel(state -> state.getValue(dev.adrift.story.SignalLampBlock.LIT) ? 15 : 0));
     public static final DeferredItem<Item> VAULT_KEY = ITEMS.registerSimpleItem("vault_key", () -> new Item.Properties().stacksTo(1));
+    /** A lighthouse's tower door, locked until its key is turned in it (see {@link dev.adrift.story.KeeperDoorBlock}). */
+    public static final DeferredBlock<dev.adrift.story.KeeperDoorBlock> KEEPER_DOOR = BLOCKS.registerBlock("keeper_door", dev.adrift.story.KeeperDoorBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).noOcclusion().noLootTable());
+    /** The key to a lighthouse's tower door (the First's lies in its flooded boathouse). */
+    public static final DeferredItem<Item> TOWER_KEY = ITEMS.registerSimpleItem("tower_key", () -> new Item.Properties().stacksTo(1));
     public static final DeferredBlock<dev.adrift.story.CombinationLockBlock> COMBINATION_LOCK = BLOCKS.registerBlock("combination_lock",
             dev.adrift.story.CombinationLockBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.METAL).noOcclusion());

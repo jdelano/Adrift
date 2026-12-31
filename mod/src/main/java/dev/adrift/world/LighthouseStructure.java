@@ -1,5 +1,8 @@
 package dev.adrift.world;
 
+import java.util.List;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+
 import com.mojang.serialization.MapCodec;
 import dev.adrift.registry.ModRegistry;
 import java.util.Optional;
@@ -27,14 +30,21 @@ public class LighthouseStructure extends Structure {
             var generator = context.chunkGenerator();
             int surface = generator.getBaseHeight(at.getX(), at.getZ(), Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
             int water = surface - 1;
-            StoryIslandPiece island = new StoryIslandPiece(at.getX(), at.getZ(), water, Lighthouses.islandSeed(context.seed(), n));
-            LighthousePiece lighthouse = new LighthousePiece(n, at.getX(), at.getZ(), water, context.seed());
-            return Optional.of(new GenerationStub(at.atY(water), builder -> {
-                builder.addPiece(island);
-                builder.addPiece(lighthouse);
-            }));
+            List<StructurePiece> pieces = pieces(context.seed(), n, at.getX(), at.getZ(), water);
+            return Optional.of(new GenerationStub(at.atY(water), builder -> pieces.forEach(builder::addPiece)));
         }
         return Optional.empty();
+    }
+
+    /**
+     * Light n's island and lighthouse, in the order they're built: the First Light's her own (Tomas's rock and his station,
+     * {@link FirstLightPiece}), every other a green hill and a lighthouse alike but for its puzzle ({@link LighthousePiece}).
+     */
+    public static List<StructurePiece> pieces(long seed, int n, int x, int z, int water) {
+        if (n == 0) {
+            return List.of(new StoryIslandPiece(x, z, water, Lighthouses.islandSeed(seed, n), StoryIslandPiece.ROCK), new FirstLightPiece(x, z, water, seed));
+        }
+        return List.of(new StoryIslandPiece(x, z, water, Lighthouses.islandSeed(seed, n)), new LighthousePiece(n, x, z, water, seed));
     }
 
     @Override

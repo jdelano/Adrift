@@ -29,48 +29,50 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   to sleep lying along it, steady as the raft drifts, and the night passes with them waking healed on the raft, a
   lighthouse built up the current from the raft (on its island, big enough to explore, built a chunk a tick, the test's
   clock held meanwhile; its steps don't need the raft in sight, and `/adrifttest board` brings the player back aboard)
-  gives its logbook and lens from the keeper's chest, its station's beacon standing in the hut, its lamp relights with
-  the lens and its turning beam sweeps round, and with all nine lit (`/adrifttest lights all`) turns to point at the
-  Rise and holds, its braziers lit out of order go out and lit in order open the keeper's vault (the next lens and the
-  chart), a raft plank on the deck won't break by hand but does with the hammer and oak planks do by hand, the recipes
-  learned hold no boat and no oak button but oak stairs, a cup dipped in the sea holds seawater, tips out when sneaking,
-  pours into the still and dips back out of it, and drunk from is empty and makes thirst worse, and a cup of seawater
-  right-clicked at the sea (not sneaking) is poured back, the lighthouse's advancements (its island reached, its puzzle,
-  its light) are awarded and write their entries into the story book, a message in a bottle opens into a letter saying
-  which light is dark and her beacon's frequency, a swimmer floating over iron ore mines it (in about 23 ticks with a
-  stone pickaxe, as on land), the test island has its iron ore under five or more blocks of water, no hostile or water
-  mob but the eel is near late in the run, the still broken on the raft drops onto the deck and is picked up when walked
-  onto, and placed again goes on the bare deck (it has its own fire), a player sneaking at the deck's edge, leaning past
-  it, stays aboard and steady, a flotsam net lashes onto the water beside the raft, flotsam alone teaches nothing that
-  waits for the islands (no furnace, iron, tools, smoker, lantern, bow or Minecraft's campfire) but raw iron teaches the
-  furnace and a log a wooden pickaxe, a plan studied teaches the rain catcher, which fills in the rain on the deck and a
-  cup dips it, a sail put up from the deck stands three blocks tall and furls when clicked, a chart table on the deck
-  lists the stations' beacons, an iron hook is thrown further and drawn as itself, and an island built with a wreck
-  beside it (`/adrifttest wreck`) has her captain's chest holding the ship's log and a plan and her cargo chest its loot
-  table, no block of her within eight of the surface, the drowned tower built beside the raft's course (`/adrifttest
-  tower`) keeps every pocket dry and its hall's chest holds its records and Dr. Varga's pass, which opens the lower
-  lab's bulkhead and gives the observatory's data, the eel doesn't count a diver inside it as in deep water, the diving
-  mask makes a breath last three times as long, a fish trap lashed onto the water beside the raft catches fish, and a
-  paddle wheel fed a driftwood gives the helm a throttle and burns only while the raft is driven forward, wheat planted
-  in a planter and watered once grows to be harvested, a lit warding lantern keeps the eel off the raft and off a
-  swimmer beside it, blocks put over the water beside the raft are refused while one on the deck isn't, and an infuser's
-  screen takes iron nuggets and charcoal shift-clicked in and makes carbon steel nuggets, then those below and raft
-  planks above make carbon-infused planks, and a hook a carbon hook, the direction finder's plan studied teaches the
-  radio, a direction finder on the deck with a brine cell in, switched on, wants a third aerial mast with two up, and
-  with three, its dials turned to the Second Light's frequency (`/adrifttest radio` gives it and her bearing), her
-  island's blip on its radar glows at her distance and bearing off the raft's bow, among the islands round it, a
-  frequency nobody sends on is static, its cell run down (`/adrifttest radio drain`) switches it off, and the cell's
-  recipes (`/adrifttest radio craft`) make a charged cell from seawater, a bottle's or a cup's, leaving the bottle or
-  cup, and at the end the Rise built off the raft's course (`/adrifttest rise`) has its six survivors round the fire and
-  its signal fires unlit, Maren talks, the Fault Resonator set down there is tuned with the data, fed and charged, two
-  clicks fire it, the epilogue runs through (its camera drawn exactly on its path every frame, with no stalls or jumps
-  in speed, its scene built in its own dimension, the sea drained round the Rise off a vast plain, the plain greened
-  with villages, the title; the test's game draws twelve chunks, as players do, so its screenshots show the plain's
-  horizon) and everyone ends back where they stood with "The Rise" awarded, its journal entry written and the camp's
-  signal fires lit (and in the ocean world, the world's own Rise, far past the Ninth, has generated with its camp and
-  survivors), the camp's signal fires, put out, light again in answer once all nine burn, a lost boat built beside the
-  Rise (`/adrifttest derelict`) has her hull and her log saying the way to the Rise (and in the ocean world, the world's
-  own boat nearest the Rise has generated with hers, and the world's own First Light stands on its island,
+  gives its logbook and lens from the keeper's chest, its station's beacon standing in the hut, (the First Light's own
+  island) Tomas's note read at his cottage's lectern, the tower door staying locked by hand and opened by the tower key
+  from the sunken locker in the boathouse's slip (too shallow for the eel), the five rungs the wave took put back, its
+  lamp relights with the lens and its turning beam sweeps round, and with all nine lit (`/adrifttest lights all`) turns
+  to point at the Rise and holds, its braziers lit out of order go out and lit in order open the keeper's vault (the
+  next lens and the chart), a raft plank on the deck won't break by hand but does with the hammer and oak planks do by
+  hand, the recipes learned hold no boat and no oak button but oak stairs, a cup dipped in the sea holds seawater, tips
+  out when sneaking, pours into the still and dips back out of it, and drunk from is empty and makes thirst worse, and a
+  cup of seawater right-clicked at the sea (not sneaking) is poured back, the lighthouse's advancements (its island
+  reached, its puzzle, its light) are awarded and write their entries into the story book, a message in a bottle opens
+  into a letter saying which light is dark and her beacon's frequency, a swimmer floating over iron ore mines it (in
+  about 23 ticks with a stone pickaxe, as on land), the test island has its iron ore under five or more blocks of water,
+  no hostile or water mob but the eel is near late in the run, the still broken on the raft drops onto the deck and is
+  picked up when walked onto, and placed again goes on the bare deck (it has its own fire), a player sneaking at the
+  deck's edge, leaning past it, stays aboard and steady, a flotsam net lashes onto the water beside the raft, flotsam
+  alone teaches nothing that waits for the islands (no furnace, iron, tools, smoker, lantern, bow or Minecraft's
+  campfire) but raw iron teaches the furnace and a log a wooden pickaxe, a plan studied teaches the rain catcher, which
+  fills in the rain on the deck and a cup dips it, a sail put up from the deck stands three blocks tall and furls when
+  clicked, a chart table on the deck lists the stations' beacons, an iron hook is thrown further and drawn as itself,
+  and an island built with a wreck beside it (`/adrifttest wreck`) has her captain's chest holding the ship's log and a
+  plan and her cargo chest its loot table, no block of her within eight of the surface, the drowned tower built beside
+  the raft's course (`/adrifttest tower`) keeps every pocket dry and its hall's chest holds its records and Dr. Varga's
+  pass, which opens the lower lab's bulkhead and gives the observatory's data, the eel doesn't count a diver inside it
+  as in deep water, the diving mask makes a breath last three times as long, a fish trap lashed onto the water beside
+  the raft catches fish, and a paddle wheel fed a driftwood gives the helm a throttle and burns only while the raft is
+  driven forward, wheat planted in a planter and watered once grows to be harvested, a lit warding lantern keeps the eel
+  off the raft and off a swimmer beside it, blocks put over the water beside the raft are refused while one on the deck
+  isn't, and an infuser's screen takes iron nuggets and charcoal shift-clicked in and makes carbon steel nuggets, then
+  those below and raft planks above make carbon-infused planks, and a hook a carbon hook, the direction finder's plan
+  studied teaches the radio, a direction finder on the deck with a brine cell in, switched on, wants a third aerial mast
+  with two up, and with three, its dials turned to the Second Light's frequency (`/adrifttest radio` gives it and her
+  bearing), her island's blip on its radar glows at her distance and bearing off the raft's bow, among the islands round
+  it, a frequency nobody sends on is static, its cell run down (`/adrifttest radio drain`) switches it off, and the
+  cell's recipes (`/adrifttest radio craft`) make a charged cell from seawater, a bottle's or a cup's, leaving the
+  bottle or cup, and at the end the Rise built off the raft's course (`/adrifttest rise`) has its six survivors round
+  the fire and its signal fires unlit, Maren talks, the Fault Resonator set down there is tuned with the data, fed and
+  charged, two clicks fire it, the epilogue runs through (its camera drawn exactly on its path every frame, with no
+  stalls or jumps in speed, its scene built in its own dimension, the sea drained round the Rise off a vast plain, the
+  plain greened with villages, the title; the test's game draws twelve chunks, as players do, so its screenshots show
+  the plain's horizon) and everyone ends back where they stood with "The Rise" awarded, its journal entry written and
+  the camp's signal fires lit (and in the ocean world, the world's own Rise, far past the Ninth, has generated with its
+  camp and survivors), the camp's signal fires, put out, light again in answer once all nine burn, a lost boat built
+  beside the Rise (`/adrifttest derelict`) has her hull and her log saying the way to the Rise (and in the ocean world,
+  the world's own boat nearest the Rise has generated with hers, and the world's own First Light stands on its island,
   photographed), `/adrift epilogue` shows the cutscene again and brings the player back, none of Adrift's models fails
   to bake, and the server logs no "moved wrongly" or kicks. The test turns flotsam off at its start (`/adrifttest
   flotsam off`) so no stray piece takes its clicks. `ADRIFT_TEST_WORLD=normal tools/raft_test.sh` runs it in the default
@@ -94,14 +96,17 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   times as fast in the hurricane's sea, the eel sent (`/adrifttest storm frenzy`) chews through a plank and goes for a
   second before it leaves, a gnawfin school (`/adrifttest storm school`) settles at the planks and bites them, stabbed
   from the deck's edge a gnawfin dies (photographed at the planks), the radar shows the hurricane (photographed), once
-  it's cleared the school goes, and a player crouching and then standing on the deck while the helm drives at full
-  speed stays put; run it after changing the raft's weather, how players are carried, the radar, or what comes for the
-  raft in a storm. The test's world has Storms' natural weather off (`tools/raft_test.sh` writes its server config), so
-  no passing storm upsets a run. `ADRIFT_TEST_WORLD=normal ADRIFT_TEST_JOURNEY=1 tools/raft_test.sh` checks the journey
+  it's cleared the school goes, and a player crouching and then standing on the deck while the helm drives at full speed
+  stays put; run it after changing the raft's weather, how players are carried, the radar, or what comes for the raft in
+  a storm. The test's world has Storms' natural weather off (`tools/raft_test.sh` writes its server config), so no
+  passing storm upsets a run. `ADRIFT_TEST_WORLD=normal ADRIFT_TEST_JOURNEY=1 tools/raft_test.sh` checks the journey
   commands (`/adrift journey`, an operator's, for trying a stage) instead: to the First, the Second and the Sixth Light,
-  the drowned tower and the Rise, each with the player aboard the raft berthed off the place, its fittings and their
-  kit as at that stage, the First's lamp and vault as the story has them (`/adrifttest lamp 0`), and a picture from the
+  the drowned tower and the Rise, each with the player aboard the raft berthed off the place, its fittings and their kit
+  as at that stage, the First's lamp and vault as the story has them (`/adrifttest lamp 0`), and a picture from the
   deck; run it after changing what the stages give, the raft's gear, or where the story's places stand.
+  `ADRIFT_TEST_FIRSTLIGHT=1 tools/raft_test.sh` builds the First Light on her island and photographs it from about it
+  (`52_first_light_*`: from the sea, the cove, the boathouse, the cottage in and out, the tower door and inside, the
+  steps, a fire), for working on her looks.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.
@@ -111,8 +116,9 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   reword it unasked. The same goes for the keepers' logbooks, `data/adrift/story/lighthouses.txt`, the letters in
   bottles, `bottles.txt`, the wrecks' logs, `wrecks.txt`, the drowned tower's records, `drowned.txt`, the journal's
   later entries, `journal.txt`, what the survivors say, the lab's readings and the epilogue's captions, `survivors.txt`,
-  and the lost boats' logs, `fleet.txt`. Where the nine lighthouses stand, and their puzzles' answers, and the Rise past
-  the Ninth, come from the world's seed (`world/Lighthouses`, `story/Survivors`); keep them outside the drift lane.
+  the lost boats' logs, `fleet.txt`, and the notes left on the lighthouse islands for their chains, `islands.txt`. Where
+  the nine lighthouses stand, and their puzzles' answers, and the Rise past the Ninth, come from the world's seed
+  (`world/Lighthouses`, `story/Survivors`); keep them outside the drift lane.
 - The mod's own textures are drawn by `tools/textures.py`: change the script, not the PNGs, then run it. Which of
   Minecraft's recipes players learn, and which are removed (boats), is set by `tools/recipes.py`, which writes the
   overrides under `data/minecraft/advancement/recipes` and `data/minecraft/recipe`: change it, not them, run it, and
