@@ -176,7 +176,7 @@ public final class Lights {
     private static long ticks;
 
     /** Does something some ticks from now (a player washed back to the pond's bank, the frames checked after one's hung). */
-    static void later(int delay, Runnable task) {
+    public static void later(int delay, Runnable task) {
         LATER.add(new Later(ticks + delay, task));
     }
 
@@ -210,6 +210,46 @@ public final class Lights {
             }
         }
         return null;
+    }
+
+    /**
+     * Each light's lamp and vault as the story has them (lit, solved), set on its island when its chunks load (and by
+     * story/Journey for those loaded): they only differ when the story was set by an operator's command, a journey to
+     * a later stage (or back to an earlier one).
+     */
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void onChunkLoad(net.neoforged.neoforge.event.level.ChunkEvent.Load event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return;
+        var chunk = event.getChunk().getPos();
+        long seed = level.getSeed();
+        for (int n = 0; n < Lighthouses.COUNT; n++) {
+            BlockPos middle = Lighthouses.at(seed, n), vault = middle.offset(Lighthouses.VAULT.getX(), 0, Lighthouses.VAULT.getZ());
+            if (net.minecraft.world.level.ChunkPos.containing(middle).equals(chunk) || net.minecraft.world.level.ChunkPos.containing(vault).equals(chunk)) {
+                int light = n;
+                later(1, () -> sync(level, light));
+            }
+        }
+    }
+
+    /** Light n's lamp lit and its vault open as the story has them, as far as their chunks are loaded. */
+    public static void sync(ServerLevel level, int n) {
+        LightsState state = LightsState.get(level.getServer());
+        BlockPos middle = Lighthouses.at(level.getSeed(), n);
+        if (level.hasChunkAt(middle)) {
+            int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, middle.getX(), middle.getZ());
+            BlockPos lamp = find(level, middle, top, ModRegistry.LIGHTHOUSE_LAMP.get());
+            if (lamp != null && level.getBlockState(lamp).getValue(LighthouseLampBlock.LIT) != state.lit(n)) {
+                level.setBlock(lamp, level.getBlockState(lamp).setValue(LighthouseLampBlock.LIT, state.lit(n)), Block.UPDATE_ALL);
+            }
+        }
+        BlockPos column = middle.offset(Lighthouses.VAULT.getX(), 0, Lighthouses.VAULT.getZ());
+        if (level.hasChunkAt(column)) {
+            int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, column.getX(), column.getZ());
+            BlockPos vault = find(level, column, top, ModRegistry.KEEPER_VAULT.get());
+            if (vault != null && level.getBlockState(vault).getValue(KeeperVaultBlock.LOCKED) == state.solved(n)) {
+                level.setBlock(vault, level.getBlockState(vault).setValue(KeeperVaultBlock.LOCKED, !state.solved(n)), Block.UPDATE_ALL);
+            }
+        }
     }
 
     /** Light n's puzzle is solved: its vault opens. */

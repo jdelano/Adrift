@@ -88,6 +88,16 @@ public final class LightsState extends SavedData {
         return lit;
     }
 
+    /**
+     * The story as it stands at a stage of the voyage (story/Journey, an operator's command): the first {@code count}
+     * lights solved and lit, the rest neither.
+     */
+    public void setProgress(int count) {
+        lit = (1 << count) - 1;
+        solved = lit;
+        setDirty();
+    }
+
     public void setLitForTest(int mask) {
         lit = mask;
         setDirty();

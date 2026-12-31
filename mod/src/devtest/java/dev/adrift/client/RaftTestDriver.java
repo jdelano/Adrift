@@ -115,6 +115,8 @@ public final class RaftTestDriver {
         if (sceneAt.find()) serverScene = Integer.parseInt(sceneAt.group(1));
         var resonator = java.util.regex.Pattern.compile("the Fault Resonator on the Rise at (-?\\d+) (-?\\d+) (-?\\d+)").matcher(event.getMessage().getString());
         if (resonator.find()) resonatorAt = new BlockPos(Integer.parseInt(resonator.group(1)), Integer.parseInt(resonator.group(2)), Integer.parseInt(resonator.group(3)));
+        var journeyed = java.util.regex.Pattern.compile("^Journey to .* \\(it stands at (-?\\d+), (-?\\d+)\\)").matcher(event.getMessage().getString());
+        if (journeyed.find()) journeyTarget = new int[] {Integer.parseInt(journeyed.group(1)), Integer.parseInt(journeyed.group(2))};
         var located = java.util.regex.Pattern.compile("adrift:lighthouse is at \\[(-?\\d+), ~, (-?\\d+)\\]").matcher(event.getMessage().getString());
         if (located.find()) lighthouseFound = new int[] {Integer.parseInt(located.group(1)), Integer.parseInt(located.group(2))};
         if (event.getMessage().getString().contains("burns again") || event.getMessage().getString().contains("lock clicks open")
@@ -124,6 +126,9 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().contains("lights burn") || event.getMessage().getString().startsWith("wreck at ")
                 || event.getMessage().getString().startsWith("radio: ") || event.getMessage().getString().startsWith("radar: ")
                 || event.getMessage().getString().startsWith("puzzle ") || event.getMessage().getString().startsWith("storm: ")
+                || event.getMessage().getString().startsWith("Journey to ") || event.getMessage().getString().startsWith("lamp ")
+                || event.getMessage().getString().startsWith("Found no open sea") || event.getMessage().getString().startsWith("The raft isn't")
+                || event.getMessage().getString().startsWith("The raft is anchored") || event.getMessage().getString().startsWith("The raft was lost")
                 || event.getMessage().getString().startsWith("no wreck") || event.getMessage().getString().startsWith("drowned tower at ")
                 || event.getMessage().getString().startsWith("the drowned tower's") || event.getMessage().getString().startsWith("warding: ")
                 || event.getMessage().getString().startsWith("bites:") || event.getMessage().getString().startsWith("bitten through:")
@@ -181,6 +186,17 @@ public final class RaftTestDriver {
         }
         if (puzzleN >= 0) {
             puzzleStep(mc, player);
+            return;
+        }
+        // ADRIFT_TEST_JOURNEY=1 (in the ocean world): the journey commands, to each of several stages.
+        if (tick == 40 && System.getenv("ADRIFT_TEST_JOURNEY") != null) {
+            command("adrifttest flotsam off");
+            command("adrifttest predator off");
+            KeyMapping.releaseAll();
+            journeyAt = tick;
+        }
+        if (journeyAt >= 0) {
+            journeyStep(mc, player);
             return;
         }
         // ADRIFT_TEST_STORMS=1 (with --pack, for Storms): storms at sea instead of the rest.
@@ -2516,6 +2532,93 @@ public final class RaftTestDriver {
     private static int radioFrequency, radioBearing, radioDistance;
     private static int puzzleN = -1, puzzleStage, puzzleSince;
     private static int stormAt = -1, overboard;
+    /** The journey mode: when it began, which stage it's on, since when, and where the place stands (from the command). */
+    private static int journeyAt = -1, journeyIndex, journeySince, journeyPhase;
+    private static int[] journeyTarget;
+    private static final String[] JOURNEYS = System.getenv("ADRIFT_TEST_JOURNEYS") != null ? System.getenv("ADRIFT_TEST_JOURNEYS").split(",")
+            : new String[] {"light 1", "light 2", "light 6", "tower", "rise"};
+
+    /**
+     * The journey commands (see ADRIFT_TEST_JOURNEY), to each stage in turn: the raft berthed off the place and the player
+     * aboard it, its fittings and the player's kit as at that stage, the First Light's lamp and vault as the story has
+     * them, and a picture of the place from the deck.
+     */
+    private static void journeyStep(Minecraft mc, LocalPlayer player) {
+        if (journeyIndex >= JOURNEYS.length) {
+            if (tick - journeySince == 20) {
+                report(mc, player, "done");
+                mc.stop();
+            }
+            return;
+        }
+        String stage = JOURNEYS[journeyIndex];
+        int since = tick - journeySince;
+        RaftEntity ship = raft(mc, player);
+        switch (journeyPhase) {
+            case 0 -> {
+                journeyTarget = null;
+                command("adrift journey " + stage);
+                journeyPhase = 1;
+                journeySince = tick;
+            }
+            case 1 -> {
+                if (since % 40 == 0 && since <= 400) {
+                    StringBuilder rafts = new StringBuilder();
+                    for (var entity : mc.level.entitiesForRendering()) {
+                        if (entity instanceof RaftEntity known) rafts.append(String.format(java.util.Locale.ROOT, " [%.0f %.0f %.0f, %d blocks]", known.getX(), known.getY(), known.getZ(), known.grid().size()));
+                    }
+                    log(String.format(java.util.Locale.ROOT, "journey %s t=%d: the player at %.1f %.1f %.1f (in water %s), rafts known:%s", stage, since,
+                            player.getX(), player.getY(), player.getZ(), player.isInWater(), rafts));
+                }
+                boolean aboard = ship != null && ship.isAboard(player.position(), ship.position(), ship.getYRot());
+                boolean there = journeyTarget != null && ship != null && Math.hypot(ship.getX() - journeyTarget[0], ship.getZ() - journeyTarget[1]) < 400;
+                if ((there && aboard && since > 160) || since > 1600) {
+                    java.util.Map<String, Integer> blocks = new java.util.TreeMap<>();
+                    if (ship != null) {
+                        for (var state : ship.grid().values()) {
+                            blocks.merge(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), 1, Integer::sum);
+                        }
+                    }
+                    var inventory = player.getInventory();
+                    int charts = 0, letters = 0, parts = 0;
+                    for (var stack : inventory.getNonEquipmentItems()) {
+                        var book = stack.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                        if (book != null && book.title().raw().equals("Keeper's Chart")) charts++;
+                        if (book != null && book.title().raw().equals("A Letter")) letters++;
+                        for (var part : dev.adrift.registry.ModRegistry.RESONATOR_PARTS) if (stack.is(part.get())) parts += stack.getCount();
+                    }
+                    log(String.format(java.util.Locale.ROOT, "journey %s after %d ticks: aboard %s, the raft %.0f blocks from the place, its blocks %s; carrying lenses %d,"
+                                    + " charts %d, parts %d, a diving mask %s, the resonator %s, the data %s, the letter %d, an iron hook %s",
+                            stage, since, aboard, ship == null || journeyTarget == null ? -1.0 : Math.hypot(ship.getX() - journeyTarget[0], ship.getZ() - journeyTarget[1]),
+                            blocks, inventory.countItem(dev.adrift.registry.ModRegistry.LAMP_LENS.get()), charts, parts,
+                            inventory.countItem(dev.adrift.registry.ModRegistry.DIVING_MASK.get()) > 0,
+                            inventory.countItem(dev.adrift.registry.ModRegistry.FAULT_RESONATOR_ITEM.get()) > 0,
+                            inventory.countItem(dev.adrift.registry.ModRegistry.OBSERVATORY_DATA.get()) > 0, letters,
+                            inventory.countItem(dev.adrift.registry.ModRegistry.IRON_HOOK.get()) > 0));
+                    command("adrifttest lamp 0");
+                    // The place from the deck: turned to it, looking a little up.
+                    if (journeyTarget != null) {
+                        player.setYRot((float) Math.toDegrees(Math.atan2(-(journeyTarget[0] + 0.5 - player.getX()), journeyTarget[1] + 0.5 - player.getZ())));
+                        player.setXRot(stage.equals("tower") ? 25 : -6);
+                    }
+                    mc.options.hideGui = true;
+                    mc.gui.getChat().clearMessages(false);
+                    journeyPhase = 2;
+                    journeySince = tick;
+                }
+            }
+            case 2 -> {
+                if (since == 60) shot("50_journey_" + stage.replace(' ', '_'));
+                if (since == 64) {
+                    mc.options.hideGui = false;
+                    journeyIndex++;
+                    journeyPhase = 0;
+                    journeySince = tick;
+                }
+            }
+            default -> { }
+        }
+    }
     private static Vec3 standMark;
 
     /**
@@ -2786,20 +2889,15 @@ public final class RaftTestDriver {
                 puzzleSince = tick;
             }
             case 1 -> {
+                // Built: to where it's seen from first (a chunk's entities, the Eighth's frames, are found only once someone's
+                // near), then the puzzle checked, then photographed.
                 if (lighthouse != null) {
-                    command("adrifttest puzzle " + puzzleN);
-                    puzzleStage = 2;
+                    command("adrifttest puzzle " + puzzleN + " view");
+                    puzzleStage = 3;
                     puzzleSince = tick;
                 } else if (since > 1500) {
                     log("puzzle " + puzzleN + ": the lighthouse wasn't built");
                     puzzleStage = 5;
-                }
-            }
-            case 2 -> {
-                if (since == 30) {
-                    command("adrifttest puzzle " + puzzleN + " view");
-                    puzzleStage = 3;
-                    puzzleSince = tick;
                 }
             }
             case 3 -> {
@@ -2812,6 +2910,7 @@ public final class RaftTestDriver {
                 }
             }
             case 4 -> {
+                if (since == 60) command("adrifttest puzzle " + puzzleN);
                 if (since == 100) mc.gui.getChat().clearMessages(false);
                 if (since == 104) {
                     shot("46_puzzle_" + (puzzleN + 1) + "_" + dev.adrift.world.Lighthouses.kind(puzzleN).name().toLowerCase(java.util.Locale.ROOT));

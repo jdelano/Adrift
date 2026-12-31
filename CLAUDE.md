@@ -97,7 +97,11 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   it's cleared the school goes, and a player crouching and then standing on the deck while the helm drives at full
   speed stays put; run it after changing the raft's weather, how players are carried, the radar, or what comes for the
   raft in a storm. The test's world has Storms' natural weather off (`tools/raft_test.sh` writes its server config), so
-  no passing storm upsets a run.
+  no passing storm upsets a run. `ADRIFT_TEST_WORLD=normal ADRIFT_TEST_JOURNEY=1 tools/raft_test.sh` checks the journey
+  commands (`/adrift journey`, an operator's, for trying a stage) instead: to the First, the Second and the Sixth Light,
+  the drowned tower and the Rise, each with the player aboard the raft berthed off the place, its fittings and their
+  kit as at that stage, the First's lamp and vault as the story has them (`/adrifttest lamp 0`), and a picture from the
+  deck; run it after changing what the stages give, the raft's gear, or where the story's places stand.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.

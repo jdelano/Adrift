@@ -66,6 +66,19 @@ lie four of the survivors' boats that never came in: their logs tell of the cros
 where all nine stand and which are lit, and `/adrift epilogue` (operators) shows the closing cutscene, to you or to the
 players named, as a replay that ends nothing and awards nothing.
 
+To try a stage of the voyage without sailing there, an operator on the raft can use `/adrift journey light <1-9>`
+(arriving at that light, the ones before it lit), `/adrift journey tower` (at the drowned tower, the Fifth lit) or
+`/adrift journey rise` (at the Rise, all nine lit). Each sets the story as it stands then (the lights before it solved
+and lit, their lamps and vaults on their islands too, and the voyage's advancements, which write the journal), refits
+the raft as a crew would have it by then (a five-square deck with a helm, a sail, the anchor, a still, a chest of
+stores, a crafting table, a hammock and a net at first; then seven-square with a rain catcher, paddle wheels and the
+radio, and the chart table, fish trap, infuser and carbon-infused edge, planter and warding lantern as each vault's plan
+comes), anchors it in open sea off the place with everyone aboard, and gives the player the plans studied, the lens and
+chart for the light ahead, the resonator's parts found (at the Rise, the resonator, the observatory's data and Maren's
+letter), tools and food. It replaces everything on the raft but its core, everything the player carries but the story
+book, and the story: a stage before one already reached puts the later lights out again. For trying things out, not for
+a world you're playing.
+
 ## The raft
 
 You start on the raft with nothing but a book, your own journal: read it to find out how you got there. Everyone starts

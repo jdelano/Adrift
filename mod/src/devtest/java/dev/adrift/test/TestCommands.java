@@ -445,6 +445,27 @@ public final class TestCommands {
                             context.getSource().sendSuccess(() -> Component.literal(said), false);
                             return 1;
                         }))))
+                .then(Commands.literal("lamp").then(Commands.argument("n", IntegerArgumentType.integer(0, 8)).executes(context -> {
+                    // Light n's lamp and vault on its island (loaded, made if need be), and the story's say.
+                    int n = IntegerArgumentType.getInteger(context, "n");
+                    ServerLevel level = context.getSource().getServer().overworld();
+                    BlockPos middle = dev.adrift.world.Lighthouses.at(level.getSeed(), n);
+                    BlockPos column = middle.offset(dev.adrift.world.Lighthouses.VAULT.getX(), 0, dev.adrift.world.Lighthouses.VAULT.getZ());
+                    level.getChunk(middle);
+                    level.getChunk(column);
+                    dev.adrift.story.Lights.sync(level, n);
+                    String lamp = "none", vault = "none";
+                    for (int y = level.getMaxY(); y > level.getMinY(); y--) {
+                        var state = level.getBlockState(middle.atY(y));
+                        if (state.is(ModRegistry.LIGHTHOUSE_LAMP.get())) lamp = "lit " + state.getValue(dev.adrift.story.LighthouseLampBlock.LIT);
+                        var there = level.getBlockState(column.atY(y));
+                        if (there.is(ModRegistry.KEEPER_VAULT.get())) vault = "locked " + there.getValue(dev.adrift.story.KeeperVaultBlock.LOCKED);
+                    }
+                    var state = dev.adrift.story.LightsState.get(context.getSource().getServer());
+                    String report = "lamp " + n + ": " + lamp + ", its vault " + vault + "; the story: lit " + state.lit(n) + ", solved " + state.solved(n);
+                    context.getSource().sendSuccess(() -> Component.literal(report), false);
+                    return 1;
+                })))
                 .then(Commands.literal("storm")
                         .then(Commands.literal("setup").executes(context -> StormTest.setup(context.getSource())))
                         .then(Commands.literal("hurricane").then(Commands.argument("east", IntegerArgumentType.integer())

@@ -278,6 +278,27 @@ public final class RaftWorld extends SavedData {
         if (said != null && server.getTickCount() - said < 100) world.boarded.add(player.getUUID());
     }
 
+    /**
+     * Puts a player on the first raft's deck where it is now (taken there far off: story/Journey) and holds them there,
+     * as at joining, until their game has loaded it and says so.
+     */
+    public static void reboard(ServerPlayer player) {
+        RaftWorld world = get(player.level().getServer());
+        RaftEntity ship = world.firstShip();
+        if (ship == null) return;
+        Vec3 at = clear((ServerLevel) ship.level(), player, ship.position().add(0, 1, 0));
+        player.teleportTo((ServerLevel) ship.level(), at.x, at.y, at.z, Set.of(), player.getYRot(), player.getXRot(), false);
+        player.resetFallDistance();
+        world.boarding.put(player.getUUID(), HOLD_AT_MOST);
+        world.boarded.remove(player.getUUID());
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new dev.adrift.raft.RaftNet.Reboard());
+    }
+
+    /** The top water block at x, z, if the sea around it is open (as for launching the first raft), else null. */
+    public static BlockPos openWaterAt(ServerLevel level, int x, int z) {
+        return openWater(level, x, z);
+    }
+
     /** A boarding player's game has loaded the world and has the deck: hold them there a little longer, then let go. */
     public static void boarded(ServerPlayer player) {
         RaftWorld world = get(player.level().getServer());

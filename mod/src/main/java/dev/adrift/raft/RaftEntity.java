@@ -825,7 +825,10 @@ public class RaftEntity extends Entity implements IEntityWithComplexSpawn {
 
     @Override
     public void remove(RemovalReason reason) {
-        if (level() instanceof ServerLevel server) RaftWorld.get(server.getServer()).shipGone(this);
+        if (level() instanceof ServerLevel server) {
+            dev.adrift.Adrift.LOGGER.info("Raft {} taken out of the world at {} ({})", raft, blockPosition(), reason);
+            RaftWorld.get(server.getServer()).shipGone(this);
+        }
         super.remove(reason);
     }
 

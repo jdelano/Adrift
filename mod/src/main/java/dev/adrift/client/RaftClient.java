@@ -71,12 +71,19 @@ public final class RaftClient {
             ClientLevel level = Minecraft.getInstance().level;
             if (level != null && level.getEntity(blocks.ship()) instanceof RaftEntity ship) ship.applyChanges(blocks.full(), blocks.changes());
         });
+        // Taken to a raft far off: say again once its deck here is loaded (a second at least).
+        event.register(RaftNet.Reboard.TYPE, (reboard, context) -> {
+            boardedAs = null;
+            reboardWait = 20;
+        });
     }
 
     /** The raft this client's player was steering last tick, if any. */
     private static RaftEntity steering;
     /** The player this client last told the server has loaded with a deck beside it (a new one at each join and respawn). */
     private static LocalPlayer boardedAs;
+    /** Ticks left before saying so, after being taken to a raft far off. */
+    private static int reboardWait;
     /** Ticks since this client said so, or -1 if it hasn't yet for this player. */
     private static int sinceBoarded = -1;
 
@@ -100,8 +107,15 @@ public final class RaftClient {
         // server stops holding the player on its deck (hold/RaftWorld).
         if (player != boardedAs) sinceBoarded = -1;
         else if (sinceBoarded >= 0) sinceBoarded++;
-        if (player != null && player != boardedAs && player.connection.hasClientLoaded()
-                && !player.level().getEntitiesOfClass(RaftEntity.class, player.getBoundingBox().inflate(32), raft -> !raft.grid().isEmpty()).isEmpty()) {
+        // The deck is there once the player's chunk is loaded here and a raft beside them has its blocks and its collision
+        // parts round it (they move with it only as it ticks, which it doesn't until its chunk is loaded: taken far off, the
+        // raft is known here before its deck is); and a second at least after being taken to a raft far off.
+        if (reboardWait > 0) reboardWait--;
+        if (player != null && player != boardedAs && player.connection.hasClientLoaded() && reboardWait == 0
+                && player.level().hasChunkAt(player.blockPosition())
+                && !player.level().getEntitiesOfClass(RaftEntity.class, player.getBoundingBox().inflate(32), raft -> !raft.grid().isEmpty()
+                        && java.util.Arrays.stream(raft.getParts()).anyMatch(part -> part.active() && part.distanceToSqr(raft) < (raft.radius() + 4) * (raft.radius() + 4)))
+                .isEmpty()) {
             boardedAs = player;
             sinceBoarded = 0;
             ClientPacketDistributor.sendToServer(new RaftNet.Boarded());

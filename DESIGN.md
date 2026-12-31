@@ -875,6 +875,18 @@ needs). Nine lighthouses stand on islands of their own, all dark.
 - **The ending's advancements**: What the Ground Is Doing (the lower lab), The Last Resort (the resonator made), Where
   the Road Ends (reaching the Rise) and The Rise (the resonator fired), each with its journal entry. When all nine
   lights burn, everyone sees "The road is lit", and the chart table gives the Rise's camp's frequency.
+- **Journeys, for trying a stage** (`story/Journey`, John's call: commands to test each stage of the voyage): `/adrift
+  journey light <1-9>`, `tower` and `rise` (operators) set the story as at that stage (the lights before it solved and
+  lit, `LightsState.setProgress`; their lamps and vaults on their islands follow, as their chunks load or at once if
+  loaded: `Lights.sync`; the voyage's advancements, which write the journal), refit the first raft as a crew would have
+  it then (everything but the core replaced), give the player that stage's kit in place of what they carried (but the
+  story book) and its plans (`PlanItem.teach`), and berth the raft in open sea off the place (as open as the first
+  raft's launch: toward where a crew comes from, further or round to either side until there's room; the reach of a
+  light's island and 12, the Rise's and 16, 14 off the drowned tower) with its anchor down and its crew aboard. The
+  berth's chunk is forced loaded first and the raft moved only once its entities are loaded (moved into a chunk whose
+  entities aren't, the game stops keeping track of it and it's lost there), and the crew are held on its deck as at
+  joining (`RaftWorld.reboard`): their game says so once the chunk they're in is loaded and the raft's collision parts
+  are round it there (taken far off, the raft is known to a game before its deck is, and they fell through it).
 - **The logbooks** (`data/adrift/story/lighthouses.txt`, a draft for John to rewrite, like the story book): nine
   keepers' logs: the coast falling, seen from the islands; the sea rising round them; the lights failing one by one as
   the keepers leave for the Ninth, where Maren gathers everyone before they set out for where the road was meant to end.

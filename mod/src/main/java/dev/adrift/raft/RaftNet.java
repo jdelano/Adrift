@@ -110,6 +110,20 @@ public final class RaftNet {
         }
     }
 
+    /**
+     * To a client: its player has been taken to a raft far off (story/Journey): say again once the deck there is loaded
+     * (as at joining: {@link Boarded}), so the server holds them on it until then.
+     */
+    public record Reboard() implements CustomPacketPayload {
+        public static final Type<Reboard> TYPE = new Type<>(Adrift.id("raft_reboard"));
+        public static final StreamCodec<ByteBuf, Reboard> STREAM_CODEC = StreamCodec.unit(new Reboard());
+
+        @Override
+        public Type<Reboard> type() {
+            return TYPE;
+        }
+    }
+
     /** To the server: craft a recipe of the player's recipe book from the crafting picker, once or (many) as often as can be. */
     public record Craft(net.minecraft.world.item.crafting.display.RecipeDisplayId recipe, boolean many) implements CustomPacketPayload {
         public static final Type<Craft> TYPE = new Type<>(Adrift.id("craft"));
@@ -126,6 +140,7 @@ public final class RaftNet {
     private static void onRegister(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToClient(Blocks.TYPE, Blocks.STREAM_CODEC);
+        registrar.playToClient(Reboard.TYPE, Reboard.STREAM_CODEC);
         registrar.playToServer(Use.TYPE, Use.STREAM_CODEC, (use, context) -> {
             RaftEntity ship = ship(context, use.ship());
             if (ship != null) {

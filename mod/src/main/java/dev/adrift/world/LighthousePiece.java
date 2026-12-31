@@ -83,8 +83,13 @@ public class LighthousePiece extends StructurePiece {
         return true;
     }
 
-    /** The island's surface in a column (the island piece is built first): the first solid block down from up high. */
-    private int surface(WorldGenLevel level, int dx, int dz) {
+    /**
+     * The island's surface in a column (the island piece is built first): the first solid block down from up high. Only
+     * a column in the chunk being built is read (nothing's put in any other, and one further off than its neighbours
+     * can't be read while it's built: the Fifth's key lies far out off the shore).
+     */
+    private int surface(WorldGenLevel level, BoundingBox chunk, int dx, int dz) {
+        if (x + dx < chunk.minX() || x + dx > chunk.maxX() || z + dz < chunk.minZ() || z + dz > chunk.maxZ()) return water - 1;
         for (int y = Lighthouses.towerFloor(water) + 2; y > water - 3; y--) {
             BlockState state = level.getBlockState(new BlockPos(x + dx, y, z + dz));
             if (!state.isAir() && state.getFluidState().isEmpty()) return y;
@@ -101,7 +106,7 @@ public class LighthousePiece extends StructurePiece {
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -2; dz <= 2; dz++) {
                 if (Math.abs(dx) == 2 && Math.abs(dz) == 2) continue;
-                for (int y = surface(level, dx, dz) + 1; y < base; y++) put(level, chunk, dx, y, dz, brick);
+                for (int y = surface(level, chunk, dx, dz) + 1; y < base; y++) put(level, chunk, dx, y, dz, brick);
                 boolean wall = Math.max(Math.abs(dx), Math.abs(dz)) == 2;
                 for (int y = base; y < base + 16; y++) {
                     boolean door = dx == 0 && dz == 2 && y < base + 2;
@@ -134,7 +139,7 @@ public class LighthousePiece extends StructurePiece {
         int floor = Lighthouses.hutFloor(water);
         for (int dx = Lighthouses.HUT_X0; dx <= Lighthouses.HUT_X1; dx++) {
             for (int dz = Lighthouses.HUT_Z0; dz <= Lighthouses.HUT_Z1; dz++) {
-                for (int y = surface(level, dx, dz) + 1; y < floor - 1; y++) put(level, chunk, dx, y, dz, Blocks.DIRT.defaultBlockState());
+                for (int y = surface(level, chunk, dx, dz) + 1; y < floor - 1; y++) put(level, chunk, dx, y, dz, Blocks.DIRT.defaultBlockState());
                 put(level, chunk, dx, floor - 1, dz, Blocks.SPRUCE_PLANKS.defaultBlockState());
                 boolean wall = dx == Lighthouses.HUT_X0 || dx == Lighthouses.HUT_X1 || dz == Lighthouses.HUT_Z0 || dz == Lighthouses.HUT_Z1;
                 for (int y = floor; y < floor + 3; y++) {
@@ -158,7 +163,7 @@ public class LighthousePiece extends StructurePiece {
         Lighthouses.Puzzle puzzle = Lighthouses.puzzle(seed, n);
         if (puzzle.kind() == Lighthouses.Kind.STONES) pond(level, chunk, floor);
         for (Lighthouses.Piece piece : puzzle.pieces()) {
-            int top = surface(level, piece.dx(), piece.dz());
+            int top = surface(level, chunk, piece.dx(), piece.dz());
             switch (puzzle.kind()) {
                 case BRAZIERS -> put(level, chunk, piece.dx(), top + 1, piece.dz(), ModRegistry.BRAZIER.get().defaultBlockState().setValue(BrazierBlock.LIT, false));
                 case BELLS -> {

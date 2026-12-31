@@ -38,17 +38,22 @@ public class PlanItem extends Item {
         this.recipes = List.of(recipes);
     }
 
+    /** Teaches a player this plan's recipes (as studying it does: story/Journey too): how many were new to them. */
+    public int teach(ServerPlayer player) {
+        List<RecipeHolder<?>> learned = new ArrayList<>();
+        for (String id : recipes) {
+            player.level().getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Identifier.parse(id))).ifPresent(learned::add);
+        }
+        int taught = player.awardRecipes(learned);
+        dev.adrift.Adrift.LOGGER.info("{} studied {}: {} of {} recipes found, {} new", player.getPlainTextName(), this, learned.size(), recipes.size(), taught);
+        return taught;
+    }
+
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (level instanceof ServerLevel server && player instanceof ServerPlayer serverPlayer) {
-            List<RecipeHolder<?>> learned = new ArrayList<>();
-            for (String id : recipes) {
-                server.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Identifier.parse(id))).ifPresent(learned::add);
-            }
-            int taught = serverPlayer.awardRecipes(learned);
-            dev.adrift.Adrift.LOGGER.info("{} studied {}: {} of {} recipes found, {} new", player.getPlainTextName(), stack.getItem(), learned.size(),
-                    recipes.size(), taught);
+        if (level instanceof ServerLevel && player instanceof ServerPlayer serverPlayer) {
+            int taught = teach(serverPlayer);
             if (taught == 0) {
                 player.sendOverlayMessage(Component.translatable("message.adrift.plan_known"));
                 return InteractionResult.SUCCESS;

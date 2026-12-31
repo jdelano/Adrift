@@ -22,6 +22,9 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *     <li>{@code lights}: where the story's nine lights stand, and which are solved and lit (a spoiler).</li>
  *     <li>{@code epilogue [players]}: shows the ending's cutscene (to you, or to those players) as a replay: the story
  *     isn't ended by it and nothing is awarded.</li>
+ *     <li>{@code journey light <1-9>}, {@code journey tower}, {@code journey rise}: a stage of the voyage to try out
+ *     ({@link dev.adrift.story.Journey}): the story set as it stands then, the raft refitted for it (replacing what's on
+ *     it) and anchored off the place, its crew aboard, the player given what they'd carry.</li>
  * </ul>
  */
 public final class RaftCommands {
@@ -38,6 +41,12 @@ public final class RaftCommands {
                         .executes(context -> epilogue(context, List.of(context.getSource().getPlayerOrException())))
                         .then(Commands.argument("players", net.minecraft.commands.arguments.EntityArgument.players())
                                 .executes(context -> epilogue(context, List.copyOf(net.minecraft.commands.arguments.EntityArgument.getPlayers(context, "players"))))))
+                .then(Commands.literal("journey")
+                        .then(Commands.literal("light").then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, dev.adrift.world.Lighthouses.COUNT))
+                                .executes(context -> dev.adrift.story.Journey.run(context.getSource(),
+                                        dev.adrift.story.Journey.light(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "n") - 1)))))
+                        .then(Commands.literal("tower").executes(context -> dev.adrift.story.Journey.run(context.getSource(), dev.adrift.story.Journey.tower())))
+                        .then(Commands.literal("rise").executes(context -> dev.adrift.story.Journey.run(context.getSource(), dev.adrift.story.Journey.rise()))))
                 .then(Commands.literal("lights").executes(context -> {
                     // Where the story's nine lights stand, and how each is getting on (for an operator; a spoiler).
                     var level = context.getSource().getServer().overworld();
