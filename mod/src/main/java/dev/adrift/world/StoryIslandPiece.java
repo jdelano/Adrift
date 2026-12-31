@@ -35,8 +35,11 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
  * features, as on every island.
  */
 public class StoryIslandPiece extends StructurePiece {
-    /** Its style: a green hill (every lighthouse island but those of their own), or the First Light's rock ({@link FirstLight}). */
-    public static final int HILL = 0, ROCK = 1;
+    /**
+     * Its style: a green hill (every lighthouse island but those of their own), the First Light's rock ({@link FirstLight}),
+     * or the Second's drowning island ({@link SecondLight}).
+     */
+    public static final int HILL = 0, ROCK = 1, DROWNED = 2;
     private final int x, z, water, style;
     private final long seed;
 
@@ -79,7 +82,11 @@ public class StoryIslandPiece extends StructurePiece {
 
     /** The island's top at an offset from the middle. */
     private int height(int dx, int dz) {
-        return style == ROCK ? FirstLight.height(seed, water, dx, dz) : StoryIsland.height(seed, water, dx, dz);
+        return switch (style) {
+            case ROCK -> FirstLight.height(seed, water, dx, dz);
+            case DROWNED -> SecondLight.height(seed, water, dx, dz);
+            default -> StoryIsland.height(seed, water, dx, dz);
+        };
     }
 
     private void put(WorldGenLevel level, BoundingBox chunk, int dx, int y, int dz, BlockState state) {
@@ -123,6 +130,25 @@ public class StoryIslandPiece extends StructurePiece {
                                 : roll < 0.86F ? Blocks.GRAVEL.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
                         if (surface.is(Blocks.GRASS_BLOCK)) under = Blocks.DIRT.defaultBlockState();
                     }
+                } else if (style == DROWNED && d <= 1 && !(top > water && StoryIsland.summit(dx, dz))) {
+                    // Ida's island: crags and grass on the knoll, salt-killed ground on the low hummocks, and the drowned
+                    // fields' mud and dirt under the sea.
+                    under = Blocks.DIRT.defaultBlockState();
+                    if (top > water + 1 && steep >= 2) {
+                        surface = roll < 0.45F ? Blocks.STONE.defaultBlockState() : roll < 0.7F ? Blocks.ANDESITE.defaultBlockState()
+                                : roll < 0.82F ? Blocks.COBBLESTONE.defaultBlockState() : roll < 0.92F ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.TUFF.defaultBlockState();
+                        under = Blocks.STONE.defaultBlockState();
+                    } else if (top > water + 1) {
+                        surface = roll < 0.75F ? Blocks.GRASS_BLOCK.defaultBlockState() : roll < 0.85F ? Blocks.COARSE_DIRT.defaultBlockState()
+                                : roll < 0.93F ? Blocks.MOSS_BLOCK.defaultBlockState() : Blocks.STONE.defaultBlockState();
+                    } else if (top >= water) {
+                        surface = roll < 0.5F ? Blocks.GRASS_BLOCK.defaultBlockState() : roll < 0.75F ? Blocks.COARSE_DIRT.defaultBlockState()
+                                : roll < 0.85F ? Blocks.ROOTED_DIRT.defaultBlockState() : roll < 0.93F ? Blocks.MUD.defaultBlockState() : Blocks.GRAVEL.defaultBlockState();
+                    } else {
+                        surface = roll < 0.3F ? Blocks.MUD.defaultBlockState() : roll < 0.55F ? Blocks.DIRT.defaultBlockState()
+                                : roll < 0.7F ? Blocks.COARSE_DIRT.defaultBlockState() : roll < 0.85F ? Blocks.CLAY.defaultBlockState()
+                                : roll < 0.95F ? Blocks.GRAVEL.defaultBlockState() : Blocks.SAND.defaultBlockState();
+                    }
                 } else if (top > water && StoryIsland.summit(dx, dz)) {
                     // The lighthouse's yard, paved.
                     surface = roll < 0.55F ? Blocks.STONE_BRICKS.defaultBlockState() : roll < 0.8F ? Blocks.COBBLESTONE.defaultBlockState()
@@ -147,6 +173,17 @@ public class StoryIslandPiece extends StructurePiece {
                     pos.set(bx, y, bz);
                     level.setBlock(pos, y == top ? surface : y >= top - 3 ? under : Blocks.STONE.defaultBlockState(), 2);
                 }
+                if (style == DROWNED && d <= 1 && !StoryIsland.summit(dx, dz)) {
+                    // The drowned fields' seagrass, and on the low ground the salt-killed bushes and the grass that's left.
+                    float plant = column.nextFloat();
+                    pos.set(bx, top + 1, bz);
+                    if (top < water && top >= water - 3 && plant < 0.3F) {
+                        level.setBlock(pos, Blocks.SEAGRASS.defaultBlockState(), 2);
+                    } else if (top >= water && top <= water + 1 && !surface.is(Blocks.GRAVEL) && level.getBlockState(pos).isAir()) {
+                        if (plant < 0.12F) level.setBlock(pos, Blocks.DEAD_BUSH.defaultBlockState(), 2);
+                        else if (plant < 0.3F && surface.is(Blocks.GRASS_BLOCK)) level.setBlock(pos, Blocks.SHORT_GRASS.defaultBlockState(), 2);
+                    }
+                }
             }
         }
         RandomSource finds = RandomSource.create(seed * 31 + 11);
@@ -157,6 +194,10 @@ public class StoryIslandPiece extends StructurePiece {
             double cove = FirstLight.coveAngle(seed);
             grotto(level, chunk, cove + 1.0);
             spring(level, chunk, cove - 1.1);
+        } else if (style == DROWNED) {
+            // Ida's island: the drowned row, the quay and the steps are the lighthouse's (SecondLightPiece); the grotto runs
+            // into the knoll from the north-east, and the spring went salt when the sea came over the low ground.
+            grotto(level, chunk, -Math.PI / 2 + 0.7);
         } else {
             path(level, chunk, layout.landing());
             for (int i = 0; i < 2; i++) ruin(level, chunk, layout.ruins()[i], i);

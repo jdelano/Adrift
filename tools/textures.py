@@ -1539,3 +1539,74 @@ def lock_screen():
 
 
 save(lock_screen(), "gui/combination_lock.png")
+
+
+# ---------------------------------------------------------------- the Second Light's station generator
+
+def generator(face, salted=False, on=False):
+    """The Second Light's generator (Ida Vell's, salted up when the sea came over the quay): a casing of painted iron,
+    riveted, its vents along the sides, its exhaust on top, and on its face a gauge, a lamp and the starter's pull. Salted,
+    white crust over it, thickest low down; running, the gauge glows and the lamp shows green."""
+    import random
+    paint, dark, light, rivet = rgb(0x4a5a4e), rgb(0x2a332c), rgb(0x5e7062), rgb(0x9aa89e)
+    image = Image.new("RGBA", (16, 16), paint)
+    for i in range(16):
+        for edge in [(i, 0), (i, 15), (0, i), (15, i)]:
+            image.putpixel(edge, dark)
+        image.putpixel((i, 1), light)
+    if face == "side":
+        for y in (5, 10):
+            for x in range(1, 15):
+                image.putpixel((x, y), dark)
+        for y in (7, 8):
+            for x in range(3, 13, 2):
+                image.putpixel((x, y), rgb(0x161c18))
+        for x, y in [(2, 3), (13, 3), (2, 12), (13, 12), (7, 3), (8, 12)]:
+            image.putpixel((x, y), rivet)
+    elif face == "top":
+        for y in range(4, 12):
+            for x in range(4, 12):
+                if 9 <= (x - 7.5) ** 2 + (y - 7.5) ** 2 <= 16:
+                    image.putpixel((x, y), dark)
+                elif (x - 7.5) ** 2 + (y - 7.5) ** 2 < 9:
+                    image.putpixel((x, y), rgb(0x101412))
+        for x, y in [(2, 2), (13, 2), (2, 13), (13, 13)]:
+            image.putpixel((x, y), rivet)
+    else:
+        # The gauge.
+        face_colour = rgb(0xf0c060) if on else rgb(0xd8d0b8)
+        for y in range(2, 10):
+            for x in range(2, 10):
+                r = (x - 5.5) ** 2 + (y - 5.5) ** 2
+                if r <= 9:
+                    image.putpixel((x, y), face_colour)
+                elif r <= 13:
+                    image.putpixel((x, y), dark)
+        needle = [(5, 5), (6, 4), (7, 3)] if on else [(5, 5), (4, 6), (3, 7)]
+        for p in needle:
+            image.putpixel(p, rgb(0x8e1c1c))
+        # The lamp: red cold, green running.
+        for x, y in [(12, 3), (13, 3), (12, 4), (13, 4)]:
+            image.putpixel((x, y), rgb(0x6fe070) if on else rgb(0x5a1e1e))
+        # The starter's pull: a red T-handle on its cord.
+        for y in range(10, 13):
+            image.putpixel((12, y), rgb(0x1a1a1a))
+        for x in range(10, 15):
+            image.putpixel((x, 13), rgb(0xc8382e))
+        image.putpixel((12, 14), rgb(0x8e1c1c))
+        for x, y in [(2, 12), (2, 13), (5, 13), (8, 13)]:
+            image.putpixel((x, y), rivet)
+    if salted:
+        crust = random.Random({"side": 1, "top": 2, "front": 3}[face])
+        for y in range(16):
+            for x in range(16):
+                chance = 0.12 + 0.5 * (y / 15) if face != "top" else 0.3
+                if crust.random() < chance:
+                    image.putpixel((x, y), rgb(0xeef2f2) if crust.random() < 0.6 else rgb(0xc8d2d4))
+    return image
+
+
+for face in ("side", "top", "front"):
+    save(generator(face), f"block/station_generator_{face}.png")
+    save(generator(face, salted=True), f"block/station_generator_{face}_salted.png")
+save(generator("front", on=True), "block/station_generator_front_on.png")

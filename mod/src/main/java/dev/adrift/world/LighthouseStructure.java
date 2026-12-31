@@ -38,11 +38,15 @@ public class LighthouseStructure extends Structure {
 
     /**
      * Light n's island and lighthouse, in the order they're built: the First Light's her own (Tomas's rock and his station,
-     * {@link FirstLightPiece}), every other a green hill and a lighthouse alike but for its puzzle ({@link LighthousePiece}).
+     * {@link FirstLightPiece}), and the Second's (Ida's drowning island, {@link SecondLightPiece}); every other a green hill
+     * and a lighthouse alike but for its puzzle ({@link LighthousePiece}).
      */
     public static List<StructurePiece> pieces(long seed, int n, int x, int z, int water) {
         if (n == 0) {
             return List.of(new StoryIslandPiece(x, z, water, Lighthouses.islandSeed(seed, n), StoryIslandPiece.ROCK), new FirstLightPiece(x, z, water, seed));
+        }
+        if (n == 1) {
+            return List.of(new StoryIslandPiece(x, z, water, Lighthouses.islandSeed(seed, n), StoryIslandPiece.DROWNED), new SecondLightPiece(x, z, water, seed));
         }
         return List.of(new StoryIslandPiece(x, z, water, Lighthouses.islandSeed(seed, n)), new LighthousePiece(n, x, z, water, seed));
     }

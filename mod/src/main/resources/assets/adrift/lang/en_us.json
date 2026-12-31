@@ -263,5 +263,17 @@
   "block.adrift.keeper_door": "Tower Door",
   "item.adrift.tower_key": "Tower Key",
   "message.adrift.door_locked": "The tower door is locked. The keeper's key would open it.",
-  "message.adrift.door_unlocked": "The key turns stiffly in the lock, and the tower door swings open."
+  "message.adrift.door_unlocked": "The key turns stiffly in the lock, and the tower door swings open.",
+  "block.adrift.station_generator": "Station Generator",
+  "message.adrift.generator_salted": "Salt's crusted all through it. Flush it with fresh water (%s more).",
+  "message.adrift.generator_flushed": "The fresh water runs through it, carrying salt out (%s more).",
+  "message.adrift.generator_clean": "The fresh water runs out clear: the salt's flushed out of it.",
+  "message.adrift.generator_seawater": "That's seawater: it would only salt it up worse.",
+  "message.adrift.generator_no_cell": "Its cell box is empty: it wants a charged cell.",
+  "message.adrift.generator_cell_in": "The cell clicks into place.",
+  "message.adrift.generator_cell_spent": "That cell's spent: fill it again first.",
+  "message.adrift.generator_has_cell": "It already has a cell.",
+  "message.adrift.generator_started": "The generator coughs, catches and runs. Current hums up the line to the tower.",
+  "message.adrift.generator_running": "It's running: the tower has its current.",
+  "message.adrift.lamp_unpowered": "The lamp is cold and dead: no current comes up the line from the engine house."
 }

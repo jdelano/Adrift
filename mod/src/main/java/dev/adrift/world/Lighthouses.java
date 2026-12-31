@@ -197,6 +197,9 @@ public final class Lighthouses {
     /** One of light n's puzzle's pieces: where it stands (an offset from the middle), and what it is (see Puzzle). */
     public record Piece(int dx, int dz, int value) {}
 
+    /** Where a lighthouse island's bells hang, but on an island of the light's own (the Second's: {@link SecondLight#bells}). */
+    public static final int[][] BELL_POSTS = {{(int) (-A * 0.45), 0}, {0, (int) (-B * 0.45)}, {(int) (A * 0.3), (int) (B * 0.42)}};
+
     /**
      * Light n's puzzle: its pieces, and its answer. For braziers and bells, the pieces' values in order; for levers, each
      * one's setting; for the signal lamp, its flashes (1 long, 0 short); for the sunken key, none (its one piece is the
@@ -244,7 +247,8 @@ public final class Lighthouses {
                 // by exploring it.
                 List<Integer> metals = new ArrayList<>(List.of(0, 1, 2));
                 java.util.Collections.shuffle(metals, random);
-                int[][] posts = {{(int) (-A * 0.45), 0}, {0, (int) (-B * 0.45)}, {(int) (A * 0.3), (int) (B * 0.42)}};
+                // The Second's own island hangs them by Ida's door, at the drowned row's end and at the quay's end.
+                int[][] posts = n == 1 ? SecondLight.bells(islandSeed(seed, n)) : BELL_POSTS;
                 for (int i = 0; i < 3; i++) pieces.add(new Piece(posts[i][0], posts[i][1], metals.get(i)));
                 List<Integer> tune = new ArrayList<>(List.of(0, 1, 2));
                 java.util.Collections.shuffle(tune, random);

@@ -54,6 +54,9 @@ public final class Lights {
         BlockPos middle = Lighthouses.at(seed, n);
         Lighthouses.Piece piece = puzzle.pieces().stream()
                 .filter(p -> p.dx() == pos.getX() - middle.getX() && p.dz() == pos.getZ() - middle.getZ()).findFirst().orElse(null);
+        // A bell rung says its own metal, wherever it hangs (a Second built before she had her own island has hers where
+        // that island had them).
+        if (piece == null && puzzle.kind() == Lighthouses.Kind.BELLS) piece = new Lighthouses.Piece(pos.getX() - middle.getX(), pos.getZ() - middle.getZ(), value);
         if (piece == null) return;
         switch (puzzle.kind()) {
             case BRAZIERS, BELLS, SIGNAL -> {
@@ -224,7 +227,10 @@ public final class Lights {
         long seed = level.getSeed();
         for (int n = 0; n < Lighthouses.COUNT; n++) {
             BlockPos middle = Lighthouses.at(seed, n), vault = middle.offset(Lighthouses.VAULT.getX(), 0, Lighthouses.VAULT.getZ());
-            if (net.minecraft.world.level.ChunkPos.containing(middle).equals(chunk) || net.minecraft.world.level.ChunkPos.containing(vault).equals(chunk)) {
+            int[] gen = dev.adrift.world.SecondLight.generator();
+            BlockPos engine = middle.offset(gen[0], 0, gen[1]);
+            if (net.minecraft.world.level.ChunkPos.containing(middle).equals(chunk) || net.minecraft.world.level.ChunkPos.containing(vault).equals(chunk)
+                    || n == 1 && net.minecraft.world.level.ChunkPos.containing(engine).equals(chunk)) {
                 int light = n;
                 later(1, () -> sync(level, light));
             }
@@ -250,6 +256,28 @@ public final class Lights {
                 level.setBlock(vault, level.getBlockState(vault).setValue(KeeperVaultBlock.LOCKED, !state.solved(n)), Block.UPDATE_ALL);
             }
         }
+        // The Second's generator: running if the story has her powered, salted up again if it was running and the story
+        // went back before it (a journey to an earlier stage).
+        int[] gen = dev.adrift.world.SecondLight.generator();
+        BlockPos engine = middle.offset(gen[0], 0, gen[1]);
+        if (n == 1 && level.hasChunkAt(engine)) {
+            int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, engine.getX(), engine.getZ());
+            BlockPos at = find(level, engine, top, ModRegistry.STATION_GENERATOR.get());
+            if (at != null) {
+                BlockState generator = level.getBlockState(at);
+                boolean running = generator.getValue(StationGeneratorBlock.RUNNING);
+                if (running != state.powered(n)) {
+                    level.setBlock(at, generator.setValue(StationGeneratorBlock.RUNNING, !running).setValue(StationGeneratorBlock.SALT, running ? 3 : 0)
+                            .setValue(StationGeneratorBlock.CELL, !running), Block.UPDATE_ALL);
+                }
+            }
+        }
+    }
+
+    /** Whether the light a lamp belongs to has its current (its generator running again, or the light lit already). */
+    static boolean powered(ServerLevel level, BlockPos pos) {
+        int n = Lighthouses.near(level.getSeed(), pos);
+        return n < 0 || LightsState.get(level.getServer()).powered(n);
     }
 
     /** Light n's puzzle is solved: its vault opens. */

@@ -115,6 +115,17 @@ public final class RaftTestDriver {
         if (sceneAt.find()) serverScene = Integer.parseInt(sceneAt.group(1));
         var resonator = java.util.regex.Pattern.compile("the Fault Resonator on the Rise at (-?\\d+) (-?\\d+) (-?\\d+)").matcher(event.getMessage().getString());
         if (resonator.find()) resonatorAt = new BlockPos(Integer.parseInt(resonator.group(1)), Integer.parseInt(resonator.group(2)), Integer.parseInt(resonator.group(3)));
+        var secondLit = java.util.regex.Pattern.compile("^second light: quay (-?\\d+); bells ((?:-?\\d+,-?\\d+,\\d+ ?)+); tune ([\\d ]+)$").matcher(event.getMessage().getString());
+        if (secondLit.find()) {
+            secondQuay = Integer.parseInt(secondLit.group(1));
+            secondBells.clear();
+            for (String bell : secondLit.group(2).trim().split(" ")) {
+                String[] parts = bell.split(",");
+                secondBells.add(new int[] {Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2])});
+            }
+            secondTune.clear();
+            for (String metal : secondLit.group(3).trim().split(" ")) secondTune.add(Integer.parseInt(metal));
+        }
         var firstLit = java.util.regex.Pattern.compile("^first light: boathouse (-?\\d+) (-?\\d+); locker (-?\\d+) (-?\\d+) (-?\\d+); fires (.*)").matcher(event.getMessage().getString());
         if (firstLit.find()) {
             firstPlaces = new int[] {Integer.parseInt(firstLit.group(1)), Integer.parseInt(firstLit.group(2)), Integer.parseInt(firstLit.group(3)), Integer.parseInt(firstLit.group(4)),
@@ -141,6 +152,7 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().startsWith("Journey to ") || event.getMessage().getString().startsWith("lamp ")
                 || event.getMessage().getString().startsWith("braziers: ") || event.getMessage().getString().startsWith("brazier ")
                 || event.getMessage().getString().startsWith("first light: ") || event.getMessage().getString().startsWith("stacked: ")
+                || event.getMessage().getString().startsWith("second light: ")
                 || event.getMessage().getString().startsWith("Found no open sea") || event.getMessage().getString().startsWith("The raft isn't")
                 || event.getMessage().getString().startsWith("The raft is anchored") || event.getMessage().getString().startsWith("The raft was lost")
                 || event.getMessage().getString().startsWith("no wreck") || event.getMessage().getString().startsWith("drowned tower at ")
@@ -200,6 +212,17 @@ public final class RaftTestDriver {
         }
         if (puzzleN >= 0) {
             puzzleStep(mc, player);
+            return;
+        }
+        // ADRIFT_TEST_SECOND=1: the Second Light built, her chain played through, and her island photographed.
+        if (tick == 40 && System.getenv("ADRIFT_TEST_SECOND") != null) {
+            command("adrifttest flotsam off");
+            command("adrifttest predator off");
+            secondAt = tick;
+        }
+        if (secondAt >= 0) {
+            // Its own count of ticks: it holds the test's clock while it goes.
+            secondLight(mc, player, secondTicks++);
             return;
         }
         // ADRIFT_TEST_FIRSTLIGHT=1: the First Light built and photographed from about her island, for working on her looks.
@@ -1575,6 +1598,335 @@ public final class RaftTestDriver {
 
     private static int chainTick;
     private static boolean chainDone;
+    /** The Second Light's mode (see ADRIFT_TEST_SECOND): when it began, her quay's end, her bells and tune, and its step. */
+    private static int secondAt = -1, secondQuay = Integer.MIN_VALUE, secondStep, secondStepAt, secondTicks;
+    private static final java.util.List<int[]> secondBells = new java.util.ArrayList<>();
+    private static final java.util.List<Integer> secondTune = new java.util.ArrayList<>();
+    private static java.util.List<int[]> secondRings;
+
+    private static net.minecraft.world.level.block.state.BlockState at(Minecraft mc, Vec3 pos) {
+        return mc.level.getBlockState(BlockPos.containing(pos));
+    }
+
+    /** Selects a hotbar slot holding an item (or puts the item in the last one): true if it was already carried. */
+    private static boolean holding(LocalPlayer player, net.minecraft.world.item.Item item) {
+        for (int slot = 0; slot < 9; slot++) {
+            if (player.getInventory().getItem(slot).is(item)) {
+                select(player, slot);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The inventory menu's slot holding an item, or -1. */
+    private static int menuSlot(LocalPlayer player, java.util.function.Predicate<net.minecraft.world.item.ItemStack> what) {
+        var menu = player.inventoryMenu;
+        for (int i = 9; i <= 44; i++) if (what.test(menu.getSlot(i).getItem())) return i;
+        return -1;
+    }
+
+    private static void click(Minecraft mc, LocalPlayer player, int slot, int button, net.minecraft.world.inventory.ContainerInput input) {
+        mc.gameMode.handleContainerInput(player.inventoryMenu.containerId, slot, button, input, player);
+    }
+
+    /** Where a bell's ringer stands: beside its post, on whatever's under it there (the knoll, the quay, the drowned street). */
+    private static Vec3 bellStand(Minecraft mc, BlockPos bell) {
+        int y = bell.getY() - 1;
+        while (y > bell.getY() - 12 && mc.level.getBlockState(new BlockPos(bell.getX(), y, bell.getZ() + 1)).getCollisionShape(mc.level, BlockPos.ZERO).isEmpty()) y--;
+        return new Vec3(bell.getX() + 0.5, y + 1, bell.getZ() + 1.5);
+    }
+
+    private static void secondLight(Minecraft mc, LocalPlayer player, int since) {
+        if (since == 2) {
+            command("adrifttest lighthouse 1 0 300");
+            command("adrifttest secondlight");
+        }
+        if (lighthouse == null || secondQuay == Integer.MIN_VALUE) {
+            if (since > 2 && waited++ < 1200) clockHeld = true;
+            if (waited == 1200) log("the Second Light wasn't built");
+            secondStepAt = since;
+            return;
+        }
+        clockHeld = true;
+        int t = since - secondStepAt;
+        int floor = dev.adrift.world.Lighthouses.hutFloor(0), base = dev.adrift.world.Lighthouses.towerFloor(0);
+        int[] gen = dev.adrift.world.SecondLight.generator();
+        Vec3 generator = lightAt(gen[0] + 0.5, 0.5, gen[1] + 0.5);
+        Vec3 lamp = lightAt(0.5, base + 17.5, 0.5);
+        int engineDoor = (dev.adrift.world.SecondLight.ENGINE_Z0 + dev.adrift.world.SecondLight.ENGINE_Z1) / 2;
+        Vec3 catcher = lightAt((dev.adrift.world.SecondLight.ENGINE_X0 + dev.adrift.world.SecondLight.ENGINE_X1) / 2 + 1.5, 5.5, engineDoor + 0.5);
+        BlockPos locker = dev.adrift.world.SecondLightPiece.locker();
+        Vec3 lockerAt = lightAt(locker.getX() + 0.5, locker.getY() + 0.5, locker.getZ() + 0.5);
+        var level = mc.level;
+        switch (secondStep) {
+            case 0 -> {
+                // Ida's note, on the lectern in her house.
+                if (t == 1) tp(lightAt(6.5, floor, 2.5));
+                if (t == 6) player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(5.5, floor + 0.7, 2.5));
+                if (t == 8) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 16) {
+                    String note = "none";
+                    if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.LecternScreen lectern) {
+                        var book = lectern.getMenu().getBook().get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                        note = book == null ? "no book" : "\"" + book.title().raw() + "\" by " + book.author() + ", " + book.pages().size() + " pages: "
+                                + book.pages().getFirst().raw().getString().replace('\n', ' ');
+                    }
+                    log("the Second: the note on Ida's lectern: screen " + screenName(mc) + ", " + note);
+                    player.closeContainer();
+                    secondStep++;
+                    secondStepAt = since;
+                }
+            }
+            case 1 -> {
+                // The lens tried in the lamp before the generator runs: it stays dark.
+                if (t == 1) {
+                    tp(lightAt(0.5, base + 17, -0.5));
+                    command("item replace entity @s hotbar.0 with adrift:lamp_lens");
+                }
+                if (t == 6) {
+                    select(player, 0);
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, lamp);
+                }
+                if (t == 8) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 16) {
+                    log("the Second: the lamp, the lens tried before the generator runs: " + at(mc, lamp) + ", lenses left "
+                            + player.getInventory().countItem(dev.adrift.registry.ModRegistry.LAMP_LENS.get()));
+                    secondStep++;
+                    secondStepAt = since;
+                }
+            }
+            case 2 -> {
+                // The generator tried by hand and with seawater: salted, it won't go.
+                if (t == 1) {
+                    tp(lightAt(gen[0] - 1.5, 0, gen[1] + 0.5));
+                    command("item replace entity @s hotbar.1 with adrift:seawater_cup");
+                    command("item replace entity @s hotbar.2 with air");
+                }
+                if (t == 6) {
+                    select(player, 2);
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, generator);
+                }
+                if (t == 8) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 12) select(player, 1);
+                if (t == 14) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 22) {
+                    log("the Second: the generator, tried by hand and with seawater: " + at(mc, generator) + "; the player in water " + player.isInWater());
+                    secondStep++;
+                    secondStepAt = since;
+                }
+            }
+            case 3 -> {
+                // Fresh water from the rain catcher on the engine house's roof: three cups.
+                if (t == 1) {
+                    tp(catcher.add(-1, -0.5, 0));
+                    command("item replace entity @s hotbar.2 with adrift:cup 3");
+                }
+                if (t == 6) {
+                    select(player, 2);
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, catcher);
+                }
+                if (t == 8 || t == 14 || t == 20) {
+                    holding(player, dev.adrift.registry.ModRegistry.CUP.get());
+                    KeyMapping.click(mc.options.keyUse.getKey());
+                }
+                if (t == 28) {
+                    log("the Second: the engine house's rain catcher: " + at(mc, catcher) + ", fresh cups "
+                            + player.getInventory().countItem(dev.adrift.registry.ModRegistry.FRESH_WATER_CUP.get()));
+                    secondStep++;
+                    secondStepAt = since;
+                }
+            }
+            case 4 -> {
+                // The salt flushed out with them.
+                if (t == 1) tp(lightAt(gen[0] - 1.5, 0, gen[1] + 0.5));
+                if (t == 6) player.lookAt(EntityAnchorArgument.Anchor.EYES, generator);
+                if (t == 8 || t == 14 || t == 20) {
+                    holding(player, dev.adrift.registry.ModRegistry.FRESH_WATER_CUP.get());
+                    KeyMapping.click(mc.options.keyUse.getKey());
+                }
+                if (t == 28) {
+                    log("the Second: the generator, flushed three times: " + at(mc, generator) + ", fresh cups left "
+                            + player.getInventory().countItem(dev.adrift.registry.ModRegistry.FRESH_WATER_CUP.get()));
+                    secondStep++;
+                    secondStepAt = since;
+                }
+            }
+            case 5 -> {
+                // Down through the hatch into the flooded store, and the old locker's spent cells.
+                if (t == 1) tp(lockerAt.add(1, -0.5, 1));
+                if (t == 6) player.lookAt(EntityAnchorArgument.Anchor.EYES, lockerAt);
+                if (t == 8) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 16) {
+                    StringBuilder held = new StringBuilder();
+                    if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen) {
+                        var menu = screen.getMenu();
+                        for (int i = 0; i < 27; i++) {
+                            var stack = menu.getSlot(i).getItem();
+                            if (stack.isEmpty()) continue;
+                            held.append(' ').append(stack.getCount()).append(' ').append(stack.getItem())
+                                    .append(stack.is(dev.adrift.registry.ModRegistry.BRINE_CELL.get()) ? " (charged " + dev.adrift.story.BrineCellItem.charged(stack) + ")" : "");
+                            mc.gameMode.handleContainerInput(menu.containerId, i, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+                        }
+                    }
+                    log("the Second: the flooded store's locker: screen " + screenName(mc) + ", holding" + held + "; the store's water "
+                            + player.isUnderWater());
+                    player.closeContainer();
+                    secondStep++;
+                    secondStepAt = since;
+                }
+            }
+            case 6 -> {
+                // A spent cell filled again in the crafting grid: the cell, a nugget and a cup of seawater.
+                if (t == 2) tp(lightAt(gen[0] - 1.5, 0, gen[1] + 0.5));
+                if (t == 6) {
+                    int cell = menuSlot(player, stack -> stack.is(dev.adrift.registry.ModRegistry.BRINE_CELL.get()));
+                    if (cell >= 0) {
+                        click(mc, player, cell, 0, net.minecraft.world.inventory.ContainerInput.PICKUP);
+                        click(mc, player, 1, 0, net.minecraft.world.inventory.ContainerInput.PICKUP);
+                    }
+                }
+                if (t == 9) {
+                    int nugget = menuSlot(player, stack -> stack.is(net.minecraft.world.item.Items.IRON_NUGGET));
+                    if (nugget >= 0) {
+                        click(mc, player, nugget, 0, net.minecraft.world.inventory.ContainerInput.PICKUP);
+                        click(mc, player, 2, 1, net.minecraft.world.inventory.ContainerInput.PICKUP);
+                        click(mc, player, nugget, 0, net.minecraft.world.inventory.ContainerInput.PICKUP);
+                    }
+                }
+                if (t == 12) {
+                    int sea = menuSlot(player, stack -> stack.is(dev.adrift.registry.ModRegistry.SEAWATER_CUP.get()));
+                    if (sea >= 0) {
+                        click(mc, player, sea, 0, net.minecraft.world.inventory.ContainerInput.PICKUP);
+                        click(mc, player, 3, 0, net.minecraft.world.inventory.ContainerInput.PICKUP);
+                    }
+                }
+                if (t == 16) {
+                    log("the Second: the crafting grid's result: " + player.inventoryMenu.getSlot(0).getItem());
+                    click(mc, player, 0, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE);
+                }
+                if (t == 22) {
+                    for (int grid = 1; grid <= 4; grid++) {
+                        if (!player.inventoryMenu.getSlot(grid).getItem().isEmpty()) click(mc, player, grid, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE);
+                    }
+                    int charged = 0;
+                    for (int i = 0; i < player.getInventory().getContainerSize(); i++) if (dev.adrift.story.BrineCellItem.charged(player.getInventory().getItem(i))) charged++;
+                    log("the Second: cells charged in the inventory after the refill: " + charged);
+                    secondStep++;
+                    secondStepAt = since;
+                }
+            }
+            case 7 -> {
+                // The cell in, and the starter pulled.
+                if (t == 1) {
+                    int slot = menuSlot(player, dev.adrift.story.BrineCellItem::charged);
+                    if (slot >= 9 && slot < 36) click(mc, player, slot, 3, net.minecraft.world.inventory.ContainerInput.SWAP);
+                }
+                if (t == 4) {
+                    for (int slot = 0; slot < 9; slot++) if (dev.adrift.story.BrineCellItem.charged(player.getInventory().getItem(slot))) select(player, slot);
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, generator);
+                }
+                if (t == 6) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 12) log("the Second: the generator, a charged cell put in: " + at(mc, generator));
+                if (t == 14) {
+                    command("item replace entity @s hotbar.4 with air");
+                    select(player, 4);
+                }
+                if (t == 16) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 26) {
+                    log("the Second: the generator, its starter pulled: " + at(mc, generator));
+                    secondStep++;
+                    secondStepAt = since;
+                }
+            }
+            case 8 -> {
+                // Now the lens lights the lamp.
+                if (t == 1) tp(lightAt(0.5, base + 17, -0.5));
+                if (t == 6) {
+                    holding(player, dev.adrift.registry.ModRegistry.LAMP_LENS.get());
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, lamp);
+                }
+                if (t == 8) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 16) {
+                    log("the Second: the lamp, the lens set with the generator running: " + at(mc, lamp) + ", lenses left "
+                            + player.getInventory().countItem(dev.adrift.registry.ModRegistry.LAMP_LENS.get()));
+                    // The bells: the tune's second note first (wrong), then the tune.
+                    secondRings = new java.util.ArrayList<>();
+                    java.util.List<Integer> order = new java.util.ArrayList<>();
+                    order.add(secondTune.get(1));
+                    order.addAll(secondTune);
+                    for (int metal : order) {
+                        for (int[] bell : secondBells) if (bell[2] == metal) secondRings.add(bell);
+                    }
+                    secondStep++;
+                    secondStepAt = since;
+                }
+            }
+            case 9 -> {
+                // Each bell rung in turn: walk up, ring it.
+                int ring = t / 20, within = t % 20;
+                if (ring < secondRings.size()) {
+                    int[] bell = secondRings.get(ring);
+                    BlockPos found = findIn(mc, bell[0], bell[1], dev.adrift.registry.ModRegistry.SIGNAL_BELL.get());
+                    if (found == null) {
+                        if (within == 0) log("the Second: no bell found at " + bell[0] + ", " + bell[1]);
+                        return;
+                    }
+                    if (within == 1) {
+                        tp(bellStand(mc, found));
+                        command("item replace entity @s hotbar.5 with air");
+                        select(player, 5);
+                    }
+                    if (within == 8) player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(found));
+                    if (within == 10) KeyMapping.click(mc.options.keyUse.getKey());
+                    if (within == 18 && ring == 0) {
+                        BlockPos vault = findIn(mc, dev.adrift.world.Lighthouses.VAULT.getX(), dev.adrift.world.Lighthouses.VAULT.getZ(),
+                                dev.adrift.registry.ModRegistry.KEEPER_VAULT.get());
+                        log("the Second: a bell rung out of the tune (metal " + bell[2] + ", at " + (found.getY() - lighthouse[2]) + " up): the vault "
+                                + (vault == null ? "missing" : level.getBlockState(vault)));
+                    }
+                } else if (within == 5) {
+                    BlockPos vault = findIn(mc, dev.adrift.world.Lighthouses.VAULT.getX(), dev.adrift.world.Lighthouses.VAULT.getZ(),
+                            dev.adrift.registry.ModRegistry.KEEPER_VAULT.get());
+                    log("the Second: her bells rung in her tune " + secondTune + ": the vault " + (vault == null ? "missing" : level.getBlockState(vault)));
+                    command("gamemode spectator");
+                    secondStep++;
+                    secondStepAt = since;
+                }
+            }
+            case 10 -> {
+                // Photographs, from about the island.
+                int quay = secondQuay;
+                java.util.List<View> views = java.util.List.of(
+                        new View("overview", 70, 46, 70, 0, 6, 12),
+                        new View("from_the_sea", 6, 6, quay + 40, 0, 10, 10),
+                        new View("the_quay", -9, 6, quay - 2, 2, 1, dev.adrift.world.SecondLight.QUAY_ROOT + 2),
+                        new View("the_engine_house", -6, 3, engineDoor + 0.5, 4, 1.5, engineDoor + 0.5),
+                        new View("inside_the_engine_house", 3.5, 1.6, engineDoor + 0.5, gen[0] + 0.5, 0.6, gen[1] + 0.5),
+                        new View("the_drowned_row", dev.adrift.world.SecondLight.ROW_X + 16, 6, 30, dev.adrift.world.SecondLight.ROW_X, 1, 4),
+                        new View("the_steps", 0.5, 3, dev.adrift.world.SecondLight.QUAY_ROOT + 8, 0.5, 16, 16),
+                        new View("idas_house", 14, floor + 4, 12, 6.5, floor + 2, 2),
+                        new View("inside_idas_house", 6.5, floor + 0.8, 3.2, 6.5, floor + 0.6, -3));
+                int view = t / 72, within = t % 72;
+                if (view >= views.size()) {
+                    if (within == 10) {
+                        report(mc, player, "done");
+                        mc.stop();
+                    }
+                    return;
+                }
+                View v = views.get(view);
+                if (within == 1) {
+                    Vec3 eye = lightAt(v.ex(), v.ey(), v.ez()), focus = lightAt(v.fx(), v.fy(), v.fz());
+                    command(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f facing %.2f %.2f %.2f", eye.x, eye.y - 1.62, eye.z, focus.x, focus.y - 1.62, focus.z));
+                    mc.options.hideGui = true;
+                }
+                if (within == 66) shot("53_second_light_" + v.name());
+                if (within == 68) mc.options.hideGui = false;
+            }
+            default -> { }
+        }
+    }
 
     /** The ladder in the First Light's tower: how many rungs, and the lowest's height above the tower's floor (-1 if none). */
     private static String rungs(Minecraft mc) {
@@ -1644,7 +1996,12 @@ public final class RaftTestDriver {
                         + ", deep enough for the eel " + (dev.adrift.predator.Predator.swimming(player)));
                 player.closeContainer();
             }
-            case 52 -> tp(lightAt(0.5, base, 4.5));
+            case 52 -> {
+                tp(lightAt(0.5, base, 4.5));
+                // The key into the hotbar from wherever the locker's shift-click put it (the hotbar may be full).
+                int slot = player.getInventory().findSlotMatchingItem(new net.minecraft.world.item.ItemStack(dev.adrift.registry.ModRegistry.TOWER_KEY.get()));
+                if (slot >= 9) click(mc, player, slot, 6, net.minecraft.world.inventory.ContainerInput.SWAP);
+            }
             case 56 -> {
                 int slot = player.getInventory().findSlotMatchingItem(new net.minecraft.world.item.ItemStack(dev.adrift.registry.ModRegistry.TOWER_KEY.get()));
                 if (slot >= 0 && slot < 9) select(player, slot);

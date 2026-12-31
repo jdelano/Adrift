@@ -462,6 +462,20 @@ public final class TestCommands {
                     context.getSource().sendSuccess(() -> Component.literal(report), false);
                     return 1;
                 }))
+                .then(Commands.literal("secondlight").executes(context -> {
+                    // Where the Second Light's things are, as offsets from her tower: the quay's end, the bells (and their
+                    // metals), and her tune.
+                    long seed = context.getSource().getLevel().getSeed();
+                    var puzzle = dev.adrift.world.Lighthouses.puzzle(seed, 1);
+                    StringBuilder bells = new StringBuilder();
+                    for (var piece : puzzle.pieces()) bells.append(' ').append(piece.dx()).append(',').append(piece.dz()).append(',').append(piece.value());
+                    StringBuilder tune = new StringBuilder();
+                    for (int metal : puzzle.answer()) tune.append(' ').append(metal);
+                    String report = "second light: quay " + dev.adrift.world.SecondLight.quayEnd(dev.adrift.world.Lighthouses.islandSeed(seed, 1))
+                            + "; bells" + bells + "; tune" + tune;
+                    context.getSource().sendSuccess(() -> Component.literal(report), false);
+                    return 1;
+                }))
                 .then(Commands.literal("braziers").executes(context -> {
                     // The First Light's braziers in the world: where each is, what's over and under it, and a spot to see it from.
                     ServerLevel level = context.getSource().getServer().overworld();

@@ -1,0 +1,132 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "salt": "1|2|3"
+      },
+      "apply": {
+        "model": "adrift:block/station_generator_salted",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "salt": "0"
+      },
+      "apply": {
+        "model": "adrift:block/station_generator",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true"
+      },
+      "apply": {
+        "model": "adrift:block/station_generator_on",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "salt": "1|2|3"
+      },
+      "apply": {
+        "model": "adrift:block/station_generator_salted",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "salt": "0"
+      },
+      "apply": {
+        "model": "adrift:block/station_generator",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true"
+      },
+      "apply": {
+        "model": "adrift:block/station_generator_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "salt": "1|2|3"
+      },
+      "apply": {
+        "model": "adrift:block/station_generator_salted",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "salt": "0"
+      },
+      "apply": {
+        "model": "adrift:block/station_generator",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true"
+      },
+      "apply": {
+        "model": "adrift:block/station_generator_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "salt": "1|2|3"
+      },
+      "apply": {
+        "model": "adrift:block/station_generator_salted",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "salt": "0"
+      },
+      "apply": {
+        "model": "adrift:block/station_generator",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true"
+      },
+      "apply": {
+        "model": "adrift:block/station_generator_on",
+        "y": 270
+      }
+    }
+  ]
+}

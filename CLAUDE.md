@@ -106,7 +106,14 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   deck; run it after changing what the stages give, the raft's gear, or where the story's places stand.
   `ADRIFT_TEST_FIRSTLIGHT=1 tools/raft_test.sh` builds the First Light on her island and photographs it from about it
   (`52_first_light_*`: from the sea, the cove, the boathouse, the cottage in and out, the tower door and inside, the
-  steps, a fire), for working on her looks.
+  steps, a fire), for working on her looks. `ADRIFT_TEST_SECOND=1 tools/raft_test.sh` builds the Second Light on her
+  island and plays her chain through (`/adrifttest secondlight` says where her quay ends, her bells and her tune): Ida's
+  note read at her lectern, the lens refused by the lamp while the generator's dead, the generator salted against a hand
+  and seawater, three cups dipped from the rain catcher on the engine house's roof flushing it clean, the flooded
+  store's locker giving two spent cells, one filled again in the crafting grid with a nugget and a cup of seawater, the
+  charged cell taken and the starter pulled (it runs), the lens then lighting the lamp, a bell rung out of her tune
+  leaving the vault locked and the tune opening it; then it photographs her island (`53_second_light_*`). Run it after
+  changing her island, her generator, the lamp, the bells, or the cells.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.

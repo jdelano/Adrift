@@ -22,10 +22,15 @@ import net.minecraft.world.phys.BlockHitResult;
 public class LighthouseLampBlock extends BaseEntityBlock {
     public static final MapCodec<LighthouseLampBlock> CODEC = simpleCodec(LighthouseLampBlock::new);
     public static final BooleanProperty LIT = BooleanProperty.create("lit");
+    /**
+     * Wired to a station's generator (the Second's: {@link StationGeneratorBlock}): it lights only once the generator runs.
+     * False in lamps built before (their saved states lack it), so they light with a lens alone, as ever.
+     */
+    public static final BooleanProperty WIRED = BooleanProperty.create("wired");
 
     public LighthouseLampBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(LIT, false));
+        registerDefaultState(stateDefinition.any().setValue(LIT, false).setValue(WIRED, false));
     }
 
     @Override
@@ -41,7 +46,7 @@ public class LighthouseLampBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(LIT);
+        builder.add(LIT, WIRED);
     }
 
     @Override
@@ -49,6 +54,10 @@ public class LighthouseLampBlock extends BaseEntityBlock {
         if (state.getValue(LIT)) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (!stack.is(ModRegistry.LAMP_LENS.get())) {
             if (!level.isClientSide()) player.sendOverlayMessage(Component.translatable("message.adrift.lamp_dark"));
+            return InteractionResult.SUCCESS;
+        }
+        if (state.getValue(WIRED) && level instanceof ServerLevel server && !Lights.powered(server, pos)) {
+            player.sendOverlayMessage(Component.translatable("message.adrift.lamp_unpowered"));
             return InteractionResult.SUCCESS;
         }
         if (level instanceof ServerLevel server) {

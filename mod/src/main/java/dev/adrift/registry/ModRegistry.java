@@ -83,6 +83,8 @@ public final class ModRegistry {
     /** The First Light's own lighthouse, cottage and cove (see {@link dev.adrift.world.FirstLightPiece}). */
     public static final DeferredHolder<StructurePieceType, StructurePieceType> FIRST_LIGHT_PIECE = STRUCTURE_PIECES.register("first_light",
             () -> (StructurePieceType.ContextlessType) dev.adrift.world.FirstLightPiece::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> SECOND_LIGHT_PIECE = STRUCTURE_PIECES.register("second_light",
+            () -> (StructurePieceType.ContextlessType) dev.adrift.world.SecondLightPiece::new);
     public static final DeferredHolder<StructureType<?>, StructureType<dev.adrift.world.DrownedTowerStructure>> DROWNED_TOWER = STRUCTURE_TYPES.register("drowned_tower",
             () -> () -> dev.adrift.world.DrownedTowerStructure.CODEC);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> DROWNED_TOWER_PIECE = STRUCTURE_PIECES.register("drowned_tower",
@@ -141,6 +143,10 @@ public final class ModRegistry {
     /** A lighthouse's tower door, locked until its key is turned in it (see {@link dev.adrift.story.KeeperDoorBlock}). */
     public static final DeferredBlock<dev.adrift.story.KeeperDoorBlock> KEEPER_DOOR = BLOCKS.registerBlock("keeper_door", dev.adrift.story.KeeperDoorBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).noOcclusion().noLootTable());
+    /** A station's generator (the Second's, in the engine house on her quay), which powers her lamp once running again. */
+    public static final DeferredBlock<dev.adrift.story.StationGeneratorBlock> STATION_GENERATOR = BLOCKS.registerBlock("station_generator",
+            dev.adrift.story.StationGeneratorBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.METAL).noLootTable().lightLevel(state -> state.getValue(dev.adrift.story.StationGeneratorBlock.RUNNING) ? 7 : 0));
     /** The key to a lighthouse's tower door (the First's lies in its flooded boathouse). */
     public static final DeferredItem<Item> TOWER_KEY = ITEMS.registerSimpleItem("tower_key", () -> new Item.Properties().stacksTo(1));
     public static final DeferredBlock<dev.adrift.story.CombinationLockBlock> COMBINATION_LOCK = BLOCKS.registerBlock("combination_lock",

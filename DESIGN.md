@@ -741,13 +741,45 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   - **The chain:** Tomas's note says the key went into the boathouse's slip and the ladder's foot is gone; the key from
     the sunken locker opens the tower; ladders (seven sticks make three, at a crafting table) put back on the wall take
     the climb; the lens from his chest lights the lamp; the fires, lit in the logbook's order, open the vault.
+- **The Second Light, her own** (`world/SecondLight`, `world/SecondLightPiece`; the same calls, from Ida Vell's logbook:
+  the sea "still rising, a hand's width a day", the institute's old islands standing but not all of them, and "the
+  generator's salted up and the spare cells flooded"). Ida's drowning island: the outline as ever, but low, a rocky knoll
+  in the middle (craggy near its top, easing to its foot 30 blocks out) whose flat top is the yard as ever, and round it
+  the old low ground going under the sea, dry hummocks of salt-killed grass, dead bushes and mud near the knoll, a block
+  or two under toward the shore (mud, dirt, clay, seagrass), shallow enough for a raft to float over. The grotto runs into
+  the knoll from the north-east; her spring went salt when the sea came over the low ground, so there's none.
+  - **The station:** her tower banded black and white (calcite and polished deepslate, three courses to a band, on a
+    deepslate foot), a blackstone gallery, the lamp room roofed in weathered copper, its lamp wired to her generator
+    (`story/LighthouseLampBlock`'s `wired`: it takes the lens only once the generator runs; lamps built before lack the
+    property and light with a lens alone). Her house east of it: white birch clapboard on dark oak corner posts, a slate
+    roof, a porch on its south side with one of her bells beside it ("Ida's bells still hang by the door"); inside, her
+    bed, a workbench, her note on the lectern, a shelf, a rug, a lantern, and her chest, the beacon and her vault where
+    every keeper's are.
+  - **The way down:** her steps, three wide, straight down the knoll's south side to the old quay, cut into the rock where
+    it's high and built up with a parapet where it isn't, the line's poles beside them; the quay, awash, south over the
+    drowned ground past the shore, a stretch of it fallen in, bollards along it, a bell at its end. The engine house
+    beside it: brick on a stone foot under a stone cornice, flooded knee-deep, its doorway on the quay, a flat roof with
+    a rain catcher full on it and a ladder up its east wall, the generator's exhaust stack; inside, her generator
+    (`story/StationGeneratorBlock`: unbreakable; salted, it wants three flushes of fresh water, a cup, a water bottle or a
+    bucket at once; seawater won't do; then a charged brine cell, then its starter pulled, and it runs, smoking and
+    humming, and the story has the Second powered), a lantern, a workbench, a barrel with two cups; under its floor,
+    through a hatch, the store, flooded, its locker holding two spent cells, iron nuggets and copper.
+  - **The drowned row:** the keepers' old cottages, four on the west side, flooded to their sills, two with their roofs
+    fallen in, a locker of stores in two; their street's lamps standing in the water, and a bell at the street's end.
+    About the low ground, the orchard's dead trees, bare, and the old fields' fence lines running out into the water.
+  - **The chain:** Ida's note says the generator's salted and the cells flooded; the rain catcher's three cups flush the
+    salt out; a spent cell from the store, filled again with seawater and an iron nugget (its own recipe, in the 2×2
+    grid), goes in; the starter pulled, the lamp has its current; the lens from the First's vault lights it; her bells,
+    rung in her evening tune, open the vault. The story keeps her generator in step (`story/Lights.sync`): a journey to a
+    stage before her sets it salted again. Her journey berths off the end of her quay.
 - **The puzzles** (`world/Lighthouses.Kind`; John's call: each island its own puzzle, as many as there are islands), one
   to each light, each answer different in each world and hinted at in that light's logbook (the hint, `{clue}`, is worked
   out for the world; the logbooks of the First, Second and Third already speak of their fires, bells and levers):
   - **The First: braziers.** Three braziers to be lit in the order the keeper kept them, each named by its compass way
     from the tower (out of order, they all go out); on the First's own island, each on a plinth (above).
   - **The Second: bells.** Three signal bells, copper, iron and gold, about the island, to be rung in the keeper's evening
-    tune (a wrong note starts it over).
+    tune (a wrong note starts it over); on her own island, by her door, at the drowned row's end and at the quay's end. A
+    bell rung says its own metal wherever it hangs, so a Second built before keeps hers where they stand.
   - **The Third: levers.** Four levers before the tower door, to be set up or down as the keeper left them.
   - **The Fourth: the signal lamp** (`story/SignalLampBlock`). Bea Lund said goodnight to her sister on a signal lamp on
     its post above the western shore: five flashes, long and short. A touch with an empty hand flashes it short, a touch
