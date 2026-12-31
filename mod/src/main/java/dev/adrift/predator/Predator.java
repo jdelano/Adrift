@@ -35,6 +35,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  *   <li><b>Rafts:</b> one with a player near is visited now and then ({@link #RAFT_FIRST} then {@link #RAFT_EVERY},
  *       give or take a third) by one that chews an edge plank with nothing on it until it breaks, unless it's hit.
  *       With no such plank (a raft that's only its core, say), it circles a while and goes.
+ *   <li><b>Storms</b> (John's call: storms bring the eel; the raft's sea, which Storms' wind raises): in a rough sea the
+ *       visits come sooner ({@link #stormRate}, up to four times in a hurricane's) and the eel chews faster
+ *       ({@link #biteEvery}); in a gale it goes for a second plank before it leaves, and a school of {@link Gnawfin}s
+ *       comes for the planks ({@link #SCHOOL_FIRST} of it, then every {@link #SCHOOL_EVERY}).
  * </ul>
  */
 @EventBusSubscriber(modid = Adrift.MODID)
@@ -49,8 +53,14 @@ public final class Predator {
     public static final int RAFT_FIRST = 10 * 60 * 20, RAFT_EVERY = 7 * 60 * 20;
     /** How long a plank takes to chew through, in ticks. */
     public static final int CHEW = 12 * 20;
-    /** How far off a predator is sent from, in blocks. */
-    private static final double SENT_FROM = 22;
+    /** How far off a predator is sent from, and a gnawfin school, in blocks. */
+    private static final double SENT_FROM = 22, SCHOOL_FROM = 14;
+    /** How rough a raft's sea must be (0 to 1) for a storm to quicken the eel, and for gnawfins to come (a gale's). */
+    public static final float STORMY = 0.3F, GALE_SEA = 0.5F;
+    /** A gale's sea this long before the first gnawfin school, then between schools, in ticks (give or take a third). */
+    public static final int SCHOOL_FIRST = 30 * 20, SCHOOL_EVERY = 3 * 60 * 20;
+    /** How many fish in a school, least and most. */
+    public static final int SCHOOL_MIN = 4, SCHOOL_MAX = 6;
 
     /** For the in-game test: the next swimming clock's length, the chewing time, and whether visits happen at all. */
     public static Integer testSwimDelay;
@@ -62,6 +72,8 @@ public final class Predator {
     private static final Map<UUID, Scarback> hunters = new HashMap<>();
     private static final Map<Integer, Integer> raftLeft = new HashMap<>();
     private static final Map<Integer, Scarback> visitors = new HashMap<>();
+    private static final Map<Integer, Integer> schoolLeft = new HashMap<>();
+    private static final Map<Integer, List<Gnawfin>> schools = new HashMap<>();
 
     private Predator() {}
 
@@ -99,9 +111,11 @@ public final class Predator {
             // A raft with a warding lantern lit isn't visited while it burns.
             if (warded(raft)) continue;
             int key = raft.raft();
+            school(level, raft, key, random);
             Scarback visitor = visitors.get(key);
             if (visitor != null && visitor.isAlive()) continue;
-            int left = raftLeft.computeIfAbsent(key, k -> spread(RAFT_FIRST, random)) - 1;
+            // In a storm the visit comes sooner.
+            int left = raftLeft.computeIfAbsent(key, k -> spread(RAFT_FIRST, random)) - stormRate(raft);
             if (left > 0) {
                 raftLeft.put(key, left);
                 continue;
@@ -121,6 +135,94 @@ public final class Predator {
     public static void visitNow(int raft) {
         raftLeft.put(raft, 1);
         visitors.remove(raft);
+    }
+
+    /** A raft's visiting eel, if it's still alive (the in-game test). */
+    public static Scarback visitor(int raft) {
+        Scarback visitor = visitors.get(raft);
+        return visitor != null && visitor.isAlive() ? visitor : null;
+    }
+
+    /** How long until a raft's next visit, in ticks of its clock (the in-game test), or -1 if it has none yet. */
+    public static int visitLeft(int raft) {
+        return raftLeft.getOrDefault(raft, -1);
+    }
+
+    /** Sends a raft its gnawfin school as soon as its sea is a gale's (the in-game test). */
+    public static void schoolNow(int raft) {
+        schoolLeft.put(raft, 1);
+        schools.remove(raft);
+    }
+
+    /** A raft's gnawfin school, those still alive (the in-game test). */
+    public static List<Gnawfin> school(int raft) {
+        List<Gnawfin> school = schools.getOrDefault(raft, List.of());
+        return school.stream().filter(Gnawfin::isAlive).toList();
+    }
+
+    /**
+     * How many ticks the eel's visit clock runs on for each tick, in a raft's sea: one in a calm, and from a stormy sea
+     * ({@link #STORMY}) up, one and three more times the sea (four in a hurricane's).
+     */
+    public static int stormRate(RaftEntity raft) {
+        float sea = raft.sea();
+        return sea < STORMY ? 1 : 1 + Math.round(3 * sea);
+    }
+
+    /** How often a visiting eel bites its plank, in ticks: a quarter of its chew, and in a storm quicker, to twice as quick. */
+    static int biteEvery(RaftEntity raft) {
+        int every = Math.max(1, chewTicks() / (dev.adrift.raft.RaftPlankBlock.MAX_DAMAGE + 1));
+        float sea = raft.sea();
+        return sea < STORMY ? every : Math.max(1, Math.round(every / (1 + sea)));
+    }
+
+    /**
+     * A raft's gnawfin school: in a gale's sea, once its clock has run down (it runs only then), a school is sent, and
+     * everyone aboard is told; the next comes a while after this one's gone.
+     */
+    private static void school(ServerLevel level, RaftEntity raft, int key, RandomSource random) {
+        List<Gnawfin> school = schools.get(key);
+        if (school != null) {
+            school.removeIf(fish -> !fish.isAlive());
+            if (!school.isEmpty()) return;
+            schools.remove(key);
+        }
+        if (raft.sea() < GALE_SEA) return;
+        int left = schoolLeft.computeIfAbsent(key, k -> spread(SCHOOL_FIRST, random)) - 1;
+        if (left > 0) {
+            schoolLeft.put(key, left);
+            return;
+        }
+        List<Gnawfin> sent = sendSchool(level, raft, random);
+        if (sent.isEmpty()) {
+            schoolLeft.put(key, 20);
+            return;
+        }
+        schools.put(key, new ArrayList<>(sent));
+        schoolLeft.put(key, spread(SCHOOL_EVERY, random));
+        for (ServerPlayer player : level.players()) {
+            if (raft.isAboard(player.position(), raft.position(), raft.getYRot()) || player.distanceTo(raft) < 24) {
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.adrift.gnawfins"));
+            }
+        }
+        level.playSound(null, raft.getX(), raft.getY(), raft.getZ(), net.minecraft.sounds.SoundEvents.GENERIC_SPLASH, net.minecraft.sounds.SoundSource.HOSTILE, 1.2F, 1.4F);
+    }
+
+    /** A school of gnawfins set in the water about {@link #SCHOOL_FROM} blocks off a raft, each for a plank; none if there's nowhere. */
+    private static List<Gnawfin> sendSchool(ServerLevel level, RaftEntity raft, RandomSource random) {
+        Vec3 from = deepSpot(level, raft.position(), SCHOOL_FROM, random);
+        List<Gnawfin> school = new ArrayList<>();
+        if (from == null) return school;
+        int count = SCHOOL_MIN + random.nextInt(SCHOOL_MAX - SCHOOL_MIN + 1);
+        for (int i = 0; i < count; i++) {
+            Gnawfin fish = new Gnawfin(ModRegistry.GNAWFIN.get(), level);
+            fish.setPos(from.x + random.nextDouble() * 3 - 1.5, from.y + random.nextDouble(), from.z + random.nextDouble() * 3 - 1.5);
+            fish.setYRot((float) Math.toDegrees(Math.atan2(raft.getZ() - from.z, raft.getX() - from.x)) - 90);
+            fish.sendTo(raft, pickPlank(raft, random));
+            level.addFreshEntity(fish);
+            school.add(fish);
+        }
+        return school;
     }
 
     /** Starts a player's swimming clock afresh (the in-game test). */
@@ -192,21 +294,27 @@ public final class Predator {
 
     /** Sets a predator in the water about {@link #SENT_FROM} blocks from a point, a few blocks down; null if there's nowhere. */
     private static Scarback send(ServerLevel level, Vec3 near, RandomSource random) {
+        Vec3 at = deepSpot(level, near, SENT_FROM, random);
+        if (at == null) return null;
+        Scarback scarback = new Scarback(ModRegistry.SCARBACK.get(), level);
+        scarback.setPos(at.x, at.y, at.z);
+        scarback.setYRot((float) Math.toDegrees(Math.atan2(near.z - at.z, near.x - at.x)) - 90);
+        level.addFreshEntity(scarback);
+        return scarback;
+    }
+
+    /** A spot in deep water a distance from a point, a few blocks down, tried all round it; null if there's nowhere. */
+    private static Vec3 deepSpot(ServerLevel level, Vec3 near, double distance, RandomSource random) {
         double start = random.nextDouble() * Math.PI * 2;
         for (int i = 0; i < 12; i++) {
             double angle = start + i * Math.PI / 6;
-            int x = (int) Math.floor(near.x + Math.cos(angle) * SENT_FROM), z = (int) Math.floor(near.z + Math.sin(angle) * SENT_FROM);
+            int x = (int) Math.floor(near.x + Math.cos(angle) * distance), z = (int) Math.floor(near.z + Math.sin(angle) * distance);
             if (!level.isLoaded(new BlockPos(x, 0, z))) continue;
             int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
             int y = top - 3;
             boolean deep = true;
             for (int at = y - 1; at <= top; at++) deep &= level.getFluidState(new BlockPos(x, at, z)).is(FluidTags.WATER);
-            if (!deep) continue;
-            Scarback scarback = new Scarback(ModRegistry.SCARBACK.get(), level);
-            scarback.setPos(x + 0.5, y + 0.2, z + 0.5);
-            scarback.setYRot((float) Math.toDegrees(Math.atan2(near.z - z, near.x - x)) - 90);
-            level.addFreshEntity(scarback);
-            return scarback;
+            if (deep) return new Vec3(x + 0.5, y + 0.2, z + 0.5);
         }
         return null;
     }
@@ -223,7 +331,8 @@ public final class Predator {
         return false;
     }
 
-    private static BlockPos pickPlank(RaftEntity raft, RandomSource random) {
+    /** An edge plank the eel could bite, at random (the test's, if it's one); null if none. */
+    static BlockPos pickPlank(RaftEntity raft, RandomSource random) {
         List<BlockPos> planks = new ArrayList<>();
         for (BlockPos local : raft.grid().keySet()) {
             if (bitable(raft, local)) planks.add(local.immutable());

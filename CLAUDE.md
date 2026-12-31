@@ -90,10 +90,14 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   the raft fitted out (`/adrifttest storm setup`: a seven-square deck, a sail set, a rain catcher, the anchor up) and a
   category 4 hurricane pinned beside it (`/adrifttest storm hurricane`), the gale furls the sail, the wind drives the
   raft as its push says and drags it anchored, the sea rises, a crouching player holds on wholly and a standing one
-  slides but stays aboard a second, a wave cracks a plank, the rain catcher fills, the radar shows the hurricane
-  (photographed), and once it's cleared a player crouching and then standing on the deck while the helm drives at full
-  speed stays put; run it after changing the raft's weather, how players are carried, or the radar. The test's world
-  has Storms' natural weather off (`tools/raft_test.sh` writes its server config), so no passing storm upsets a run.
+  slides but stays aboard a second, a wave cracks a plank, the rain catcher fills, the eel's visit clock runs about four
+  times as fast in the hurricane's sea, the eel sent (`/adrifttest storm frenzy`) chews through a plank and goes for a
+  second before it leaves, a gnawfin school (`/adrifttest storm school`) settles at the planks and bites them, stabbed
+  from the deck's edge a gnawfin dies (photographed at the planks), the radar shows the hurricane (photographed), once
+  it's cleared the school goes, and a player crouching and then standing on the deck while the helm drives at full
+  speed stays put; run it after changing the raft's weather, how players are carried, the radar, or what comes for the
+  raft in a storm. The test's world has Storms' natural weather off (`tools/raft_test.sh` writes its server config), so
+  no passing storm upsets a run.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.

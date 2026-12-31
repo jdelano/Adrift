@@ -2523,12 +2523,16 @@ public final class RaftTestDriver {
      * a category 4 hurricane pinned with the raft near its eyewall; the gale furls the sail, the wind drives the raft (as
      * its push says) with the anchor up and drags it with it down, the sea rises and the raft rocks, a player standing
      * holds on half against the wind and crouching wholly (staying aboard through it), a wave cracks a plank, the rain
-     * catcher fills in its rain, and the radar shows the hurricane; then, the storm cleared, a player crouching and then
-     * standing on the deck as the helm drives the raft at full speed stays where they are.
+     * catcher fills in its rain; the eel's visits come faster, and sent it chews through two planks; a school of gnawfins
+     * nibbles the planks, and stabbed from the deck's edge they die; the radar shows the hurricane; then, the storm
+     * cleared, the school goes, and a player crouching and then standing on the deck as the helm drives the raft at full
+     * speed stays where they are.
      */
     private static void stormStep(Minecraft mc, LocalPlayer player, int since) {
         RaftEntity ship = raft(mc, player);
-        if (since > 20 && ship != null && !ship.isAboard(player.position(), ship.position(), ship.getYRot())) overboard++;
+        if (since > 20 && ship != null && !ship.isAboard(player.position(), ship.position(), ship.getYRot()) && overboard++ < 3) {
+            log("off the raft at t=" + since + ", at local " + ship.worldToLocal(player.position()));
+        }
         // Every half second: how fast the raft goes, and where the player stands on it (for the server's movement checks).
         if (since % 10 == 0 && ship != null && since > 0 && since < 604) {
             Vec3 local = ship.worldToLocal(player.position());
@@ -2573,25 +2577,74 @@ public final class RaftTestDriver {
             }
             case 480 -> command("adrifttest storm wave");
             case 490 -> command("adrifttest storm look");
-            case 500 -> {
+            // Storms bring the eel (John's call): its visit clock runs faster in the hurricane's sea; sent, it chews through a
+            // plank and goes for a second; a school of gnawfins comes for the planks; finStabbed from the deck's edge, they die.
+            case 492 -> {
+                command("difficulty easy");
+                command("adrifttest predator on");
+            }
+            case 495 -> command("adrifttest storm eel");
+            case 518 -> {
+                command("adrifttest storm school 15");
+                command("adrifttest storm frenzy");
+            }
+            case 496 -> {
+                command("item replace entity @s hotbar.4 with minecraft:copper_spear");
+                select(player, 4);
+            }
+            case 600 -> command("adrifttest storm check");
+            case 784 -> {
+                int cod = 0;
+                for (var item : mc.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(24))) {
+                    if (item.getItem().is(net.minecraft.world.item.Items.COD)) cod += item.getItem().getCount();
+                }
+                log("the stabs at the gnawfins from the deck's edge: " + finStabs + " tries, " + finHits + " landed, " + finKills + " killed; cod they dropped " + cod);
+                command("adrifttest storm check");
+                // Slow their nibbling, so the raft isn't eaten away through the steps to come.
+                command("adrifttest storm nibble 400");
+                stand(player, ship, 0, 1);
+            }
+            case 788 -> {
                 // Across the deck to the furled sail, in the hurricane's rain.
                 mc.options.hideGui = true;
                 mc.gui.getChat().clearMessages(false);
                 if (ship != null) aimAt(player, ship, new Vec3(0.5, 0.6, -2.5));
             }
-            case 530 -> shot("47_a_hurricane_at_sea");
+            case 818 -> shot("47_a_hurricane_at_sea");
+            case 820 -> {
+                // Over the side, down at the school round the raft.
+                // As a player stabbing them would: crouched on the edge plank by one (one that's still there), looking down at it.
+                if (ship != null) {
+                    for (var fish : mc.level.getEntitiesOfClass(dev.adrift.predator.Gnawfin.class, player.getBoundingBox().inflate(24))) {
+                        Vec3 local = ship.worldToLocal(fish.position());
+                        double ex = Mth.clamp(Math.round(local.x), -3, 3), ez = Mth.clamp(Math.round(local.z), -3, 3);
+                        if (!fish.isAlive() || ship.blockAt(BlockPos.containing(ex, 0, ez)).isAir()) continue;
+                        Vec3 toward = new Vec3(local.x - ex, 0, local.z - ez);
+                        toward = toward.lengthSqr() > 1.0E-4 ? toward.normalize().scale(0.35) : Vec3.ZERO;
+                        stand(player, ship, ex + toward.x, ez + toward.z);
+                        player.lookAt(EntityAnchorArgument.Anchor.EYES, fish.position());
+                        break;
+                    }
+                }
+            }
+            case 822 -> {
+                var fish = nearestGnawfin(mc, player);
+                if (fish != null) player.lookAt(EntityAnchorArgument.Anchor.EYES, fish.position());
+            }
+            case 824 -> shot("49_gnawfins_at_the_planks");
             // A direction finder on the deck, three aerial masts and a cell, switched on: the hurricane on its radar.
-            case 534 -> {
+            case 830 -> {
                 mc.options.hideGui = false;
+                stand(player, ship, 0, 1);
                 BlockPos finder = ship.origin().offset(1, 1, -1), mast = ship.origin().offset(-1, 1, 1);
                 command("execute in adrift:hold run setblock " + finder.getX() + " " + finder.getY() + " " + finder.getZ() + " adrift:direction_finder[facing=south]");
                 for (int up = 0; up < 3; up++) command("execute in adrift:hold run setblock " + mast.getX() + " " + (mast.getY() + up) + " " + mast.getZ() + " adrift:aerial_mast");
                 command("item replace entity @s hotbar.1 with adrift:brine_cell");
                 dev.adrift.client.DirectionFinderScreen.range = 3;
             }
-            case 538 -> mc.options.keyShift.setDown(false);
-            case 540 -> useAt(mc, player, ship, new Vec3(1, 1.5, -1));
-            case 546 -> {
+            case 834 -> mc.options.keyShift.setDown(false);
+            case 836 -> useAt(mc, player, ship, new Vec3(1, 1.5, -1));
+            case 842 -> {
                 if (mc.player.containerMenu instanceof dev.adrift.story.DirectionFinderMenu menu) {
                     mc.gameMode.handleContainerInput(menu.containerId, 29, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
                     mc.gameMode.handleInventoryButtonClick(menu.containerId, dev.adrift.story.DirectionFinderMenu.SWITCH);
@@ -2599,7 +2652,7 @@ public final class RaftTestDriver {
                     log("no finder screen (" + screenName(mc) + ")");
                 }
             }
-            case 600 -> {
+            case 896 -> {
                 var view = dev.adrift.client.RadarClient.view(mc, 1.0F);
                 if (view == null) {
                     log("the radar in the storm: no scan");
@@ -2611,35 +2664,112 @@ public final class RaftTestDriver {
                 }
                 mc.gui.getChat().clearMessages(false);
             }
-            case 604 -> shot("48_a_hurricane_on_the_radar");
-            case 606 -> {
+            case 900 -> shot("48_a_hurricane_on_the_radar");
+            case 902 -> {
                 player.closeContainer();
                 mc.options.keyShift.setDown(false);
                 log("the player off the raft for " + overboard + " ticks through the storm");
                 command("storms clear");
                 command("adrifttest storm anchor false");
             }
+            // The storm passed: the school goes.
+            case 980 -> {
+                command("adrifttest storm check");
+                command("adrifttest predator off");
+                command("difficulty peaceful");
+            }
             // After the storm, the helm driving the raft at full speed with the player on the deck (not steering), crouching
             // and then standing: the server leaves the deck's edge to their game, and they stay where they are on it.
-            case 616 -> {
+            case 986 -> {
                 mc.options.keyShift.setDown(true);
                 command("adrift raft go 0.25 0");
                 if (ship != null) standMark = ship.worldToLocal(player.position());
             }
-            case 666, 716 -> {
+            case 1036, 1086 -> {
                 Vec3 now = ship == null ? Vec3.ZERO : ship.worldToLocal(player.position());
                 log(String.format(java.util.Locale.ROOT, "the helm driving the raft at 0.25 a tick, the player %s on the deck 50 ticks: moved %.2f blocks on it, aboard %s",
-                        since == 666 ? "crouching" : "standing", standMark == null ? -1 : now.subtract(standMark).horizontalDistance(),
+                        since == 1036 ? "crouching" : "standing", standMark == null ? -1 : now.subtract(standMark).horizontalDistance(),
                         ship != null && ship.isAboard(player.position(), ship.position(), ship.getYRot())));
                 standMark = now;
                 mc.options.keyShift.setDown(false);
-                if (since == 716) command("adrift raft go 0 0");
+                if (since == 1086) command("adrift raft go 0 0");
             }
-            case 730 -> {
+            case 1100 -> {
                 report(mc, player, "done");
                 mc.stop();
             }
-            default -> { }
+            default -> {
+                if (since > 600 && since < 780) stormStab(mc, player, ship, since);
+            }
+        }
+    }
+
+    private static int finStabAim = -1, finStabLast = -100, finStabs, finHits, finKills;
+    private static dev.adrift.predator.Gnawfin finStabbed;
+    private static float finHealth, finCharge;
+    private static double finFrom;
+
+    private static dev.adrift.predator.Gnawfin nearestGnawfin(Minecraft mc, LocalPlayer player) {
+        dev.adrift.predator.Gnawfin nearest = null;
+        for (var fish : mc.level.getEntitiesOfClass(dev.adrift.predator.Gnawfin.class, player.getBoundingBox().inflate(24))) {
+            if (fish.isAlive() && (nearest == null || fish.distanceTo(player) < nearest.distanceTo(player))) nearest = fish;
+        }
+        return nearest;
+    }
+
+    /**
+     * Stabbing a gnawfin as a player would: crouched on the edge plank nearest one (its outer half, the deck's edge in
+     * front), looking down at it, a stab at full charge; again (the most wounded settled one first) until one is killed.
+     */
+    private static void stormStab(Minecraft mc, LocalPlayer player, RaftEntity ship, int since) {
+        if (ship == null) return;
+        if (finStabbed != null && since == finStabAim + 10) {
+            boolean killed = !finStabbed.isAlive(), hit = killed || finStabbed.getHealth() < finHealth;
+            if (hit) finHits++;
+            if (killed) finKills++;
+            log(String.format(java.util.Locale.ROOT, "stab %d at a gnawfin %.1f blocks off (charge %.2f): %s", finStabs, finFrom, finCharge,
+                    killed ? "killed" : hit ? "hurt, its health " + finStabbed.getHealth() : "missed"));
+            finStabbed = null;
+            finStabAim = -1;
+        }
+        if (finStabbed == null && finKills < 1 && since - finStabLast >= 24) {
+            dev.adrift.predator.Gnawfin target = null;
+            Vec3 standAt = null;
+            for (var fish : mc.level.getEntitiesOfClass(dev.adrift.predator.Gnawfin.class, player.getBoundingBox().inflate(24))) {
+                // Settled at its plank (hardly moving), as a player would wait for.
+                if (!fish.isAlive() || Math.hypot(fish.getX() - fish.xo, fish.getZ() - fish.zo) > 0.08) continue;
+                Vec3 local = ship.worldToLocal(fish.position());
+                double ex = Mth.clamp(Math.round(local.x), -3, 3), ez = Mth.clamp(Math.round(local.z), -3, 3);
+                if (ship.blockAt(BlockPos.containing(ex, 0, ez)).isAir()) continue;
+                Vec3 toward = new Vec3(local.x - ex, 0, local.z - ez);
+                toward = toward.lengthSqr() > 1.0E-4 ? toward.normalize().scale(0.3) : Vec3.ZERO;
+                // The most wounded first (one stabbed comes back to its plank), then the nearest.
+                if (target == null || fish.getHealth() < target.getHealth()
+                        || (fish.getHealth() == target.getHealth() && fish.distanceTo(player) < target.distanceTo(player))) {
+                    target = fish;
+                    standAt = new Vec3(ex + toward.x, 1, ez + toward.z);
+                }
+            }
+            if (target != null) {
+                stand(player, ship, standAt.x, standAt.z);
+                finStabbed = target;
+                finStabAim = since;
+                finHealth = target.getHealth();
+            }
+        }
+        if (finStabbed != null && (since == finStabAim + 2 || since == finStabAim + 4)) {
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, finStabbed.position().add(finStabbed.getDeltaMovement().scale(2)).add(0, 0.2, 0));
+        }
+        if (finStabbed != null && since == finStabAim + 5) {
+            finFrom = player.getEyePosition().distanceTo(finStabbed.position());
+            finCharge = player.getAttackStrengthScale(0);
+            var raftAim = RaftInput.aim(mc, player, false);
+            log("stabbing: the raft in the way " + (raftAim == null ? "no" : raftAim.local().toShortString() + " face " + raftAim.face() + " at " + String.format(java.util.Locale.ROOT, "%.2f", raftAim.distance()))
+                    + ", the crosshair on " + (mc.hitResult == null ? "nothing" : mc.hitResult.getType() + (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult e ? " " + e.getEntity().getType().toShortString() : ""))
+                    + ", standing at local " + ship.worldToLocal(player.position()) + ", the fish at local " + ship.worldToLocal(finStabbed.position()));
+            KeyMapping.click(mc.options.keyAttack.getKey());
+            finStabs++;
+            finStabLast = since;
         }
     }
     private static String puzzleView;

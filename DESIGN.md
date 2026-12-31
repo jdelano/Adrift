@@ -109,8 +109,8 @@ Ideas, all ours: a **long, scarred eel** that coils around the raft; a **barnacl
 edge at night; a **school of biters** that swarm in a storm. It should be scary but beatable for kids, and it might
 have a name the boys pick.
 
-**Decide:** the creature, and its name. Built meanwhile: the scarred eel, called the Scarback for now (see "The
-predator" below).
+**Decide:** the creature, and its name. Built meanwhile: the scarred eel, called the Scarback for now, and the school of
+biters that swarm in a storm, called gnawfins for now (see "The predator" below).
 
 ### 4. How hard
 
@@ -659,13 +659,31 @@ an eel's, and its texture is drawn by `tools/textures.py`). Not on Peaceful.
   and a scrap (`data/adrift/recipe/copper_spear_from_scrap.json`, the "spear made from driftwood and scrap"), the only
   weapon taught before the islands.
 
+- **Storms bring it** (John's call; `Predator`, by the raft's sea, which Storms' wind raises: see "The sailing raft"). In
+  a rough sea (0.3 or more, a strong wind's) the raft's visit clock runs on one and three times the sea more each tick
+  (`Predator.stormRate`: four times as fast in a hurricane's, so a visit due in seven minutes comes in two) and the eel
+  bites its plank quicker, to twice as quick (`biteEvery`); in a gale's sea (0.5, about 22 m/s) it goes for a second
+  plank before it leaves.
+- **Gnawfins** (`predator/Gnawfin`; DESIGN's "school of biters that swarm in a storm"; a placeholder name for the boys to
+  change): in a gale's sea, after half a minute of it (give or take a third) and then every three minutes of it, a
+  school of four to six is sent from 14 blocks off, and everyone aboard is told. Each settles half a block off an edge
+  plank's open side (where a spear stabbed from the plank's edge reaches it; lined up on the raft's middle, one sat
+  under the deck's lip), nose to it, and nibbles every three seconds: every third nibble is a bite mark
+  (`Predator.bite`, as the eel's: the fourth breaks the plank off, what stood on it falling), and then it picks another
+  plank the eel could bite (never the core, nor a carbon-infused plank). A swimmer within 8 blocks is nipped instead
+  (half a heart). Four health: two stabs of a copper spear (crouched at the edge, looking down: from the middle of the
+  deck the edge plank's in the way); hit, it darts off a second and comes back. It leaves when the raft's sea calms
+  below 0.25, the raft is warded, or after a minute, and may drop a cod. A small fish about a block long, steel-blue
+  over silver with red-orange fins and a toothy jaw (`client/GnawfinModel`, its texture and its glow, eyes and a
+  dotted line down each flank drawn lit as a spider's eyes are, by `tools/textures.py`), so a school shows in a storm's
+  dark sea. Like the eel, the world never spawns one (`world/Calm` lets them be).
 - **No building out over the sea** (`raft/RaftInteraction`, John's call: no cheesing the eel): a block above the raft's
   floor needs a raft plank (or the core) under it, and on the water itself only what's lashed on goes (planks, nets,
   fish traps); a floor plank with something on it can't be hammered out until that's taken off.
 
 **Known gaps:** it has no sounds of
-its own (Minecraft's guardian, evoker fangs and zombie door sounds stand in); one predator per swimmer and per raft
-visit.
+its own (Minecraft's guardian, evoker fangs and zombie door sounds stand in, and the cod's for the gnawfins); one
+predator per swimmer and per raft visit.
 
 ### The lighthouses
 

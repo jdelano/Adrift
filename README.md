@@ -22,7 +22,7 @@ varying depth, with small islands far apart. No island sits in the path a raft d
 one by steering. Islands are convex all round, so a raft the current pushes against one slides on round it. Every island
 has a washed-up crate where the land ends (iron, a chain for an anchor, seeds, tools) and a little food on the grass,
 and two veins of iron ore on the seabed just off its coast, five blocks or more down. The sea is calm: nothing lives in
-the water but the Scarback, and no hostile mob walks the islands, even at night.
+the water but the Scarback (and, in a storm, the gnawfins), and no hostile mob walks the islands, even at night.
 
 ## The lighthouses
 
@@ -131,6 +131,13 @@ side, like the still) does it in two steps: iron nuggets above and coal or charc
 then those below and raft planks above make Carbon-Infused Planks it can't bite (and a hook or a hammer above makes one
 that never wears out). And you can't build out over the water past your planks: anything on the raft needs planks under
 it. It doesn't come on Peaceful.
+
+Storms bring it. In a rough sea it comes to the raft sooner (up to four times as often in a hurricane) and chews faster,
+and in a gale it goes for a second plank before it leaves. A gale also brings a school of Gnawfins: four to six small,
+toothy fish that settle along the raft's edge and nibble at the planks, a plank breaking at their fourth bite as at the
+eel's. They nip a swimmer too. Crouch at the edge (which holds you on as well) and stab down at them: two stabs of a
+copper spear kill one, and it may leave a cod. They go when the storm passes, and a lit Warding Lantern keeps them off
+as it does the eel. Their eyes and flanks glow faintly, so you can see them in a storm's dark sea.
 
 ## Staying alive
 

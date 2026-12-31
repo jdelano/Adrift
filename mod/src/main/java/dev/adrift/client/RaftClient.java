@@ -43,6 +43,7 @@ public final class RaftClient {
         event.registerBlockEntityRenderer(ModRegistry.FLOTSAM_NET_ENTITY.get(), FlotsamNetRenderer::new);
         event.registerBlockEntityRenderer(ModRegistry.FISH_TRAP_ENTITY.get(), FlotsamNetRenderer::new);
         event.registerEntityRenderer(ModRegistry.SCARBACK.get(), ScarbackRenderer::new);
+        event.registerEntityRenderer(ModRegistry.GNAWFIN.get(), GnawfinRenderer::new);
         event.registerEntityRenderer(ModRegistry.SCENE_CAMERA.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
     }
 
@@ -60,6 +61,7 @@ public final class RaftClient {
     @SubscribeEvent
     public static void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(ScarbackModel.LAYER, ScarbackModel::createBodyLayer);
+        event.registerLayerDefinition(GnawfinModel.LAYER, GnawfinModel::createBodyLayer);
     }
 
     /** Changes to a raft's blocks, from the server. */

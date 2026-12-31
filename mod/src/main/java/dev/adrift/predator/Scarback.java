@@ -51,6 +51,8 @@ public class Scarback extends Monster {
     /** The plank being chewed, in the raft's frame, or null to circle the raft for a while. */
     BlockPos plank;
     int chewed;
+    /** Planks it's chewed through this visit (in a gale it goes for a second: Predator). */
+    private int eaten;
     private int modeTicks;
     private int biteCooldown;
     private int circleFor;
@@ -91,6 +93,11 @@ public class Scarback extends Monster {
         return mode;
     }
 
+    /** Planks it's chewed through this visit. */
+    public int eaten() {
+        return eaten;
+    }
+
     void hunt(Player player) {
         mode = Mode.HUNT;
         target = player;
@@ -104,6 +111,7 @@ public class Scarback extends Monster {
         raft = ship;
         plank = local;
         chewed = 0;
+        eaten = 0;
         modeTicks = 0;
     }
 
@@ -291,11 +299,21 @@ public class Scarback extends Monster {
             chomp(level);
             level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, SoundSource.HOSTILE, 0.7F, 0.8F);
         }
-        // A bite every quarter of its chew: three leave their marks on the plank, the fourth breaks it off (John's call). The
-        // marks stay if it's driven off, so the next one finishes the job sooner.
-        if (chewed % Math.max(1, Predator.chewTicks() / (dev.adrift.raft.RaftPlankBlock.MAX_DAMAGE + 1)) == 0 && Predator.bite(level, raft, plank)) {
+        // A bite every quarter of its chew (quicker in a storm): three leave their marks on the plank, the fourth breaks it
+        // off (John's call). The marks stay if it's driven off, so the next one finishes the job sooner.
+        if (chewed % Predator.biteEvery(raft) == 0 && Predator.bite(level, raft, plank)) {
             level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.HOSTILE, 1.0F, 0.9F);
-            leave("chewed through");
+            eaten++;
+            // In a gale it goes for another before it leaves (John's call: storms bring the eel).
+            BlockPos next = eaten < 2 && raft.sea() >= Predator.GALE_SEA ? Predator.pickPlank(raft, random) : null;
+            if (next != null) {
+                dev.adrift.Adrift.LOGGER.info("The Scarback goes for another plank in the storm");
+                plank = next;
+                chewed = 0;
+                modeTicks = 0;
+            } else {
+                leave("chewed through");
+            }
         }
     }
 

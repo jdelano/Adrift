@@ -455,7 +455,14 @@ public final class TestCommands {
                                 .executes(context -> StormTest.anchor(context.getSource(), com.mojang.brigadier.arguments.BoolArgumentType.getBool(context, "dropped")))))
                         .then(Commands.literal("wave").executes(context -> StormTest.wave(context.getSource())))
                         .then(Commands.literal("hold").executes(context -> StormTest.hold(context.getSource())))
-                        .then(Commands.literal("look").executes(context -> StormTest.look(context.getSource()))))
+                        .then(Commands.literal("look").executes(context -> StormTest.look(context.getSource())))
+                        .then(Commands.literal("eel").executes(context -> StormTest.eel(context.getSource())))
+                        .then(Commands.literal("school").then(Commands.argument("nibble", IntegerArgumentType.integer(1, 2000))
+                                .executes(context -> StormTest.school(context.getSource(), IntegerArgumentType.getInteger(context, "nibble")))))
+                        .then(Commands.literal("nibble").then(Commands.argument("nibble", IntegerArgumentType.integer(1, 2000))
+                                .executes(context -> StormTest.nibble(context.getSource(), IntegerArgumentType.getInteger(context, "nibble")))))
+                        .then(Commands.literal("frenzy").executes(context -> StormTest.frenzy(context.getSource())))
+                        .then(Commands.literal("check").executes(context -> StormTest.check(context.getSource()))))
                 .then(Commands.literal("board").executes(context -> {
                     // Back onto the nearest raft's deck, wherever it is (the server knows, though the player's game may not).
                     var player = context.getSource().getPlayerOrException();
@@ -721,6 +728,7 @@ public final class TestCommands {
                             Predator.enabled = false;
                             ServerLevel level = context.getSource().getLevel();
                             for (var scarback : level.getEntities(ModRegistry.SCARBACK.get(), entity -> true)) scarback.discard();
+                            for (var fish : level.getEntities(ModRegistry.GNAWFIN.get(), entity -> true)) fish.discard();
                             context.getSource().sendSuccess(() -> Component.literal("predator off"), false);
                             return 1;
                         }))

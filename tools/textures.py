@@ -262,6 +262,79 @@ def scarback():
 
 save(scarback(), "entity/scarback.png")
 
+# ---------------------------------------------------------------- the gnawfin: its boxes, as client/GnawfinModel builds them
+
+def gnawfin():
+    """A gnawfin's 32x32 texture, painted face by face onto the model's boxes (sizes and offsets as in
+    client/GnawfinModel): a dark steel-blue back over silver sides and a pale belly, red-orange fins, yellow eyes and a
+    jaw of white teeth. Bright enough to pick out in a storm's sea from the raft's edge."""
+    import random
+    rng = random.Random(11)
+    image = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    BACK, SIDE_TOP, SIDE_LOW, BELLY = 0x34506a, 0x8fa6b4, 0xc6d2d8, 0xeef2f2
+    FIN, FIN_RAY, MOUTH, TOOTH = 0xd8542c, 0xf08848, 0x6e2424, 0xf6f4ea
+    def mix(a, b, t):
+        return tuple(round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t) for s in (16, 8, 0))
+    def put(x, y, c):
+        image.putpixel((x, y), (*c, 255) if isinstance(c, tuple) else rgb(c))
+    def rect(x0, y0, w, h, colour):
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                put(x, y, colour(x - x0, y - y0, w, h))
+    def back(x, y, w, h):
+        return mix(BACK, SIDE_TOP, 0.25) if rng.random() < 0.2 else rgb(BACK)[:3]
+    def side(x, y, w, h):
+        t = y / max(1, h - 1)
+        c = mix(SIDE_TOP, SIDE_LOW, t)
+        return mix(BACK, SIDE_TOP, 0.4) if t < 0.2 and rng.random() < 0.5 else c
+    def belly(x, y, w, h):
+        return rgb(BELLY)[:3]
+    def box(u, v, w, h, d):
+        rect(u + d, v, w, d, back)                 # top
+        rect(u + d + w, v, w, d, belly)            # underside
+        rect(u, v + d, d, h, side)                 # one side
+        rect(u + d, v + d, w, h, side)             # front
+        rect(u + d + w, v + d, d, h, side)         # other side
+        rect(u + 2 * d + w, v + d, w, h, side)     # back end
+    def fin(x0, y0, w, h):
+        rect(x0, y0, w, h, lambda x, y, w, h: rgb(FIN_RAY if x % 2 == 0 else FIN)[:3])
+    box(0, 0, 4, 4, 6)                             # body
+    box(20, 0, 2, 3, 3)                            # tail
+    box(0, 10, 3, 3, 3)                            # head
+    rect(3, 13, 3, 3, lambda x, y, w, h: rgb(MOUTH if y == 2 else SIDE_TOP)[:3])   # its face, the mouth's line low
+    for x in (3, 5):                               # upper teeth
+        put(x, 15, TOOTH)
+    for x in (1, 7):                               # eyes, one on each side
+        put(x, 13, 0xf0d040)
+    put(0, 13, 0x111111); put(8, 13, 0x111111)
+    box(0, 16, 3, 1, 3)                            # jaw
+    rect(3, 16, 3, 3, lambda x, y, w, h: rgb(MOUTH)[:3])                           # the mouth's floor
+    for x in (3, 5):                               # lower teeth
+        put(x, 16, TOOTH); put(x, 18, TOOTH)
+    put(4, 19, TOOTH)
+    fin(20, 10, 4, 6); fin(24, 10, 4, 6)           # tail fin, both faces
+    fin(12, 14, 4, 2); fin(16, 14, 4, 2)           # dorsal fin, both faces
+    return image
+
+save(gnawfin(), "entity/gnawfin.png")
+
+
+def gnawfin_glow():
+    """What of a gnawfin glows (client/GnawfinRenderer draws it lit whatever the light): its eyes and a dotted line down
+    each flank, pale blue, so a school shows under a storm's dark sea. Same layout as gnawfin()."""
+    image = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    GLOW, EYE = rgb(0x9fe8ff), rgb(0xf4fcff)
+    for x in (1, 7):                               # eyes, on the head's sides
+        image.putpixel((x, 13), EYE)
+    for x0 in (0, 10):                             # the body's sides (6 long): a dotted line along them
+        for x in range(0, 6, 2):
+            image.putpixel((x0 + x, 7), GLOW)
+    for x0 in (20, 25):                            # and on along the tail's sides
+        image.putpixel((x0 + 1, 4), GLOW)
+    return image
+
+save(gnawfin_glow(), "entity/gnawfin_glow.png")
+
 # ---------------------------------------------------------------- the reinforced raft plank's straps, and the flotsam net
 
 def straps():

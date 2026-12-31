@@ -439,6 +439,9 @@ public final class ModRegistry {
     /** The predator (see {@link dev.adrift.predator.Scarback}). Never spawned by the world: {@link dev.adrift.predator.Predator} sends it. */
     public static final DeferredHolder<EntityType<?>, EntityType<dev.adrift.predator.Scarback>> SCARBACK = ENTITIES.registerEntityType("scarback",
             dev.adrift.predator.Scarback::new, MobCategory.MONSTER, builder -> builder.sized(1.4F, 0.9F).clientTrackingRange(10));
+    /** A small fish of the storms, in schools (see {@link dev.adrift.predator.Gnawfin}). Never spawned by the world: {@link dev.adrift.predator.Predator} sends a school. */
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.adrift.predator.Gnawfin>> GNAWFIN = ENTITIES.registerEntityType("gnawfin",
+            dev.adrift.predator.Gnawfin::new, MobCategory.MONSTER, builder -> builder.sized(0.6F, 0.4F).clientTrackingRange(8));
     /** The epilogue's camera, which the players watch from (see {@link dev.adrift.story.Epilogue}). */
     public static final DeferredHolder<EntityType<?>, EntityType<dev.adrift.story.SceneCamera>> SCENE_CAMERA = ENTITIES.registerEntityType("scene_camera",
             dev.adrift.story.SceneCamera::new, MobCategory.MISC, builder -> builder.sized(0.1F, 0.1F).eyeHeight(dev.adrift.story.SceneCamera.EYE)
@@ -461,8 +464,10 @@ public final class ModRegistry {
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
         BLOCK_ENTITY_TYPES.register(modBus);
-        modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) ->
-                event.put(SCARBACK.get(), dev.adrift.predator.Scarback.createAttributes().build()));
+        modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) -> {
+            event.put(SCARBACK.get(), dev.adrift.predator.Scarback.createAttributes().build());
+            event.put(GNAWFIN.get(), dev.adrift.predator.Gnawfin.createAttributes().build());
+        });
         TABS.register(modBus);
         FLUID_TYPES.register(modBus);
         FLUIDS.register(modBus);

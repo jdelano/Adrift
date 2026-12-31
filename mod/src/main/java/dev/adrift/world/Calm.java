@@ -22,7 +22,7 @@ import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
  * and every creature of the water (fish, squid, dolphins, turtles, axolotls), is refused however the world would make
  * it: spawning naturally, with a structure (a sunken village), from a spawner, as reinforcements or a patrol, or by
  * changing into one (a zombie into a drowned). Ones already in a world from an older Adrift are gone when their chunk
- * loads, unless named. The Scarback isn't touched (it's sent by {@code predator/Predator}), nor anything made by a
+ * loads, unless named. The Scarback and the storms' gnawfins aren't touched (they're sent by {@code predator/Predator}), nor anything made by a
  * command, a spawn egg or a bucket.
  */
 @EventBusSubscriber(modid = Adrift.MODID)
@@ -37,7 +37,7 @@ public final class Calm {
 
     /** Whether the world refuses a kind of mob in the ocean world. */
     public static boolean refused(EntityType<?> type) {
-        if (type == ModRegistry.SCARBACK.get()) return false;
+        if (type == ModRegistry.SCARBACK.get() || type == ModRegistry.GNAWFIN.get()) return false;
         return REFUSED.contains(type.getCategory()) || type == EntityType.TURTLE;
     }
 

@@ -102,6 +102,90 @@ final class StormTest {
         return 1;
     }
 
+    /** The eel's visit clock being timed: its raft, where it stood, the ticks left, and who asked. */
+    private static RaftEntity clocked;
+    private static int clockFrom = -1, clockLeft;
+    private static CommandSourceStack clockAsker;
+    /** At the school's coming: the planks' damage and count. */
+    private static String planksAtSchool = "?";
+    /** The raft the eel was sent to in the storm, the most planks it's been seen to have eaten, and whether it left after. */
+    private static RaftEntity frenzied;
+    private static int eelEaten;
+    private static String eelLeft = "not yet";
+
+    static int eel(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        clocked = raft(source.getPlayerOrException());
+        if (clocked == null) return 0;
+        clockFrom = dev.adrift.predator.Predator.visitLeft(clocked.raft());
+        clockLeft = 20;
+        clockAsker = source;
+        return 1;
+    }
+
+    static int school(CommandSourceStack source, int nibble) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        RaftEntity raft = raft(source.getPlayerOrException());
+        if (raft == null) return 0;
+        dev.adrift.predator.Gnawfin.testNibble = nibble;
+        dev.adrift.predator.Predator.schoolNow(raft.raft());
+        planksAtSchool = planks(raft);
+        say(source, String.format(Locale.ROOT, "a gnawfin school called (a nibble every %d ticks), the sea %.2f; the planks' damage %s", nibble, raft.sea(), planksAtSchool));
+        return 1;
+    }
+
+    static int nibble(CommandSourceStack source, int nibble) {
+        dev.adrift.predator.Gnawfin.testNibble = nibble;
+        say(source, "gnawfins nibble every " + nibble + " ticks");
+        return 1;
+    }
+
+    static int frenzy(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        RaftEntity raft = raft(source.getPlayerOrException());
+        if (raft == null) return 0;
+        dev.adrift.predator.Predator.testChew = 40;
+        dev.adrift.predator.Predator.testPlank = null;
+        dev.adrift.predator.Predator.visitNow(raft.raft());
+        frenzied = raft;
+        eelEaten = 0;
+        eelLeft = "not yet";
+        say(source, String.format(Locale.ROOT, "the eel sent to the raft in the storm (a chew of 40 ticks), the sea %.2f", raft.sea()));
+        return 1;
+    }
+
+    /** The school and the eel: how many fish, at their planks or going, the planks' damage, and the eel's planks eaten. */
+    static int check(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        RaftEntity raft = raft(source.getPlayerOrException());
+        if (raft == null) return 0;
+        var school = dev.adrift.predator.Predator.school(raft.raft());
+        int atPlanks = 0, going = 0;
+        for (var fish : school) {
+            if (fish.leaving()) going++;
+            else if (fish.plank() != null) {
+                Vec3 middle = raft.localToWorld(new Vec3(fish.plank().getX(), 0.5, fish.plank().getZ()));
+                if (fish.position().distanceTo(middle) < 2.2) atPlanks++;
+            }
+        }
+        var eel = dev.adrift.predator.Predator.visitor(raft.raft());
+        say(source, String.format(Locale.ROOT, "the school %d alive (%d at their planks, %d going), the planks' damage %s (at its coming %s); the eel %s, %d planks"
+                        + " eaten in the storm, leaving %s; the sea %.2f",
+                school.size(), atPlanks, going, planks(raft), planksAtSchool, eel == null ? "gone" : "there (" + eel.mode() + ")", eelEaten, eelLeft, raft.sea()));
+        return 1;
+    }
+
+    /** The eel's visiting, logged as it goes (its planks eaten), so the check after it's gone still knows. */
+    @SubscribeEvent
+    public static void onEelTick(ServerTickEvent.Post event) {
+        var eel = frenzied == null ? null : dev.adrift.predator.Predator.visitor(frenzied.raft());
+        if (eel != null) {
+            eelEaten = Math.max(eelEaten, eel.eaten());
+            if (eel.mode() == dev.adrift.predator.Scarback.Mode.LEAVE && eelLeft.equals("not yet")) eelLeft = "after " + eel.eaten() + " planks";
+        }
+        if (clockLeft > 0 && --clockLeft == 0 && clocked != null) {
+            int now = dev.adrift.predator.Predator.visitLeft(clocked.raft());
+            say(clockAsker, String.format(Locale.ROOT, "the eel's visit clock in 20 ticks: %d -> %d (ran %d; its rate in this sea %d, the sea %.2f)",
+                    clockFrom, now, clockFrom - now, dev.adrift.predator.Predator.stormRate(clocked), clocked.sea()));
+        }
+    }
+
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         if (left <= 0 || measured == null) return;
