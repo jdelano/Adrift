@@ -115,6 +115,8 @@ public final class RaftTestDriver {
         if (sceneAt.find()) serverScene = Integer.parseInt(sceneAt.group(1));
         var resonator = java.util.regex.Pattern.compile("the Fault Resonator on the Rise at (-?\\d+) (-?\\d+) (-?\\d+)").matcher(event.getMessage().getString());
         if (resonator.find()) resonatorAt = new BlockPos(Integer.parseInt(resonator.group(1)), Integer.parseInt(resonator.group(2)), Integer.parseInt(resonator.group(3)));
+        var brazier = java.util.regex.Pattern.compile("^brazier (\\S+) .*: at (-?\\d+) (-?\\d+) (-?\\d+)").matcher(event.getMessage().getString());
+        if (brazier.find()) braziersSeen.add(new String[] {brazier.group(1), brazier.group(2), brazier.group(3), brazier.group(4)});
         var journeyed = java.util.regex.Pattern.compile("^Journey to .* \\(it stands at (-?\\d+), (-?\\d+)\\)").matcher(event.getMessage().getString());
         if (journeyed.find()) journeyTarget = new int[] {Integer.parseInt(journeyed.group(1)), Integer.parseInt(journeyed.group(2))};
         var located = java.util.regex.Pattern.compile("adrift:lighthouse is at \\[(-?\\d+), ~, (-?\\d+)\\]").matcher(event.getMessage().getString());
@@ -127,6 +129,7 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().startsWith("radio: ") || event.getMessage().getString().startsWith("radar: ")
                 || event.getMessage().getString().startsWith("puzzle ") || event.getMessage().getString().startsWith("storm: ")
                 || event.getMessage().getString().startsWith("Journey to ") || event.getMessage().getString().startsWith("lamp ")
+                || event.getMessage().getString().startsWith("braziers: ") || event.getMessage().getString().startsWith("brazier ")
                 || event.getMessage().getString().startsWith("Found no open sea") || event.getMessage().getString().startsWith("The raft isn't")
                 || event.getMessage().getString().startsWith("The raft is anchored") || event.getMessage().getString().startsWith("The raft was lost")
                 || event.getMessage().getString().startsWith("no wreck") || event.getMessage().getString().startsWith("drowned tower at ")
@@ -2543,7 +2546,35 @@ public final class RaftTestDriver {
      * aboard it, its fittings and the player's kit as at that stage, the First Light's lamp and vault as the story has
      * them, and a picture of the place from the deck.
      */
+    private static final java.util.List<String[]> braziersSeen = new java.util.ArrayList<>();
+    private static int brazierShot = -1, brazierSince;
+
     private static void journeyStep(Minecraft mc, LocalPlayer player) {
+        // ADRIFT_TEST_BRAZIERS: after the journeys, the First Light's braziers found and each photographed from beside it.
+        if (journeyIndex >= JOURNEYS.length && System.getenv("ADRIFT_TEST_BRAZIERS") != null && brazierShot < 3) {
+            int since = tick - brazierSince;
+            if (brazierShot < 0) {
+                command("adrifttest braziers");
+                brazierShot = 0;
+                brazierSince = tick;
+            } else if (brazierShot < braziersSeen.size()) {
+                String[] seen = braziersSeen.get(brazierShot);
+                int bx = Integer.parseInt(seen[1]), by = Integer.parseInt(seen[2]), bz = Integer.parseInt(seen[3]);
+                if (since == 20) command(String.format(java.util.Locale.ROOT, "tp @s %d %d %d facing %d %.1f %d", bx + 5, by + 2, bz + 5, bx, by - 1.12, bz));
+                if (since == 120) {
+                    mc.options.hideGui = true;
+                    shot("51_brazier_" + seen[0]);
+                }
+                if (since == 124) {
+                    mc.options.hideGui = false;
+                    brazierShot++;
+                    brazierSince = tick;
+                }
+            } else if (since > 100) {
+                brazierShot = 3;
+            }
+            return;
+        }
         if (journeyIndex >= JOURNEYS.length) {
             if (tick - journeySince == 20) {
                 report(mc, player, "done");

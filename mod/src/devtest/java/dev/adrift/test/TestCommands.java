@@ -445,6 +445,34 @@ public final class TestCommands {
                             context.getSource().sendSuccess(() -> Component.literal(said), false);
                             return 1;
                         }))))
+                .then(Commands.literal("braziers").executes(context -> {
+                    // The First Light's braziers in the world: where each is, what's over and under it, and a spot to see it from.
+                    ServerLevel level = context.getSource().getServer().overworld();
+                    BlockPos middle = dev.adrift.world.Lighthouses.at(level.getSeed(), 0);
+                    var puzzle = dev.adrift.world.Lighthouses.puzzle(level.getSeed(), 0);
+                    context.getSource().sendSuccess(() -> Component.literal("braziers: the clue \"" + puzzle.clue() + "\""), false);
+                    for (var piece : puzzle.pieces()) {
+                        BlockPos column = middle.offset(piece.dx(), 0, piece.dz());
+                        level.getChunk(column);
+                        BlockPos found = null;
+                        for (int y = level.getMaxY(); y > level.getMinY() && found == null; y--) {
+                            if (level.getBlockState(column.atY(y)).is(ModRegistry.BRAZIER.get())) found = column.atY(y);
+                        }
+                        String around = "not found";
+                        if (found != null) {
+                            StringBuilder over = new StringBuilder();
+                            for (int up = 1; up <= 4; up++) over.append(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(found.above(up)).getBlock()).getPath()).append(' ');
+                            int leaves = 0;
+                            for (BlockPos near : BlockPos.betweenClosed(found.offset(-2, 0, -2), found.offset(2, 3, 2))) if (level.getBlockState(near).is(net.minecraft.tags.BlockTags.LEAVES)) leaves++;
+                            around = String.format(java.util.Locale.ROOT, "at %d %d %d (water at %d), on %s, over it %s, leaves within 2: %d, lit %s", found.getX(), found.getY(), found.getZ(),
+                                    level.getSeaLevel(), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(found.below()).getBlock()).getPath(), over,
+                                    leaves, level.getBlockState(found).getValue(dev.adrift.story.BrazierBlock.LIT));
+                        }
+                        String report = "brazier " + dev.adrift.world.Lighthouses.compass(piece.value()) + " (" + piece.dx() + ", " + piece.dz() + " from the tower): " + around;
+                        context.getSource().sendSuccess(() -> Component.literal(report), false);
+                    }
+                    return 1;
+                }))
                 .then(Commands.literal("lamp").then(Commands.argument("n", IntegerArgumentType.integer(0, 8)).executes(context -> {
                     // Light n's lamp and vault on its island (loaded, made if need be), and the story's say.
                     int n = IntegerArgumentType.getInteger(context, "n");

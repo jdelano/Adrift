@@ -211,6 +211,11 @@ public final class Lighthouses {
     private static final int[][] COMPASS_STEPS = {{0, -1}, {-1, -1}, {-1, 0}, {-1, 1}, {0, 1}};
     public static final String[] METALS = {"copper", "iron", "gold"};
 
+    /** A compass way's name, as the braziers' clue gives it (0 north, then round by the west to 4, south). */
+    public static String compass(int way) {
+        return COMPASS[way];
+    }
+
     public static Puzzle puzzle(long seed, int n) {
         Random random = new Random(seed ^ (n + 1) * 0x9E3779B97F4A7C15L);
         Kind kind = kind(n);
