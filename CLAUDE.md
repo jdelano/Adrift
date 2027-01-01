@@ -100,63 +100,69 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   stays put; run it after changing the raft's weather, how players are carried, the radar, or what comes for the raft in
   a storm. The test's world has Storms' natural weather off (`tools/raft_test.sh` writes its server config), so no
   passing storm upsets a run. `ADRIFT_TEST_WORLD=normal ADRIFT_TEST_JOURNEY=1 tools/raft_test.sh` checks the journey
-  commands (`/adrift journey`, an operator's, for trying a stage) instead: to the First to the Sixth Light, the drowned
-  tower and the Rise, each with the player aboard the raft berthed off the place, its fittings and their kit as at that
-  stage, the First's lamp and vault as the story has them (`/adrifttest lamp 0`), and a picture from the deck; run it
-  after changing what the stages give, the raft's gear, or where the story's places stand. `ADRIFT_TEST_FIRSTLIGHT=1
-  tools/raft_test.sh` builds the First Light on her island and photographs it from about it (`52_first_light_*`: from
-  the sea, the cove, the boathouse, the cottage in and out, the tower door and inside, the steps, a fire), for working
-  on her looks. `ADRIFT_TEST_SECOND=1 tools/raft_test.sh` builds the Second Light on her island and plays her chain
-  through (`/adrifttest secondlight` says where her quay ends, her bells and her tune): Ida's note read at her lectern,
-  the lens refused by the lamp while the generator's dead, the generator salted against a hand and seawater, three cups
-  dipped from the rain catcher on the engine house's roof flushing it clean, the flooded store's locker giving two spent
-  cells, one filled again in the crafting grid with a nugget and a cup of seawater, the charged cell taken and the
-  starter pulled (it runs), the lens then lighting the lamp, a bell rung out of her tune leaving the vault locked and
-  the tune opening it; then it photographs her island (`53_second_light_*`). Run it after changing her island, her
-  generator, the lamp, the bells, or the cells. `ADRIFT_TEST_THIRD=1 tools/raft_test.sh` builds the Third Light on her
-  island, with the Tern on its reef, and plays her through (`/adrifttest thirdlight` says where her landing, fog bell,
-  Tern, casks, rift and levers are): off her landing her fog thick and her fog bell seen swinging as it rings
-  (photographed, `54_third_light_in_the_fog`), Oren's note read in his boat shed, the lens refused by the dry lamp, the
-  Tern's captain's chest holding her log, her casks opened (the two inshore with a cask of oil each), the rift at the
-  bridge measured (its two ends, the fallen span under the water, the rungs up each side), the oil poured into the lamp
-  and the lens lighting it, the fog then gone (`54_third_light_the_fog_lifted`), a lever thrown that his log leaves down
-  leaving the vault locked and the levers as his log says opening it; then it photographs her island. Run it after
-  changing her island, her fog, the oil lamp, the levers, or a wreck. `ADRIFT_TEST_FOURTH=1 tools/raft_test.sh` builds
-  the Fourth Light on her ridge and plays her through (`/adrifttest fourthlight` says where her charger's hub, its
-  blades and her signal lamp are, and her goodnight): Bea's note read at her lectern, the lens refused while the
-  batteries are flat, the bare hub tried by hand, the three blades taken up where they fell (on the beach, on the seabed
-  in the shallows, in the store whose door is boarded), each fitted showing on the hub and the third setting it turning
-  with the battery house's three bulbs lit, the lens then lighting the lamp, a wrong first flash on the signal lamp
-  leaving the vault locked and her goodnight (crouching for the long flashes) opening it; then it photographs her island
-  (`55_fourth_light_*`). Run it after changing her ridge, the charger, its blades, the signal lamp, or the wired lamp.
-  `ADRIFT_TEST_FIFTH=1 tools/raft_test.sh` builds the Fifth Light on her quarried hill and plays her through
-  (`/adrifttest fifthlight` says where her quarry, its powder store and her strongbox are, and how much rubble):
-  Kasimir's note read at his lectern, the tower door under all its rubble, the powder store's barrel holding two quarry
-  charges and torches, a charge set down by the heap and lit with a torch, the blast (from well back) clearing every
-  block of rubble, the lens lighting the lamp, and the key from the strongbox under the buoy opening the vault; then it
-  photographs her island (`56_fifth_light_*`). Run it after changing her quarry, the charge, the rubble, or the
-  strongbox. `ADRIFT_TEST_SIXTH=1 tools/raft_test.sh` builds the Sixth Light on her hill and plays her through
-  (`/adrifttest sixthlight` says where her figures' signs, the two slips, her boats and her garden are, and her number):
-  Nell's note read at her lectern, her spade taken from the shed by the glasshouse, the slipped earth heaped over the
-  grotto's mouth and the old cottage and a block of each dug out with the spade, the three figures read off their signs
-  and matching her number, the lens lighting the lamp, the lock's handle at nought leaving the vault locked and the
-  figures set on its dials opening it; then it photographs her island (`57_sixth_light_*`). Run it after changing her
-  garden, the slips, or the lock. `ADRIFT_TEST_SEVENTH=1 tools/raft_test.sh` builds the Seventh Light, Arlo's rock, and
-  plays it through (`/adrifttest seventhlight` says where his ladder, the lower room and its locker and his vanes are,
-  and the lights they sight): from the stage at the stack's foot up the ladder onto its top, his note read on the
-  gallery, the shaft from his hut's hatch whole to the lower room, the locker in the flooded room holding his sighting
-  book, whose bearings match the puzzle's, the lens lighting the lamp, and the vanes turned by the book opening the
-  vault; then it photographs the rock (`58_seventh_light_*`). Run it after changing the stack, the reef, the ladder, the
-  lower room or the vanes. `ADRIFT_TEST_EIGHTH=1 tools/raft_test.sh` builds the Eighth Light, Sefa's fields and tor, and
-  plays it through (`/adrifttest eighthlight` says where her stair runs, her barn's note and tools, her pasture, pen,
-  hen house and nest box, her jetty and net shed's barrel are, and what Maren asked for): her note read in the barn, its
-  tools barrel giving shears and an axe, the nest box eggs and feathers, the net shed cod, a sheep shorn and its wool
-  picked up, a pig felled with the axe and its porkchop picked up, kelp cut in the cove and picked up, the stair walked
-  up from the fields onto the tor, her chest's logbook, two of what Maren asked and a wrong one hung in the farmhouse's
-  frames leaving the vault locked, the wrong one knocked out and the last she asked for opening it, and the lens
-  lighting the lamp; then it photographs her island (`59_eighth_light_*`). Run it after changing her island, its
-  buildings, the animals or the tithe. `ADRIFT_TEST_SEED` picks the flat world's seed too, which places these islands'
-  features.
+  commands (`/adrift journey`, an operator's, for trying a stage) instead: to each of the nine lights (the world's own
+  islands generated as a player would find them), the drowned tower and the Rise, each with the player aboard the raft
+  berthed off the place, its fittings and their kit as at that stage, the First's lamp and vault as the story has them
+  (`/adrifttest lamp 0`), and a picture from the deck; run it after changing what the stages give, the raft's gear, or
+  where the story's places stand. `ADRIFT_TEST_FIRSTLIGHT=1 tools/raft_test.sh` builds the First Light on her island and
+  photographs it from about it (`52_first_light_*`: from the sea, the cove, the boathouse, the cottage in and out, the
+  tower door and inside, the steps, a fire), for working on her looks. `ADRIFT_TEST_SECOND=1 tools/raft_test.sh` builds
+  the Second Light on her island and plays her chain through (`/adrifttest secondlight` says where her quay ends, her
+  bells and her tune): Ida's note read at her lectern, the lens refused by the lamp while the generator's dead, the
+  generator salted against a hand and seawater, three cups dipped from the rain catcher on the engine house's roof
+  flushing it clean, the flooded store's locker giving two spent cells, one filled again in the crafting grid with a
+  nugget and a cup of seawater, the charged cell taken and the starter pulled (it runs), the lens then lighting the
+  lamp, a bell rung out of her tune leaving the vault locked and the tune opening it; then it photographs her island
+  (`53_second_light_*`). Run it after changing her island, her generator, the lamp, the bells, or the cells.
+  `ADRIFT_TEST_THIRD=1 tools/raft_test.sh` builds the Third Light on her island, with the Tern on its reef, and plays
+  her through (`/adrifttest thirdlight` says where her landing, fog bell, Tern, casks, rift and levers are): off her
+  landing her fog thick and her fog bell seen swinging as it rings (photographed, `54_third_light_in_the_fog`), Oren's
+  note read in his boat shed, the lens refused by the dry lamp, the Tern's captain's chest holding her log, her casks
+  opened (the two inshore with a cask of oil each), the rift at the bridge measured (its two ends, the fallen span under
+  the water, the rungs up each side), the oil poured into the lamp and the lens lighting it, the fog then gone
+  (`54_third_light_the_fog_lifted`), a lever thrown that his log leaves down leaving the vault locked and the levers as
+  his log says opening it; then it photographs her island. Run it after changing her island, her fog, the oil lamp, the
+  levers, or a wreck. `ADRIFT_TEST_FOURTH=1 tools/raft_test.sh` builds the Fourth Light on her ridge and plays her
+  through (`/adrifttest fourthlight` says where her charger's hub, its blades and her signal lamp are, and her
+  goodnight): Bea's note read at her lectern, the lens refused while the batteries are flat, the bare hub tried by hand,
+  the three blades taken up where they fell (on the beach, on the seabed in the shallows, in the store whose door is
+  boarded), each fitted showing on the hub and the third setting it turning with the battery house's three bulbs lit,
+  the lens then lighting the lamp, a wrong first flash on the signal lamp leaving the vault locked and her goodnight
+  (crouching for the long flashes) opening it; then it photographs her island (`55_fourth_light_*`). Run it after
+  changing her ridge, the charger, its blades, the signal lamp, or the wired lamp. `ADRIFT_TEST_FIFTH=1
+  tools/raft_test.sh` builds the Fifth Light on her quarried hill and plays her through (`/adrifttest fifthlight` says
+  where her quarry, its powder store and her strongbox are, and how much rubble): Kasimir's note read at his lectern,
+  the tower door under all its rubble, the powder store's barrel holding two quarry charges and torches, a charge set
+  down by the heap and lit with a torch, the blast (from well back) clearing every block of rubble, the lens lighting
+  the lamp, and the key from the strongbox under the buoy opening the vault; then it photographs her island
+  (`56_fifth_light_*`). Run it after changing her quarry, the charge, the rubble, or the strongbox. `ADRIFT_TEST_SIXTH=1
+  tools/raft_test.sh` builds the Sixth Light on her hill and plays her through (`/adrifttest sixthlight` says where her
+  figures' signs, the two slips, her boats and her garden are, and her number): Nell's note read at her lectern, her
+  spade taken from the shed by the glasshouse, the slipped earth heaped over the grotto's mouth and the old cottage and
+  a block of each dug out with the spade, the three figures read off their signs and matching her number, the lens
+  lighting the lamp, the lock's handle at nought leaving the vault locked and the figures set on its dials opening it;
+  then it photographs her island (`57_sixth_light_*`). Run it after changing her garden, the slips, or the lock.
+  `ADRIFT_TEST_SEVENTH=1 tools/raft_test.sh` builds the Seventh Light, Arlo's rock, and plays it through (`/adrifttest
+  seventhlight` says where his ladder, the lower room and its locker and his vanes are, and the lights they sight): from
+  the stage at the stack's foot up the ladder onto its top, his note read on the gallery, the shaft from his hut's hatch
+  whole to the lower room, the locker in the flooded room holding his sighting book, whose bearings match the puzzle's,
+  the lens lighting the lamp, and the vanes turned by the book opening the vault; then it photographs the rock
+  (`58_seventh_light_*`). Run it after changing the stack, the reef, the ladder, the lower room or the vanes.
+  `ADRIFT_TEST_EIGHTH=1 tools/raft_test.sh` builds the Eighth Light, Sefa's fields and tor, and plays it through
+  (`/adrifttest eighthlight` says where her stair runs, her barn's note and tools, her pasture, pen, hen house and nest
+  box, her jetty and net shed's barrel are, and what Maren asked for): her note read in the barn, its tools barrel
+  giving shears and an axe, the nest box eggs and feathers, the net shed cod, a sheep shorn and its wool picked up, a
+  pig felled with the axe and its porkchop picked up, kelp cut in the cove and picked up, the stair walked up from the
+  fields onto the tor, her chest's logbook, two of what Maren asked and a wrong one hung in the farmhouse's frames
+  leaving the vault locked, the wrong one knocked out and the last she asked for opening it, and the lens lighting the
+  lamp; then it photographs her island (`59_eighth_light_*`). Run it after changing her island, its buildings, the
+  animals or the tithe. `ADRIFT_TEST_NINTH=1 tools/raft_test.sh` builds the Ninth Light, Maren's muster island, and
+  plays it through (`/adrifttest ninthlight` says where her note's lectern at the boatyard, her chest and the long
+  hall's middle, and the landing's shore are, and her pond's way across): her note read at the boatyard, her chest's
+  logbook, a stone off her way stepped on sinking and the player washed back to the south bank, her way across stone by
+  stone holding and the far bank's stone opening the vault, and the last lens lighting the last lamp; then it
+  photographs her island (`60_ninth_light_*`). Run it after changing her island, the camp, the boatyard or the pond.
+  `ADRIFT_TEST_SEED` picks the flat world's seed too, which places these islands' features.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.

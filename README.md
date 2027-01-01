@@ -76,16 +76,18 @@ station: a reef you steer through and a sheer stack in its middle, the tower and
 cliff. The sea took his hut's lower room at the stack's foot, and his sighting book with it: go down for it, and turn
 his vanes by it onto the lights his logbook names. The Eighth Light is Sefa Moor's larder island, low fields round a
 steep tor: her barn, her sheep, pigs and hens, a jetty over the kelp. Her logbook says what Maren asked every station to
-send for the boats; gather it from the island and hang it in the frames in her farmhouse. The Ninth will get its own
-look and chain in time. To find each next light, build the radio: a Direction Finder on the deck, three Aerial Masts put
-up near it, and a Brine Cell in it (copper, two iron nuggets and a bottle or cup of seawater; spent, fill it again with
-seawater and an iron nugget). Switch it on and its radar shows the islands all round the raft, each with how far off it
-is in blocks, straight up being the way the raft points. Turn its four dials to the frequency on the keeper's chart, and
-that light's island glows brighter: steer so it comes down the screen toward the middle. The Range button zooms out to
-2,000 blocks. Each keeper's hut has its station's beacon, which tells you its own frequency. A Chart Table lists the
-stations' frequencies, as far as the next dark light. West of the Fifth Light, the top of a drowned tower lies just
-under the water: dive down it floor by floor, breathing in the pockets of air under each floor (a Diving Mask, from the
-Third Light's vault, makes a breath last three times as long), to the hall at the bottom and the observatory's last
+send for the boats; gather it from the island and hang it in the frames in her farmhouse. The Ninth Light is Maren Tal's
+muster island: a low meadow round a green hill, the forty-one's tents and long hall, and the boatyard they left from,
+its slipways empty. Her note at the boatyard sends you to her log in the hall, and her log across the stepping stones in
+her pond, where only some hold. To find each next light, build the radio: a Direction Finder on the deck, three Aerial
+Masts put up near it, and a Brine Cell in it (copper, two iron nuggets and a bottle or cup of seawater; spent, fill it
+again with seawater and an iron nugget). Switch it on and its radar shows the islands all round the raft, each with how
+far off it is in blocks, straight up being the way the raft points. Turn its four dials to the frequency on the keeper's
+chart, and that light's island glows brighter: steer so it comes down the screen toward the middle. The Range button
+zooms out to 2,000 blocks. Each keeper's hut has its station's beacon, which tells you its own frequency. A Chart Table
+lists the stations' frequencies, as far as the next dark light. West of the Fifth Light, the top of a drowned tower lies
+just under the water: dive down it floor by floor, breathing in the pockets of air under each floor (a Diving Mask, from
+the Third Light's vault, makes a breath last three times as long), to the hall at the bottom and the observatory's last
 records of how the coast fell, and the sealed lower lab behind its bulkhead (Dr. Varga's pass is in the hall's chest).
 One island in three has a wreck on the rocks beside it, a dozen blocks down: dive for her cargo, and the captain's chest
 with her log and a plan (most often for an Iron Hook, whose line reaches much further). A relit lamp sends a beam of

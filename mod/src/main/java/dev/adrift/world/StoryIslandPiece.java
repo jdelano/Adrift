@@ -39,9 +39,10 @@ public class StoryIslandPiece extends StructurePiece {
      * Its style: a green hill (every lighthouse island but those of their own), the First Light's rock ({@link FirstLight}),
      * the Second's drowning island ({@link SecondLight}), the Third's sundered island ({@link ThirdLight}), the Fourth's
      * windswept ridge ({@link FourthLight}), the Fifth's quarried hill ({@link FifthLight}), the Seventh's rock station
-     * ({@link SeventhLight}), or the Eighth's fields and tor ({@link EighthLight}).
+     * ({@link SeventhLight}), the Eighth's fields and tor ({@link EighthLight}), or the Ninth's muster island
+     * ({@link NinthLight}).
      */
-    public static final int HILL = 0, ROCK = 1, DROWNED = 2, SUNDERED = 3, RIDGE = 4, QUARRY = 5, STACK = 6, FIELDS = 7;
+    public static final int HILL = 0, ROCK = 1, DROWNED = 2, SUNDERED = 3, RIDGE = 4, QUARRY = 5, STACK = 6, FIELDS = 7, CAMP = 8;
     private final int x, z, water, style;
     private final long seed;
 
@@ -92,6 +93,7 @@ public class StoryIslandPiece extends StructurePiece {
             case QUARRY -> FifthLight.height(seed, water, dx, dz);
             case STACK -> SeventhLight.height(seed, water, dx, dz);
             case FIELDS -> EighthLight.height(seed, water, dx, dz);
+            case CAMP -> NinthLight.height(seed, water, dx, dz);
             default -> StoryIsland.height(seed, water, dx, dz);
         };
     }
@@ -172,6 +174,15 @@ public class StoryIslandPiece extends StructurePiece {
                     } else {
                         surface = roll < 0.35F ? Blocks.GRAVEL.defaultBlockState() : roll < 0.6F ? Blocks.STONE.defaultBlockState()
                                 : roll < 0.85F ? Blocks.SAND.defaultBlockState() : Blocks.CLAY.defaultBlockState();
+                        under = Blocks.SAND.defaultBlockState();
+                    }
+                } else if (style == CAMP && d <= 1 && !(top > water && StoryIsland.summit(dx, dz))) {
+                    // Maren's island: the meadow's turf, worn where the camp stood, and the beach's sand.
+                    under = Blocks.DIRT.defaultBlockState();
+                    if (top > water) {
+                        surface = roll < 0.05F ? Blocks.COARSE_DIRT.defaultBlockState() : roll < 0.07F ? Blocks.PODZOL.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
+                    } else {
+                        surface = top == water || roll < 0.75F ? Blocks.SAND.defaultBlockState() : Blocks.GRAVEL.defaultBlockState();
                         under = Blocks.SAND.defaultBlockState();
                     }
                 } else if (style == FIELDS && d <= 1 && !(top > water && StoryIsland.summit(dx, dz))) {
@@ -267,6 +278,16 @@ public class StoryIslandPiece extends StructurePiece {
                         else if (plant < 0.25F) level.setBlock(pos, Blocks.SHORT_GRASS.defaultBlockState(), 2);
                     }
                 }
+                if (style == CAMP && d <= 1 && top > water && surface.is(Blocks.GRASS_BLOCK) && !StoryIsland.summit(dx, dz)) {
+                    // The meadow's grass, long now, and its flowers.
+                    float plant = column.nextFloat();
+                    pos.set(bx, top + 1, bz);
+                    if (level.getBlockState(pos).isAir()) {
+                        if (plant < 0.3F) level.setBlock(pos, Blocks.SHORT_GRASS.defaultBlockState(), 2);
+                        else if (plant < 0.32F) level.setBlock(pos, Blocks.OXEYE_DAISY.defaultBlockState(), 2);
+                        else if (plant < 0.335F) level.setBlock(pos, Blocks.CORNFLOWER.defaultBlockState(), 2);
+                    }
+                }
                 if (style == FIELDS && d <= 1 && top > water && surface.is(Blocks.GRASS_BLOCK) && !StoryIsland.summit(dx, dz)) {
                     // The fields' grass, and their flowers.
                     float plant = column.nextFloat();
@@ -304,6 +325,10 @@ public class StoryIslandPiece extends StructurePiece {
             double cove = FirstLight.coveAngle(seed);
             grotto(level, chunk, cove + 1.0);
             spring(level, chunk, cove - 1.1);
+        } else if (style == CAMP) {
+            // Maren's island: a path worn from the landing up the hill; the camp, the hall and the boatyard are the
+            // lighthouse's (NinthLightPiece).
+            path(level, chunk, NinthLight.landingAngle(seed));
         } else if (style == STACK || style == FIELDS) {
             // Arlo's rock: no hill, so no path, ruins, grotto or spring; the stack and the reef are all there is. Sefa's
             // island: her stair, her fields and her buildings are the lighthouse's (EighthLightPiece).
@@ -333,7 +358,7 @@ public class StoryIslandPiece extends StructurePiece {
             grotto(level, chunk, layout.grotto());
             spring(level, chunk, layout.spring());
         }
-        if (style != STACK && style != FIELDS) animals(level, chunk, finds);
+        if (style != STACK && style != FIELDS && style != CAMP) animals(level, chunk, finds);
         for (int i = 0; i < 4; i++) stack(level, chunk, finds.nextDouble() * Math.PI * 2, i);
     }
 

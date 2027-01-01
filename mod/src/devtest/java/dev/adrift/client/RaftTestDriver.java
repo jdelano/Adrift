@@ -115,6 +115,19 @@ public final class RaftTestDriver {
         if (sceneAt.find()) serverScene = Integer.parseInt(sceneAt.group(1));
         var resonator = java.util.regex.Pattern.compile("the Fault Resonator on the Rise at (-?\\d+) (-?\\d+) (-?\\d+)").matcher(event.getMessage().getString());
         if (resonator.find()) resonatorAt = new BlockPos(Integer.parseInt(resonator.group(1)), Integer.parseInt(resonator.group(2)), Integer.parseInt(resonator.group(3)));
+        if (event.getMessage().getString().startsWith("ninth light: note ")) {
+            ninthPlaces.clear();
+            ninthWay.clear();
+            for (String part : event.getMessage().getString().substring("ninth light: ".length()).split("; ")) {
+                String[] words = part.split(" ");
+                if (words[0].equals("way")) {
+                    for (int i = 1; i < words.length; i++) {
+                        String[] xz = words[i].split(",");
+                        ninthWay.add(new int[] {Integer.parseInt(xz[0]), Integer.parseInt(xz[1])});
+                    }
+                } else ninthPlaces.put(words[0], new int[] {Integer.parseInt(words[1]), Integer.parseInt(words[2])});
+            }
+        }
         if (event.getMessage().getString().startsWith("eighth light: stair ")) {
             eighthPlaces.clear();
             eighthAsked.clear();
@@ -213,7 +226,7 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().startsWith("second light: ") || event.getMessage().getString().startsWith("third light: ")
                 || event.getMessage().getString().startsWith("fourth light: ") || event.getMessage().getString().startsWith("fifth light: ")
                 || event.getMessage().getString().startsWith("sixth light: ") || event.getMessage().getString().startsWith("seventh light: ")
-                || event.getMessage().getString().startsWith("eighth light: ")
+                || event.getMessage().getString().startsWith("eighth light: ") || event.getMessage().getString().startsWith("ninth light: ")
                 || event.getMessage().getString().startsWith("Found no open sea") || event.getMessage().getString().startsWith("The raft isn't")
                 || event.getMessage().getString().startsWith("The raft is anchored") || event.getMessage().getString().startsWith("The raft was lost")
                 || event.getMessage().getString().startsWith("no wreck") || event.getMessage().getString().startsWith("drowned tower at ")
@@ -273,6 +286,16 @@ public final class RaftTestDriver {
         }
         if (puzzleN >= 0) {
             puzzleStep(mc, player);
+            return;
+        }
+        // ADRIFT_TEST_NINTH=1: the Ninth Light built, her chain played through, and her island photographed.
+        if (tick == 40 && System.getenv("ADRIFT_TEST_NINTH") != null) {
+            command("adrifttest flotsam off");
+            command("adrifttest predator off");
+            ninthAt = tick;
+        }
+        if (ninthAt >= 0) {
+            ninthLight(mc, player, ninthTicks++);
             return;
         }
         // ADRIFT_TEST_EIGHTH=1: the Eighth Light built, her chain played through, and her island photographed.
@@ -2591,6 +2614,161 @@ public final class RaftTestDriver {
         }
     }
 
+    /** The Ninth Light's mode (see ADRIFT_TEST_NINTH): when it began, its ticks and step, and where her things are. */
+    private static int ninthAt = -1, ninthTicks, ninthStep, ninthStepAt;
+    private static boolean ninthArrived;
+    private static final java.util.Map<String, int[]> ninthPlaces = new java.util.HashMap<>();
+    private static final java.util.List<int[]> ninthWay = new java.util.ArrayList<>();
+
+    private static void ninthLight(Minecraft mc, LocalPlayer player, int since) {
+        if (since == 2) {
+            command("adrifttest lighthouse 8 0 300");
+            command("adrifttest ninthlight");
+        }
+        if (lighthouse == null || ninthWay.isEmpty()) {
+            if (since > 2 && waited++ < 1500) clockHeld = true;
+            if (waited == 1500) log("the Ninth Light wasn't built");
+            ninthStepAt = since;
+            return;
+        }
+        clockHeld = true;
+        int t = since - ninthStepAt;
+        int floor = dev.adrift.world.Lighthouses.hutFloor(0), base = dev.adrift.world.Lighthouses.towerFloor(0);
+        Vec3 lamp = lightAt(0.5, base + 17.5, 0.5), vault = lightAt(7.5, floor + 0.5, 1.5);
+        if (!ninthArrived) {
+            // Onto the hill's top first, and a while for the island's chunks to reach the game (it was built out of sight).
+            if (t == 1) tp(lightAt(2.5, dev.adrift.world.StoryIsland.SUMMIT + 1, 6.5));
+            if (t == 100) {
+                ninthArrived = true;
+                ninthStepAt = since;
+            }
+            return;
+        }
+        switch (ninthStep) {
+            case 0 -> {
+                // Her note on its lectern at the boatyard shed's open front.
+                int[] note = ninthPlaces.get("note");
+                BlockPos lectern = findIn(mc, note[0], note[1], net.minecraft.world.level.block.Blocks.LECTERN);
+                if (lectern == null) {
+                    log("the Ninth: no lectern at the boatyard at " + note[0] + "," + note[1]);
+                    ninthStep++;
+                    ninthStepAt = since;
+                    return;
+                }
+                var facing = mc.level.getBlockState(lectern).getValue(net.minecraft.world.level.block.LecternBlock.FACING);
+                if (t == 1) tp(Vec3.atBottomCenterOf(lectern).add(facing.getStepX() * 1.3, 0, facing.getStepZ() * 1.3));
+                if (t == 6) player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(lectern).add(0, 0.3, 0));
+                if (t == 8) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 16) {
+                    String text = "none";
+                    if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.LecternScreen screen) {
+                        var book = screen.getMenu().getBook().get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                        text = book == null ? "no book" : "\"" + book.title().raw() + "\" by " + book.author() + ", " + book.pages().size() + " pages: "
+                                + book.pages().getFirst().raw().getString().replace('\n', ' ');
+                    }
+                    log("the Ninth: her note at the boatyard: screen " + screenName(mc) + ", " + text);
+                    player.closeContainer();
+                    ninthStep++;
+                    ninthStepAt = since;
+                }
+            }
+            case 1 -> {
+                // Her chest at the head of the long hall: the logbook (from down the hall, between the barrel and the table
+                // that flank it).
+                int[] chest = ninthPlaces.get("chest"), hall = ninthPlaces.get("hall");
+                double toward = Math.hypot(chest[0] - hall[0], chest[1] - hall[1]);
+                String took = openAndTake(mc, player, chest, net.minecraft.world.level.block.Blocks.CHEST,
+                        lightAt(chest[0] + 0.5 - (chest[0] - hall[0]) / toward * 1.3, 0, chest[1] + 0.5 - (chest[1] - hall[1]) / toward * 1.3), t);
+                if (took != null) {
+                    log("the Ninth: her chest in the long hall: " + took);
+                    ninthStep++;
+                    ninthStepAt = since;
+                }
+            }
+            case 2 -> {
+                // Across her pond: first a stone off her way (it sinks, and the player's washed back to the south bank), then
+                // her way stone by stone, and onto the far bank's.
+                int[] first = ninthWay.get(0);
+                int wrongX = dev.adrift.world.Lighthouses.POND_X0;
+                for (int column = dev.adrift.world.Lighthouses.POND_X0; column <= dev.adrift.world.Lighthouses.POND_X1; column++) {
+                    int c = column;
+                    if (ninthWay.stream().noneMatch(stone -> stone[0] == c && stone[1] == first[1])) {
+                        wrongX = column;
+                        break;
+                    }
+                }
+                BlockPos wrong = findIn(mc, wrongX, first[1], dev.adrift.registry.ModRegistry.STEPPING_STONE.get());
+                if (t == 1) tp(lightAt(wrongX + 0.5, floor + 0.6, first[1] + 0.5));
+                if (t == 12) log("the Ninth: a stone off her way stepped on: " + (wrong == null ? "none" : mc.level.getBlockState(wrong)));
+                if (t == 50) log("the Ninth: washed back to " + String.format(java.util.Locale.ROOT, "%.1f, %.1f up, %.1f", player.getX() - lighthouse[0],
+                        player.getY() - lighthouse[2], player.getZ() - lighthouse[1]) + "; the vault " + at(mc, vault));
+                int step = (t - 60) / 12;
+                if (t >= 60 && (t - 60) % 12 == 0 && step < ninthWay.size()) {
+                    int[] stone = ninthWay.get(step);
+                    tp(lightAt(stone[0] + 0.5, floor + 0.6, stone[1] + 0.5));
+                }
+                if (t == 60 + ninthWay.size() * 12 + 20) {
+                    int held = 0;
+                    for (int[] stone : ninthWay) {
+                        BlockPos at = findIn(mc, stone[0], stone[1], dev.adrift.registry.ModRegistry.STEPPING_STONE.get());
+                        if (at != null && !mc.level.getBlockState(at).getValue(dev.adrift.story.SteppingStoneBlock.SUNK)) held++;
+                    }
+                    log("the Ninth: across by her way, " + held + " of " + ninthWay.size() + " stones held, standing " + String.format(java.util.Locale.ROOT, "%.1f, %.1f up, %.1f",
+                            player.getX() - lighthouse[0], player.getY() - lighthouse[2], player.getZ() - lighthouse[1]) + ": the vault " + at(mc, vault));
+                    ninthStep++;
+                    ninthStepAt = since;
+                }
+            }
+            case 3 -> {
+                // The last lens, in the last lamp.
+                if (t == 1) {
+                    command("item replace entity @s hotbar.0 with adrift:lamp_lens");
+                    tp(lightAt(0.5, base + 17, -0.5));
+                }
+                if (t == 4) select(player, 0);
+                if (t == 6) {
+                    tp(lightAt(0.5, base + 17, -0.5));
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, lamp);
+                }
+                if (t == 8) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 16) {
+                    log("the Ninth: the lamp, the lens set: " + at(mc, lamp));
+                    command("gamemode spectator");
+                    ninthStep++;
+                    ninthStepAt = since;
+                }
+            }
+            case 4 -> {
+                int[] shore = ninthPlaces.get("shore"), chest = ninthPlaces.get("chest"), note = ninthPlaces.get("note");
+                double tents = Math.atan2(shore[1], shore[0]) + Math.PI + 1.4;
+                java.util.List<View> views = java.util.List.of(
+                        new View("overview", 75, 45, 75, 0, 4, 0),
+                        new View("the_boatyard", shore[0] * 1.5 + 6, 8, shore[1] * 1.5 + 6, shore[0], 2, shore[1]),
+                        new View("the_shed", (note[0] + shore[0]) * 0.5 + 2, 8, (note[1] + shore[1]) * 0.5 + 2, note[0], 5, note[1]),
+                        new View("the_camp", Math.cos(tents) * 47, 12, Math.sin(tents) * 47, Math.cos(tents) * 28, 6, Math.sin(tents) * 28),
+                        new View("the_long_hall", chest[0] * 1.55, 11, chest[1] * 1.55, chest[0] * 0.8, 6, chest[1] * 0.8),
+                        new View("the_pond", -8, floor + 6, 9, -8, floor - 1, 0));
+                int view = t / 72, within = t % 72;
+                if (view >= views.size()) {
+                    if (within == 10) {
+                        report(mc, player, "done");
+                        mc.stop();
+                    }
+                    return;
+                }
+                View v = views.get(view);
+                if (within == 1) {
+                    Vec3 eye = lightAt(v.ex(), v.ey(), v.ez()), focus = lightAt(v.fx(), v.fy(), v.fz());
+                    command(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f facing %.2f %.2f %.2f", eye.x, eye.y - 1.62, eye.z, focus.x, focus.y - 1.62, focus.z));
+                    mc.options.hideGui = true;
+                }
+                if (within == 66) shot("60_ninth_light_" + v.name());
+                if (within == 68) mc.options.hideGui = false;
+            }
+            default -> { }
+        }
+    }
+
     /** The Eighth Light's mode (see ADRIFT_TEST_EIGHTH): when it began, its ticks and step, and where her things are. */
     private static int eighthAt = -1, eighthTicks, eighthStep, eighthStepAt, eighthTries;
     private static final java.util.Map<String, int[]> eighthPlaces = new java.util.HashMap<>();
@@ -4656,7 +4834,7 @@ public final class RaftTestDriver {
     private static int journeyAt = -1, journeyIndex, journeySince, journeyPhase;
     private static int[] journeyTarget;
     private static final String[] JOURNEYS = System.getenv("ADRIFT_TEST_JOURNEYS") != null ? System.getenv("ADRIFT_TEST_JOURNEYS").split(",")
-            : new String[] {"light 1", "light 2", "light 3", "light 4", "light 5", "light 6", "tower", "rise"};
+            : new String[] {"light 1", "light 2", "light 3", "light 4", "light 5", "light 6", "light 7", "light 8", "light 9", "tower", "rise"};
 
     /**
      * The journey commands (see ADRIFT_TEST_JOURNEY), to each stage in turn: the raft berthed off the place and the player

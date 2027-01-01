@@ -687,9 +687,12 @@ predator per swimmer and per raft visit.
 
 ### The lighthouses
 
-Built in `world/Lighthouses`, `world/LighthousePiece` and `story/` (milestone 8, the Dark Lighthouses; John's calls:
-build out the islands to explore for the story, and give each island a puzzle whose answer unlocks what the next island
-needs). Nine lighthouses stand on islands of their own, all dark.
+Built in `world/Lighthouses`, each light's own island and station (`world/FirstLight` and `world/FirstLightPiece` to
+`world/NinthLight` and `world/NinthLightPiece`, put together by `world/LighthouseStructure`; `world/LighthousePiece`,
+the station the lights once shared, is no island's now, kept for worlds that generated it) and `story/` (milestone 8,
+the Dark Lighthouses; John's calls: build out the islands to explore for the story, and give each island a puzzle whose
+answer unlocks what the next island needs; then each island its own, with a chain of things to do from its keeper's
+logbook). Nine lighthouses stand on islands of their own, all dark.
 
 - **Where:** outside the drift lane, either side of it in turn and further down it each time, so the First Light is a
   short sail from the start (300 blocks down the current and 650 to one side) and each next one 450 blocks further on
@@ -934,6 +937,26 @@ needs). Nine lighthouses stand on islands of their own, all dark.
     gathered (a sheep shorn, the nest box, a pig felled, the net shed or a line off the jetty, the kelp cut) and hung in
     the farmhouse's frames open the vault (the Ninth's lens, her chart); a wrong one hung leaves it locked and knocks
     back out. The lens from the Seventh's vault lights the lamp.
+- **The Ninth Light, her own** (`world/NinthLight`, `world/NinthLightPiece`; the same calls, from Maren Tal's logbook:
+  forty-one of them here, the stores not lasting the month, the boats leaving by the old charts, the chain to bring
+  anyone else in if somebody lights it again). The muster island: inside the lighthouse island's outline, a broad, low
+  meadow a few blocks over the sea, long grass and flowers, a sand beach round it; in the middle a round green hill, a
+  path worn up it from the landing (`StoryIslandPiece.CAMP`: no ruins, grotto, spring or animals).
+  - **The station:** her tower of dark slate with polished bands under a green copper cap; her hut of deepslate brick
+    beside it, her bed, the beacon and her vault; and in the yard west of the tower her pond, its stepping stones and
+    the far bank's stone that opens the vault (where the Ninth's puzzle has them).
+  - **The camp:** across the hill from the landing, the long hall where they mustered, spruce on a stone footing under a
+    dark roof, a long table down it with benches, lanterns, and at its head her chest (the logbook, with the way across
+    the pond) beside a cartography table; the storehouse by it, its barrels empty but for a loaf; eight tents in a ring
+    round the hill on the meadow, wool over bedrolls, cold fires between them; and the signal mast on the shore she
+    signalled the Eighth from, its lamp dark.
+  - **The boatyard:** at the landing, three slipways down the beach into the sea, their keel blocks bare, the ribs of
+    the hull they never finished on the middle one, timber stacked; the yard's shed on the meadow behind them, open
+    toward the slips, her note on a lectern at its front, a crafting table, nails and sticks.
+  - **The chain:** her note at the boatyard says they've gone and that her log is in the hall; the log, which of the
+    pond's stones hold; across the pond by it (a wrong stone sinks, and whoever stood on it is washed back to the south
+    bank) onto the far bank's stone, and the vault opens (her letter, the ninth part); the lens from the Eighth's vault
+    lights the last lamp.
 - **The puzzles** (`world/Lighthouses.Kind`; John's call: each island its own puzzle, as many as there are islands), one
   to each light, each answer different in each world and hinted at in that light's logbook (the hint, `{clue}`, is worked
   out for the world; the logbooks of the First, Second and Third already speak of their fires, bells and levers):

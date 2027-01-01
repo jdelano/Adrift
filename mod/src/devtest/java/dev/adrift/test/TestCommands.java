@@ -462,6 +462,23 @@ public final class TestCommands {
                     context.getSource().sendSuccess(() -> Component.literal(report), false);
                     return 1;
                 }))
+                .then(Commands.literal("ninthlight").executes(context -> {
+                    // Where the Ninth Light's things are, as offsets from her tower: her note's lectern in the boatyard's shed,
+                    // her chest at the long hall's head, the shore at the landing; and her pond's way across, stone by stone.
+                    ServerLevel level = context.getSource().getLevel();
+                    long seed = level.getSeed();
+                    BlockPos middle = dev.adrift.world.Lighthouses.at(seed, 8);
+                    int water = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, middle.getX() + 200, middle.getZ() + 200) - 1;
+                    int[] note = dev.adrift.world.NinthLightPiece.noteLectern(seed, water), chest = dev.adrift.world.NinthLightPiece.hallChest(seed),
+                            shore = dev.adrift.world.NinthLightPiece.shore(seed, water);
+                    StringBuilder way = new StringBuilder();
+                    for (var stone : dev.adrift.world.Lighthouses.puzzle(seed, 8).pieces()) way.append(' ').append(stone.dx()).append(',').append(stone.dz());
+                    int[] hall = dev.adrift.world.NinthLightPiece.hall(seed);
+                    String report = "ninth light: note " + note[0] + " " + note[1] + "; chest " + chest[0] + " " + chest[1] + "; hall " + hall[0] + " " + hall[1]
+                            + "; shore " + shore[0] + " " + shore[1] + "; way" + way;
+                    context.getSource().sendSuccess(() -> Component.literal(report), false);
+                    return 1;
+                }))
                 .then(Commands.literal("eighthlight").executes(context -> {
                     // Where the Eighth Light's things are, as offsets from her tower: the way her stair runs down the tor,
                     // her note's lectern and the tools barrel in the barn, her pasture, pen and hen house, the nest box,

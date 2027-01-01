@@ -41,9 +41,9 @@ public class LighthouseStructure extends Structure {
      * {@link FirstLightPiece}), the Second's (Ida's drowning island, {@link SecondLightPiece}) and the Third's (Oren's
      * sundered island, {@link ThirdLightPiece}, with the Tern on its reef) and the Fourth's (Bea's ridge,
      * {@link FourthLightPiece}), the Fifth's (Kasimir's quarry, {@link FifthLightPiece}) and the Sixth's (Nell's garden on the
-     * hill, slipped, {@link SixthLightPiece}), the Seventh's (Arlo's rock, {@link SeventhLightPiece}) and the Eighth's (Sefa's
-     * fields and tor, {@link EighthLightPiece}); every other a green hill and a lighthouse alike but for its puzzle
-     * ({@link LighthousePiece}).
+     * hill, slipped, {@link SixthLightPiece}), the Seventh's (Arlo's rock, {@link SeventhLightPiece}), the Eighth's (Sefa's
+     * fields and tor, {@link EighthLightPiece}) and the Ninth's (Maren's muster island, {@link NinthLightPiece}).
+     * {@link LighthousePiece}, a green hill and a lighthouse alike but for its puzzle, is no island's now.
      */
     public static List<StructurePiece> pieces(long seed, int n, int x, int z, int water) {
         if (n == 0) {
@@ -51,6 +51,9 @@ public class LighthouseStructure extends Structure {
         }
         if (n == 1) {
             return List.of(new StoryIslandPiece(x, z, water, Lighthouses.islandSeed(seed, n), StoryIslandPiece.DROWNED), new SecondLightPiece(x, z, water, seed));
+        }
+        if (n == 8) {
+            return List.of(new StoryIslandPiece(x, z, water, Lighthouses.islandSeed(seed, n), StoryIslandPiece.CAMP), new NinthLightPiece(x, z, water, seed));
         }
         if (n == 7) {
             return List.of(new StoryIslandPiece(x, z, water, Lighthouses.islandSeed(seed, n), StoryIslandPiece.FIELDS), new EighthLightPiece(x, z, water, seed));
