@@ -67,16 +67,20 @@ as her logbook gives it, opens her vault. The Fifth Light stands over Kasimir Ha
 into the island beside the tower. The shaking brought the cut stone stacked by the tower door down across it, rubble no
 hand can shift: go down the haul ramp to the powder store on the quarry floor for one of the last quarry charges, set it
 against the heap, light it with a torch and stand well back. Then the lens lights his lamp, and his vault's key lies in
-his toolbox on the bottom off the rocks his logbook names, under a red buoy. The other islands will get their own looks
-and chains in time. To find each next light, build the radio: a Direction Finder on the deck, three Aerial Masts put up
-near it, and a Brine Cell in it (copper, two iron nuggets and a bottle or cup of seawater; spent, fill it again with
-seawater and an iron nugget). Switch it on and its radar shows the islands all round the raft, each with how far off it
-is in blocks, straight up being the way the raft points. Turn its four dials to the frequency on the keeper's chart, and
-that light's island glows brighter: steer so it comes down the screen toward the middle. The Range button zooms out to
-2,000 blocks. Each keeper's hut has its station's beacon, which tells you its own frequency. A Chart Table lists the
-stations' frequencies, as far as the next dark light. West of the Fifth Light, the top of a drowned tower lies just
-under the water: dive down it floor by floor, breathing in the pockets of air under each floor (a Diving Mask, from the
-Third Light's vault, makes a breath last three times as long), to the hall at the bottom and the observatory's last
+his toolbox on the bottom off the rocks his logbook names, under a red buoy. The Sixth Light is Nell Penhallow's garden
+island: her glasshouse and walled garden beds still growing food on the hill, and on the beach the wreck of the three
+lashed boats that went past to the Ninth. The hill slipped in the shaking, over the grotto's mouth and onto the old
+cottage, burying two of the three figures of her vault's number: take her spade from the shed by the glasshouse, dig
+them out, find the third by the spring, and set them on the lock over her vault. The other islands will get their own
+looks and chains in time. To find each next light, build the radio: a Direction Finder on the deck, three Aerial Masts
+put up near it, and a Brine Cell in it (copper, two iron nuggets and a bottle or cup of seawater; spent, fill it again
+with seawater and an iron nugget). Switch it on and its radar shows the islands all round the raft, each with how far
+off it is in blocks, straight up being the way the raft points. Turn its four dials to the frequency on the keeper's
+chart, and that light's island glows brighter: steer so it comes down the screen toward the middle. The Range button
+zooms out to 2,000 blocks. Each keeper's hut has its station's beacon, which tells you its own frequency. A Chart Table
+lists the stations' frequencies, as far as the next dark light. West of the Fifth Light, the top of a drowned tower lies
+just under the water: dive down it floor by floor, breathing in the pockets of air under each floor (a Diving Mask, from
+the Third Light's vault, makes a breath last three times as long), to the hall at the bottom and the observatory's last
 records of how the coast fell, and the sealed lower lab behind its bulkhead (Dr. Varga's pass is in the hall's chest).
 One island in three has a wreck on the rocks beside it, a dozen blocks down: dive for her cargo, and the captain's chest
 with her log and a plan (most often for an Iron Hook, whose line reaches much further). A relit lamp sends a beam of

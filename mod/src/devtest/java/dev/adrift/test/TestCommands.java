@@ -462,6 +462,23 @@ public final class TestCommands {
                     context.getSource().sendSuccess(() -> Component.literal(report), false);
                     return 1;
                 }))
+                .then(Commands.literal("sixthlight").executes(context -> {
+                    // Where the Sixth Light's things are, as offsets from her tower: her figures' signs (spring, grotto,
+                    // cottage), the grotto's mouth and the old cottage the slips buried, her boats, and her vault's number.
+                    long seed = context.getSource().getLevel().getSeed();
+                    long island = dev.adrift.world.Lighthouses.islandSeed(seed, 5);
+                    var puzzle = dev.adrift.world.Lighthouses.puzzle(seed, 5);
+                    var layout = dev.adrift.world.StoryIslandPiece.layout(island);
+                    StringBuilder signs = new StringBuilder();
+                    for (int i = 0; i < 3; i++) signs.append(' ').append(puzzle.pieces().get(i).dx()).append(',').append(puzzle.pieces().get(i).dz());
+                    int[] mouth = layout.grottoMouth(), cottage = layout.cottageAt(), boats = dev.adrift.world.SixthLightPiece.boats(island);
+                    String report = "sixth light: signs" + signs + "; mouth " + mouth[0] + " " + mouth[1] + "; cottage " + cottage[0] + " " + cottage[1]
+                            + "; boats " + boats[0] + " " + boats[1] + "; code " + puzzle.answer().get(0) + puzzle.answer().get(1) + puzzle.answer().get(2);
+                    int[] garden = dev.adrift.world.StoryIslandPiece.toward(dev.adrift.world.SixthLightPiece.gardenAngle(island), 23);
+                    String full = report + "; garden " + garden[0] + " " + garden[1];
+                    context.getSource().sendSuccess(() -> Component.literal(full), false);
+                    return 1;
+                }))
                 .then(Commands.literal("fifthlight").executes(context -> {
                     // Where the Fifth Light's things are, as offsets from her tower: the quarry's middle, the powder store's
                     // barrel (and its height over the water), the rubble's blocks, and the strongbox's spot.

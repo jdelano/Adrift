@@ -135,7 +135,13 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   charges and torches, a charge set down by the heap and lit with a torch, the blast (from well back) clearing every
   block of rubble, the lens lighting the lamp, and the key from the strongbox under the buoy opening the vault; then it
   photographs her island (`56_fifth_light_*`). Run it after changing her quarry, the charge, the rubble, or the
-  strongbox.
+  strongbox. `ADRIFT_TEST_SIXTH=1 tools/raft_test.sh` builds the Sixth Light on her hill and plays her through
+  (`/adrifttest sixthlight` says where her figures' signs, the two slips, her boats and her garden are, and her number):
+  Nell's note read at her lectern, her spade taken from the shed by the glasshouse, the slipped earth heaped over the
+  grotto's mouth and the old cottage and a block of each dug out with the spade, the three figures read off their signs
+  and matching her number, the lens lighting the lamp, the lock's handle at nought leaving the vault locked and the
+  figures set on its dials opening it; then it photographs her island (`57_sixth_light_*`). Run it after changing her
+  garden, the slips, or the lock.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.

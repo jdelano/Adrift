@@ -105,6 +105,8 @@ public final class ModRegistry {
             () -> (StructurePieceType.ContextlessType) dev.adrift.world.FourthLightPiece::new);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> FIFTH_LIGHT_PIECE = STRUCTURE_PIECES.register("fifth_light",
             () -> (StructurePieceType.ContextlessType) dev.adrift.world.FifthLightPiece::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> SIXTH_LIGHT_PIECE = STRUCTURE_PIECES.register("sixth_light",
+            () -> (StructurePieceType.ContextlessType) dev.adrift.world.SixthLightPiece::new);
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Adrift.MODID);
     public static final DeferredRegister<net.minecraft.world.level.block.entity.BlockEntityType<?>> BLOCK_ENTITY_TYPES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Adrift.MODID);

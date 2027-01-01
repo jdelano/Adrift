@@ -863,6 +863,29 @@ needs). Nine lighthouses stand on islands of their own, all dark.
     from the Fourth's vault lights the lamp; the key, dived for in the strongbox under the red buoy off the rocks his
     logbook names (built as ever, `world/LighthousePiece.strongbox` now shared), opens the vault (the Sixth's lens, his
     chart, the infuser's plan).
+- **The Sixth Light, her own** (`world/SixthLightPiece`; the same calls, from Nell Penhallow's logbook: boats from the
+  south going past to the Ninth, three of them lashed together, the coast that "didn't sink so much as fall", her going
+  with the next boat; and her vault's planter plan, food that sails). Her island keeps the lighthouse island's hill as
+  ever (`world/StoryIsland`, its path, ruined cottages, grotto and spring, where her puzzle's figures are scratched), and
+  adds her own: her garden, and the hill slipped in two places.
+  - **The station:** her tower of brick on a stone foot under a sandstone band, a sandstone gallery, the lamp room roofed
+    in copper. Her cottage beside it: warm mud brick on dark oak posts, a red-brown roof, a flower in a box under every
+    window; inside, her bed, a shelf, a composter, a lantern, her note on the lectern, and her chest, the beacon, her
+    vault and the combination lock over it where every keeper's are.
+  - **The garden:** her glasshouse on the yard west of the tower, an oak frame glazed all over, beds of carrots, potatoes,
+    beetroots and wheat along its sides watered from a pool; her shed against it, its chest holding her spade (an iron
+    shovel), seeds, bone meal and carrots; and three beds stepping down one slope (round from the landing, between the
+    second old cottage and the path), walled in stone, watered from their middles, her crops still growing in them, to be
+    harvested.
+  - **The slips:** one over the grotto's mouth, filling the first six blocks of its passage with earth (dirt, coarse dirt,
+    rooted dirt and stones) and heaped outside it, the hillside above torn to earth; one down onto the old cottage where
+    the last figure is scratched, heaped over it to its walls' tops, the sign buried in it. Both dig out by hand or,
+    quicker, with her spade.
+  - **The boats:** on the beach by the landing, beside the path, the three that went past lashed together, wrecked: three
+    small hulls side by side, a rope between each, a sea chest of bread, wool, string and dried kelp.
+  - **The chain:** her note says the hill slipped over the grotto and the old cottage and where her spade is; the figures
+    found (by the spring, dug out of the grotto, dug out of the cottage); the lens from the Fifth's vault lights the lamp;
+    the figures set on the lock open the vault (the Seventh's lens, her chart, the planter's plan).
 - **The puzzles** (`world/Lighthouses.Kind`; John's call: each island its own puzzle, as many as there are islands), one
   to each light, each answer different in each world and hinted at in that light's logbook (the hint, `{clue}`, is worked
   out for the world; the logbooks of the First, Second and Third already speak of their fires, bells and levers):

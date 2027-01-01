@@ -263,12 +263,20 @@ public class LighthousePiece extends StructurePiece {
         int ground = StoryIsland.height(island, water, from[0], from[1]);
         BlockPos at = new BlockPos(x + piece.dx(), ground + 1, z + piece.dz());
         if (!chunk.isInside(at)) return;
-        level.setBlock(at, Blocks.SPRUCE_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.StandingSignBlock.ROTATION, 8 + piece.value() * 2), 2);
+        figureSign(level, at, piece.value(), puzzle.answer().get(piece.value()));
+    }
+
+    /**
+     * One of the Sixth's figures, scratched on a sign (its rotation by which it is), signed with her initials; shared with her
+     * own island's piece (world/SixthLightPiece).
+     */
+    public static void figureSign(WorldGenLevel level, BlockPos at, int which, int figure) {
+        level.setBlock(at, Blocks.SPRUCE_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.StandingSignBlock.ROTATION, 8 + which * 2), 2);
         if (level.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign) {
             // Its text loaded as saved data, as world generation loads a structure's block entities (setText would send a
             // block update through the sign's level, which a chunk still generating doesn't have).
             var text = new net.minecraft.world.level.block.entity.SignText()
-                    .setMessage(1, net.minecraft.network.chat.Component.literal(String.valueOf(puzzle.answer().get(piece.value()))))
+                    .setMessage(1, net.minecraft.network.chat.Component.literal(String.valueOf(figure)))
                     .setMessage(3, net.minecraft.network.chat.Component.literal("- N.P."));
             var ops = net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, level.registryAccess());
             CompoundTag tag = new CompoundTag();

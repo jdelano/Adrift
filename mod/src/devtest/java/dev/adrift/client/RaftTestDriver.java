@@ -115,6 +115,14 @@ public final class RaftTestDriver {
         if (sceneAt.find()) serverScene = Integer.parseInt(sceneAt.group(1));
         var resonator = java.util.regex.Pattern.compile("the Fault Resonator on the Rise at (-?\\d+) (-?\\d+) (-?\\d+)").matcher(event.getMessage().getString());
         if (resonator.find()) resonatorAt = new BlockPos(Integer.parseInt(resonator.group(1)), Integer.parseInt(resonator.group(2)), Integer.parseInt(resonator.group(3)));
+        var sixthLit = java.util.regex.Pattern.compile("^sixth light: signs (-?\\d+),(-?\\d+) (-?\\d+),(-?\\d+) (-?\\d+),(-?\\d+); mouth (-?\\d+) (-?\\d+); cottage (-?\\d+) (-?\\d+); boats (-?\\d+) (-?\\d+); code (\\d{3}); garden (-?\\d+) (-?\\d+)$").matcher(event.getMessage().getString());
+        if (sixthLit.find()) {
+            sixthPlaces = new int[14];
+            for (int i = 0; i < 12; i++) sixthPlaces[i] = Integer.parseInt(sixthLit.group(i + 1));
+            sixthCode = sixthLit.group(13);
+            sixthPlaces[12] = Integer.parseInt(sixthLit.group(14));
+            sixthPlaces[13] = Integer.parseInt(sixthLit.group(15));
+        }
         var fifthLit = java.util.regex.Pattern.compile("^fifth light: quarry (-?\\d+) (-?\\d+); magazine (-?\\d+) (-?\\d+) (-?\\d+); rubble (\\d+); key (-?\\d+) (-?\\d+)$").matcher(event.getMessage().getString());
         if (fifthLit.find()) {
             fifthPlaces = new int[8];
@@ -183,6 +191,7 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().startsWith("first light: ") || event.getMessage().getString().startsWith("stacked: ")
                 || event.getMessage().getString().startsWith("second light: ") || event.getMessage().getString().startsWith("third light: ")
                 || event.getMessage().getString().startsWith("fourth light: ") || event.getMessage().getString().startsWith("fifth light: ")
+                || event.getMessage().getString().startsWith("sixth light: ")
                 || event.getMessage().getString().startsWith("Found no open sea") || event.getMessage().getString().startsWith("The raft isn't")
                 || event.getMessage().getString().startsWith("The raft is anchored") || event.getMessage().getString().startsWith("The raft was lost")
                 || event.getMessage().getString().startsWith("no wreck") || event.getMessage().getString().startsWith("drowned tower at ")
@@ -242,6 +251,16 @@ public final class RaftTestDriver {
         }
         if (puzzleN >= 0) {
             puzzleStep(mc, player);
+            return;
+        }
+        // ADRIFT_TEST_SIXTH=1: the Sixth Light built, her chain played through, and her island photographed.
+        if (tick == 40 && System.getenv("ADRIFT_TEST_SIXTH") != null) {
+            command("adrifttest flotsam off");
+            command("adrifttest predator off");
+            sixthAt = tick;
+        }
+        if (sixthAt >= 0) {
+            sixthLight(mc, player, sixthTicks++);
             return;
         }
         // ADRIFT_TEST_FIFTH=1: the Fifth Light built, her chain played through, and her island photographed.
@@ -2318,6 +2337,212 @@ public final class RaftTestDriver {
                     mc.options.hideGui = true;
                 }
                 if (within == 66) shot("56_fifth_light_" + v.name());
+                if (within == 68) mc.options.hideGui = false;
+            }
+            default -> { }
+        }
+    }
+
+    /** The Sixth Light's mode (see ADRIFT_TEST_SIXTH): when it began, its ticks and step, and where her things are. */
+    private static int sixthAt = -1, sixthTicks, sixthStep, sixthStepAt;
+    /** Her signs (three x, z), the grotto's mouth (x, z), the buried cottage (x, z), the boats (x, z); and her number. */
+    private static int[] sixthPlaces;
+    private static String sixthCode, sixthRead = "";
+    private static BlockPos digging;
+
+    private static boolean debris(net.minecraft.world.level.block.state.BlockState state) {
+        return state.is(net.minecraft.world.level.block.Blocks.DIRT) || state.is(net.minecraft.world.level.block.Blocks.COARSE_DIRT)
+                || state.is(net.minecraft.world.level.block.Blocks.ROOTED_DIRT) || state.is(net.minecraft.world.level.block.Blocks.COBBLESTONE);
+    }
+
+    /** The highest block of the slipped earth in a column of the light, or null. */
+    private static BlockPos slipTop(Minecraft mc, int dx, int dz) {
+        for (int y = lighthouse[2] + 40; y > lighthouse[2]; y--) {
+            BlockPos pos = new BlockPos(lighthouse[0] + dx, y, lighthouse[1] + dz);
+            if (debris(mc.level.getBlockState(pos))) return pos;
+        }
+        return null;
+    }
+
+    private static void sixthLight(Minecraft mc, LocalPlayer player, int since) {
+        if (since == 2) {
+            command("adrifttest lighthouse 5 0 300");
+            command("adrifttest sixthlight");
+        }
+        if (lighthouse == null || sixthPlaces == null) {
+            if (since > 2 && waited++ < 1500) clockHeld = true;
+            if (waited == 1500) log("the Sixth Light wasn't built");
+            sixthStepAt = since;
+            return;
+        }
+        clockHeld = true;
+        int t = since - sixthStepAt;
+        int floor = dev.adrift.world.Lighthouses.hutFloor(0), base = dev.adrift.world.Lighthouses.towerFloor(0);
+        Vec3 lamp = lightAt(0.5, base + 17.5, 0.5);
+        Vec3 vault = lightAt(7.5, floor + 0.5, 1.5);
+        Vec3 lock = lightAt(7.5, floor + 1.5, 1.5);
+        switch (sixthStep) {
+            case 0 -> {
+                // Nell's note, on the lectern in her cottage.
+                if (t == 1) tp(lightAt(6.5, floor, 2.5));
+                if (t == 6) player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(5.5, floor + 0.7, 2.5));
+                if (t == 8) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 16) {
+                    String note = "none";
+                    if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.LecternScreen screen) {
+                        var book = screen.getMenu().getBook().get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                        note = book == null ? "no book" : "\"" + book.title().raw() + "\" by " + book.author() + ", " + book.pages().size() + " pages: "
+                                + book.pages().getFirst().raw().getString().replace('\n', ' ');
+                    }
+                    log("the Sixth: the note on Nell's lectern: screen " + screenName(mc) + ", " + note);
+                    player.closeContainer();
+                    sixthStep++;
+                    sixthStepAt = since;
+                }
+            }
+            case 1 -> {
+                // Her spade, in the shed by the glasshouse.
+                Vec3 chest = lightAt(-9 + 0.5, dev.adrift.world.StoryIsland.SUMMIT + 1.5, -5 + 0.5);
+                if (t == 1) tp(chest.add(1, -0.5, 0));
+                if (t == 6) player.lookAt(EntityAnchorArgument.Anchor.EYES, chest);
+                if (t == 8) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 16) {
+                    log("the Sixth: the shed's chest: " + loot(mc, player));
+                    player.closeContainer();
+                    sixthStep++;
+                    sixthStepAt = since;
+                }
+            }
+            case 2 -> {
+                // The slips: the grotto's mouth and the old cottage under earth, and a spadeful dug from each.
+                int[][] spots = {{sixthPlaces[6], sixthPlaces[7]}, {sixthPlaces[8], sixthPlaces[9]}};
+                int spot = t / 50, within = t % 50;
+                if (spot >= spots.length) {
+                    sixthStep++;
+                    sixthStepAt = since;
+                    return;
+                }
+                BlockPos top = slipTop(mc, spots[spot][0], spots[spot][1]);
+                if (within == 1) {
+                    int earth = 0;
+                    for (BlockPos near : BlockPos.betweenClosed(BlockPos.containing(lightAt(spots[spot][0] - 2, 0, spots[spot][1] - 2)),
+                            BlockPos.containing(lightAt(spots[spot][0] + 2, 40, spots[spot][1] + 2)))) {
+                        if (debris(mc.level.getBlockState(near))) earth++;
+                    }
+                    log("the Sixth: " + (spot == 0 ? "the grotto's mouth" : "the old cottage") + ": slipped earth round it " + earth + " blocks");
+                    if (top == null) return;
+                    tp(Vec3.atBottomCenterOf(top).add(0, 1, 2));
+                    // The spade into the hotbar from wherever the chest's shift-click put it.
+                    int slot = player.getInventory().findSlotMatchingItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SHOVEL));
+                    if (slot >= 9) click(mc, player, slot, 6, net.minecraft.world.inventory.ContainerInput.SWAP);
+                }
+                if (within == 3) holding(player, net.minecraft.world.item.Items.IRON_SHOVEL);
+                if (top != null && within == 5) player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(top));
+                if (within == 6) {
+                    digging = mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit ? hit.getBlockPos() : null;
+                    log("the Sixth: digging at " + (digging == null ? String.valueOf(mc.hitResult) : mc.level.getBlockState(digging) + " "
+                            + (digging.getY() - lighthouse[2]) + " up") + " with " + player.getMainHandItem());
+                    KeyMapping.click(mc.options.keyAttack.getKey());
+                    mc.options.keyAttack.setDown(true);
+                }
+                if (within == 40) {
+                    mc.options.keyAttack.setDown(false);
+                    log("the Sixth: dug with the spade: the block dug at is now " + (digging == null ? "none" : mc.level.getBlockState(digging)));
+                }
+            }
+            case 3 -> {
+                // Her three figures, read off the signs where she scratched them.
+                if (t == 2) {
+                    StringBuilder read = new StringBuilder();
+                    for (int i = 0; i < 3; i++) {
+                        BlockPos sign = findDeep(mc, sixthPlaces[i * 2], sixthPlaces[i * 2 + 1], net.minecraft.world.level.block.Blocks.SPRUCE_SIGN);
+                        read.append(sign != null && mc.level.getBlockEntity(sign) instanceof net.minecraft.world.level.block.entity.SignBlockEntity entity
+                                ? entity.getFrontText().getMessage(1, false).getString() : "?");
+                    }
+                    sixthRead = read.toString();
+                    log("the Sixth: the figures read " + sixthRead + " (her number " + sixthCode + ")");
+                }
+                if (t == 4) {
+                    sixthStep++;
+                    sixthStepAt = since;
+                }
+            }
+            case 4 -> {
+                // The lens.
+                if (t == 1) {
+                    tp(lightAt(0.5, base + 17, -0.5));
+                    command("item replace entity @s hotbar.0 with adrift:lamp_lens");
+                }
+                if (t == 4) {
+                    select(player, 0);
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, lamp);
+                }
+                if (t == 6) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 14) {
+                    log("the Sixth: the lamp, the lens set: " + at(mc, lamp));
+                    sixthStep++;
+                    sixthStepAt = since;
+                }
+            }
+            case 5 -> {
+                // The lock over her vault: the handle tried at nought, then the figures set and the handle pulled.
+                if (t == 1) {
+                    tp(lightAt(6.5, floor, 2.5));
+                    command("item replace entity @s hotbar.5 with air");
+                    select(player, 5);
+                }
+                if (t == 5) player.lookAt(EntityAnchorArgument.Anchor.EYES, lock);
+                if (t == 7) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 14) {
+                    if (!sixthCode.equals("000")) mc.gameMode.handleInventoryButtonClick(player.containerMenu.containerId, dev.adrift.story.CombinationLockMenu.HANDLE);
+                }
+                if (t == 22) {
+                    log("the Sixth: the lock's handle pulled at 000: the vault " + at(mc, vault) + "; screen " + screenName(mc));
+                    if (!(mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>)) {
+                        player.lookAt(EntityAnchorArgument.Anchor.EYES, lock);
+                        KeyMapping.click(mc.options.keyUse.getKey());
+                    }
+                }
+                if (t == 30) {
+                    String code = sixthRead.matches("\\d{3}") ? sixthRead : sixthCode;
+                    for (int dial = 0; dial < 3; dial++) {
+                        for (int k = 0; k < code.charAt(dial) - '0'; k++) mc.gameMode.handleInventoryButtonClick(player.containerMenu.containerId, dial);
+                    }
+                }
+                if (t == 36) mc.gameMode.handleInventoryButtonClick(player.containerMenu.containerId, dev.adrift.story.CombinationLockMenu.HANDLE);
+                if (t == 44) {
+                    log("the Sixth: the figures set on the lock and the handle pulled: the vault " + at(mc, vault));
+                    player.closeContainer();
+                    command("gamemode spectator");
+                    sixthStep++;
+                    sixthStepAt = since;
+                }
+            }
+            case 6 -> {
+                java.util.List<View> views = java.util.List.of(
+                        new View("overview", -70, 50, -70, 0, 6, 0),
+                        new View("the_glasshouse", -2, base + 3, 6, -8, base, -1),
+                        new View("the_garden", sixthPlaces[12] * 1.7, 22, sixthPlaces[13] * 1.7, sixthPlaces[12], 10, sixthPlaces[13]),
+                        new View("the_grotto_slip", sixthPlaces[6] * 1.6, 14, sixthPlaces[7] * 1.6, sixthPlaces[6], 8, sixthPlaces[7]),
+                        new View("the_buried_cottage", sixthPlaces[8] + 8, 16, sixthPlaces[9] + 8, sixthPlaces[8], 8, sixthPlaces[9]),
+                        new View("the_boats", sixthPlaces[10] + 7, 5, sixthPlaces[11] + 7, sixthPlaces[10], 1, sixthPlaces[11]),
+                        new View("nells_cottage", -6, base + 4, -12, 6, base + 2, 0),
+                        new View("inside_nells_cottage", 5.5, base + 0.8, 1.6, 7, base + 0.9, 0));
+                int view = t / 72, within = t % 72;
+                if (view >= views.size()) {
+                    if (within == 10) {
+                        report(mc, player, "done");
+                        mc.stop();
+                    }
+                    return;
+                }
+                View v = views.get(view);
+                if (within == 1) {
+                    Vec3 eye = lightAt(v.ex(), v.ey(), v.ez()), focus = lightAt(v.fx(), v.fy(), v.fz());
+                    command(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f facing %.2f %.2f %.2f", eye.x, eye.y - 1.62, eye.z, focus.x, focus.y - 1.62, focus.z));
+                    mc.options.hideGui = true;
+                }
+                if (within == 66) shot("57_sixth_light_" + v.name());
                 if (within == 68) mc.options.hideGui = false;
             }
             default -> { }
