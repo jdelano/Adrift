@@ -462,6 +462,27 @@ public final class TestCommands {
                     context.getSource().sendSuccess(() -> Component.literal(report), false);
                     return 1;
                 }))
+                .then(Commands.literal("eighthlight").executes(context -> {
+                    // Where the Eighth Light's things are, as offsets from her tower: the way her stair runs down the tor,
+                    // her note's lectern and the tools barrel in the barn, her pasture, pen and hen house, the nest box,
+                    // the jetty's root and the net shed's barrel; and the kinds Maren asked for.
+                    ServerLevel level = context.getSource().getLevel();
+                    long seed = level.getSeed();
+                    BlockPos middle = dev.adrift.world.Lighthouses.at(seed, 7);
+                    int water = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, middle.getX() + 200, middle.getZ() + 200) - 1;
+                    StringBuilder report = new StringBuilder("eighth light: stair " + dev.adrift.world.EighthLightPiece.stairOut(seed).getSerializedName());
+                    String[] names = {"note", "tools", "pasture", "pen", "coop", "nest", "jetty", "barrel"};
+                    int[][] places = {dev.adrift.world.EighthLightPiece.barnLectern(seed), dev.adrift.world.EighthLightPiece.toolsBarrel(seed),
+                            dev.adrift.world.EighthLightPiece.pasture(seed), dev.adrift.world.EighthLightPiece.pen(seed), dev.adrift.world.EighthLightPiece.coop(seed),
+                            dev.adrift.world.EighthLightPiece.nestBox(seed), dev.adrift.world.EighthLightPiece.jetty(seed, water),
+                            dev.adrift.world.EighthLightPiece.shedBarrel(seed, water)};
+                    for (int i = 0; i < names.length; i++) report.append("; ").append(names[i]).append(' ').append(places[i][0]).append(' ').append(places[i][1]);
+                    report.append("; asked");
+                    for (int kind : dev.adrift.world.Lighthouses.puzzle(seed, 7).answer()) report.append(' ').append(kind);
+                    String said = report.toString();
+                    context.getSource().sendSuccess(() -> Component.literal(said), false);
+                    return 1;
+                }))
                 .then(Commands.literal("seventhlight").executes(context -> {
                     // Where the Seventh Light's things are, as offsets from her tower: the ladder up the stack, the way out
                     // from it, the lower room's locker, and her vanes (where each stands, the light it's to sight and its

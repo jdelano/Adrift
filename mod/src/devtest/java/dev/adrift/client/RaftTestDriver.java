@@ -115,6 +115,16 @@ public final class RaftTestDriver {
         if (sceneAt.find()) serverScene = Integer.parseInt(sceneAt.group(1));
         var resonator = java.util.regex.Pattern.compile("the Fault Resonator on the Rise at (-?\\d+) (-?\\d+) (-?\\d+)").matcher(event.getMessage().getString());
         if (resonator.find()) resonatorAt = new BlockPos(Integer.parseInt(resonator.group(1)), Integer.parseInt(resonator.group(2)), Integer.parseInt(resonator.group(3)));
+        if (event.getMessage().getString().startsWith("eighth light: stair ")) {
+            eighthPlaces.clear();
+            eighthAsked.clear();
+            for (String part : event.getMessage().getString().substring("eighth light: ".length()).split("; ")) {
+                String[] words = part.split(" ");
+                if (words[0].equals("stair")) eighthOut = net.minecraft.core.Direction.byName(words[1]);
+                else if (words[0].equals("asked")) for (int i = 1; i < words.length; i++) eighthAsked.add(Integer.parseInt(words[i]));
+                else eighthPlaces.put(words[0], new int[] {Integer.parseInt(words[1]), Integer.parseInt(words[2])});
+            }
+        }
         var seventhLit = java.util.regex.Pattern.compile("^seventh light: ladder (-?\\d+) (-?\\d+) (\\w+); locker (-?\\d+) (-?\\d+) (-?\\d+); room (-?\\d+) (-?\\d+); vanes ((?:-?\\d+,-?\\d+,\\d+,\\d+ ?)+)$").matcher(event.getMessage().getString());
         if (seventhLit.find()) {
             seventhPlaces = new int[] {Integer.parseInt(seventhLit.group(1)), Integer.parseInt(seventhLit.group(2)), Integer.parseInt(seventhLit.group(4)),
@@ -203,6 +213,7 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().startsWith("second light: ") || event.getMessage().getString().startsWith("third light: ")
                 || event.getMessage().getString().startsWith("fourth light: ") || event.getMessage().getString().startsWith("fifth light: ")
                 || event.getMessage().getString().startsWith("sixth light: ") || event.getMessage().getString().startsWith("seventh light: ")
+                || event.getMessage().getString().startsWith("eighth light: ")
                 || event.getMessage().getString().startsWith("Found no open sea") || event.getMessage().getString().startsWith("The raft isn't")
                 || event.getMessage().getString().startsWith("The raft is anchored") || event.getMessage().getString().startsWith("The raft was lost")
                 || event.getMessage().getString().startsWith("no wreck") || event.getMessage().getString().startsWith("drowned tower at ")
@@ -262,6 +273,16 @@ public final class RaftTestDriver {
         }
         if (puzzleN >= 0) {
             puzzleStep(mc, player);
+            return;
+        }
+        // ADRIFT_TEST_EIGHTH=1: the Eighth Light built, her chain played through, and her island photographed.
+        if (tick == 40 && System.getenv("ADRIFT_TEST_EIGHTH") != null) {
+            command("adrifttest flotsam off");
+            command("adrifttest predator off");
+            eighthAt = tick;
+        }
+        if (eighthAt >= 0) {
+            eighthLight(mc, player, eighthTicks++);
             return;
         }
         // ADRIFT_TEST_SEVENTH=1: the Seventh Light built, her chain played through, and her island photographed.
@@ -2564,6 +2585,385 @@ public final class RaftTestDriver {
                     mc.options.hideGui = true;
                 }
                 if (within == 66) shot("57_sixth_light_" + v.name());
+                if (within == 68) mc.options.hideGui = false;
+            }
+            default -> { }
+        }
+    }
+
+    /** The Eighth Light's mode (see ADRIFT_TEST_EIGHTH): when it began, its ticks and step, and where her things are. */
+    private static int eighthAt = -1, eighthTicks, eighthStep, eighthStepAt, eighthTries;
+    private static final java.util.Map<String, int[]> eighthPlaces = new java.util.HashMap<>();
+    private static final java.util.List<Integer> eighthAsked = new java.util.ArrayList<>();
+    private static net.minecraft.core.Direction eighthOut;
+    private static Vec3 eighthLast;
+    private static net.minecraft.world.entity.Entity eighthTarget;
+    private static int eighthFelledAt;
+    private static boolean eighthArrived;
+    private static final net.minecraft.world.item.Item[] TITHE_ITEMS = {net.minecraft.world.item.Items.WHITE_WOOL, net.minecraft.world.item.Items.FEATHER,
+            net.minecraft.world.item.Items.EGG, net.minecraft.world.item.Items.PORKCHOP, net.minecraft.world.item.Items.COD, net.minecraft.world.item.Items.KELP};
+
+    /** How many of an item the player carries. */
+    private static int carried(LocalPlayer player, net.minecraft.world.item.Item item) {
+        int count = 0;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            var stack = player.getInventory().getItem(slot);
+            if (stack.is(item)) count += stack.getCount();
+        }
+        return count;
+    }
+
+    /** Puts an item the player carries into a hotbar slot and selects it (false if they carry none). */
+    private static boolean inHand(Minecraft mc, LocalPlayer player, net.minecraft.world.item.Item item, int hotbar) {
+        if (holding(player, item)) return true;
+        int slot = menuSlot(player, stack -> stack.is(item));
+        if (slot < 0) return false;
+        click(mc, player, slot, hotbar, net.minecraft.world.inventory.ContainerInput.SWAP);
+        select(player, hotbar);
+        return true;
+    }
+
+    /** The nearest living animal of a kind to an offset from the light, within 16 blocks. */
+    private static net.minecraft.world.entity.Entity nearestAnimal(Minecraft mc, Class<? extends net.minecraft.world.entity.Entity> kind, int[] at) {
+        Vec3 from = lightAt(at[0] + 0.5, 6, at[1] + 0.5);
+        net.minecraft.world.entity.Entity best = null;
+        for (var entity : mc.level.entitiesForRendering()) {
+            if (!kind.isInstance(entity) || !entity.isAlive()) continue;
+            if (Math.abs(entity.getX() - from.x) > 16 || Math.abs(entity.getZ() - from.z) > 16) continue;
+            if (best == null || entity.distanceToSqr(from) < best.distanceToSqr(from)) best = entity;
+        }
+        return best;
+    }
+
+    /** Goes to the nearest dropped item of a kind within 8 blocks of a place, to pick it up (false if there's none). */
+    private static boolean toDropped(Minecraft mc, Vec3 near, net.minecraft.world.item.Item item) {
+        net.minecraft.world.entity.item.ItemEntity best = null;
+        for (var entity : mc.level.entitiesForRendering()) {
+            if (entity instanceof net.minecraft.world.entity.item.ItemEntity drop && drop.getItem().is(item) && drop.distanceToSqr(near) < 64
+                    && (best == null || drop.distanceToSqr(near) < best.distanceToSqr(near))) best = drop;
+        }
+        if (best == null) return false;
+        tp(best.position());
+        return true;
+    }
+
+    /** Opens a container block in a column of the light from beside it, and takes what's in it (over 16 ticks). */
+    private static String openAndTake(Minecraft mc, LocalPlayer player, int[] column, net.minecraft.world.level.block.Block block, Vec3 stand, int t) {
+        BlockPos at = findIn(mc, column[0], column[1], block);
+        if (at == null) return t == 16 ? "no " + block + " at " + column[0] + "," + column[1] : null;
+        if (t == 1) tp(stand == null ? Vec3.atBottomCenterOf(at).add(1.2, 0, 0) : stand.add(0, at.getY() - stand.y, 0));
+        if (t == 6) player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(at));
+        if (t == 8) KeyMapping.click(mc.options.keyUse.getKey());
+        if (t == 16) {
+            String took = loot(mc, player);
+            player.closeContainer();
+            return took;
+        }
+        return null;
+    }
+
+    private static void eighthLight(Minecraft mc, LocalPlayer player, int since) {
+        if (since == 2) {
+            command("adrifttest lighthouse 7 0 300");
+            command("adrifttest eighthlight");
+        }
+        if (lighthouse == null || eighthOut == null) {
+            if (since > 2 && waited++ < 1500) clockHeld = true;
+            if (waited == 1500) log("the Eighth Light wasn't built");
+            eighthStepAt = since;
+            return;
+        }
+        clockHeld = true;
+        int t = since - eighthStepAt;
+        int floor = dev.adrift.world.Lighthouses.hutFloor(0), base = dev.adrift.world.Lighthouses.towerFloor(0);
+        Vec3 lamp = lightAt(0.5, base + 17.5, 0.5), vault = lightAt(7.5, floor + 0.5, 1.5);
+        if (!eighthArrived) {
+            // Onto the tor's top first, and a while for the island's chunks to reach the game (it was built out of sight).
+            if (t == 1) tp(lightAt(-5.5, dev.adrift.world.StoryIsland.SUMMIT + 1, 5.5));
+            if (t == 100) {
+                eighthArrived = true;
+                eighthStepAt = since;
+            }
+            return;
+        }
+        switch (eighthStep) {
+            case 0 -> {
+                // Her note on its lectern inside the barn's door.
+                int[] note = eighthPlaces.get("note");
+                BlockPos lectern = findIn(mc, note[0], note[1], net.minecraft.world.level.block.Blocks.LECTERN);
+                if (lectern == null) {
+                    log("the Eighth: no lectern in the barn at " + note[0] + "," + note[1]);
+                    eighthStep++;
+                    eighthStepAt = since;
+                    return;
+                }
+                var facing = mc.level.getBlockState(lectern).getValue(net.minecraft.world.level.block.LecternBlock.FACING);
+                if (t == 1) tp(Vec3.atBottomCenterOf(lectern).add(facing.getStepX() * 1.3, 0, facing.getStepZ() * 1.3));
+                if (t == 6) player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(lectern).add(0, 0.3, 0));
+                if (t == 8) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 16) {
+                    String text = "none";
+                    if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.LecternScreen screen) {
+                        var book = screen.getMenu().getBook().get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                        text = book == null ? "no book" : "\"" + book.title().raw() + "\" by " + book.author() + ", " + book.pages().size() + " pages: "
+                                + book.pages().getFirst().raw().getString().replace('\n', ' ');
+                    }
+                    log("the Eighth: her note in the barn: screen " + screenName(mc) + ", " + text);
+                    player.closeContainer();
+                    eighthStep++;
+                    eighthStepAt = since;
+                }
+            }
+            case 1, 2, 3 -> {
+                // The barn's tools barrel, the hen house's nest box, the net shed's barrel.
+                String[] what = {"the barn's tools barrel", "the hen house's nest box", "the net shed's barrel"};
+                int[] column = eighthPlaces.get(eighthStep == 1 ? "tools" : eighthStep == 2 ? "nest" : "barrel");
+                int[] middle = eighthStep == 2 ? eighthPlaces.get("coop") : null;
+                Vec3 stand = null;
+                if (eighthStep == 1) {
+                    net.minecraft.core.Direction in = dev.adrift.world.EighthLight.toward(Math.atan2(-column[1], -column[0]));
+                    stand = lightAt(column[0] + 0.5 + in.getStepX() * 1.5, 0, column[1] + 0.5 + in.getStepZ() * 1.5);
+                } else if (eighthStep == 2) {
+                    stand = lightAt(middle[0] + 0.5, 0, middle[1] + 0.5);
+                } else {
+                    stand = lightAt(column[0] + 0.5 + eighthOut.getStepX() * 1.2, 0, column[1] + 0.5 + eighthOut.getStepZ() * 1.2);
+                }
+                String took = openAndTake(mc, player, column, net.minecraft.world.level.block.Blocks.BARREL, stand, t);
+                if (took != null) {
+                    log("the Eighth: " + what[eighthStep - 1] + ": " + took);
+                    eighthStep++;
+                    eighthStepAt = since;
+                }
+            }
+            case 4 -> {
+                // A sheep shorn in the pasture with her shears, and its wool picked up.
+                if (t == 1) eighthTarget = nearestAnimal(mc, net.minecraft.world.entity.animal.sheep.Sheep.class, eighthPlaces.get("pasture"));
+                var sheep = eighthTarget;
+                if (t == 1) log("the Eighth: the pasture's sheep: " + (sheep == null ? "none" : "one at " + sheep.blockPosition()));
+                if (sheep == null) {
+                    eighthStep++;
+                    eighthStepAt = since;
+                    return;
+                }
+                if (t == 2) {
+                    inHand(mc, player, net.minecraft.world.item.Items.SHEARS, 1);
+                    tp(sheep.position().add(1.3, 0, 0.3));
+                }
+                if (t >= 6 && t <= 10) player.lookAt(EntityAnchorArgument.Anchor.EYES, sheep.getBoundingBox().getCenter());
+                if (t == 10) {
+                    log("the Eighth: shearing " + (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit ? hit.getEntity().getType().toShortString() : String.valueOf(mc.hitResult))
+                            + " with " + player.getMainHandItem());
+                    KeyMapping.click(mc.options.keyUse.getKey());
+                    eighthLast = sheep.position();
+                }
+                if (t == 30) toDropped(mc, eighthLast, net.minecraft.world.item.Items.WHITE_WOOL);
+                if (t == 50) {
+                    log("the Eighth: shorn: the sheep sheared " + (sheep instanceof net.minecraft.world.entity.animal.sheep.Sheep s && s.isSheared()) + ", white wool carried "
+                            + carried(player, net.minecraft.world.item.Items.WHITE_WOOL));
+                    eighthStep++;
+                    eighthStepAt = since;
+                }
+            }
+            case 5 -> {
+                // A pig in the pen, felled with her axe, its porkchop picked up.
+                if (t == 1) {
+                    eighthTries = 0;
+                    eighthFelledAt = -1;
+                    eighthTarget = nearestAnimal(mc, net.minecraft.world.entity.animal.pig.Pig.class, eighthPlaces.get("pen"));
+                    inHand(mc, player, net.minecraft.world.item.Items.IRON_AXE, 2);
+                    log("the Eighth: the pen's pigs: " + (eighthTarget == null ? "none" : "one at " + eighthTarget.blockPosition()));
+                }
+                var pig = eighthTarget;
+                if (pig == null) {
+                    eighthStep++;
+                    eighthStepAt = since;
+                    return;
+                }
+                boolean dead = !pig.isAlive() || pig.isRemoved();
+                if (!dead && t < 200) {
+                    eighthLast = pig.position();
+                    if (t % 20 == 2) tp(pig.position().add(1.3, 0, 0.3));
+                    if (t % 20 >= 6 && t % 20 <= 10) player.lookAt(EntityAnchorArgument.Anchor.EYES, pig.getBoundingBox().getCenter());
+                    if (t % 20 == 10) {
+                        KeyMapping.click(mc.options.keyAttack.getKey());
+                        eighthTries++;
+                    }
+                    return;
+                }
+                if (eighthFelledAt < 0) {
+                    eighthFelledAt = t;
+                    log("the Eighth: the pig " + (dead ? "felled" : "still standing") + " after " + eighthTries + " blows with " + player.getMainHandItem());
+                }
+                if (t == eighthFelledAt + 15) toDropped(mc, eighthLast, net.minecraft.world.item.Items.PORKCHOP);
+                if (t == eighthFelledAt + 40) {
+                    log("the Eighth: porkchop carried " + carried(player, net.minecraft.world.item.Items.PORKCHOP));
+                    eighthStep++;
+                    eighthStepAt = since;
+                }
+            }
+            case 6 -> {
+                // Kelp cut in the cove off the jetty and picked up.
+                int[] jetty = eighthPlaces.get("jetty");
+                if (t == 1) {
+                    eighthLast = null;
+                    net.minecraft.core.Direction side = eighthOut.getClockWise();
+                    for (int k = 3; k <= 16 && eighthLast == null; k++) {
+                        for (int w = -8; w <= 8 && eighthLast == null; w++) {
+                            int px = jetty[0] + eighthOut.getStepX() * k + side.getStepX() * w, pz = jetty[1] + eighthOut.getStepZ() * k + side.getStepZ() * w;
+                            BlockPos kelp = findIn(mc, px, pz, net.minecraft.world.level.block.Blocks.KELP);
+                            if (kelp != null) eighthLast = Vec3.atCenterOf(kelp);
+                        }
+                    }
+                    log("the Eighth: kelp in the cove: " + (eighthLast == null ? "none" : "a plant's top " + (int) Math.floor(eighthLast.y - lighthouse[2]) + " up"));
+                    if (eighthLast != null) tp(eighthLast.add(1.2, -0.8, 0));
+                }
+                if (eighthLast == null) {
+                    eighthStep++;
+                    eighthStepAt = since;
+                    return;
+                }
+                if (t == 6) {
+                    select(player, 3);
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, eighthLast);
+                }
+                if (t == 8) KeyMapping.click(mc.options.keyAttack.getKey());
+                if (t == 30) toDropped(mc, eighthLast, net.minecraft.world.item.Items.KELP);
+                if (t == 50) {
+                    log("the Eighth: kelp carried " + carried(player, net.minecraft.world.item.Items.KELP));
+                    eighthStep++;
+                    eighthStepAt = since;
+                }
+            }
+            case 7 -> {
+                // Up the stair from the fields onto the tor's top.
+                if (t == 1) {
+                    Vec3 foot = lightAt(eighthOut.getStepX() * 31 + 0.5, 0, eighthOut.getStepZ() * 31 + 0.5);
+                    int y = lighthouse[2];
+                    while (y < lighthouse[2] + 30 && !mc.level.getBlockState(BlockPos.containing(foot.x, y, foot.z)).isAir()) y++;
+                    tp(new Vec3(foot.x, y, foot.z));
+                }
+                if (t == 6) {
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(0.5, player.getY() - lighthouse[2] + 1.6, 0.5));
+                    mc.options.keyUp.setDown(true);
+                }
+                if (t > 6) player.setYRot(eighthOut.getOpposite().toYRot());
+                if (t > 6 && (player.getY() - lighthouse[2] >= dev.adrift.world.StoryIsland.SUMMIT + 0.9 && player.onGround() || t > 400)) {
+                    mc.options.keyUp.setDown(false);
+                    log("the Eighth: up the stair from the fields: " + String.format(java.util.Locale.ROOT, "%.1f", player.getY() - lighthouse[2]) + " up after " + (t - 6) + " ticks");
+                    eighthStep++;
+                    eighthStepAt = since;
+                }
+            }
+            case 8 -> {
+                // Her chest in the farmhouse, the logbook.
+                String took = openAndTake(mc, player, new int[] {7, -1}, net.minecraft.world.level.block.Blocks.CHEST, lightAt(6.5, floor, -0.5), t);
+                if (took != null) {
+                    log("the Eighth: her chest: " + took);
+                    eighthStep++;
+                    eighthStepAt = since;
+                }
+            }
+            case 9 -> {
+                // The tithe hung: two of what Maren asked and one she didn't (the vault stays locked), then the wrong one
+                // knocked out and the last she asked for hung in its place (it opens).
+                java.util.List<net.minecraft.world.entity.decoration.ItemFrame> frames = new java.util.ArrayList<>();
+                for (int[] spot : dev.adrift.world.Lighthouses.FRAMES) {
+                    for (var entity : mc.level.entitiesForRendering()) {
+                        if (entity instanceof net.minecraft.world.entity.decoration.ItemFrame frame && frame.blockPosition().equals(BlockPos.containing(lightAt(spot[0] + 0.5, floor + 1.5, spot[1] + 0.5)))) frames.add(frame);
+                    }
+                }
+                if (t == 1) {
+                    StringBuilder held = new StringBuilder();
+                    for (var item : TITHE_ITEMS) held.append(' ').append(carried(player, item));
+                    log("the Eighth: frames in the farmhouse " + frames.size() + "; asked " + eighthAsked + "; carrying of the six kinds" + held);
+                }
+                if (frames.size() < 3 || eighthAsked.size() < 3) {
+                    eighthStep++;
+                    eighthStepAt = since;
+                    return;
+                }
+                int wrong = -1;
+                for (int kind = 0; kind < TITHE_ITEMS.length; kind++) {
+                    if (eighthAsked.contains(kind)) continue;
+                    if (wrong < 0 || carried(player, TITHE_ITEMS[kind]) > 0 && carried(player, TITHE_ITEMS[wrong]) == 0) wrong = kind;
+                }
+                int[] hang = {eighthAsked.get(0), eighthAsked.get(1), wrong};
+                Vec3 stand = lightAt(5.5, floor, 0.5);
+                for (int i = 0; i < 3; i++) {
+                    int at = 2 + i * 12;
+                    if (t == at) {
+                        tp(stand);
+                        inHand(mc, player, TITHE_ITEMS[hang[i]], 4);
+                    }
+                    if (t == at + 5) player.lookAt(EntityAnchorArgument.Anchor.EYES, frames.get(i).position());
+                    if (t == at + 7) KeyMapping.click(mc.options.keyUse.getKey());
+                }
+                if (t == 60) log("the Eighth: hung " + frames.get(0).getItem().getItem() + ", " + frames.get(1).getItem().getItem() + " and (wrong) "
+                        + frames.get(2).getItem().getItem() + ": the vault " + at(mc, vault));
+                if (t == 62) player.lookAt(EntityAnchorArgument.Anchor.EYES, frames.get(2).position());
+                if (t == 64) KeyMapping.click(mc.options.keyAttack.getKey());
+                if (t == 76) {
+                    log("the Eighth: the wrong one knocked out of its frame: " + frames.get(2).getItem());
+                    inHand(mc, player, TITHE_ITEMS[eighthAsked.get(2)], 4);
+                }
+                if (t == 80) player.lookAt(EntityAnchorArgument.Anchor.EYES, frames.get(2).position());
+                if (t == 82) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 110) {
+                    log("the Eighth: the last she asked for hung, " + frames.get(2).getItem().getItem() + ": the vault " + at(mc, vault));
+                    eighthStep++;
+                    eighthStepAt = since;
+                }
+            }
+            case 10 -> {
+                // The lens, from the top of the ladder (put back there just before, as a player on it slides down).
+                if (t == 1) {
+                    command("item replace entity @s hotbar.0 with adrift:lamp_lens");
+                    tp(lightAt(0.5, base + 17, -0.5));
+                }
+                if (t == 4) select(player, 0);
+                if (t == 6) {
+                    tp(lightAt(0.5, base + 17, -0.5));
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, lamp);
+                }
+                if (t == 8) {
+                    log("the Eighth: setting the lens with " + player.getMainHandItem() + " at "
+                            + (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit ? mc.level.getBlockState(hit.getBlockPos()).getBlock().toString() : String.valueOf(mc.hitResult)));
+                    KeyMapping.click(mc.options.keyUse.getKey());
+                }
+                if (t == 16) {
+                    log("the Eighth: the lamp, the lens set: " + at(mc, lamp));
+                    command("gamemode spectator");
+                    eighthStep++;
+                    eighthStepAt = since;
+                }
+            }
+            case 11 -> {
+                int[] jetty = eighthPlaces.get("jetty"), pasture = eighthPlaces.get("pasture"), pen = eighthPlaces.get("pen"), coop = eighthPlaces.get("coop");
+                int[] note = eighthPlaces.get("note");
+                java.util.List<View> views = java.util.List.of(
+                        new View("overview", 75, 45, 75, 0, 4, 0),
+                        new View("the_landing", jetty[0] * 1.6 + 4, 5, jetty[1] * 1.6 + 4, 0, 12, 0),
+                        new View("the_barn", note[0] * 0.72, 19, note[1] * 0.72, note[0] * 1.1, 7, note[1] * 1.1),
+                        new View("the_pasture", pasture[0] * 0.6, 14, pasture[1] * 0.6, pasture[0], 5, pasture[1]),
+                        new View("the_pen", pen[0] * 1.5, 13, pen[1] * 1.5, pen[0], 6, pen[1]),
+                        new View("the_hen_house", coop[0] * 1.45, 12, coop[1] * 1.45, coop[0] * 0.9, 6, coop[1] * 0.9),
+                        new View("the_stair", eighthOut.getStepX() * 34 + 4, 10, eighthOut.getStepZ() * 34 + 4, 0, 18, 0),
+                        new View("the_tithe", 5.5, floor + 1.6, 1.3, 5.8, floor + 1.3, -1.5));
+                int view = t / 72, within = t % 72;
+                if (view >= views.size()) {
+                    if (within == 10) {
+                        report(mc, player, "done");
+                        mc.stop();
+                    }
+                    return;
+                }
+                View v = views.get(view);
+                if (within == 1) {
+                    Vec3 eye = lightAt(v.ex(), v.ey(), v.ez()), focus = lightAt(v.fx(), v.fy(), v.fz());
+                    command(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f facing %.2f %.2f %.2f", eye.x, eye.y - 1.62, eye.z, focus.x, focus.y - 1.62, focus.z));
+                    mc.options.hideGui = true;
+                }
+                if (within == 66) shot("59_eighth_light_" + v.name());
                 if (within == 68) mc.options.hideGui = false;
             }
             default -> { }

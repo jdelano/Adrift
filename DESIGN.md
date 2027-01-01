@@ -910,6 +910,30 @@ needs). Nine lighthouses stand on islands of their own, all dark.
     flooded room for the book; the lens from the Sixth's vault lights the lamp; his three vanes in the yard, turned by
     the book onto the lights his logbook names, open the vault (the Eighth's lens, his chart, the warding lantern's
     plan).
+- **The Eighth Light, her own** (`world/EighthLight`, `world/EighthLightPiece`; the same calls, from Sefa Moor's
+  logbook: Maren asking every station to send what it could spare for the boats, the stores running low, the boats to go
+  on past the Ninth). The stations' larder. Inside the lighthouse island's outline, low, broad fields a few blocks over
+  the sea, grass and flowers, a sand beach round them; in the middle a steep tor, rock on its flanks, the tower and her
+  farmhouse on its top (`StoryIslandPiece.FIELDS`: no path, ruins, grotto or spring, and her own animals in their
+  yards).
+  - **The station:** her tower, white with two red bands, a granite gallery railed in dark oak, a red cap; her farmhouse
+    beside it, oak-framed and white between the frames under a dark roof, with the three empty frames on its walls where
+    the Eighth's puzzle has them, her chest (the logbook, with Maren's list), the beacon and her vault. A stone stair
+    cut down the tor toward the landing, walled where it stands out of the rock, and a path on over the fields to the
+    jetty.
+  - **The fields:** her tithe barn, stone-footed and spruce-boarded under a steep dark roof, its great door toward the
+    tor; inside, the boats' stores all but gone (empty barrels, a little bread, the last hay), her note on a lectern
+    inside the door and a barrel of her tools (shears, an axe). Her sheep's pasture walled in drystone with a gate, four
+    white sheep and a trough; her pig pen, mud and a trough and three pigs; her hen house, a little spruce house with a
+    fenced run and four hens, and inside it the nest box (eggs and feathers).
+  - **The landing:** her jetty out from the beach on posts, mooring posts at its end, kelp growing either side of it in
+    the cove; her net shed on the shore beside it, a net hung at its side, and in its barrel the last catch (two cod), a
+    rod and string.
+  - **The chain:** her note in the barn says what the island gives and where; her logbook in the farmhouse, what Maren
+    asked of every station (three of six: white wool, a feather, an egg, a raw porkchop, a raw cod, kelp); the three
+    gathered (a sheep shorn, the nest box, a pig felled, the net shed or a line off the jetty, the kelp cut) and hung in
+    the farmhouse's frames open the vault (the Ninth's lens, her chart); a wrong one hung leaves it locked and knocks
+    back out. The lens from the Seventh's vault lights the lamp.
 - **The puzzles** (`world/Lighthouses.Kind`; John's call: each island its own puzzle, as many as there are islands), one
   to each light, each answer different in each world and hinted at in that light's logbook (the hint, `{clue}`, is worked
   out for the world; the logbooks of the First, Second and Third already speak of their fires, bells and levers):

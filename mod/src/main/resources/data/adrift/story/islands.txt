@@ -107,3 +107,14 @@ I sleep up here now, with the lamp at my back. Try it, if you stay a night. It's
 
 A.F.
 
+== eighth_note
+title: The Stores
+author: Sefa Moor
+---
+This barn fed the boats. Every station sent what it could spare, and Maren's list of it is in my log. The last boat took the last of it.
+---
+The island gives it all, if you know where to look. My sheep in the walled field (the shears are in the barrel at the back), the hens' nest box, the pigs in the pen (the axe is with the shears), the last catch in the net shed by the jetty, and the kelp off its end.
+---
+Hang what she asked for in the frames in my house on the tor. The vault will open for you as it would have for one of the boats.
+
+S.M.

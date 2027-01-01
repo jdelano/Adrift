@@ -147,7 +147,16 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   gallery, the shaft from his hut's hatch whole to the lower room, the locker in the flooded room holding his sighting
   book, whose bearings match the puzzle's, the lens lighting the lamp, and the vanes turned by the book opening the
   vault; then it photographs the rock (`58_seventh_light_*`). Run it after changing the stack, the reef, the ladder, the
-  lower room or the vanes. `ADRIFT_TEST_SEED` picks the flat world's seed too, which places these islands' features.
+  lower room or the vanes. `ADRIFT_TEST_EIGHTH=1 tools/raft_test.sh` builds the Eighth Light, Sefa's fields and tor, and
+  plays it through (`/adrifttest eighthlight` says where her stair runs, her barn's note and tools, her pasture, pen,
+  hen house and nest box, her jetty and net shed's barrel are, and what Maren asked for): her note read in the barn, its
+  tools barrel giving shears and an axe, the nest box eggs and feathers, the net shed cod, a sheep shorn and its wool
+  picked up, a pig felled with the axe and its porkchop picked up, kelp cut in the cove and picked up, the stair walked
+  up from the fields onto the tor, her chest's logbook, two of what Maren asked and a wrong one hung in the farmhouse's
+  frames leaving the vault locked, the wrong one knocked out and the last she asked for opening it, and the lens
+  lighting the lamp; then it photographs her island (`59_eighth_light_*`). Run it after changing her island, its
+  buildings, the animals or the tithe. `ADRIFT_TEST_SEED` picks the flat world's seed too, which places these islands'
+  features.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.
