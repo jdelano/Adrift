@@ -115,6 +115,17 @@ public final class RaftTestDriver {
         if (sceneAt.find()) serverScene = Integer.parseInt(sceneAt.group(1));
         var resonator = java.util.regex.Pattern.compile("the Fault Resonator on the Rise at (-?\\d+) (-?\\d+) (-?\\d+)").matcher(event.getMessage().getString());
         if (resonator.find()) resonatorAt = new BlockPos(Integer.parseInt(resonator.group(1)), Integer.parseInt(resonator.group(2)), Integer.parseInt(resonator.group(3)));
+        var seventhLit = java.util.regex.Pattern.compile("^seventh light: ladder (-?\\d+) (-?\\d+) (\\w+); locker (-?\\d+) (-?\\d+) (-?\\d+); room (-?\\d+) (-?\\d+); vanes ((?:-?\\d+,-?\\d+,\\d+,\\d+ ?)+)$").matcher(event.getMessage().getString());
+        if (seventhLit.find()) {
+            seventhPlaces = new int[] {Integer.parseInt(seventhLit.group(1)), Integer.parseInt(seventhLit.group(2)), Integer.parseInt(seventhLit.group(4)),
+                    Integer.parseInt(seventhLit.group(5)), Integer.parseInt(seventhLit.group(6)), Integer.parseInt(seventhLit.group(7)), Integer.parseInt(seventhLit.group(8))};
+            seventhOut = net.minecraft.core.Direction.byName(seventhLit.group(3));
+            seventhVanes.clear();
+            for (String vane : seventhLit.group(9).trim().split(" ")) {
+                String[] parts = vane.split(",");
+                seventhVanes.add(new int[] {Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3])});
+            }
+        }
         var sixthLit = java.util.regex.Pattern.compile("^sixth light: signs (-?\\d+),(-?\\d+) (-?\\d+),(-?\\d+) (-?\\d+),(-?\\d+); mouth (-?\\d+) (-?\\d+); cottage (-?\\d+) (-?\\d+); boats (-?\\d+) (-?\\d+); code (\\d{3}); garden (-?\\d+) (-?\\d+)$").matcher(event.getMessage().getString());
         if (sixthLit.find()) {
             sixthPlaces = new int[14];
@@ -191,7 +202,7 @@ public final class RaftTestDriver {
                 || event.getMessage().getString().startsWith("first light: ") || event.getMessage().getString().startsWith("stacked: ")
                 || event.getMessage().getString().startsWith("second light: ") || event.getMessage().getString().startsWith("third light: ")
                 || event.getMessage().getString().startsWith("fourth light: ") || event.getMessage().getString().startsWith("fifth light: ")
-                || event.getMessage().getString().startsWith("sixth light: ")
+                || event.getMessage().getString().startsWith("sixth light: ") || event.getMessage().getString().startsWith("seventh light: ")
                 || event.getMessage().getString().startsWith("Found no open sea") || event.getMessage().getString().startsWith("The raft isn't")
                 || event.getMessage().getString().startsWith("The raft is anchored") || event.getMessage().getString().startsWith("The raft was lost")
                 || event.getMessage().getString().startsWith("no wreck") || event.getMessage().getString().startsWith("drowned tower at ")
@@ -251,6 +262,16 @@ public final class RaftTestDriver {
         }
         if (puzzleN >= 0) {
             puzzleStep(mc, player);
+            return;
+        }
+        // ADRIFT_TEST_SEVENTH=1: the Seventh Light built, her chain played through, and her island photographed.
+        if (tick == 40 && System.getenv("ADRIFT_TEST_SEVENTH") != null) {
+            command("adrifttest flotsam off");
+            command("adrifttest predator off");
+            seventhAt = tick;
+        }
+        if (seventhAt >= 0) {
+            seventhLight(mc, player, seventhTicks++);
             return;
         }
         // ADRIFT_TEST_SIXTH=1: the Sixth Light built, her chain played through, and her island photographed.
@@ -2543,6 +2564,207 @@ public final class RaftTestDriver {
                     mc.options.hideGui = true;
                 }
                 if (within == 66) shot("57_sixth_light_" + v.name());
+                if (within == 68) mc.options.hideGui = false;
+            }
+            default -> { }
+        }
+    }
+
+    /** The Seventh Light's mode (see ADRIFT_TEST_SEVENTH): when it began, its ticks and step, and where her things are. */
+    private static int seventhAt = -1, seventhTicks, seventhStep, seventhStepAt, climbStart;
+    /** The ladder (x, z), the lower room's locker (x, up, z) and middle (x, z); the way out from the cliff; her vanes (x, z, light, bearing). */
+    private static int[] seventhPlaces;
+    private static net.minecraft.core.Direction seventhOut;
+    private static final java.util.List<int[]> seventhVanes = new java.util.ArrayList<>();
+    private static final java.util.Map<String, Integer> sighted = new java.util.HashMap<>();
+    private static java.util.List<Integer> vaneWants;
+    private static int vaneIndex, vaneAt, vaneClicks;
+
+    private static void seventhLight(Minecraft mc, LocalPlayer player, int since) {
+        if (since == 2) {
+            command("adrifttest lighthouse 6 0 300");
+            command("adrifttest seventhlight");
+        }
+        if (lighthouse == null || seventhPlaces == null) {
+            if (since > 2 && waited++ < 1500) clockHeld = true;
+            if (waited == 1500) log("the Seventh Light wasn't built");
+            seventhStepAt = since;
+            return;
+        }
+        clockHeld = true;
+        int t = since - seventhStepAt;
+        int floor = dev.adrift.world.Lighthouses.hutFloor(0), base = dev.adrift.world.Lighthouses.towerFloor(0);
+        Vec3 lamp = lightAt(0.5, base + 17.5, 0.5);
+        Vec3 vault = lightAt(7.5, floor + 0.5, 1.5);
+        switch (seventhStep) {
+            case 0 -> {
+                // Off the reef and up the ladder: standing on the landing's stage, walking into the ladder, climbing.
+                Vec3 stage = lightAt(seventhPlaces[0] + 0.5 + seventhOut.getStepX(), 1, seventhPlaces[1] + 0.5 + seventhOut.getStepZ());
+                if (t == 1) tp(stage);
+                if (t == 6) {
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(seventhPlaces[0] + 0.5 - seventhOut.getStepX(), 3, seventhPlaces[1] + 0.5 - seventhOut.getStepZ()));
+                    mc.options.keyUp.setDown(true);
+                    climbStart = t;
+                }
+                if (t == 20) log("the Seventh: at the ladder's foot, " + String.format(java.util.Locale.ROOT, "%.1f", player.getY() - lighthouse[2]) + " up, on a ladder " + player.onClimbable());
+                if (t > 20 && (player.onGround() && player.getY() - lighthouse[2] > 15 || t > 500)) {
+                    mc.options.keyUp.setDown(false);
+                    log("the Seventh: up the ladder from the landing: on the stack's top " + player.onGround() + ", "
+                            + String.format(java.util.Locale.ROOT, "%.1f", player.getY() - lighthouse[2]) + " up after " + (t - climbStart) + " ticks");
+                    seventhStep++;
+                    seventhStepAt = since;
+                }
+            }
+            case 1 -> {
+                // Arlo's note, on the gallery by his bed.
+                if (t == 1) tp(lightAt(2.5, base + 17, -0.5));
+                if (t == 6) player.lookAt(EntityAnchorArgument.Anchor.EYES, lightAt(2.5, base + 17.7, 1.5));
+                if (t == 8) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 16) {
+                    String note = "none";
+                    if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.LecternScreen screen) {
+                        var book = screen.getMenu().getBook().get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                        note = book == null ? "no book" : "\"" + book.title().raw() + "\" by " + book.author() + ", " + book.pages().size() + " pages: "
+                                + book.pages().getFirst().raw().getString().replace('\n', ' ');
+                    }
+                    log("the Seventh: the note on the gallery: screen " + screenName(mc) + ", " + note + "; his bed " + at(mc, lightAt(-1.5, base + 17.5, 0.5)));
+                    player.closeContainer();
+                    seventhStep++;
+                    seventhStepAt = since;
+                }
+            }
+            case 2 -> {
+                // Down in the flooded lower room, the locker and his sighting book.
+                Vec3 locker = lightAt(seventhPlaces[2] + 0.5, seventhPlaces[3] + 0.5, seventhPlaces[4] + 0.5);
+                if (t == 1) tp(lightAt(seventhPlaces[5] + 0.5, seventhPlaces[3], seventhPlaces[6] + 0.5));
+                if (t == 6) player.lookAt(EntityAnchorArgument.Anchor.EYES, locker);
+                if (t == 8) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 16) {
+                    String bookText = "";
+                    if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen) {
+                        for (var slot : screen.getMenu().slots) {
+                            var book = slot.getItem().get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+                            if (book != null && book.title().raw().equals("Sighting Book")) {
+                                for (var page : book.pages()) bookText += page.raw().getString() + "\n";
+                            }
+                        }
+                    }
+                    var lines = java.util.regex.Pattern.compile("(The \\w+ Light): [a-z-]+ \\((\\d+)\\)").matcher(bookText);
+                    while (lines.find()) sighted.put(lines.group(1), Integer.parseInt(lines.group(2)));
+                    int rungs = 0;
+                    for (int y = 1; y < floor - 1; y++) if (at(mc, lightAt(7.5, y + 0.5, -1.5)).is(net.minecraft.world.level.block.Blocks.LADDER)) rungs++;
+                    log("the Seventh: the shaft from the hut's hatch (" + at(mc, lightAt(7.5, floor - 0.5, -1.5)).getBlock() + "): " + rungs + " rungs of " + (floor - 2)
+                            + "; the lower room's locker, " + -seventhPlaces[3] + " under the water: " + loot(mc, player) + "; the sighting book's bearings " + sighted);
+                    player.closeContainer();
+                    seventhStep++;
+                    seventhStepAt = since;
+                }
+            }
+            case 3 -> {
+                // The lens.
+                if (t == 1) {
+                    tp(lightAt(0.5, base + 17, -0.5));
+                    command("item replace entity @s hotbar.0 with adrift:lamp_lens");
+                }
+                if (t == 4) {
+                    select(player, 0);
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, lamp);
+                }
+                if (t == 6) KeyMapping.click(mc.options.keyUse.getKey());
+                if (t == 14) {
+                    log("the Seventh: the lamp, the lens set: " + at(mc, lamp));
+                    // Each vane's turns: from where it points round to the eighth nearest its light's bearing in the book.
+                    vaneWants = new java.util.ArrayList<>();
+                    StringBuilder check = new StringBuilder();
+                    for (int[] vane : seventhVanes) {
+                        String name = dev.adrift.world.Lighthouses.name(vane[2]);
+                        name = Character.toUpperCase(name.charAt(0)) + name.substring(1);
+                        Integer bearing = sighted.get(name);
+                        check.append(' ').append(name).append(" book ").append(bearing).append(" puzzle ").append(vane[3]);
+                        BlockPos pos = findIn(mc, vane[0], vane[1], dev.adrift.registry.ModRegistry.SIGHTING_VANE.get());
+                        int now = pos == null ? 0 : mc.level.getBlockState(pos).getValue(dev.adrift.story.SightingVaneBlock.POINT);
+                        int want = Math.round((bearing == null ? vane[3] : bearing) / 45.0F) % 8;
+                        vaneWants.add(want);
+                        check.append(" (pointing ").append(now * 45).append(')');
+                    }
+                    log("the Seventh: the named lights' bearings," + check + "; to point " + vaneWants);
+                    command("item replace entity @s hotbar.5 with air");
+                    seventhStep++;
+                    seventhStepAt = since;
+                }
+            }
+            case 4 -> {
+                // The vanes turned, one click an eighth, each onto its light: clicked until it points where the book says.
+                if (t == 1) {
+                    vaneIndex = 0;
+                    vaneAt = t;
+                    vaneClicks = 0;
+                }
+                if (vaneIndex >= seventhVanes.size()) {
+                    if (t - vaneAt == 10) {
+                        StringBuilder points = new StringBuilder();
+                        for (int[] v : seventhVanes) {
+                            BlockPos pos = findIn(mc, v[0], v[1], dev.adrift.registry.ModRegistry.SIGHTING_VANE.get());
+                            points.append(' ').append(pos == null ? "?" : mc.level.getBlockState(pos).getValue(dev.adrift.story.SightingVaneBlock.POINT) * 45);
+                        }
+                        log("the Seventh: the vanes set by the book (" + vaneClicks + " clicks), pointing" + points + ": the vault " + at(mc, vault));
+                        command("gamemode spectator");
+                        seventhStep++;
+                        seventhStepAt = since;
+                    }
+                    return;
+                }
+                int[] v = seventhVanes.get(vaneIndex);
+                BlockPos at = findIn(mc, v[0], v[1], dev.adrift.registry.ModRegistry.SIGHTING_VANE.get());
+                int u = t - vaneAt;
+                if (at == null) {
+                    log("the Seventh: no vane at " + v[0] + "," + v[1]);
+                    vaneIndex++;
+                    vaneAt = t;
+                    return;
+                }
+                if (u == 1) {
+                    tp(Vec3.atBottomCenterOf(at).add(0, -1, 1.3));
+                    select(player, 5);
+                }
+                if (u == 4) player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(at));
+                if (u >= 8 && u % 8 == 0) {
+                    if (mc.level.getBlockState(at).getValue(dev.adrift.story.SightingVaneBlock.POINT) == vaneWants.get(vaneIndex) || u > 240) {
+                        vaneIndex++;
+                        vaneAt = t;
+                    } else {
+                        player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(at));
+                        KeyMapping.click(mc.options.keyUse.getKey());
+                        vaneClicks++;
+                    }
+                }
+            }
+            case 5 -> {
+                int lx = seventhPlaces[0], lz = seventhPlaces[1];
+                java.util.List<View> views = java.util.List.of(
+                        new View("overview", 70, 45, 70, 0, 4, 0),
+                        new View("the_reef", lx * 2.8, 4, lz * 2.8, 0, 14, 0),
+                        new View("the_ladder", lx + seventhOut.getStepX() * 7 + 3, 6, lz + seventhOut.getStepZ() * 7 + 3, lx, 10, lz),
+                        new View("the_lower_room", seventhPlaces[5] + 11, 2.5, seventhPlaces[6] + 1, seventhPlaces[5], 0, seventhPlaces[6]),
+                        new View("the_gallery", 2.5, base + 18.6, 2.5, -2, base + 17.2, 0.5),
+                        new View("the_vanes", -19, base + 6, 2, -6, base, 0),
+                        new View("arlos_hut", -1, base + 4, -10, 6, base + 2, 0),
+                        new View("in_the_lower_room", 14.5, 1.3, 0.5, 8.5, -0.5, -0.5));
+                int view = t / 72, within = t % 72;
+                if (view >= views.size()) {
+                    if (within == 10) {
+                        report(mc, player, "done");
+                        mc.stop();
+                    }
+                    return;
+                }
+                View v = views.get(view);
+                if (within == 1) {
+                    Vec3 eye = lightAt(v.ex(), v.ey(), v.ez()), focus = lightAt(v.fx(), v.fy(), v.fz());
+                    command(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f facing %.2f %.2f %.2f", eye.x, eye.y - 1.62, eye.z, focus.x, focus.y - 1.62, focus.z));
+                    mc.options.hideGui = true;
+                }
+                if (within == 66) shot("58_seventh_light_" + v.name());
                 if (within == 68) mc.options.hideGui = false;
             }
             default -> { }

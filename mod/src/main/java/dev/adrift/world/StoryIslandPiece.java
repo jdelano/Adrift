@@ -38,9 +38,10 @@ public class StoryIslandPiece extends StructurePiece {
     /**
      * Its style: a green hill (every lighthouse island but those of their own), the First Light's rock ({@link FirstLight}),
      * the Second's drowning island ({@link SecondLight}), the Third's sundered island ({@link ThirdLight}), the Fourth's
-     * windswept ridge ({@link FourthLight}), or the Fifth's quarried hill ({@link FifthLight}).
+     * windswept ridge ({@link FourthLight}), the Fifth's quarried hill ({@link FifthLight}), or the Seventh's rock station
+     * ({@link SeventhLight}).
      */
-    public static final int HILL = 0, ROCK = 1, DROWNED = 2, SUNDERED = 3, RIDGE = 4, QUARRY = 5;
+    public static final int HILL = 0, ROCK = 1, DROWNED = 2, SUNDERED = 3, RIDGE = 4, QUARRY = 5, STACK = 6;
     private final int x, z, water, style;
     private final long seed;
 
@@ -89,6 +90,7 @@ public class StoryIslandPiece extends StructurePiece {
             case SUNDERED -> ThirdLight.height(seed, water, dx, dz);
             case RIDGE -> FourthLight.height(seed, water, dx, dz);
             case QUARRY -> FifthLight.height(seed, water, dx, dz);
+            case STACK -> SeventhLight.height(seed, water, dx, dz);
             default -> StoryIsland.height(seed, water, dx, dz);
         };
     }
@@ -153,6 +155,24 @@ public class StoryIslandPiece extends StructurePiece {
                                 : roll < 0.7F ? Blocks.COARSE_DIRT.defaultBlockState() : roll < 0.85F ? Blocks.CLAY.defaultBlockState()
                                 : roll < 0.95F ? Blocks.GRAVEL.defaultBlockState() : Blocks.SAND.defaultBlockState();
                     }
+                } else if (style == STACK && d <= 1 && !(top > water && StoryIsland.summit(dx, dz))) {
+                    // Arlo's rock: bare cliffs, a little turf on the stack's top, boulders and the reef's gravel and sand.
+                    under = Blocks.STONE.defaultBlockState();
+                    if (top > water + 2 && steep >= 2) {
+                        surface = roll < 0.45F ? Blocks.STONE.defaultBlockState() : roll < 0.7F ? Blocks.ANDESITE.defaultBlockState()
+                                : roll < 0.85F ? Blocks.TUFF.defaultBlockState() : Blocks.COBBLED_DEEPSLATE.defaultBlockState();
+                    } else if (top > water + 2) {
+                        surface = roll < 0.6F ? Blocks.GRASS_BLOCK.defaultBlockState() : roll < 0.75F ? Blocks.MOSS_BLOCK.defaultBlockState()
+                                : roll < 0.85F ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.STONE.defaultBlockState();
+                        if (surface.is(Blocks.GRASS_BLOCK) || surface.is(Blocks.COARSE_DIRT)) under = Blocks.DIRT.defaultBlockState();
+                    } else if (top >= water) {
+                        surface = roll < 0.4F ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : roll < 0.7F ? Blocks.STONE.defaultBlockState()
+                                : roll < 0.9F ? Blocks.ANDESITE.defaultBlockState() : Blocks.GRAVEL.defaultBlockState();
+                    } else {
+                        surface = roll < 0.35F ? Blocks.GRAVEL.defaultBlockState() : roll < 0.6F ? Blocks.STONE.defaultBlockState()
+                                : roll < 0.85F ? Blocks.SAND.defaultBlockState() : Blocks.CLAY.defaultBlockState();
+                        under = Blocks.SAND.defaultBlockState();
+                    }
                 } else if (style == QUARRY && top > water && top < StoryIsland.height(seed, water, dx, dz)) {
                     // The quarry, cut: fresh stone in its faces, gravel and chippings on its benches and floor.
                     under = Blocks.STONE.defaultBlockState();
@@ -210,7 +230,9 @@ public class StoryIslandPiece extends StructurePiece {
                 }
                 for (int y = bottom; y <= top; y++) {
                     pos.set(bx, y, bz);
-                    level.setBlock(pos, y == top ? surface : y >= top - 3 ? under : Blocks.STONE.defaultBlockState(), 2);
+                    BlockState fill = y == top ? surface : y >= top - 3 ? under : Blocks.STONE.defaultBlockState();
+                    if (style == STACK && y < top && y >= water - 3 && under.is(Blocks.STONE)) fill = stratum(y, column.nextFloat());
+                    level.setBlock(pos, fill, 2);
                 }
                 if (style == RIDGE && d <= 1 && top > water + 2 && !StoryIsland.summit(dx, dz)) {
                     // The ridge's windswept grass, and a few flowers in its lee.
@@ -230,6 +252,11 @@ public class StoryIslandPiece extends StructurePiece {
                         if (plant < 0.1F) level.setBlock(pos, Blocks.FERN.defaultBlockState(), 2);
                         else if (plant < 0.25F) level.setBlock(pos, Blocks.SHORT_GRASS.defaultBlockState(), 2);
                     }
+                }
+                if (style == STACK && d <= 1 && top < water && top >= water - 3 && column.nextFloat() < 0.3F) {
+                    // The reef's seagrass.
+                    pos.set(bx, top + 1, bz);
+                    level.setBlock(pos, Blocks.SEAGRASS.defaultBlockState(), 2);
                 }
                 if (style == DROWNED && d <= 1 && !StoryIsland.summit(dx, dz)) {
                     // The drowned fields' seagrass, and on the low ground the salt-killed bushes and the grass that's left.
@@ -252,6 +279,8 @@ public class StoryIslandPiece extends StructurePiece {
             double cove = FirstLight.coveAngle(seed);
             grotto(level, chunk, cove + 1.0);
             spring(level, chunk, cove - 1.1);
+        } else if (style == STACK) {
+            // Arlo's rock: no hill, so no path, ruins, grotto or spring; the stack and the reef are all there is.
         } else if (style == QUARRY) {
             // Kasimir's quarried hill: no ruins or path where the quarry's cut; the grotto runs into the hill from the west,
             // the spring wells up on its north side.
@@ -278,8 +307,20 @@ public class StoryIslandPiece extends StructurePiece {
             grotto(level, chunk, layout.grotto());
             spring(level, chunk, layout.spring());
         }
-        animals(level, chunk, finds);
+        if (style != STACK) animals(level, chunk, finds);
         for (int i = 0; i < 4; i++) stack(level, chunk, finds.nextDouble() * Math.PI * 2, i);
+    }
+
+    /**
+     * Arlo's rock's cliffs, in bands: stone and andesite and tuff in layers a few blocks thick, weathered to cobble and
+     * moss near the water.
+     */
+    private BlockState stratum(int y, float roll) {
+        int band = Math.floorMod(y - water + (int) (seed & 3), 11);
+        if (y <= water + 1) return roll < 0.35F ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : roll < 0.6F ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.STONE.defaultBlockState();
+        BlockState layer = band < 4 ? Blocks.STONE.defaultBlockState() : band < 6 ? Blocks.TUFF.defaultBlockState()
+                : band < 9 ? Blocks.ANDESITE.defaultBlockState() : band < 10 ? Blocks.DIORITE.defaultBlockState() : Blocks.STONE.defaultBlockState();
+        return roll < 0.08F ? Blocks.COBBLESTONE.defaultBlockState() : roll < 0.12F ? Blocks.ANDESITE.defaultBlockState() : layer;
     }
 
     /** A sea stack off the coast: a pillar of rock from the seafloor up out of the water, to steer round. */

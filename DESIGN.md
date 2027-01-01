@@ -886,6 +886,30 @@ needs). Nine lighthouses stand on islands of their own, all dark.
   - **The chain:** her note says the hill slipped over the grotto and the old cottage and where her spade is; the figures
     found (by the spring, dug out of the grotto, dug out of the cottage); the lens from the Fifth's vault lights the lamp;
     the figures set on the lock open the vault (the Seventh's lens, her chart, the planter's plan).
+- **The Seventh Light, her own** (`world/SeventhLight`, `world/SeventhLightPiece`; the same calls, from Arlo Finch's
+  logbook: "The sea took my hut's lower room last night. I've moved my things up the tower, and I sleep on the gallery
+  now, with the lamp at my back"; and his sighting the other lights from his yard). Not a hill: a rock station. Inside
+  the lighthouse island's outline (its coves and headlands as ever), a reef a block under the water, pools in it and
+  boulders out of it, shallow enough to float a raft over but to be steered through; three smaller stacks standing out
+  of it; and in its middle one sheer stack, twenty-odd blocks high, its face ragged with buttresses, clefts and broken
+  ledges, banded in stone, tuff, andesite and a pale diorite seam, weathered to moss and cobble at the water. No path,
+  ruins, grotto, spring or animals (`StoryIslandPiece.STACK`).
+  - **The station:** on the stack's top, his tower of grey andesite with a black band under a red lamp room, and on its
+    gallery, where he slept, his bed with the lamp at its back, a lantern and his note on a lectern. His hut beside it:
+    squat, of weathered stone brick under a steep slate roof, its chimney, storm shutters open back from its windows, a
+    rain cauldron at the door; inside, the furnace, a barrel, his chest, the beacon and his vault, and in the floor a
+    hatch to the shaft down through the rock. Round the yard a low cobble wall, open where the ladder comes up.
+  - **The way up:** a stone stage at the stack's foot on the landing's side, and a ladder up the cliff from it, the rock
+    behind it kept whole to the top.
+  - **The lower room:** under the hut at the water, lined in brick with a plank ceiling, the shaft's ladder coming down
+    into its corner; the sea has smashed its seaward wall and a cleft out through the east face to the reef, and it's
+    flooded two deep, its table broken, its bricks strewn. In its locker, bolted to the back wall, his sighting book:
+    every other light's bearing from the yard, by the compass and in degrees.
+  - **The chain:** through the reef to the landing and up the ladder; his note on the gallery says the sea took the
+    lower room and his sighting book with it; down the hut's shaft (or in from the reef through the smashed wall) to the
+    flooded room for the book; the lens from the Sixth's vault lights the lamp; his three vanes in the yard, turned by
+    the book onto the lights his logbook names, open the vault (the Eighth's lens, his chart, the warding lantern's
+    plan).
 - **The puzzles** (`world/Lighthouses.Kind`; John's call: each island its own puzzle, as many as there are islands), one
   to each light, each answer different in each world and hinted at in that light's logbook (the hint, `{clue}`, is worked
   out for the world; the logbooks of the First, Second and Third already speak of their fires, bells and levers):

@@ -462,6 +462,26 @@ public final class TestCommands {
                     context.getSource().sendSuccess(() -> Component.literal(report), false);
                     return 1;
                 }))
+                .then(Commands.literal("seventhlight").executes(context -> {
+                    // Where the Seventh Light's things are, as offsets from her tower: the ladder up the stack, the way out
+                    // from it, the lower room's locker, and her vanes (where each stands, the light it's to sight and its
+                    // bearing).
+                    long seed = context.getSource().getLevel().getSeed();
+                    long island = dev.adrift.world.Lighthouses.islandSeed(seed, 6);
+                    int[] ladder = dev.adrift.world.SeventhLight.ladder(island);
+                    BlockPos locker = dev.adrift.world.SeventhLightPiece.locker(seed);
+                    var puzzle = dev.adrift.world.Lighthouses.puzzle(seed, 6);
+                    StringBuilder vanes = new StringBuilder();
+                    for (int i = 0; i < puzzle.pieces().size(); i++) {
+                        var piece = puzzle.pieces().get(i);
+                        vanes.append(' ').append(piece.dx()).append(',').append(piece.dz()).append(',').append(piece.value()).append(',').append(puzzle.answer().get(i));
+                    }
+                    String report = "seventh light: ladder " + ladder[0] + " " + ladder[1] + " " + dev.adrift.world.SeventhLightPiece.outward(seed).getSerializedName()
+                            + "; locker " + locker.getX() + " " + locker.getY() + " " + locker.getZ() + "; room " + dev.adrift.world.SeventhLightPiece.room(seed)[0]
+                            + " " + dev.adrift.world.SeventhLightPiece.room(seed)[1] + "; vanes" + vanes;
+                    context.getSource().sendSuccess(() -> Component.literal(report), false);
+                    return 1;
+                }))
                 .then(Commands.literal("sixthlight").executes(context -> {
                     // Where the Sixth Light's things are, as offsets from her tower: her figures' signs (spring, grotto,
                     // cottage), the grotto's mouth and the old cottage the slips buried, her boats, and her vault's number.

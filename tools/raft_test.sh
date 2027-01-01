@@ -3,6 +3,7 @@
 # (mod/src/main/java/dev/adrift/client/RaftTestDriver.java) joins onto the raft's core, builds on it, sails with a
 # furnace smelting, steers from the helm, and breaks blocks. Needs JAVA_HOME set to a JDK 25 and xvfb-run.
 #
+# The flat world's seed is random, or ADRIFT_TEST_SEED (it places the lighthouse modes' islands' features).
 # With ADRIFT_TEST_WORLD=normal, the world is Minecraft's default one (random seed, or ADRIFT_TEST_SEED), where the
 # spawn is usually on land, in place of the flat ocean: the raft must find the sea, and the player must board it.
 # With --pack, the pack's own mods (tools/pack_mods.py) load alongside the companion mod; without, they're cleared.
@@ -53,6 +54,7 @@ level-type=minecraft\:flat
 generator-settings={"layers"\:[{"block"\:"minecraft\:bedrock","height"\:1},{"block"\:"minecraft\:sand","height"\:3},{"block"\:"minecraft\:water","height"\:20}],"biome"\:"minecraft\:ocean"}
 generate-structures=false
 PROPS
+    [ -n "${ADRIFT_TEST_SEED:-}" ] && printf 'level-seed=%s\n' "$ADRIFT_TEST_SEED" >> run-server/server.properties
 fi
 echo '[{"uuid":"380df991-f603-344c-a090-369bad2a924a","name":"Dev","level":4,"bypassesPlayerLimit":false}]' > run-server/ops.json
 [ -f run/options.txt ] || printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\njoinedFirstServer:true\npauseOnLostFocus:false\ntutorialStep:none\nguiScale:2\nrenderDistance:12\n' > run/options.txt

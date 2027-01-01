@@ -141,7 +141,13 @@ ocean-survival pack: never copy another game's names, story, creatures, places, 
   grotto's mouth and the old cottage and a block of each dug out with the spade, the three figures read off their signs
   and matching her number, the lens lighting the lamp, the lock's handle at nought leaving the vault locked and the
   figures set on its dials opening it; then it photographs her island (`57_sixth_light_*`). Run it after changing her
-  garden, the slips, or the lock.
+  garden, the slips, or the lock. `ADRIFT_TEST_SEVENTH=1 tools/raft_test.sh` builds the Seventh Light, Arlo's rock, and
+  plays it through (`/adrifttest seventhlight` says where his ladder, the lower room and its locker and his vanes are,
+  and the lights they sight): from the stage at the stack's foot up the ladder onto its top, his note read on the
+  gallery, the shaft from his hut's hatch whole to the lower room, the locker in the flooded room holding his sighting
+  book, whose bearings match the puzzle's, the lens lighting the lamp, and the vanes turned by the book opening the
+  vault; then it photographs the rock (`58_seventh_light_*`). Run it after changing the stack, the reef, the ladder, the
+  lower room or the vanes. `ADRIFT_TEST_SEED` picks the flat world's seed too, which places these islands' features.
 - Test-only code (the in-game test's driver, `TestWorld`) goes in `mod/src/devtest`, which the dev runs load as part
   of the mod but its jar leaves out: players' jars carry no code that drives the game or takes screenshots, which
   antivirus scanners mistake for spyware.
